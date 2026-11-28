@@ -366,8 +366,8 @@ private fun DiscoveryAndFidelityToolsCard(
                     icon = MaterialSymbolIcon("auto_stories", filled = true),
                     palette = SettingsPalettes.Purple,
                     isHighlighted = true,
-                    title = { Text("Rhythm Recap", fontWeight = FontWeight.SemiBold) },
-                    description = { Text("Interactive story of your year in music") },
+                    title = { Text(stringResource(R.string.stats_recap), fontWeight = FontWeight.SemiBold) },
+                    description = { Text(stringResource(R.string.stats_recap_desc)) },
                     onClick = onOpenRecap
                 )
             )
@@ -376,7 +376,7 @@ private fun DiscoveryAndFidelityToolsCard(
             Material3SettingsItem(
                 icon = MaterialSymbolIcon("graphic_eq"),
                 palette = SettingsPalettes.SkyBlue,
-                title = { Text("Library Fidelity") },
+                title = { Text(stringResource(R.string.stats_library_fidelity)) },
                 description = {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         FidelityMixBar(
@@ -408,8 +408,8 @@ private fun DiscoveryAndFidelityToolsCard(
             Material3SettingsItem(
                 icon = MaterialSymbolIcon("content_copy"),
                 palette = SettingsPalettes.Amber,
-                title = { Text("Find Duplicate Tracks") },
-                description = { Text("Compare codecs and clean up lower-quality duplicates") },
+                title = { Text(stringResource(R.string.stats_find_duplicates)) },
+                description = { Text(stringResource(R.string.stats_find_duplicates_desc)) },
                 onClick = onOpenDuplicates
             )
         )

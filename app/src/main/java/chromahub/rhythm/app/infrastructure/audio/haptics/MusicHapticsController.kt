@@ -148,9 +148,11 @@ class MusicHapticsController(context: Context) : HapticPulseListener {
 
     private fun releaseHapticGenerator() {
         hapticGeneratorActive = false
-        runCatching {
-            hapticGenerator?.enabled = false
-            hapticGenerator?.release()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            runCatching {
+                hapticGenerator?.enabled = false
+                hapticGenerator?.release()
+            }
         }
         hapticGenerator = null
     }

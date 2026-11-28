@@ -470,7 +470,7 @@ fun DeviceConfigurationBottomSheet(
                 if (profile != null) {
                     musicViewModel.applyAutoEQProfile(profile)
                     musicViewModel.setActiveAudioDevice(detectedDeviceForSheet!!)
-                    Toast.makeText(context, "Applied ${profile.name} profile", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, context.getString(R.string.profile_applied, profile.name), Toast.LENGTH_SHORT).show()
                 }
                 showDetectionBottomSheet = false
             },

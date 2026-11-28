@@ -48,12 +48,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import chromahub.rhythm.app.features.local.domain.library.DuplicateFinder
 import chromahub.rhythm.app.shared.data.model.Song
+import chromahub.rhythm.app.R
 import chromahub.rhythm.app.shared.presentation.components.common.ExpressiveCookieEmptyState
 import chromahub.rhythm.app.shared.presentation.components.common.RhythmButtonSize
 import chromahub.rhythm.app.shared.presentation.components.common.RhythmButtonType
@@ -114,7 +116,7 @@ fun DuplicateTracksSheet(
             .fillMaxWidth()
     ) {
         StandardBottomSheetHeader(
-            title = "Duplicate Tracks",
+            title = stringResource(R.string.duplicate_tracks_title),
             subtitle = subtitleText,
             visible = true
         )
@@ -212,7 +214,7 @@ fun DuplicateTracksSheet(
                                                     IconButton(onClick = { pendingDelete = copy }) {
                                                         Icon(
                                                             imageVector = RhythmIcons.Delete,
-                                                            contentDescription = "Delete duplicate",
+                                                            contentDescription = stringResource(R.string.duplicate_tracks_cd_delete),
                                                             tint = MaterialTheme.colorScheme.error,
                                                             modifier = Modifier.size(20.dp)
                                                         )
@@ -221,7 +223,7 @@ fun DuplicateTracksSheet(
                                                     Box(Modifier.width(8.dp))
                                                     Icon(
                                                         imageVector = MaterialSymbolIcon("verified", filled = true),
-                                                        contentDescription = "Highest quality copy",
+                                                        contentDescription = stringResource(R.string.duplicate_tracks_cd_best_copy),
                                                         tint = MaterialTheme.colorScheme.onPrimaryContainer,
                                                         modifier = Modifier.size(20.dp)
                                                     )
@@ -244,8 +246,8 @@ fun DuplicateTracksSheet(
                 contentAlignment = Alignment.Center
             ) {
                 ExpressiveCookieEmptyState(
-                    title = "No duplicates found",
-                    subtitle = "All ${songs.size} tracks in your library are unique copies.",
+                    title = stringResource(R.string.duplicate_tracks_no_duplicates),
+                    subtitle = stringResource(R.string.duplicate_tracks_no_duplicates_desc, songs.size),
                     mainIcon = MaterialSymbolIcon("content_copy", filled = true),
                     accentIcon = RhythmIcons.CheckCircle,
                     cornerIcon = RhythmIcons.MusicNote,
@@ -281,8 +283,8 @@ fun DuplicateTracksSheet(
         AlertDialog(
             onDismissRequest = { pendingDelete = null },
             shape = RoundedCornerShape(28.dp),
-            title = { Text("Delete duplicate copy?") },
-            text = { Text("Remove \"${song.title}\" (${song.path ?: song.album}) from your device?") },
+            title = { Text(stringResource(R.string.duplicate_tracks_delete_title)) },
+            text = { Text(stringResource(R.string.duplicate_tracks_delete_message, song.title, song.path ?: song.album)) },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -291,12 +293,12 @@ fun DuplicateTracksSheet(
                     },
                     colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
                 ) {
-                    Text("Delete")
+                    Text(stringResource(R.string.dialog_delete))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { pendingDelete = null }) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.dialog_cancel))
                 }
             }
         )

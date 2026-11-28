@@ -296,7 +296,7 @@ fun BatchEditTagsSheet(
         ) {
             StandardBottomSheetHeader(
                 title = stringResource(R.string.batchedittagssheet_batch_edit_tags),
-                subtitle = "${selectedSongs.size} songs selected • $enabledFieldCount fields enabled",
+                subtitle = stringResource(R.string.batch_edit_selection_summary, selectedSongs.size, enabledFieldCount),
                 visible = true
             )
 

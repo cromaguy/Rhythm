@@ -10,6 +10,7 @@ import android.app.ApplicationExitInfo
 import android.content.Context
 import android.os.Build
 import android.util.Log
+import androidx.annotation.RequiresApi
 import androidx.core.content.edit
 import chromahub.rhythm.app.shared.data.model.AppSettings
 
@@ -94,6 +95,7 @@ object ExitReasonReader {
         }
     }
 
+    @RequiresApi(Build.VERSION_CODES.R)
     private fun formatExitReport(
         exit: ApplicationExitInfo,
         previousSession: SessionMarker.PreviousSession?
@@ -120,6 +122,7 @@ object ExitReasonReader {
         }.trim()
     }
 
+    @RequiresApi(Build.VERSION_CODES.R)
     private fun extractTraceSummary(exit: ApplicationExitInfo): String? {
         return runCatching {
             val stream = exit.traceInputStream ?: return null

@@ -796,7 +796,7 @@ fun FullScreenLyricsView(
                                 ) {
                                     Icon(
                                         imageVector = MaterialSymbolIcon("share"),
-                                        contentDescription = "Share Lyrics Card",
+                                        contentDescription = stringResource(R.string.share_lyrics_card_title),
                                         modifier = Modifier.size(22.dp)
                                     )
                                 }
@@ -1130,7 +1130,7 @@ fun FullScreenLyricsView(
                                 ) {
                                     Icon(
                                         imageVector = MaterialSymbolIcon("share"),
-                                        contentDescription = "Share Lyrics Card",
+                                        contentDescription = stringResource(R.string.share_lyrics_card_title),
                                         modifier = Modifier.size(22.dp)
                                     )
                                 }

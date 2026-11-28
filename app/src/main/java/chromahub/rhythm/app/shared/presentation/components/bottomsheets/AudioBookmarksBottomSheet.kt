@@ -51,6 +51,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
@@ -59,6 +60,7 @@ import chromahub.rhythm.app.features.local.data.database.entity.AudioBookmarkEnt
 import chromahub.rhythm.app.features.local.presentation.viewmodel.MusicViewModel
 import chromahub.rhythm.app.shared.data.model.Song
 import chromahub.rhythm.app.shared.presentation.components.common.RhythmButtonSize
+import chromahub.rhythm.app.R
 import chromahub.rhythm.app.shared.presentation.components.common.RhythmButtonType
 import chromahub.rhythm.app.shared.presentation.components.common.RhythmButtonWeighted
 import chromahub.rhythm.app.shared.presentation.components.common.RhythmGroupedButton
@@ -123,7 +125,7 @@ fun AudioBookmarksBottomSheet(
         tonalElevation = 0.dp
     ) {
         StandardBottomSheetHeader(
-            title = "Audio Bookmarks",
+            title = stringResource(R.string.audio_bookmarks_title),
             subtitle = song?.title ?: "No track active",
             visible = true
         )
@@ -309,7 +311,7 @@ private fun BookmarkRow(
             IconButton(onClick = onDelete) {
                 Icon(
                     imageVector = RhythmIcons.Delete,
-                    contentDescription = "Delete bookmark",
+                    contentDescription = stringResource(R.string.audio_bookmarks_cd_delete),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(20.dp)
                 )

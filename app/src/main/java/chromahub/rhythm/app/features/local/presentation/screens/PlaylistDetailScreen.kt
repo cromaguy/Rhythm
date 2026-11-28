@@ -949,7 +949,7 @@ fun PlaylistDetailScreen(
                     if (!isDefault && (onExportPlaylist != null || onExportPlaylistToCustomLocation != null)) {
                         add(
                             RhythmMenuItem(
-                                title = "Export playlist",
+                                title = stringResource(R.string.playlist_action_export),
                                 icon = MaterialSymbolIcon("file_upload"),
                                 iconContainerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f),
                                 iconTint = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -965,7 +965,7 @@ fun PlaylistDetailScreen(
                     if (!isDefault && onImportPlaylist != null) {
                         add(
                             RhythmMenuItem(
-                                title = "Import playlist",
+                                title = stringResource(R.string.playlist_action_import),
                                 icon = RhythmIcons.Actions.Download,
                                 iconContainerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f),
                                 iconTint = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -981,7 +981,7 @@ fun PlaylistDetailScreen(
                     if (canEditPlaylist) {
                         add(
                             RhythmMenuItem(
-                                title = "Customize image",
+                                title = stringResource(R.string.playlist_action_customize_image),
                                 icon = RhythmIcons.Image,
                                 iconContainerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f),
                                 iconTint = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -997,7 +997,7 @@ fun PlaylistDetailScreen(
                     if (!isDefault) {
                         add(
                             RhythmMenuItem(
-                                title = "Rename playlist",
+                                title = stringResource(R.string.playlist_action_rename),
                                 icon = RhythmIcons.Edit,
                                 iconContainerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.6f),
                                 iconTint = MaterialTheme.colorScheme.onSecondaryContainer,
@@ -1014,7 +1014,7 @@ fun PlaylistDetailScreen(
                     if (!isDefault) {
                         add(
                             RhythmMenuItem(
-                                title = "Delete playlist",
+                                title = stringResource(R.string.playlist_action_delete),
                                 icon = RhythmIcons.Delete,
                                 iconContainerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.6f),
                                 iconTint = MaterialTheme.colorScheme.onErrorContainer,

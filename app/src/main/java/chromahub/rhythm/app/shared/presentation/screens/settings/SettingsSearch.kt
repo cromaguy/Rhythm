@@ -165,8 +165,8 @@ fun buildSettingsSearchIndex(context: Context): List<SearchableSettingItem> {
         ))
         add(SearchableSettingItem(
             id = "sample_rate_cap_hz",
-            title = "Output Sample Rate Limit",
-            description = "Limit maximum sample rate for audio output",
+            title = context.getString(R.string.search_index_sample_rate_title),
+            description = context.getString(R.string.search_index_sample_rate_desc),
             keywords = listOf("sample rate", "resampler", "48khz", "96khz", "192khz", "labs"),
             icon = MaterialSymbolIcon("speed"),
             route = SettingsRoutes.LABS,
@@ -175,8 +175,8 @@ fun buildSettingsSearchIndex(context: Context): List<SearchableSettingItem> {
         ))
         add(SearchableSettingItem(
             id = "surround_downmix_enabled",
-            title = "Surround Stereo Downmix",
-            description = "Mix 5.1 and 7.1 surround tracks to stereo",
+            title = context.getString(R.string.search_index_surround_title),
+            description = context.getString(R.string.search_index_surround_desc),
             keywords = listOf("surround", "5.1", "7.1", "downmix", "multichannel", "labs"),
             icon = MaterialSymbolIcon("surround_sound"),
             route = SettingsRoutes.LABS,
@@ -185,8 +185,8 @@ fun buildSettingsSearchIndex(context: Context): List<SearchableSettingItem> {
         ))
         add(SearchableSettingItem(
             id = "alac_decoder_enabled",
-            title = "Software ALAC Decoder",
-            description = "Decode Apple Lossless (.m4a) tracks in software",
+            title = context.getString(R.string.search_index_alac_title),
+            description = context.getString(R.string.search_index_alac_desc),
             keywords = listOf("alac", "apple lossless", "m4a", "decoder", "labs"),
             icon = MaterialSymbolIcon("high_quality"),
             route = SettingsRoutes.LABS,
@@ -243,8 +243,8 @@ fun buildSettingsSearchIndex(context: Context): List<SearchableSettingItem> {
         }
         add(SearchableSettingItem(
             id = "automix_bpm_sync_enabled",
-            title = "AutoMix Tempo Transitions",
-            description = "Beat-match crossfades with smooth bass transitions",
+            title = context.getString(R.string.search_index_automix_title),
+            description = context.getString(R.string.search_index_automix_desc),
             keywords = listOf("automix", "crossfade", "bpm", "dj", "transition", "bass swap", "labs"),
             icon = MaterialSymbolIcon("graphic_eq"),
             route = SettingsRoutes.LABS,
@@ -253,8 +253,8 @@ fun buildSettingsSearchIndex(context: Context): List<SearchableSettingItem> {
         ))
         add(SearchableSettingItem(
             id = "status_bar_ticker_enabled",
-            title = "Status-Bar Lyric Ticker",
-            description = "Show synced lyrics in supported status bars",
+            title = context.getString(R.string.search_index_ticker_title),
+            description = context.getString(R.string.search_index_ticker_desc),
             keywords = listOf("status bar", "ticker", "lyrics", "flyme", "hyperos", "miui", "labs"),
             icon = MaterialSymbolIcon("subtitles"),
             route = SettingsRoutes.LABS,
@@ -263,8 +263,8 @@ fun buildSettingsSearchIndex(context: Context): List<SearchableSettingItem> {
         ))
         add(SearchableSettingItem(
             id = "agsl_fluid_backdrop_enabled",
-            title = "Fluid Player Backdrop",
-            description = "Animate beat-synced album art shaders on Android 13+",
+            title = context.getString(R.string.search_index_fluid_backdrop_title),
+            description = context.getString(R.string.search_index_fluid_backdrop_desc),
             keywords = listOf("agsl", "fluid", "shader", "backdrop", "player", "labs"),
             icon = MaterialSymbolIcon("water_drop"),
             route = SettingsRoutes.LABS,
@@ -273,8 +273,8 @@ fun buildSettingsSearchIndex(context: Context): List<SearchableSettingItem> {
         ))
         add(SearchableSettingItem(
             id = "listenbrainz_scrobble",
-            title = "ListenBrainz",
-            description = "Connect your ListenBrainz token to log plays",
+            title = context.getString(R.string.search_index_listenbrainz_title),
+            description = context.getString(R.string.search_index_listenbrainz_desc),
             keywords = listOf("listenbrainz", "scrobble", "tracking", "labs"),
             icon = MaterialSymbolIcon("graphic_eq"),
             route = SettingsRoutes.LABS,
@@ -283,8 +283,8 @@ fun buildSettingsSearchIndex(context: Context): List<SearchableSettingItem> {
         ))
         add(SearchableSettingItem(
             id = "librefm_scrobble",
-            title = "Libre.fm",
-            description = "Connect your Libre.fm account to scrobble tracks",
+            title = context.getString(R.string.search_index_librefm_title),
+            description = context.getString(R.string.search_index_librefm_desc),
             keywords = listOf("librefm", "libre.fm", "scrobble", "gnu fm", "labs"),
             icon = MaterialSymbolIcon("radio"),
             route = SettingsRoutes.LABS,
@@ -293,8 +293,8 @@ fun buildSettingsSearchIndex(context: Context): List<SearchableSettingItem> {
         ))
         add(SearchableSettingItem(
             id = "maloja_scrobble",
-            title = "Maloja Server",
-            description = "Connect a self-hosted Maloja scrobbling server",
+            title = context.getString(R.string.search_index_maloja_title),
+            description = context.getString(R.string.search_index_maloja_desc),
             keywords = listOf("maloja", "self-hosted", "scrobble", "server", "labs"),
             icon = MaterialSymbolIcon("dns"),
             route = SettingsRoutes.LABS,
@@ -304,8 +304,8 @@ fun buildSettingsSearchIndex(context: Context): List<SearchableSettingItem> {
         if (chromahub.rhythm.app.infrastructure.network.presence.DiscordPresenceFactory.isSupported()) {
             add(SearchableSettingItem(
                 id = "discord_rpc_enabled",
-                title = "Discord Rich Presence",
-                description = "Show your current track on your Discord profile",
+                title = context.getString(R.string.search_index_discord_title),
+                description = context.getString(R.string.search_index_discord_desc),
                 keywords = listOf("discord", "rich presence", "rpc", "ipc", "status", "labs"),
                 icon = MaterialSymbolIcon("sensors"),
                 route = SettingsRoutes.LABS,
@@ -315,8 +315,8 @@ fun buildSettingsSearchIndex(context: Context): List<SearchableSettingItem> {
         }
         add(SearchableSettingItem(
             id = "main_thread_stall_watchdog",
-            title = "App Hang Detector",
-            description = "Detect freezes and save diagnostic crash reports",
+            title = context.getString(R.string.search_index_hang_title),
+            description = context.getString(R.string.search_index_hang_desc),
             keywords = listOf("watchdog", "anr", "stall", "crash", "tombstone", "diagnostics", "labs"),
             icon = MaterialSymbolIcon("monitor_heart"),
             route = SettingsRoutes.LABS,
@@ -325,8 +325,8 @@ fun buildSettingsSearchIndex(context: Context): List<SearchableSettingItem> {
         ))
         add(SearchableSettingItem(
             id = "m3u8_playlist_sync",
-            title = "Auto Playlist Sync",
-            description = "Automatically export updated playlists to a folder",
+            title = context.getString(R.string.search_index_playlist_sync_title),
+            description = context.getString(R.string.search_index_playlist_sync_desc),
             keywords = listOf("m3u", "m3u8", "playlist", "sync", "saf", "folder", "labs"),
             icon = MaterialSymbolIcon("sync"),
             route = SettingsRoutes.LABS,
@@ -335,8 +335,8 @@ fun buildSettingsSearchIndex(context: Context): List<SearchableSettingItem> {
         ))
         add(SearchableSettingItem(
             id = "backup_safety_rollback",
-            title = "Restore Previous State",
-            description = "Revert changes made by the last backup restore",
+            title = context.getString(R.string.search_index_restore_title),
+            description = context.getString(R.string.search_index_restore_desc),
             keywords = listOf("rollback", "restore", "backup", "snapshot", "labs"),
             icon = MaterialSymbolIcon("history"),
             route = SettingsRoutes.LABS,

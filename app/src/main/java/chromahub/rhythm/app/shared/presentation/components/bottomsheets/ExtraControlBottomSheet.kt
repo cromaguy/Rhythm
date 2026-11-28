@@ -216,8 +216,8 @@ fun ExtraControlBottomSheet(
         onBookmarks?.let { openBookmarks ->
             add(ControlAction(
                 icon = MaterialSymbolIcon("bookmark", filled = true),
-                label = "Audio Bookmarks",
-                description = "Save & jump to timestamps",
+                label = stringResource(R.string.extra_control_bookmarks_title),
+                description = stringResource(R.string.extra_control_bookmarks_desc),
                 containerColor = secondary,
                 iconColor = onSecondary,
                 onClick = {

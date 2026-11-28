@@ -121,51 +121,51 @@ fun NativeCapabilitiesSettingsScreen(
     val hardwareItems = remember(systemSummary, totalStorageBytes, freeStorageBytes, refreshRate) {
         listOf(
             NativeGridItem(
-                label = "Device Model",
+                label = context.getString(R.string.native_device_model),
                 value = "${systemSummary.brand} ${systemSummary.model}",
-                subtitle = "Manufacturer: ${Build.MANUFACTURER}",
+                subtitle = context.getString(R.string.native_manufacturer, Build.MANUFACTURER),
                 onClick = { copyToClipboard("Device", "${systemSummary.brand} ${systemSummary.model}") }
             ),
             NativeGridItem(
-                label = "SoC / Hardware",
+                label = context.getString(R.string.native_soc_hardware),
                 value = Build.HARDWARE.ifBlank { "Unknown" },
-                subtitle = "Board: ${Build.BOARD}",
+                subtitle = context.getString(R.string.native_board, Build.BOARD),
                 onClick = { copyToClipboard("Hardware", "${Build.HARDWARE} (${Build.BOARD})") }
             ),
             NativeGridItem(
-                label = "CPU Architecture",
+                label = context.getString(R.string.native_cpu_architecture),
                 value = Build.SUPPORTED_ABIS.firstOrNull() ?: "Unknown",
                 subtitle = Build.SUPPORTED_ABIS.drop(1).take(2).joinToString(", ").ifBlank { null },
                 onClick = { copyToClipboard("Architecture", Build.SUPPORTED_ABIS.joinToString(", ")) }
             ),
             NativeGridItem(
-                label = "Platform Release",
+                label = context.getString(R.string.native_platform_release),
                 value = "Android ${Build.VERSION.RELEASE}",
-                subtitle = "API Level ${Build.VERSION.SDK_INT}",
+                subtitle = context.getString(R.string.native_api_level, Build.VERSION.SDK_INT),
                 onClick = { copyToClipboard("Android Version", "Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})") }
             ),
             NativeGridItem(
-                label = "System RAM",
+                label = context.getString(R.string.native_system_ram),
                 value = formatNativeSize(systemSummary.totalRamBytes),
-                subtitle = "${formatNativeSize(systemSummary.availableRamBytes)} Available",
+                subtitle = context.getString(R.string.native_available, formatNativeSize(systemSummary.availableRamBytes)),
                 onClick = { copyToClipboard("RAM", "${formatNativeSize(systemSummary.totalRamBytes)} (${formatNativeSize(systemSummary.availableRamBytes)} Available)") }
             ),
             NativeGridItem(
-                label = "Internal Storage",
+                label = context.getString(R.string.native_internal_storage),
                 value = formatNativeSize(totalStorageBytes),
-                subtitle = "${formatNativeSize(freeStorageBytes)} Free",
+                subtitle = context.getString(R.string.native_free, formatNativeSize(freeStorageBytes)),
                 onClick = { copyToClipboard("Storage", "${formatNativeSize(totalStorageBytes)} (${formatNativeSize(freeStorageBytes)} Free)") }
             ),
             NativeGridItem(
-                label = "Display Screen",
+                label = context.getString(R.string.native_display_screen),
                 value = "${displayMetrics.widthPixels} × ${displayMetrics.heightPixels}",
-                subtitle = "${refreshRate.roundToInt()} Hz • ${displayMetrics.densityDpi} DPI",
+                subtitle = context.getString(R.string.native_display_subtitle, refreshRate.roundToInt(), displayMetrics.densityDpi),
                 onClick = { copyToClipboard("Display", "${displayMetrics.widthPixels}x${displayMetrics.heightPixels} @ ${refreshRate.roundToInt()}Hz") }
             ),
             NativeGridItem(
-                label = "Security Patch",
+                label = context.getString(R.string.native_security_patch),
                 value = Build.VERSION.SECURITY_PATCH.ifBlank { "Current" },
-                subtitle = "Build ID: ${Build.ID}",
+                subtitle = context.getString(R.string.native_build_id, Build.ID),
                 onClick = { copyToClipboard("Security Patch", Build.VERSION.SECURITY_PATCH) }
             )
         )
@@ -178,17 +178,17 @@ fun NativeCapabilitiesSettingsScreen(
         buildList<NativeGridItem> {
             add(
                 NativeGridItem(
-                    label = "Native HAL Rate",
+                    label = context.getString(R.string.native_hal_rate),
                     value = "${capabilities.nativeSampleRate} Hz",
                     badge = "HAL",
                     isHighlighted = true,
-                    subtitle = "Hardware clock rate",
+                    subtitle = context.getString(R.string.native_clock_rate_desc),
                     onClick = { copyToClipboard("Native HAL Rate", "${capabilities.nativeSampleRate} Hz") }
                 )
             )
             add(
                 NativeGridItem(
-                    label = "Native Audio Core",
+                    label = context.getString(R.string.native_audio_core),
                     value = when {
                         hal == null -> "Probing..."
                         hal.nativeLibraryLoaded && hal.aaudioExclusiveSupported -> "AAudio Exclusive"
@@ -207,16 +207,16 @@ fun NativeCapabilitiesSettingsScreen(
             )
             add(
                 NativeGridItem(
-                    label = "Buffer Frame Burst",
+                    label = context.getString(R.string.native_buffer_burst),
                     value = "${capabilities.framesPerBuffer} frames",
                     badge = "LOW LATENCY",
-                    subtitle = "Kernel burst quantum",
+                    subtitle = context.getString(R.string.native_burst_desc),
                     onClick = { copyToClipboard("Native Buffer Size", "${capabilities.framesPerBuffer} frames") }
                 )
             )
             add(
                 NativeGridItem(
-                    label = "DSP Audio Offload",
+                    label = context.getString(R.string.native_dsp_offload),
                     value = if (isOffloadSupported) "Supported (${capabilities.offloadSupportedFormats.size} formats)" else "Unsupported",
                     badge = if (isOffloadSupported) "HW DSP" else "DISABLED",
                     isHighlighted = isOffloadSupported,
@@ -226,41 +226,41 @@ fun NativeCapabilitiesSettingsScreen(
             )
             add(
                 NativeGridItem(
-                    label = "Pro Audio Stack",
+                    label = context.getString(R.string.native_pro_audio),
                     value = if (capabilities.isProAudioSupported) "Supported" else "Unsupported",
                     badge = "FEATURE",
                     isHighlighted = capabilities.isProAudioSupported,
-                    subtitle = "Pro-level audio routing",
+                    subtitle = context.getString(R.string.native_pro_routing_desc),
                     onClick = { copyToClipboard("Pro Audio", if (capabilities.isProAudioSupported) "Supported" else "Unsupported") }
                 )
             )
             add(
                 NativeGridItem(
-                    label = "Fast Track Audio",
+                    label = context.getString(R.string.native_fast_track),
                     value = if (capabilities.isLowLatencySupported) "Supported" else "Unsupported",
                     badge = "FAST TRACK",
                     isHighlighted = capabilities.isLowLatencySupported,
-                    subtitle = "Direct mixer bypass",
+                    subtitle = context.getString(R.string.native_mixer_bypass_desc),
                     onClick = { copyToClipboard("Low Latency", if (capabilities.isLowLatencySupported) "Supported" else "Unsupported") }
                 )
             )
             add(
                 NativeGridItem(
-                    label = "32-Bit Float PCM",
+                    label = context.getString(R.string.native_float_pcm),
                     value = if (isFloatSupported) "Supported" else "Unsupported",
                     badge = "IEEE 754",
                     isHighlighted = isFloatSupported,
-                    subtitle = "Full dynamic precision",
+                    subtitle = context.getString(R.string.native_dynamic_precision_desc),
                     onClick = { copyToClipboard("32-Bit Float PCM", if (isFloatSupported) "Supported" else "Unsupported") }
                 )
             )
             add(
                 NativeGridItem(
-                    label = "1-Bit DSD / SACD",
+                    label = context.getString(R.string.native_dsd),
                     value = "DSD64–DSD512",
                     badge = if (nativeActive) "NATIVE LUT" else "KAISER FIR",
                     isHighlighted = true,
-                    subtitle = "DSF & DSDIFF -> Float32 PCM",
+                    subtitle = context.getString(R.string.native_dsd_pcm_desc),
                     onClick = { copyToClipboard("DSD Playback", if (nativeActive) "C++20 Kaiser FIR LUT Decimator" else "Kotlin Kaiser FIR Decimator") }
                 )
             )
@@ -294,24 +294,24 @@ fun NativeCapabilitiesSettingsScreen(
                     value = route.category.name,
                     badge = route.category.name.uppercase(Locale.US),
                     isHighlighted = route.category == AudioOutputCategory.BuiltIn || route.category == AudioOutputCategory.Bluetooth || route.category == AudioOutputCategory.Usb,
-                    subtitle = "Route ID: ${route.id}",
+                    subtitle = context.getString(R.string.native_route_id, route.id),
                     onClick = { copyToClipboard("Audio Route", "${route.name} (${route.category})") }
                 )
             }
         } else {
             listOf(
                 NativeGridItem(
-                    label = "Built-in Speaker",
+                    label = context.getString(R.string.native_builtin_speaker),
                     value = "Available",
                     badge = "SPEAKER",
                     isHighlighted = true,
-                    subtitle = "Device internal speaker"
+                    subtitle = context.getString(R.string.native_speaker_desc)
                 ),
                 NativeGridItem(
-                    label = "Audio Headset",
+                    label = context.getString(R.string.native_audio_headset),
                     value = "Ready",
                     badge = "WIRED",
-                    subtitle = "3.5mm / USB type-C jack"
+                    subtitle = context.getString(R.string.native_headset_desc)
                 )
             )
         }
@@ -324,7 +324,7 @@ fun NativeCapabilitiesSettingsScreen(
                 value = getNativeMimeDisplayName(dec.mimeType),
                 badge = "HARDWARE",
                 isHighlighted = true,
-                subtitle = "Max instances: ${dec.maxInstances}",
+                subtitle = context.getString(R.string.native_max_instances, dec.maxInstances),
                 onClick = { copyToClipboard("Hardware Decoder", "${dec.name} (${dec.mimeType})") }
             )
         }

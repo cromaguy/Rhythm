@@ -623,7 +623,10 @@ class RhythmPlayerEngine(
                                     delegate = delegateProvider,
                                     context = context,
                                     replayGainProcessorProvider = { getActiveReplayGainProcessor() },
-                                    isBitPerfectActive = { BitPerfectUsbAudioOutputProvider.activeStatus.value != null }
+                                    isBitPerfectActive = {
+                                        Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE &&
+                                            BitPerfectUsbAudioOutputProvider.activeStatus.value != null
+                                    }
                                 )
                             )
                         } else if (usbProvider != null) {

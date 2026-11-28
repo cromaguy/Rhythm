@@ -205,8 +205,8 @@ fun LyricsShareCardSheet(
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
             StandardBottomSheetHeader(
-                title = "Share Lyrics Card",
-                subtitle = "Select 1 to 4 lines (${selectedIndices.size}/4)",
+                title = stringResource(R.string.share_lyrics_card_title),
+                subtitle = stringResource(R.string.share_lyrics_card_selection, selectedIndices.size),
                 visible = true
             )
 
@@ -457,7 +457,7 @@ fun LyricsShareCardSheet(
                                         context.startActivity(Intent.createChooser(intent, "Share Lyrics Card"))
                                         onDismiss()
                                     } else {
-                                        Toast.makeText(context, "Unable to export lyrics card", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(context, R.string.lyrics_card_export_failed, Toast.LENGTH_SHORT).show()
                                     }
                                 }
                             },

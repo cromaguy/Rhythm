@@ -792,7 +792,7 @@ fun BackupRestoreSettingsScreen(onBackClick: () -> Unit) {
         }
         AlertDialog(
             onDismissRequest = { showBackupPassphraseDialog = false },
-            title = { Text("Encrypt Backup (Optional)") },
+            title = { Text(stringResource(R.string.backup_encrypt_title)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
@@ -802,7 +802,7 @@ fun BackupRestoreSettingsScreen(onBackClick: () -> Unit) {
                     )
                     OutlinedSecureTextField(
                         state = backupPassphraseState,
-                        label = { Text("Backup passphrase") },
+                        label = { Text(stringResource(R.string.backup_passphrase_label)) },
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
@@ -814,7 +814,7 @@ fun BackupRestoreSettingsScreen(onBackClick: () -> Unit) {
             },
             dismissButton = {
                 TextButton(onClick = { launchCreateBackup(null) }) {
-                    Text("Skip Encryption")
+                    Text(stringResource(R.string.backup_skip_encryption))
                 }
             }
         )
@@ -860,7 +860,7 @@ fun BackupRestoreSettingsScreen(onBackClick: () -> Unit) {
                 showRestorePassphraseDialog = false
                 pendingEncryptedPayload = null
             },
-            title = { Text("Encrypted Backup") },
+            title = { Text(stringResource(R.string.backup_encrypted_title)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
@@ -870,7 +870,7 @@ fun BackupRestoreSettingsScreen(onBackClick: () -> Unit) {
                     )
                     OutlinedSecureTextField(
                         state = restorePassphraseState,
-                        label = { Text("Passphrase") },
+                        label = { Text(stringResource(R.string.backup_passphrase)) },
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
@@ -886,7 +886,7 @@ fun BackupRestoreSettingsScreen(onBackClick: () -> Unit) {
                         applyRestoreWithSections(payload, pendingEncryptedSections, passphrase)
                     }
                 ) {
-                    Text("Decrypt & Restore")
+                    Text(stringResource(R.string.backup_decrypt_restore))
                 }
             },
             dismissButton = {

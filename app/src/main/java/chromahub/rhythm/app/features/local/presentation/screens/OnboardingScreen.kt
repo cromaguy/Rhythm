@@ -3414,7 +3414,12 @@ private fun FolderManagementCard(
                 Material3SettingsItem(
                     icon = RhythmIcons.Folder,
                     title = {
-                        Text("${currentFolders.size} ${if (isBlacklistMode) "blocked" else "whitelisted"} folders")
+                        Text(
+                            stringResource(
+                                if (isBlacklistMode) R.string.onboarding_blocked_folders else R.string.onboarding_whitelisted_folders,
+                                currentFolders.size
+                            )
+                        )
                     },
                     description = {
                         Text(stringResource(R.string.onboardingscreen_tap_the_remove_action))

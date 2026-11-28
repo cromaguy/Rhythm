@@ -277,7 +277,7 @@ fun LabsSettingsScreen(
             }
             appSettings.setPlaylistSyncUri(treeUri.toString())
             chromahub.rhythm.app.infrastructure.worker.M3uSyncWorker.enqueue(context)
-            Toast.makeText(context, "Playlist M3U8 sync enabled", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, R.string.exp_m3u8_sync_enabled, Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -289,7 +289,7 @@ fun LabsSettingsScreen(
         val settingGroups = buildList {
             add(
                 SettingGroup(
-                    title = "Audio & Output",
+                    title = stringResource(R.string.exp_section_audio_output),
                     items = listOf(
                         SettingItem(
                             icon = RhythmIcons.Devices.Usb,
@@ -304,12 +304,12 @@ fun LabsSettingsScreen(
                         ),
                         SettingItem(
                             icon = MaterialSymbolIcon("speed", filled = true),
-                            title = "Sample Rate Limit",
+                            title = stringResource(R.string.exp_sample_rate_limit),
                             description = when (sampleRateCapHz) {
                                 48_000 -> "48 kHz"
                                 96_000 -> "96 kHz"
                                 192_000 -> "192 kHz"
-                                else -> "Native"
+                                else -> stringResource(R.string.exp_sample_rate_native)
                             },
                             onClick = { if (!isBitPerfect) showSampleRateSheet = true },
                             enabled = !isBitPerfect,
@@ -317,8 +317,8 @@ fun LabsSettingsScreen(
                         ),
                         SettingItem(
                             icon = MaterialSymbolIcon("surround_sound", filled = true),
-                            title = "Surround Downmix",
-                            description = "Convert multichannel audio to stereo",
+                            title = stringResource(R.string.exp_surround_downmix),
+                            description = stringResource(R.string.exp_surround_downmix_desc),
                             toggleState = surroundDownmixEnabled && !isBitPerfect,
                             onToggleChange = { playbackPrefs.setSurroundDownmixEnabled(it) },
                             enabled = !isBitPerfect,
@@ -326,8 +326,8 @@ fun LabsSettingsScreen(
                         ),
                         SettingItem(
                             icon = MaterialSymbolIcon("high_quality", filled = true),
-                            title = "ALAC Software Decoder",
-                            description = "Decode Apple Lossless tracks in software",
+                            title = stringResource(R.string.exp_alac_decoder),
+                            description = stringResource(R.string.exp_alac_decoder_desc),
                             toggleState = alacDecoderEnabled,
                             onToggleChange = { playbackPrefs.setAlacDecoderEnabled(it) },
                             settingKey = "alac_decoder_enabled"
@@ -344,7 +344,7 @@ fun LabsSettingsScreen(
 
             add(
                 SettingGroup(
-                    title = "Sound Effects & Haptics",
+                    title = stringResource(R.string.exp_section_sound_haptics),
                     items = listOf(
                         SettingItem(
                             icon = MaterialSymbolIcon("developer_board", filled = true),
@@ -368,8 +368,8 @@ fun LabsSettingsScreen(
                         ),
                         SettingItem(
                             icon = MaterialSymbolIcon("graphic_eq", filled = true),
-                            title = "Smart Transitions",
-                            description = "Match tempo and blend smoothly between tracks",
+                            title = stringResource(R.string.exp_smart_transitions),
+                            description = stringResource(R.string.exp_smart_transitions_desc),
                             toggleState = autoMixBpmSync,
                             onToggleChange = { playbackPrefs.setAutoMixBpmSyncEnabled(it) },
                             settingKey = "automix_bpm_sync_enabled"
@@ -380,7 +380,7 @@ fun LabsSettingsScreen(
 
             add(
                 SettingGroup(
-                    title = "Library",
+                    title = stringResource(R.string.exp_section_library),
                     items = listOf(
                         SettingItem(
                             icon = MaterialSymbolIcon("layers"),
@@ -414,15 +414,15 @@ fun LabsSettingsScreen(
 
             add(
                 SettingGroup(
-                    title = "Player & Display",
+                    title = stringResource(R.string.exp_section_player_display),
                     items = listOf(
                         SettingItem(
                             icon = MaterialSymbolIcon("water_drop"),
-                            title = "Beat-Reactive Backdrop",
+                            title = stringResource(R.string.exp_beat_backdrop),
                             description = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                                "Animate player background with the music"
+                                stringResource(R.string.exp_backdrop_desc)
                             } else {
-                                "Requires Android 13 or newer"
+                                stringResource(R.string.exp_backdrop_requires_13)
                             },
                             toggleState = agslFluidBackdropEnabled,
                             onToggleChange = { uiPrefs.setAgslFluidBackdropEnabled(it) },
@@ -431,8 +431,8 @@ fun LabsSettingsScreen(
                         ),
                         SettingItem(
                             icon = MaterialSymbolIcon("subtitles"),
-                            title = "Status-Bar Lyrics",
-                            description = "Show live lyrics in the status bar on supported devices",
+                            title = stringResource(R.string.exp_status_lyrics),
+                            description = stringResource(R.string.exp_status_lyrics_desc),
                             toggleState = statusBarTickerEnabled,
                             onToggleChange = { uiPrefs.setStatusBarTickerEnabled(it) },
                             settingKey = "status_bar_ticker_enabled"
@@ -458,26 +458,26 @@ fun LabsSettingsScreen(
 
             add(
                 SettingGroup(
-                    title = "Scrobbling & Presence",
+                    title = stringResource(R.string.exp_section_scrobbling),
                     items = listOf(
                         SettingItem(
                             icon = MaterialSymbolIcon("graphic_eq"),
-                            title = "ListenBrainz",
-                            description = if (!listenBrainzToken.isNullOrBlank()) "Connected" else "Tap to add user token",
+                            title = stringResource(R.string.exp_listenbrainz),
+                            description = if (!listenBrainzToken.isNullOrBlank()) stringResource(R.string.exp_status_connected) else stringResource(R.string.exp_tap_add_token),
                             onClick = { showListenBrainzSheet = true },
                             settingKey = "listenbrainz_scrobble"
                         ),
                         SettingItem(
                             icon = MaterialSymbolIcon("radio"),
-                            title = "Libre.fm",
-                            description = if (!libreFmSessionKey.isNullOrBlank()) "Connected" else "Tap to sign in",
+                            title = stringResource(R.string.exp_librefm),
+                            description = if (!libreFmSessionKey.isNullOrBlank()) stringResource(R.string.exp_status_connected) else stringResource(R.string.exp_tap_sign_in),
                             onClick = { showLibreFmSheet = true },
                             settingKey = "librefm_scrobble"
                         ),
                         SettingItem(
                             icon = MaterialSymbolIcon("dns"),
-                            title = "Maloja",
-                            description = if (!malojaServerUrl.isNullOrBlank() && !malojaToken.isNullOrBlank()) "Connected to $malojaServerUrl" else "Tap to set server URL and key",
+                            title = stringResource(R.string.exp_maloja),
+                            description = if (!malojaServerUrl.isNullOrBlank() && !malojaToken.isNullOrBlank()) stringResource(R.string.exp_connected_to, malojaServerUrl.orEmpty()) else stringResource(R.string.exp_tap_set_server),
                             onClick = { showMalojaSheet = true },
                             settingKey = "maloja_scrobble"
                         )
@@ -485,11 +485,11 @@ fun LabsSettingsScreen(
                         listOf(
                             SettingItem(
                                 icon = MaterialSymbolIcon("sensors"),
-                                title = "Discord Presence",
+                                title = stringResource(R.string.exp_discord_presence),
                                 description = when {
-                                    discordRpcEnabled && discordRpcAppId.isNotBlank() -> "Active"
-                                    discordRpcEnabled -> "Tap to enter Discord App ID"
-                                    else -> "Show active track on Discord"
+                                    discordRpcEnabled && discordRpcAppId.isNotBlank() -> stringResource(R.string.status_active)
+                                    discordRpcEnabled -> stringResource(R.string.exp_tap_discord_app_id)
+                                    else -> stringResource(R.string.exp_show_active_track_discord)
                                 },
                                 toggleState = discordRpcEnabled,
                                 onToggleChange = { checked -> streamingPrefs.setDiscordRpcConfig(checked, discordRpcAppId) },
@@ -503,32 +503,32 @@ fun LabsSettingsScreen(
 
             add(
                 SettingGroup(
-                    title = "Backup & Diagnostics",
+                    title = stringResource(R.string.exp_section_backup),
                     items = listOf(
                         SettingItem(
                             icon = MaterialSymbolIcon("sync"),
-                            title = "Auto-Sync Playlists",
+                            title = stringResource(R.string.exp_auto_sync),
                             description = if (playlistSyncUri.isNullOrBlank()) {
-                                "Keep playlist files synced with a folder"
+                                stringResource(R.string.exp_m3u8_keep_synced)
                             } else {
-                                "Syncing playlists to selected folder"
+                                stringResource(R.string.exp_m3u8_syncing)
                             },
                             onClick = { showM3uSyncSheet = true },
                             settingKey = "m3u8_playlist_sync"
                         ),
                         SettingItem(
                             icon = MaterialSymbolIcon("history"),
-                            title = "Undo Last Restore",
+                            title = stringResource(R.string.exp_undo_restore),
                             description = if (hasSafetyRollback) {
-                                "Revert to state before the last restore"
+                                stringResource(R.string.exp_rollback_available)
                             } else {
-                                "No previous backup snapshot saved"
+                                stringResource(R.string.exp_rollback_none)
                             },
                             onClick = {
                                 if (hasSafetyRollback) {
                                     musicViewModel.restoreLastSafetyRollback()
                                     rollbackRefreshCounter++
-                                    Toast.makeText(context, "Restored pre-restore safety snapshot", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(context, R.string.exp_rollback_restored, Toast.LENGTH_SHORT).show()
                                 }
                             },
                             enabled = hasSafetyRollback,
@@ -536,8 +536,8 @@ fun LabsSettingsScreen(
                         ),
                         SettingItem(
                             icon = MaterialSymbolIcon("monitor_heart", filled = true),
-                            title = "App Freeze Monitor",
-                            description = "Save crash logs when the UI freezes",
+                            title = stringResource(R.string.exp_freeze_monitor),
+                            description = stringResource(R.string.exp_freeze_monitor_desc),
                             toggleState = stallMonitorEnabled,
                             onToggleChange = { enabled ->
                                 appSettings.setMainThreadStallMonitorEnabled(enabled)
@@ -683,12 +683,12 @@ fun LabsSettingsScreen(
             },
             onSyncNow = {
                 chromahub.rhythm.app.infrastructure.worker.M3uSyncWorker.enqueue(context)
-                Toast.makeText(context, "Playlist M3U8 sync scheduled", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, R.string.exp_m3u8_sync_scheduled, Toast.LENGTH_SHORT).show()
                 showM3uSyncSheet = false
             },
             onDisable = {
                 appSettings.setPlaylistSyncUri(null)
-                Toast.makeText(context, "Playlist M3U8 sync disabled", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, R.string.exp_m3u8_sync_disabled, Toast.LENGTH_SHORT).show()
                 showM3uSyncSheet = false
             },
             onDismiss = { showM3uSyncSheet = false },
@@ -718,7 +718,7 @@ fun LabsSettingsScreen(
                     withContext(Dispatchers.Main) {
                         Toast.makeText(
                             context,
-                            if (res.isSuccess) "Libre.fm connected" else (res.exceptionOrNull()?.message ?: "Sign-in failed"),
+                            if (res.isSuccess) context.getString(R.string.exp_librefm_connected) else (res.exceptionOrNull()?.message ?: context.getString(R.string.exp_sign_in_failed)),
                             Toast.LENGTH_SHORT
                         ).show()
                         if (res.isSuccess) showLibreFmSheet = false
@@ -768,10 +768,10 @@ private fun SampleRateCapBottomSheet(
     val context = LocalContext.current
     val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden, enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded))
     val options = listOf(
-        Triple(0, "Native", "Use device native sample rate"),
-        Triple(48_000, "48 kHz", "Standard compatibility limit"),
-        Triple(96_000, "96 kHz", "Hi-Res 96 kHz limit"),
-        Triple(192_000, "192 kHz", "Studio 192 kHz limit")
+        Triple(0, stringResource(R.string.exp_sample_rate_native), stringResource(R.string.exp_sample_rate_native_desc)),
+        Triple(48_000, "48 kHz", stringResource(R.string.exp_sample_rate_48_desc)),
+        Triple(96_000, "96 kHz", stringResource(R.string.exp_sample_rate_96_desc)),
+        Triple(192_000, "192 kHz", stringResource(R.string.exp_sample_rate_192_desc))
     )
 
     RhythmAdaptiveModalSheet(
@@ -784,8 +784,8 @@ private fun SampleRateCapBottomSheet(
         modifier = Modifier.widthIn(max = 640.dp).fillMaxWidth()
     ) {
         StandardBottomSheetHeader(
-            title = "Sample Rate Limit",
-            subtitle = "Choose maximum output sample rate",
+            title = stringResource(R.string.exp_sample_rate_limit),
+            subtitle = stringResource(R.string.exp_sample_rate_desc),
             visible = true
         )
         val scrollState = rememberScrollState()
@@ -874,8 +874,8 @@ private fun M3uSyncOptionsBottomSheet(
         modifier = Modifier.widthIn(max = 640.dp).fillMaxWidth()
     ) {
         StandardBottomSheetHeader(
-            title = "Auto-Sync Playlists",
-            subtitle = if (hasFolder) "Folder selected" else "Pick a folder for playlist files",
+            title = stringResource(R.string.exp_auto_sync),
+            subtitle = if (hasFolder) stringResource(R.string.exp_folder_selected) else stringResource(R.string.exp_pick_folder),
             visible = true
         )
         Column(
@@ -895,8 +895,8 @@ private fun M3uSyncOptionsBottomSheet(
                     Icon(imageVector = RhythmIcons.FolderOpen, contentDescription = null, modifier = Modifier.size(24.dp))
                     Spacer(modifier = Modifier.width(16.dp))
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(if (hasFolder) "Change Folder" else "Choose Folder", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                        Text("Pick a folder for .m3u8 playlist sync", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(if (hasFolder) stringResource(R.string.exp_change_folder) else stringResource(R.string.exp_choose_folder), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                        Text(stringResource(R.string.exp_pick_sync_folder), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
@@ -914,8 +914,8 @@ private fun M3uSyncOptionsBottomSheet(
                         Icon(imageVector = MaterialSymbolIcon("sync", filled = true), contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(24.dp))
                         Spacer(modifier = Modifier.width(16.dp))
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("Sync Now", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onPrimaryContainer)
-                            Text("Update playlist files right away", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.72f))
+                            Text(stringResource(R.string.exp_sync_now), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                            Text(stringResource(R.string.exp_sync_now_desc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.72f))
                         }
                     }
                 }
@@ -932,8 +932,8 @@ private fun M3uSyncOptionsBottomSheet(
                         Icon(imageVector = MaterialSymbolIcon("link_off"), contentDescription = null, tint = MaterialTheme.colorScheme.onErrorContainer, modifier = Modifier.size(24.dp))
                         Spacer(modifier = Modifier.width(16.dp))
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("Turn Off Sync", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onErrorContainer)
-                            Text("Stop syncing playlists to this folder", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.72f))
+                            Text(stringResource(R.string.exp_turn_off_sync), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onErrorContainer)
+                            Text(stringResource(R.string.exp_turn_off_sync_desc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.72f))
                         }
                     }
                 }
@@ -1124,7 +1124,7 @@ private fun ListenBrainzLabsBottomSheet(
         containerColor = MaterialTheme.colorScheme.surfaceContainer,
         modifier = Modifier.widthIn(max = 640.dp).fillMaxWidth()
     ) {
-        StandardBottomSheetHeader(title = "ListenBrainz", subtitle = "Scrobble plays using your user token", visible = true)
+        StandardBottomSheetHeader(title = stringResource(R.string.exp_listenbrainz), subtitle = stringResource(R.string.exp_listenbrainz_sheet_subtitle), visible = true)
         val scrollState = rememberScrollState()
         AdaptiveSheetScrollContainer(scrollState = scrollState, modifier = Modifier.fillMaxWidth()) { endPadding ->
             Column(
@@ -1133,14 +1133,14 @@ private fun ListenBrainzLabsBottomSheet(
             ) {
                 LabsStatusBannerCard(
                     connected = !currentToken.isNullOrBlank(),
-                    connectedText = "Connected and scrobbling plays",
-                    disconnectedText = "Paste your user token from your ListenBrainz profile"
+                    connectedText = stringResource(R.string.exp_banner_connected_scrobbling),
+                    disconnectedText = stringResource(R.string.exp_listenbrainz_banner_disconnected)
                 )
                 LabsSheetInputCard(
                     value = tokenInput,
                     onValueChange = { tokenInput = it },
-                    label = "User Token",
-                    placeholder = "Enter ListenBrainz user token",
+                    label = stringResource(R.string.exp_user_token),
+                    placeholder = stringResource(R.string.exp_listenbrainz_token_hint),
                     icon = MaterialSymbolIcon("key"),
                     index = 0,
                     totalCount = 1,
@@ -1200,8 +1200,8 @@ private fun LibreFmLabsBottomSheet(
         modifier = Modifier.widthIn(max = 640.dp).fillMaxWidth()
     ) {
         StandardBottomSheetHeader(
-            title = "Libre.fm",
-            subtitle = if (hasActiveSession) "Account connected" else "Sign in to scrobble your plays",
+            title = stringResource(R.string.exp_librefm),
+            subtitle = if (hasActiveSession) stringResource(R.string.exp_account_connected) else stringResource(R.string.exp_sign_in_scrobble),
             visible = true
         )
         val scrollState = rememberScrollState()
@@ -1212,15 +1212,15 @@ private fun LibreFmLabsBottomSheet(
             ) {
                 LabsStatusBannerCard(
                     connected = hasActiveSession,
-                    connectedText = "Connected and scrobbling plays",
-                    disconnectedText = "Sign in to connect your Libre.fm account"
+                    connectedText = stringResource(R.string.exp_banner_connected_scrobbling),
+                    disconnectedText = stringResource(R.string.exp_librefm_banner_disconnected)
                 )
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     LabsSheetInputCard(
                         value = userInput,
                         onValueChange = { userInput = it },
-                        label = "Username",
-                        placeholder = "Enter Libre.fm username",
+                        label = stringResource(R.string.exp_username),
+                        placeholder = stringResource(R.string.exp_librefm_username_hint),
                         icon = MaterialSymbolIcon("person"),
                         index = 0,
                         totalCount = 2,
@@ -1229,8 +1229,8 @@ private fun LibreFmLabsBottomSheet(
                     LabsSheetInputCard(
                         value = passInput,
                         onValueChange = { passInput = it },
-                        label = "Password",
-                        placeholder = "Enter password",
+                        label = stringResource(R.string.exp_password),
+                        placeholder = stringResource(R.string.exp_password_hint),
                         icon = MaterialSymbolIcon("lock"),
                         index = 1,
                         totalCount = 2,
@@ -1247,7 +1247,7 @@ private fun LibreFmLabsBottomSheet(
                             },
                             type = RhythmButtonType.Tonal,
                             size = RhythmButtonSize.Large,
-                            text = "Disconnect",
+                            text = stringResource(R.string.exp_disconnect),
                             containerColor = MaterialTheme.colorScheme.errorContainer,
                             contentColor = MaterialTheme.colorScheme.onErrorContainer,
                             isFirst = true,
@@ -1273,7 +1273,7 @@ private fun LibreFmLabsBottomSheet(
                         },
                         type = RhythmButtonType.Filled,
                         size = RhythmButtonSize.Large,
-                        text = "Connect",
+                        text = stringResource(R.string.exp_connect),
                         icon = MaterialSymbolIcon("login"),
                         enabled = userInput.isNotBlank() && passInput.isNotBlank(),
                         isFirst = false,
@@ -1308,7 +1308,7 @@ private fun MalojaLabsBottomSheet(
         containerColor = MaterialTheme.colorScheme.surfaceContainer,
         modifier = Modifier.widthIn(max = 640.dp).fillMaxWidth()
     ) {
-        StandardBottomSheetHeader(title = "Maloja", subtitle = "Connect your self-hosted scrobble server", visible = true)
+        StandardBottomSheetHeader(title = stringResource(R.string.exp_maloja), subtitle = stringResource(R.string.exp_maloja_sheet_subtitle), visible = true)
         val scrollState = rememberScrollState()
         AdaptiveSheetScrollContainer(scrollState = scrollState, modifier = Modifier.fillMaxWidth()) { endPadding ->
             Column(
@@ -1318,14 +1318,14 @@ private fun MalojaLabsBottomSheet(
                 val isConnected = !currentUrl.isNullOrBlank() && !currentToken.isNullOrBlank()
                 LabsStatusBannerCard(
                     connected = isConnected,
-                    connectedText = "Connected to $currentUrl",
-                    disconnectedText = "Enter your server URL and API key"
+                    connectedText = stringResource(R.string.exp_connected_to, currentUrl.orEmpty()),
+                    disconnectedText = stringResource(R.string.exp_maloja_banner_disconnected)
                 )
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     LabsSheetInputCard(
                         value = urlInput,
                         onValueChange = { urlInput = it },
-                        label = "Server URL",
+                        label = stringResource(R.string.exp_server_url),
                         placeholder = "https://maloja.local",
                         icon = MaterialSymbolIcon("dns"),
                         index = 0,
@@ -1336,8 +1336,8 @@ private fun MalojaLabsBottomSheet(
                     LabsSheetInputCard(
                         value = keyInput,
                         onValueChange = { keyInput = it },
-                        label = "API Key",
-                        placeholder = "Enter Maloja API token",
+                        label = stringResource(R.string.exp_api_key),
+                        placeholder = stringResource(R.string.exp_maloja_token_hint),
                         icon = MaterialSymbolIcon("key"),
                         index = 1,
                         totalCount = 2,
@@ -1397,7 +1397,7 @@ private fun DiscordRpcLabsBottomSheet(
         containerColor = MaterialTheme.colorScheme.surfaceContainer,
         modifier = Modifier.widthIn(max = 640.dp).fillMaxWidth()
     ) {
-        StandardBottomSheetHeader(title = "Discord Presence", subtitle = "Show what you're playing on Discord", visible = true)
+        StandardBottomSheetHeader(title = stringResource(R.string.exp_discord_presence), subtitle = stringResource(R.string.exp_discord_sheet_subtitle), visible = true)
         val scrollState = rememberScrollState()
         AdaptiveSheetScrollContainer(scrollState = scrollState, modifier = Modifier.fillMaxWidth()) { endPadding ->
             Column(
@@ -1406,8 +1406,8 @@ private fun DiscordRpcLabsBottomSheet(
             ) {
                 LabsStatusBannerCard(
                     connected = enabled && currentAppId.isNotBlank(),
-                    connectedText = "Discord Presence active (App ID $currentAppId)",
-                    disconnectedText = "Requires Discord installed with a numeric App ID"
+                    connectedText = stringResource(R.string.exp_discord_banner_connected, currentAppId),
+                    disconnectedText = stringResource(R.string.exp_discord_banner_disconnected)
                 )
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Card(
@@ -1431,8 +1431,8 @@ private fun DiscordRpcLabsBottomSheet(
                             )
                             Spacer(modifier = Modifier.width(14.dp))
                             Column(modifier = Modifier.weight(1f)) {
-                                Text("Show Playing Status", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                                Text("Share active song with Discord", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(stringResource(R.string.exp_discord_show_status), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                                Text(stringResource(R.string.exp_discord_show_status_desc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             TunerAnimatedSwitch(checked = localEnabled, onCheckedChange = { localEnabled = it })
                         }
@@ -1440,8 +1440,8 @@ private fun DiscordRpcLabsBottomSheet(
                     LabsSheetInputCard(
                         value = appIdInput,
                         onValueChange = { appIdInput = it },
-                        label = "Discord Application ID",
-                        placeholder = "Numeric App ID",
+                        label = stringResource(R.string.exp_discord_app_id),
+                        placeholder = stringResource(R.string.exp_discord_app_id_hint),
                         icon = MaterialSymbolIcon("pin"),
                         index = 1,
                         totalCount = 2,

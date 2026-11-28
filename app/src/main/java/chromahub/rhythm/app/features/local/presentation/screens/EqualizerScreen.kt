@@ -633,9 +633,9 @@ fun EqualizerScreen(
             }.getOrNull()
             val fileName = uri.lastPathSegment?.substringAfterLast('/')?.substringBeforeLast('.')
             if (!raw.isNullOrBlank() && viewModel.importEqualizerApoText(raw, fileName)) {
-                Toast.makeText(context, "Imported ParametricEQ profile", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, R.string.equalizer_import_success, Toast.LENGTH_SHORT).show()
             } else {
-                Toast.makeText(context, "No valid EqualizerAPO filters found", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, R.string.equalizer_import_no_filters, Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -718,7 +718,7 @@ fun EqualizerScreen(
                             }
                         ),
                         RhythmMenuItem(
-                            title = "Import ParametricEQ.txt",
+                            title = stringResource(R.string.equalizer_import_parametric),
                             icon = MaterialSymbolIcon("upload_file", filled = true),
                             iconContainerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.6f),
                             iconTint = MaterialTheme.colorScheme.onSecondaryContainer,
@@ -1077,7 +1077,7 @@ fun EqualizerScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(12.dp)
                             ) {
-                                Text("Bass", style = MaterialTheme.typography.labelSmall, modifier = Modifier.width(36.dp))
+                                Text(stringResource(R.string.equalizer_band_bass), style = MaterialTheme.typography.labelSmall, modifier = Modifier.width(36.dp))
                                 CookieHorizontalSlider(
                                     value = peqBassGainDb,
                                     onValueChange = { v -> viewModel.refitActiveParametricEq(v, peqTiltDbPerOctave) },
@@ -1096,7 +1096,7 @@ fun EqualizerScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(12.dp)
                             ) {
-                                Text("Tilt", style = MaterialTheme.typography.labelSmall, modifier = Modifier.width(36.dp))
+                                Text(stringResource(R.string.equalizer_band_tilt), style = MaterialTheme.typography.labelSmall, modifier = Modifier.width(36.dp))
                                 CookieHorizontalSlider(
                                     value = peqTiltDbPerOctave,
                                     onValueChange = { v -> viewModel.refitActiveParametricEq(peqBassGainDb, v) },

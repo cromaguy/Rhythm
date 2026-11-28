@@ -66,6 +66,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
@@ -543,7 +544,7 @@ private fun RecapMinutesPage(recap: ListeningRecap, pagerState: PagerState) {
         RecapHighlightCard(
             icon = MaterialSymbolIcon("calendar_month", filled = true),
             title = day.formattedDay(),
-            subtitle = "Your biggest listening day",
+            subtitle = stringResource(R.string.recap_biggest_listening_day),
             trailing = TimeUnit.MILLISECONDS.toMinutes(recap.biggestDayDurationMs)
                 .let { "$it min" }
         )
