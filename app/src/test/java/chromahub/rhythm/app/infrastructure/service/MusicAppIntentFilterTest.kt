@@ -47,5 +47,21 @@ class MusicAppIntentFilterTest {
             "MediaPlaybackService must declare android.intent.action.MEDIA_BUTTON",
             content.contains("""<action android:name="android.intent.action.MEDIA_BUTTON"""")
         )
+
+        // 5. Check Media3 MediaButtonReceiver registration and APP_MUSIC + DEFAULT discoverability
+        assertTrue(
+            "Manifest must declare exported MediaButtonReceiver for external player discovery",
+            content.contains("""android:name="androidx.media3.session.MediaButtonReceiver"""")
+        )
+        assertTrue(
+            "Manifest must declare APP_MUSIC with CATEGORY_DEFAULT for player pickers (KWGT)",
+            content.contains("""<category android:name="android.intent.category.APP_MUSIC" />""") &&
+                content.contains("""<category android:name="android.intent.category.DEFAULT" />""")
+        )
+        assertTrue(
+            "Manifest <queries> must allow querying third-party metachanged/KWGT receivers on API 30+",
+            content.contains("""<action android:name="com.android.music.metachanged" />""") &&
+                content.contains("""<package android:name="org.kustom.widget" />""")
+        )
     }
 }

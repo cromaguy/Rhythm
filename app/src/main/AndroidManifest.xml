@@ -38,6 +38,23 @@
         <intent>
             <action android:name="androidx.media3.session.MediaSessionService" />
         </intent>
+        <intent>
+            <action android:name="com.android.music.metachanged" />
+        </intent>
+        <intent>
+            <action android:name="com.android.music.playstatechanged" />
+        </intent>
+        <intent>
+            <action android:name="com.android.music.queuechanged" />
+        </intent>
+        <package android:name="org.kustom.widget" />
+        <package android:name="org.kustom.widget.pro" />
+        <package android:name="org.kustom.wallpaper" />
+        <package android:name="org.kustom.wallpaper.pro" />
+        <package android:name="org.kustom.lockscreen" />
+        <package android:name="net.dinglisch.android.taskerm" />
+        <package android:name="com.arlosoft.macrodroid" />
+        <package android:name="com.arn.scrobble" />
     </queries>
 
     <application
@@ -93,6 +110,17 @@
             android:name="androidx.mediarouter.media.MediaTransferReceiver"
             android:exported="true"
             tools:ignore="ExportedReceiver">
+        </receiver>
+
+        <!-- Standard Media3 button receiver so external controllers, widgets (KWGT),
+             automation apps, and headsets discover Rhythm as a media button target. -->
+        <receiver
+            android:name="androidx.media3.session.MediaButtonReceiver"
+            android:exported="true"
+            tools:ignore="ExportedReceiver">
+            <intent-filter>
+                <action android:name="android.intent.action.MEDIA_BUTTON" />
+            </intent-filter>
         </receiver>
         
 
@@ -207,7 +235,12 @@
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.APP_MUSIC" />
+                <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
 
             <intent-filter>

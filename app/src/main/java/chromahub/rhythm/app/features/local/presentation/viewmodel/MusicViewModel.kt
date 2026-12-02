@@ -4797,7 +4797,11 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
             queueSize = controller.mediaItemCount,
             queuePosition = controller.currentMediaItemIndex,
             bluetoothLyricsMode = true,
-            currentLyricLine = lyricLine
+            currentLyricLine = lyricLine,
+            isPlaying = controller.isPlaying ||
+                (controller.playWhenReady &&
+                    controller.playbackState != Player.STATE_ENDED &&
+                    controller.playbackState != Player.STATE_IDLE)
         )
         applyBluetoothLyricsNowPlayingMetadata(controller, song, lyricLine)
         lastBroadcastLyricSongId = song.id

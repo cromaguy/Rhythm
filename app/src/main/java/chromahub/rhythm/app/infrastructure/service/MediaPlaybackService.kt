@@ -1069,15 +1069,15 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
             }
 
             override fun onTimelineChanged(timeline: androidx.media3.common.Timeline, reason: Int) {
-                if (::preloadController.isInitialized) {
-                    val snapshot = QueueTimelinePolicy.captureQueueStructure(player)
-                    val structureChanged = QueueTimelinePolicy.hasQueueStructureChanged(
+                val snapshot = QueueTimelinePolicy.captureQueueStructure(player)
+                val structureChanged = if (::preloadController.isInitialized) {
+                    val changed = QueueTimelinePolicy.hasQueueStructureChanged(
                         previous = lastPreloadedQueueSnapshot,
                         current = snapshot,
                         requireSameCurrentIndex = false
                     )
                     lastPreloadedQueueSnapshot = snapshot
-                    if (reason == Player.TIMELINE_CHANGE_REASON_PLAYLIST_CHANGED && !structureChanged) {
+                    if (reason == Player.TIMELINE_CHANGE_REASON_PLAYLIST_CHANGED && !changed) {
                         return
                     }
                     val mediaItems = mutableListOf<MediaItem>()
@@ -1085,6 +1085,15 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
                         mediaItems.add(player.getMediaItemAt(i))
                     }
                     preloadController.addOrUpdateQueue(mediaItems)
+                    changed
+                } else {
+                    reason == Player.TIMELINE_CHANGE_REASON_PLAYLIST_CHANGED
+                }
+                if (appSettings.broadcastStatusEnabled.value && structureChanged && player.mediaItemCount > 0) {
+                    statusBroadcaster.broadcastQueueChanged(
+                        queueSize = player.mediaItemCount,
+                        queuePosition = player.currentMediaItemIndex
+                    )
                 }
             }
 
@@ -1164,7 +1173,14 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
                 
                 // Broadcast status for Tasker/KWGT/automation apps
                 if (appSettings.broadcastStatusEnabled.value) {
-                    statusBroadcaster.broadcastPlaystateChanged(isPlaying, player.currentPosition)
+                    statusBroadcaster.broadcastPlaystateChanged(
+                        isPlaying = isPlaying,
+                        position = player.currentPosition,
+                        song = player.currentMediaItem?.let(::convertMediaItemToSong),
+                        queueSize = player.mediaItemCount,
+                        queuePosition = player.currentMediaItemIndex,
+                        bluetoothLyricsMode = appSettings.bluetoothLyricsEnabled.value
+                    )
                 }
 
                 // Persist playback position when paused and queue persistence is enabled
@@ -1232,11 +1248,11 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
                         val song = convertMediaItemToSong(mediaItem)
                         if (song != null) {
                             statusBroadcaster.broadcastNowPlaying(
-                                song,
-                                player.isPlaying,
-                                player.currentPosition,
-                                player.mediaItemCount,
-                                player.currentMediaItemIndex,
+                                song = song,
+                                isPlaying = isPlaybackActiveForBroadcast(player),
+                                position = player.currentPosition,
+                                queueSize = player.mediaItemCount,
+                                queuePosition = player.currentMediaItemIndex,
                                 bluetoothLyricsMode = appSettings.bluetoothLyricsEnabled.value
                             )
                         }
@@ -1260,6 +1276,23 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
                 // Reinitialize audio effects with new session
                 if (audioSessionId != 0) {
                     initializeAudioEffects()
+                }
+            }
+
+            override fun onPositionDiscontinuity(
+                oldPosition: Player.PositionInfo,
+                newPosition: Player.PositionInfo,
+                reason: Int
+            ) {
+                if (reason == Player.DISCONTINUITY_REASON_SEEK && appSettings.broadcastStatusEnabled.value) {
+                    statusBroadcaster.broadcastPlaystateChanged(
+                        isPlaying = isPlaybackActiveForBroadcast(player),
+                        position = newPosition.positionMs.coerceAtLeast(0L),
+                        song = player.currentMediaItem?.let(::convertMediaItemToSong),
+                        queueSize = player.mediaItemCount,
+                        queuePosition = player.currentMediaItemIndex,
+                        bluetoothLyricsMode = appSettings.bluetoothLyricsEnabled.value
+                    )
                 }
             }
 
@@ -2510,14 +2543,15 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
                                     setMimeType(resolvedMimeType)
                                 }
                             }
-                            .setMediaMetadata(
-                                MediaMetadata.Builder()
-                                    .setTitle(song.title)
-                                    .setArtist(song.artist)
-                                    .setAlbumTitle(song.album)
-                                    .setArtworkUri(song.artworkUri)
-                                    .build()
-                            )
+                                .setMediaMetadata(
+                                    MediaMetadata.Builder()
+                                        .setTitle(song.title)
+                                        .setArtist(song.artist)
+                                        .setAlbumTitle(song.album)
+                                        .setDurationMs(song.duration)
+                                        .setArtworkUri(song.artworkUri)
+                                        .build()
+                                )
                             .build()
                             
                     } catch (e: Exception) {
@@ -2752,7 +2786,7 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
                                 if (song != null) {
                                     statusBroadcaster.broadcastNowPlaying(
                                         song = song,
-                                        isPlaying = player.isPlaying,
+                                        isPlaying = isPlaybackActiveForBroadcast(player),
                                         position = player.currentPosition,
                                         queueSize = player.mediaItemCount,
                                         queuePosition = player.currentMediaItemIndex,
@@ -3081,6 +3115,13 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
         }
     }
     
+    private fun isPlaybackActiveForBroadcast(targetPlayer: Player = player): Boolean {
+        return targetPlayer.isPlaying ||
+            (targetPlayer.playWhenReady &&
+                targetPlayer.playbackState != Player.STATE_ENDED &&
+                targetPlayer.playbackState != Player.STATE_IDLE)
+    }
+
     /**
      * Helper function to convert MediaItem to Song for scrobbling and widgets
      */
@@ -3107,7 +3148,9 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
                     ?: "",
                 uri = mediaItem.requestMetadata.mediaUri ?: Uri.EMPTY,
                 artworkUri = mediaItem.mediaMetadata.artworkUri,
-                duration = player.duration.takeIf { it > 0 } ?: 0L,
+                duration = player.duration.takeIf { it > 0 }
+                    ?: mediaItem.mediaMetadata.durationMs?.takeIf { it > 0 }
+                    ?: 0L,
                 trackNumber = 0,
                 year = 0,
                 genre = "",
