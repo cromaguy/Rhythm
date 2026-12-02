@@ -215,6 +215,7 @@ import chromahub.rhythm.app.shared.data.model.Artist
 import chromahub.rhythm.app.shared.data.model.Playlist
 import chromahub.rhythm.app.shared.data.model.Song
 import chromahub.rhythm.app.shared.data.model.findAlbumForSong
+import chromahub.rhythm.app.core.domain.library.LibraryGridScale
 import chromahub.rhythm.app.shared.data.model.AlbumViewType
 import chromahub.rhythm.app.shared.data.model.ArtistViewType
 import chromahub.rhythm.app.shared.data.model.PlaylistViewType
@@ -852,6 +853,9 @@ fun LibraryScreen(
     val playlistViewType by appSettings.playlistViewType.collectAsState()
     val albumViewType by appSettings.albumViewType.collectAsState()
     val artistViewType by appSettings.artistViewType.collectAsState()
+    val playlistGridColumns by appSettings.playlistGridColumns.collectAsState()
+    val albumGridColumns by appSettings.albumGridColumns.collectAsState()
+    val artistGridColumns by appSettings.artistGridColumns.collectAsState()
 
 
 
@@ -1071,6 +1075,7 @@ fun LibraryScreen(
                     var pendingSortOrder by remember { mutableStateOf<MusicViewModel.SortOrder?>(null) }
                     var showPlaylistSortMenu by remember { mutableStateOf(false) }
                     var showExplorerSortMenu by remember { mutableStateOf(false) }
+                    var showViewScaleMenu by remember { mutableStateOf(false) }
                     val playlistSortOrderString by appSettings.playlistSortOrder.collectAsState()
                     val playlistSortOrder = try {
                         LibraryPlaylistSortOrder.valueOf(playlistSortOrderString)
@@ -1080,6 +1085,22 @@ fun LibraryScreen(
 
                     LaunchedEffect(sortOrder) {
                         pendingSortOrder = null
+                    }
+
+                    val activeGridScale = when (currentTabId) {
+                        "ALBUMS" -> LibraryGridScale.fromViewTypeAndColumns(
+                            isGrid = albumViewType == AlbumViewType.GRID,
+                            columns = albumGridColumns
+                        )
+                        "ARTISTS", "ALBUM_ARTISTS" -> LibraryGridScale.fromViewTypeAndColumns(
+                            isGrid = artistViewType == ArtistViewType.GRID,
+                            columns = artistGridColumns
+                        )
+                        "PLAYLISTS" -> LibraryGridScale.fromViewTypeAndColumns(
+                            isGrid = playlistViewType == PlaylistViewType.GRID,
+                            columns = playlistGridColumns
+                        )
+                        else -> null
                     }
 
                     Row(
@@ -1096,32 +1117,15 @@ fun LibraryScreen(
                                         onShuffleQueue(bottomBarSongs)
                                     }
                                 ) else null,
-                                when (currentTabId) {
-                                    "ALBUMS" -> HeaderAction(
-                                        icon = if (albumViewType == AlbumViewType.LIST) RhythmIcons.GridView else MaterialSymbolIcon("view_list", filled = true),
-                                        contentDescription = if (albumViewType == AlbumViewType.LIST) "Switch to Grid View" else "Switch to List View",
+                                activeGridScale?.let { currentScale ->
+                                    HeaderAction(
+                                        icon = MaterialSymbolIcon(LibraryGridScale.symbolName(currentScale), filled = true),
+                                        contentDescription = stringResource(R.string.cd_toggle_view_type),
                                         onClick = {
                                             HapticUtils.performHapticFeedback(context, haptics, HapticType.HEAVY)
-                                            appSettings.setAlbumViewType(if (albumViewType == AlbumViewType.LIST) AlbumViewType.GRID else AlbumViewType.LIST)
+                                            showViewScaleMenu = true
                                         }
                                     )
-                                    "ARTISTS", "ALBUM_ARTISTS" -> HeaderAction(
-                                        icon = if (artistViewType == ArtistViewType.LIST) RhythmIcons.GridView else MaterialSymbolIcon("view_list", filled = true),
-                                        contentDescription = if (artistViewType == ArtistViewType.LIST) "Switch to Grid View" else "Switch to List View",
-                                        onClick = {
-                                            HapticUtils.performHapticFeedback(context, haptics, HapticType.HEAVY)
-                                            appSettings.setArtistViewType(if (artistViewType == ArtistViewType.LIST) ArtistViewType.GRID else ArtistViewType.LIST)
-                                        }
-                                    )
-                                    "PLAYLISTS" -> HeaderAction(
-                                        icon = if (playlistViewType == PlaylistViewType.LIST) RhythmIcons.GridView else MaterialSymbolIcon("view_list", filled = true),
-                                        contentDescription = if (playlistViewType == PlaylistViewType.LIST) "Switch to Grid View" else "Switch to List View",
-                                        onClick = {
-                                            HapticUtils.performHapticFeedback(context, haptics, HapticType.HEAVY)
-                                            appSettings.setPlaylistViewType(if (playlistViewType == PlaylistViewType.LIST) PlaylistViewType.GRID else PlaylistViewType.LIST)
-                                        }
-                                    )
-                                    else -> null
                                 },
                                 if (currentTabId == "SONGS" || currentTabId == "ALBUMS" || currentTabId == "DATES") HeaderAction(
                                     contentDescription = context.getString(R.string.content_desc_sort_songs),
@@ -1427,6 +1431,88 @@ fun LibraryScreen(
                                         }
                                     }
                                 )
+                            }
+                        }
+                    }
+
+                    activeGridScale?.let { currentScale ->
+                        Box {
+                            DropdownMenu(
+                                expanded = showViewScaleMenu,
+                                onDismissRequest = { showViewScaleMenu = false },
+                                shape = RhythmSortMenuShape,
+                                containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                                shadowElevation = RhythmSortMenuElevation,
+                                modifier = Modifier
+                                    .widthIn(min = 210.dp)
+                                    .padding(4.dp)
+                            ) {
+                                val options = listOf(
+                                    LibraryGridScale.LIST to R.string.library_view_list,
+                                    LibraryGridScale.ONE_BY_ONE to R.string.library_view_grid_1x1,
+                                    LibraryGridScale.TWO_BY_TWO to R.string.library_view_grid_2x2,
+                                    LibraryGridScale.THREE_BY_THREE to R.string.library_view_grid_3x3
+                                )
+                                options.forEach { (scale, labelRes) ->
+                                    val isSelected = currentScale == scale
+                                    DropdownMenuItem(
+                                        text = {
+                                            Text(
+                                                text = context.getString(labelRes),
+                                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                                color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+                                            )
+                                        },
+                                        leadingIcon = {
+                                            Icon(
+                                                imageVector = MaterialSymbolIcon(LibraryGridScale.symbolName(scale), filled = isSelected),
+                                                contentDescription = null,
+                                                tint = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                                modifier = Modifier.size(20.dp)
+                                            )
+                                        },
+                                        trailingIcon = if (isSelected) {
+                                            {
+                                                Icon(
+                                                    imageVector = RhythmIcons.Check,
+                                                    contentDescription = null,
+                                                    tint = MaterialTheme.colorScheme.primary,
+                                                    modifier = Modifier.size(18.dp)
+                                                )
+                                            }
+                                        } else null,
+                                        onClick = {
+                                            HapticUtils.performHapticFeedback(context, haptics, HapticType.HEAVY)
+                                            showViewScaleMenu = false
+                                            when (currentTabId) {
+                                                "ALBUMS" -> {
+                                                    if (scale.isGrid) {
+                                                        appSettings.setAlbumViewType(AlbumViewType.GRID)
+                                                        appSettings.setAlbumGridColumns(scale.columns)
+                                                    } else {
+                                                        appSettings.setAlbumViewType(AlbumViewType.LIST)
+                                                    }
+                                                }
+                                                "ARTISTS", "ALBUM_ARTISTS" -> {
+                                                    if (scale.isGrid) {
+                                                        appSettings.setArtistViewType(ArtistViewType.GRID)
+                                                        appSettings.setArtistGridColumns(scale.columns)
+                                                    } else {
+                                                        appSettings.setArtistViewType(ArtistViewType.LIST)
+                                                    }
+                                                }
+                                                "PLAYLISTS" -> {
+                                                    if (scale.isGrid) {
+                                                        appSettings.setPlaylistViewType(PlaylistViewType.GRID)
+                                                        appSettings.setPlaylistGridColumns(scale.columns)
+                                                    } else {
+                                                        appSettings.setPlaylistViewType(PlaylistViewType.LIST)
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    )
+                                }
                             }
                         }
                     }
@@ -2874,6 +2960,7 @@ fun SingleCardPlaylistsContent(
 ) {
     val context = LocalContext.current
     val playlistViewType by appSettings.playlistViewType.collectAsState()
+    val playlistGridColumns by appSettings.playlistGridColumns.collectAsState()
     val playlistSortOrderString by appSettings.playlistSortOrder.collectAsState()
     val playlistSortOrder = try {
         LibraryPlaylistSortOrder.valueOf(playlistSortOrderString)
@@ -2983,14 +3070,10 @@ fun SingleCardPlaylistsContent(
             }
 
             if (playlistViewType == PlaylistViewType.GRID) {
-                val gridWidthDp = windowScreenWidthDp()
-                val columnsCount = remember(gridWidthDp) {
-                    val cols = (gridWidthDp - 32 + 12) / (160 + 12)
-                    maxOf(cols, 1)
-                }
+                val columnsCount = LibraryGridScale.sanitizeColumns(playlistGridColumns)
                 LazyVerticalGrid(
                     state = gridState,
-                    columns = GridCells.Adaptive(160.dp),
+                    columns = GridCells.Fixed(columnsCount),
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(
                         start = 16.dp,
@@ -2998,8 +3081,8 @@ fun SingleCardPlaylistsContent(
                         top = 16.dp,
                         bottom = bottomPadding + 80.dp
                     ),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                    horizontalArrangement = Arrangement.spacedBy(if (columnsCount >= 3) 6.dp else 4.dp),
+                    verticalArrangement = Arrangement.spacedBy(if (columnsCount >= 3) 6.dp else 4.dp)
                 ) {
                     itemsIndexed(
                         items = preparedPlaylists,
@@ -3013,7 +3096,8 @@ fun SingleCardPlaylistsContent(
                                 onClick = { onPlaylistClick(playlist) },
                                 haptics = haptics,
                                 shape = shape,
-                                downloadedSongIds = downloadedSongIds
+                                downloadedSongIds = downloadedSongIds,
+                                columnsCount = columnsCount
                             )
                         }
                     }
@@ -3088,7 +3172,8 @@ fun SingleCardAlbumsContent(
 ) {
     val context = LocalContext.current
     val albumViewType by appSettings.albumViewType.collectAsState()
-    
+    val albumGridColumns by appSettings.albumGridColumns.collectAsState()
+
     var isLoading by remember { mutableStateOf(true) }
     var preparedAlbums by remember { mutableStateOf(albums) }
     
@@ -3152,14 +3237,10 @@ fun SingleCardAlbumsContent(
             }
 
             if (albumViewType == AlbumViewType.GRID) {
-                val gridWidthDp = windowScreenWidthDp()
-                val columnsCount = remember(gridWidthDp) {
-                    val cols = (gridWidthDp - 32 + 12) / (160 + 12)
-                    maxOf(cols, 1)
-                }
+                val columnsCount = LibraryGridScale.sanitizeColumns(albumGridColumns)
                 LazyVerticalGrid(
                     state = gridState,
-                    columns = GridCells.Adaptive(160.dp),
+                    columns = GridCells.Fixed(columnsCount),
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(
                         start = 16.dp,
@@ -3167,8 +3248,8 @@ fun SingleCardAlbumsContent(
                         top = 16.dp,
                         bottom = bottomPadding + 80.dp
                     ),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                    horizontalArrangement = Arrangement.spacedBy(if (columnsCount >= 3) 6.dp else 4.dp),
+                    verticalArrangement = Arrangement.spacedBy(if (columnsCount >= 3) 6.dp else 4.dp)
                 ) {
                     itemsIndexed(
                         items = preparedAlbums,
@@ -3182,7 +3263,8 @@ fun SingleCardAlbumsContent(
                                 onClick = { onAlbumBottomSheetClick(album) },
                                 onPlayClick = { onAlbumClick(album) },
                                 haptics = haptics,
-                                shape = shape
+                                shape = shape,
+                                columnsCount = columnsCount
                             )
                         }
                     }
@@ -3362,6 +3444,7 @@ fun AlbumsTab(
     val context = LocalContext.current
     val appSettings = remember { AppSettings.getInstance(context) }
     val albumViewType by appSettings.albumViewType.collectAsState()
+    val albumGridColumns by appSettings.albumGridColumns.collectAsState()
 
     if (albums.isEmpty()) {
         EmptyState(
@@ -3423,11 +3506,20 @@ fun AlbumsTab(
 
                     Spacer(modifier = Modifier.weight(1f))
 
+                    val legacyAlbumScale = LibraryGridScale.fromViewTypeAndColumns(
+                        isGrid = albumViewType == AlbumViewType.GRID,
+                        columns = albumGridColumns
+                    )
                     FilledIconButton(
                         onClick = {
                             HapticUtils.performHapticFeedback(context, haptics, HapticType.HEAVY)
-                            val newViewType = if (albumViewType == AlbumViewType.LIST) AlbumViewType.GRID else AlbumViewType.LIST
-                            appSettings.setAlbumViewType(newViewType)
+                            val nextScale = legacyAlbumScale.next()
+                            if (nextScale.isGrid) {
+                                appSettings.setAlbumViewType(AlbumViewType.GRID)
+                                appSettings.setAlbumGridColumns(nextScale.columns)
+                            } else {
+                                appSettings.setAlbumViewType(AlbumViewType.LIST)
+                            }
                         },
                         colors = IconButtonDefaults.filledIconButtonColors(
                             containerColor = MaterialTheme.colorScheme.surface,
@@ -3436,7 +3528,7 @@ fun AlbumsTab(
                         modifier = Modifier.size(36.dp)
                     ) {
                         Icon(
-                            imageVector = if (albumViewType == AlbumViewType.LIST) RhythmIcons.AppsGrid else RhythmIcons.List,
+                            imageVector = MaterialSymbolIcon(LibraryGridScale.symbolName(legacyAlbumScale), filled = true),
                             contentDescription = stringResource(R.string.cd_toggle_view_type),
                             modifier = Modifier.size(18.dp)
                         )
@@ -3470,7 +3562,8 @@ fun AlbumsTab(
                         },
                         onAlbumPlay = onAlbumClick,
                         onSongClick = onSongClick,
-                        haptics = haptics
+                        haptics = haptics,
+                        columnsCount = albumGridColumns
                     )
                 } else {
                     LazyColumn(
@@ -4677,16 +4770,13 @@ fun AlbumsGrid(
     onAlbumClick: (Album) -> Unit,
     onAlbumPlay: (Album) -> Unit,
     onSongClick: (Song) -> Unit,
-    haptics: androidx.compose.ui.hapticfeedback.HapticFeedback
+    haptics: androidx.compose.ui.hapticfeedback.HapticFeedback,
+    columnsCount: Int = LibraryGridScale.DEFAULT_COLUMNS
 ) {
     val uniqueAlbums = remember(albums) { albums.distinctBy { it.id } }
-    val gridWidthDp = windowScreenWidthDp()
-    val columnsCount = remember(gridWidthDp) {
-        val cols = (gridWidthDp - 32 + 12) / (160 + 12)
-        maxOf(cols, 1)
-    }
+    val resolvedColumns = LibraryGridScale.sanitizeColumns(columnsCount)
     LazyVerticalGrid(
-        columns = GridCells.Adaptive(160.dp),
+        columns = GridCells.Fixed(resolvedColumns),
         modifier = Modifier
             .fillMaxSize()
             .padding(horizontal = 16.dp),
@@ -4694,21 +4784,22 @@ fun AlbumsGrid(
             top = 8.dp,
             bottom = 16.dp
         ),
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp)
+        horizontalArrangement = Arrangement.spacedBy(if (resolvedColumns >= 3) 6.dp else 4.dp),
+        verticalArrangement = Arrangement.spacedBy(if (resolvedColumns >= 3) 6.dp else 4.dp)
     ) {
         itemsIndexed(
             items = uniqueAlbums,
             key = { _, item -> item.id }
         ) { index, album ->
             AnimateIn {
-                val shape = getLibraryResponsiveGridItemShape(index, uniqueAlbums.size, columnsCount)
+                val shape = getLibraryResponsiveGridItemShape(index, uniqueAlbums.size, resolvedColumns)
                 AlbumGridItem(
                     album = album,
                     onClick = { onAlbumClick(album) },
                     onPlayClick = { onAlbumPlay(album) },
                     haptics = haptics,
-                    shape = shape
+                    shape = shape,
+                    columnsCount = resolvedColumns
                 )
             }
         }
@@ -4723,12 +4814,15 @@ fun PlaylistGridItem(
     modifier: Modifier = Modifier,
     haptics: androidx.compose.ui.hapticfeedback.HapticFeedback,
     shape: Shape = RoundedCornerShape(20.dp),
-    downloadedSongIds: Set<String> = emptySet()
+    downloadedSongIds: Set<String> = emptySet(),
+    columnsCount: Int = LibraryGridScale.DEFAULT_COLUMNS
 ) {
     val context = LocalContext.current
     val offline = remember(playlist.songs, downloadedSongIds) {
         OfflineSummary.of(playlist.songs, downloadedSongIds, { it.id }, { it.codec })
     }
+    val cardPadding = if (columnsCount >= 3) 10.dp else 16.dp
+    val sectionSpacer = if (columnsCount >= 3) 8.dp else 14.dp
     
     Card(
         onClick = {
@@ -4750,7 +4844,7 @@ fun PlaylistGridItem(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(16.dp)
+                .padding(cardPadding)
         ) {
             Surface(
                 modifier = Modifier
@@ -4758,7 +4852,7 @@ fun PlaylistGridItem(
                     .aspectRatio(1f),
                 shape = rememberExpressiveShapeFor(
                     ExpressiveShapeTarget.PLAYLIST_ART,
-                    fallbackShape = RoundedCornerShape(16.dp)
+                    fallbackShape = RoundedCornerShape(if (columnsCount >= 3) 12.dp else 16.dp)
                 ),
                 tonalElevation = 0.dp,
                 color = MaterialTheme.colorScheme.primaryContainer
@@ -4778,13 +4872,13 @@ fun PlaylistGridItem(
                         Icon(
                             imageVector = RhythmIcons.PlaylistFilled,
                             contentDescription = null,
-                            modifier = Modifier.size(52.dp)
+                            modifier = Modifier.size(if (columnsCount >= 3) 36.dp else 52.dp)
                         )
                     }
                 }
             }
             
-            Spacer(modifier = Modifier.height(14.dp))
+            Spacer(modifier = Modifier.height(sectionSpacer))
             
             Text(
                 text = playlist.name,
@@ -4840,9 +4934,12 @@ fun AlbumGridItem(
     haptics: androidx.compose.ui.hapticfeedback.HapticFeedback,
     modifier: Modifier = Modifier,
     onPlayClick: () -> Unit = {},
-    shape: Shape = RoundedCornerShape(20.dp)
+    shape: Shape = RoundedCornerShape(20.dp),
+    columnsCount: Int = LibraryGridScale.DEFAULT_COLUMNS
 ) {
     val context = LocalContext.current
+    val cardPadding = if (columnsCount >= 3) 10.dp else 16.dp
+    val sectionSpacer = if (columnsCount >= 3) 8.dp else 14.dp
     
     Card(
         onClick = {
@@ -4867,7 +4964,7 @@ fun AlbumGridItem(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(16.dp)
+                    .padding(cardPadding)
             ) {
                 Surface(
                     modifier = Modifier
@@ -4875,7 +4972,7 @@ fun AlbumGridItem(
                         .aspectRatio(1f),
                     shape = rememberExpressiveShapeFor(
                         ExpressiveShapeTarget.ALBUM_ART,
-                        fallbackShape = RoundedCornerShape(16.dp)
+                        fallbackShape = RoundedCornerShape(if (columnsCount >= 3) 12.dp else 16.dp)
                     ),
                     tonalElevation = 0.dp,
                     color = MaterialTheme.colorScheme.secondaryContainer
@@ -4901,13 +4998,13 @@ fun AlbumGridItem(
                                 imageVector = RhythmIcons.Album,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                                modifier = Modifier.size(52.dp)
+                                modifier = Modifier.size(if (columnsCount >= 3) 36.dp else 52.dp)
                             )
                         }
                     }
                 }
                 
-                Spacer(modifier = Modifier.height(14.dp))
+                Spacer(modifier = Modifier.height(sectionSpacer))
                 
                 Text(
                     text = album.title,
@@ -5035,6 +5132,7 @@ fun SingleCardArtistsContent(
     val appSettings = remember { AppSettings.getInstance(context) }
     
     val artistViewType by appSettings.artistViewType.collectAsState()
+    val artistGridColumns by appSettings.artistGridColumns.collectAsState()
     
     var selectedCategory by remember { mutableStateOf("All") }
     var currentSortOption by remember(initialSortOption) { mutableStateOf(initialSortOption) }
@@ -5121,14 +5219,10 @@ fun SingleCardArtistsContent(
         }
 
         if (isGridView) {
-            val gridWidthDp = windowScreenWidthDp()
-            val columnsCount = remember(gridWidthDp) {
-                val cols = (gridWidthDp - 32 + 12) / (160 + 12)
-                maxOf(cols, 1)
-            }
+            val columnsCount = LibraryGridScale.sanitizeColumns(artistGridColumns)
             LazyVerticalGrid(
                 state = gridState,
-                columns = GridCells.Adaptive(160.dp),
+                columns = GridCells.Fixed(columnsCount),
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(
                     start = 16.dp,
@@ -5136,8 +5230,8 @@ fun SingleCardArtistsContent(
                     top = 16.dp,
                     bottom = bottomPadding + 80.dp
                 ),
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
+                horizontalArrangement = Arrangement.spacedBy(if (columnsCount >= 3) 6.dp else 4.dp),
+                verticalArrangement = Arrangement.spacedBy(if (columnsCount >= 3) 6.dp else 4.dp)
             ) {
                 if (sortedArtists.isNotEmpty()) {
                     itemsIndexed(
@@ -5161,7 +5255,9 @@ fun SingleCardArtistsContent(
                                     onPlayClick = {
                                         HapticUtils.performHapticFeedback(context, haptics, HapticType.HEAVY)
                                         viewModel.playArtist(artist)
-                                    }
+                                    },
+                                    shape = shape,
+                                    columnsCount = columnsCount
                                 )
                             }
                         }
@@ -5343,10 +5439,15 @@ private fun ArtistGridCard(
     artist: Artist,
     onClick: () -> Unit,
     onPlayClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    shape: Shape = RoundedCornerShape(20.dp),
+    columnsCount: Int = LibraryGridScale.DEFAULT_COLUMNS
 ) {
     val context = LocalContext.current
     val artworkShape = rememberExpressiveShapeFor(ExpressiveShapeTarget.ARTIST_ART)
+    val cardPadding = if (columnsCount >= 3) 10.dp else 20.dp
+    val playButtonSize = if (columnsCount >= 3) 34.dp else 48.dp
+    val playIconSize = if (columnsCount >= 3) 18.dp else 24.dp
     
     Card(
         onClick = onClick,
@@ -5354,7 +5455,7 @@ private fun ArtistGridCard(
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainer
         ),
-        shape = RoundedCornerShape(20.dp),
+        shape = shape,
         elevation = CardDefaults.cardElevation(
             defaultElevation = 0.dp,
             pressedElevation = 4.dp
@@ -5363,7 +5464,7 @@ private fun ArtistGridCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(20.dp),
+                .padding(cardPadding),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Surface(
@@ -5381,7 +5482,7 @@ private fun ArtistGridCard(
                             .clip(
                                 rememberExpressiveShapeFor(
                                     ExpressiveShapeTarget.ARTIST_ART,
-                                    fallbackShape = RoundedCornerShape(16.dp)
+                                    fallbackShape = RoundedCornerShape(if (columnsCount >= 3) 12.dp else 16.dp)
                                 )
                             )
                             .background(
@@ -5404,9 +5505,9 @@ private fun ArtistGridCard(
                         shape = CircleShape,
                         color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier
-                            .size(48.dp)
+                            .size(playButtonSize)
                             .align(Alignment.BottomEnd)
-                            .padding(4.dp)
+                            .padding(if (columnsCount >= 3) 2.dp else 4.dp)
                     ) {
                         Box(
                             contentAlignment = Alignment.Center,
@@ -5416,14 +5517,14 @@ private fun ArtistGridCard(
                                 imageVector = RhythmIcons.Play,
                                 contentDescription = stringResource(R.string.play_artist, artist.name),
                                 tint = MaterialTheme.colorScheme.onPrimary,
-                                modifier = Modifier.size(24.dp)
+                                modifier = Modifier.size(playIconSize)
                             )
                         }
                     }
                 }
             }
             
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(if (columnsCount >= 3) 8.dp else 16.dp))
             
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,

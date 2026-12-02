@@ -3401,4 +3401,8 @@
     <string name="settings_song_menu_hide_blacklist_desc">Remove the Add to Blacklist action from the 3-dot song menu</string>
     <string name="library_sort_filename">Filename</string>
     <string name="content_desc_sort_explorer">Sort Explorer items</string>
+    <string name="library_view_list">List</string>
+    <string name="library_view_grid_1x1">1 × 1 Grid</string>
+    <string name="library_view_grid_2x2">2 × 2 Grid</string>
+    <string name="library_view_grid_3x3">3 × 3 Grid</string>
 </resources>

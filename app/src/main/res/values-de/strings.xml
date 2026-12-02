@@ -2577,4 +2577,8 @@
     <string name="settings_song_menu_hide_blacklist_desc">Entfernt die Blocklisten-Aktion aus dem 3-Punkte-Menü von Titeln</string>
     <string name="library_sort_filename">Dateiname</string>
     <string name="content_desc_sort_explorer">Explorer sortieren</string>
+    <string name="library_view_list">Liste</string>
+    <string name="library_view_grid_1x1">1 × 1 Raster</string>
+    <string name="library_view_grid_2x2">2 × 2 Raster</string>
+    <string name="library_view_grid_3x3">3 × 3 Raster</string>
 </resources>

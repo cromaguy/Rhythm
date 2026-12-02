@@ -2577,4 +2577,8 @@
     <string name="settings_song_menu_hide_blacklist_desc">從歌曲三點選單中移除「加入黑名單」操作</string>
     <string name="library_sort_filename">檔案名稱</string>
     <string name="content_desc_sort_explorer">排序檔案總管項目</string>
+    <string name="library_view_list">清單</string>
+    <string name="library_view_grid_1x1">1 × 1 格狀</string>
+    <string name="library_view_grid_2x2">2 × 2 格狀</string>
+    <string name="library_view_grid_3x3">3 × 3 格狀</string>
 </resources>

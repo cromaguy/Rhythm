@@ -211,6 +211,9 @@ class AppSettings private constructor(context: Context) {
         private const val KEY_ALBUM_VIEW_TYPE = "album_view_type"
         private const val KEY_ARTIST_VIEW_TYPE = "artist_view_type"
         private const val KEY_PLAYLIST_VIEW_TYPE = "playlist_view_type"
+        private const val KEY_ALBUM_GRID_COLUMNS = "album_grid_columns"
+        private const val KEY_ARTIST_GRID_COLUMNS = "artist_grid_columns"
+        private const val KEY_PLAYLIST_GRID_COLUMNS = "playlist_grid_columns"
         private const val KEY_ALBUM_SORT_ORDER = "album_sort_order"
         private const val KEY_PLAYLIST_SORT_ORDER = "playlist_sort_order"
         private const val KEY_PLAYLIST_DETAIL_SORT_ORDER = "playlist_detail_sort_order"
@@ -984,6 +987,27 @@ class AppSettings private constructor(context: Context) {
         PlaylistViewType.valueOf(prefs.getString(KEY_PLAYLIST_VIEW_TYPE, PlaylistViewType.LIST.name) ?: PlaylistViewType.LIST.name)
     )
     val playlistViewType: StateFlow<PlaylistViewType> = _playlistViewType.asStateFlow()
+
+    private val _albumGridColumns = MutableStateFlow(
+        chromahub.rhythm.app.core.domain.library.LibraryGridScale.sanitizeColumns(
+            prefs.getInt(KEY_ALBUM_GRID_COLUMNS, chromahub.rhythm.app.core.domain.library.LibraryGridScale.DEFAULT_COLUMNS)
+        )
+    )
+    val albumGridColumns: StateFlow<Int> = _albumGridColumns.asStateFlow()
+
+    private val _artistGridColumns = MutableStateFlow(
+        chromahub.rhythm.app.core.domain.library.LibraryGridScale.sanitizeColumns(
+            prefs.getInt(KEY_ARTIST_GRID_COLUMNS, chromahub.rhythm.app.core.domain.library.LibraryGridScale.DEFAULT_COLUMNS)
+        )
+    )
+    val artistGridColumns: StateFlow<Int> = _artistGridColumns.asStateFlow()
+
+    private val _playlistGridColumns = MutableStateFlow(
+        chromahub.rhythm.app.core.domain.library.LibraryGridScale.sanitizeColumns(
+            prefs.getInt(KEY_PLAYLIST_GRID_COLUMNS, chromahub.rhythm.app.core.domain.library.LibraryGridScale.DEFAULT_COLUMNS)
+        )
+    )
+    val playlistGridColumns: StateFlow<Int> = _playlistGridColumns.asStateFlow()
     
     // Album Sort Order
     private val _albumSortOrder = MutableStateFlow(prefs.getString(KEY_ALBUM_SORT_ORDER, "TRACK_NUMBER") ?: "TRACK_NUMBER")
@@ -2787,6 +2811,24 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
     fun setPlaylistViewType(viewType: PlaylistViewType) {
         prefs.edit { putString(KEY_PLAYLIST_VIEW_TYPE, viewType.name) }
         _playlistViewType.value = viewType
+    }
+
+    fun setAlbumGridColumns(columns: Int) {
+        val sanitized = chromahub.rhythm.app.core.domain.library.LibraryGridScale.sanitizeColumns(columns)
+        prefs.edit { putInt(KEY_ALBUM_GRID_COLUMNS, sanitized) }
+        _albumGridColumns.value = sanitized
+    }
+
+    fun setArtistGridColumns(columns: Int) {
+        val sanitized = chromahub.rhythm.app.core.domain.library.LibraryGridScale.sanitizeColumns(columns)
+        prefs.edit { putInt(KEY_ARTIST_GRID_COLUMNS, sanitized) }
+        _artistGridColumns.value = sanitized
+    }
+
+    fun setPlaylistGridColumns(columns: Int) {
+        val sanitized = chromahub.rhythm.app.core.domain.library.LibraryGridScale.sanitizeColumns(columns)
+        prefs.edit { putInt(KEY_PLAYLIST_GRID_COLUMNS, sanitized) }
+        _playlistGridColumns.value = sanitized
     }
     
     fun setAlbumSortOrder(sortOrder: String) {
@@ -5579,6 +5621,16 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
         // Library Settings
         _albumViewType.value = AlbumViewType.valueOf(prefs.getString(KEY_ALBUM_VIEW_TYPE, AlbumViewType.GRID.name) ?: AlbumViewType.GRID.name)
         _artistViewType.value = ArtistViewType.valueOf(prefs.getString(KEY_ARTIST_VIEW_TYPE, ArtistViewType.GRID.name) ?: ArtistViewType.GRID.name)
+        _playlistViewType.value = PlaylistViewType.valueOf(prefs.getString(KEY_PLAYLIST_VIEW_TYPE, PlaylistViewType.LIST.name) ?: PlaylistViewType.LIST.name)
+        _albumGridColumns.value = chromahub.rhythm.app.core.domain.library.LibraryGridScale.sanitizeColumns(
+            prefs.getInt(KEY_ALBUM_GRID_COLUMNS, chromahub.rhythm.app.core.domain.library.LibraryGridScale.DEFAULT_COLUMNS)
+        )
+        _artistGridColumns.value = chromahub.rhythm.app.core.domain.library.LibraryGridScale.sanitizeColumns(
+            prefs.getInt(KEY_ARTIST_GRID_COLUMNS, chromahub.rhythm.app.core.domain.library.LibraryGridScale.DEFAULT_COLUMNS)
+        )
+        _playlistGridColumns.value = chromahub.rhythm.app.core.domain.library.LibraryGridScale.sanitizeColumns(
+            prefs.getInt(KEY_PLAYLIST_GRID_COLUMNS, chromahub.rhythm.app.core.domain.library.LibraryGridScale.DEFAULT_COLUMNS)
+        )
         _albumSortOrder.value = prefs.getString(KEY_ALBUM_SORT_ORDER, "TRACK_NUMBER") ?: "TRACK_NUMBER"
         _playlistSortOrder.value = prefs.getString(KEY_PLAYLIST_SORT_ORDER, "NAME_ASC") ?: "NAME_ASC"
         _explorerSortOrder.value = chromahub.rhythm.app.features.local.presentation.screens.ExplorerSortOrder.fromStorage(

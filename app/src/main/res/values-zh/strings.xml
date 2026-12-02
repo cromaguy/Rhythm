@@ -2611,4 +2611,8 @@
     <string name="settings_song_menu_hide_blacklist_desc">从歌曲三点菜单中隐藏“加入黑名单”操作</string>
     <string name="library_sort_filename">文件名</string>
     <string name="content_desc_sort_explorer">排序文件浏览器项目</string>
+    <string name="library_view_list">列表</string>
+    <string name="library_view_grid_1x1">1 × 1 网格</string>
+    <string name="library_view_grid_2x2">2 × 2 网格</string>
+    <string name="library_view_grid_3x3">3 × 3 网格</string>
 </resources>
