@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
@@ -69,7 +70,10 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import chromahub.rhythm.app.ui.theme.DisplayScalingPolicy
 import chromahub.rhythm.app.ui.theme.MusicDimensions
+import chromahub.rhythm.app.util.windowScreenHeightDp
+import chromahub.rhythm.app.util.windowScreenWidthDp
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -1597,6 +1601,11 @@ private fun LocalNavigationContent(
                                     .align(Alignment.BottomCenter),
                                 verticalAlignment = Alignment.Bottom
                             ) {
+                                val navBarDims = DisplayScalingPolicy.resolveNavBarDimensions(
+                                    windowWidthDp = windowScreenWidthDp(),
+                                    windowHeightDp = windowScreenHeightDp(),
+                                    fontScale = LocalDensity.current.fontScale
+                                )
                                 // Expressive Navigation bar Surface with pill shape
                                 Surface(
                                     color = MaterialTheme.colorScheme.surfaceContainer,
@@ -1604,7 +1613,7 @@ private fun LocalNavigationContent(
                                     tonalElevation = 3.dp,
                                     shadowElevation = 0.dp,
                                     modifier = Modifier
-                                        .height(MusicDimensions.bottomNavigationHeight)
+                                        .height(navBarDims.heightDp.dp)
                                         .weight(1f) // Make it take up available space
                                 ) {
                                     Row(
@@ -1656,7 +1665,7 @@ private fun LocalNavigationContent(
 
                                             // Background pill animation with spring
                                             val pillWidth by animateDpAsState(
-                                                targetValue = if (isSelected) 120.dp else 0.dp,
+                                                targetValue = if (isSelected) navBarDims.selectedPillMinWidthDp.dp else 0.dp,
                                                 animationSpec = spring(
                                                     dampingRatio = Spring.DampingRatioMediumBouncy,
                                                     stiffness = Spring.StiffnessLow
@@ -1718,10 +1727,15 @@ private fun LocalNavigationContent(
                                                             if (isSelected) Modifier
                                                                 .clip(ExpressiveShapes.Full) // Expressive pill shape
                                                                 .background(MaterialTheme.colorScheme.primaryContainer)
-                                                                .height(48.dp)
+                                                                .heightIn(min = navBarDims.pillInnerHeightDp.dp)
                                                                 .widthIn(min = pillWidth) // Animated width
-                                                                .padding(horizontal = 18.dp)
-                                                            else Modifier.padding(horizontal = 16.dp)
+                                                                .padding(
+                                                                    horizontal = navBarDims.pillHorizontalPaddingDp.dp,
+                                                                    vertical = 6.dp
+                                                                )
+                                                            else Modifier.padding(
+                                                                horizontal = navBarDims.unselectedHorizontalPaddingDp.dp
+                                                            )
                                                         )
                                                 ) {
                                                     // Animated icon with crossfade
@@ -1819,7 +1833,7 @@ private fun LocalNavigationContent(
                                     shape = ExpressiveShapes.Full,
                                     interactionSource = searchInteractionSource,
                                     modifier = Modifier
-                                        .size(MusicDimensions.bottomNavigationHeight) // Match height of navigation bar
+                                        .size(navBarDims.heightDp.dp)
                                         .graphicsLayer {
                                             scaleX = searchScale
                                             scaleY = searchScale
