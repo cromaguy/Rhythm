@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import chromahub.rhythm.app.R
+import chromahub.rhythm.app.shared.presentation.components.common.rememberSyncedSliderState
 
 /**
  * Material 3 Expressive Volume Slider dimensions (Size M)
@@ -76,8 +77,7 @@ fun VolumeSlider(
     
     val stopIndicatorColor = MaterialTheme.colorScheme.onSurfaceVariant
 
-    val sliderState = remember { SliderState(value = value) }
-    sliderState.value = value
+    val sliderState = rememberSyncedSliderState(value = value)
 
     Slider(
         state = sliderState,

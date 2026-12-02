@@ -40,6 +40,7 @@ import chromahub.rhythm.app.util.HapticUtils
 import chromahub.rhythm.app.util.HapticType
 import chromahub.rhythm.app.shared.presentation.components.common.CollapsibleHeaderScreen
 import chromahub.rhythm.app.shared.presentation.components.common.ExpressiveButtonGroup
+import chromahub.rhythm.app.shared.presentation.components.common.rememberSyncedSliderState
 import chromahub.rhythm.app.shared.presentation.components.Material3SettingsGroup
 import chromahub.rhythm.app.shared.presentation.components.Material3SettingsItem
 import chromahub.rhythm.app.shared.presentation.screens.settings.TunerAnimatedSwitch
@@ -209,14 +210,11 @@ fun ReplayGainSettingsScreen(
                                 Column(modifier = Modifier.fillMaxWidth()) {
                                     Text(stringResource(R.string.replay_gain_preamp_tagged_desc))
                                     Spacer(modifier = Modifier.height(8.dp))
-                                    val preampSliderState = remember(replayGainPreamp) {
-                                        SliderState(
-                                            value = replayGainPreamp,
-                                            steps = 30,
-                                            trackRange = -15f..15f
-                                        )
-                                    }
-                                    preampSliderState.value = replayGainPreamp
+                                    val preampSliderState = rememberSyncedSliderState(
+                                        value = replayGainPreamp,
+                                        steps = 30,
+                                        valueRange = -15f..15f
+                                    )
                                     Slider(
                                         state = preampSliderState,
                                         onValueChange = {
@@ -247,14 +245,11 @@ fun ReplayGainSettingsScreen(
                                 Column(modifier = Modifier.fillMaxWidth()) {
                                     Text(stringResource(R.string.replay_gain_preamp_untagged_desc))
                                     Spacer(modifier = Modifier.height(8.dp))
-                                    val untaggedPreampSliderState = remember(replayGainPreampUntagged) {
-                                        SliderState(
-                                            value = replayGainPreampUntagged,
-                                            steps = 30,
-                                            trackRange = -15f..15f
-                                        )
-                                    }
-                                    untaggedPreampSliderState.value = replayGainPreampUntagged
+                                    val untaggedPreampSliderState = rememberSyncedSliderState(
+                                        value = replayGainPreampUntagged,
+                                        steps = 30,
+                                        valueRange = -15f..15f
+                                    )
                                     Slider(
                                         state = untaggedPreampSliderState,
                                         onValueChange = {

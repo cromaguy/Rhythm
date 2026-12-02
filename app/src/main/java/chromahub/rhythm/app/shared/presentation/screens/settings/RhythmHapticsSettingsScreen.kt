@@ -33,7 +33,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -53,6 +52,7 @@ import chromahub.rhythm.app.shared.presentation.components.Material3SettingsGrou
 import chromahub.rhythm.app.shared.presentation.components.Material3SettingsItem
 import chromahub.rhythm.app.shared.presentation.components.common.CollapsibleHeaderScreen
 import chromahub.rhythm.app.shared.presentation.components.common.ExpressiveButtonGroup
+import chromahub.rhythm.app.shared.presentation.components.common.rememberSyncedSliderState
 import chromahub.rhythm.app.shared.presentation.components.icons.Icon
 import chromahub.rhythm.app.shared.presentation.components.icons.MaterialSymbolIcon
 import chromahub.rhythm.app.shared.presentation.components.icons.RhythmIcons
@@ -209,14 +209,11 @@ fun RhythmHapticsSettingsScreen(
                                     Column(modifier = Modifier.fillMaxWidth()) {
                                         Text(stringResource(R.string.settings_rhythm_haptics_strength_desc))
                                         Spacer(modifier = Modifier.height(8.dp))
-                                        val strengthSliderState = remember(intensity) {
-                                            SliderState(
-                                                value = intensity.coerceIn(0.1f, 1.0f),
-                                                steps = 8,
-                                                trackRange = 0.1f..1.0f
-                                            )
-                                        }
-                                        strengthSliderState.value = intensity.coerceIn(0.1f, 1.0f)
+                                        val strengthSliderState = rememberSyncedSliderState(
+                                            value = intensity.coerceIn(0.1f, 1.0f),
+                                            steps = 8,
+                                            valueRange = 0.1f..1.0f
+                                        )
                                         Slider(
                                             state = strengthSliderState,
                                             onValueChange = {

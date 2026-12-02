@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
-import androidx.compose.material3.SliderState
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -61,6 +60,7 @@ import chromahub.rhythm.app.shared.presentation.components.common.RhythmDetailAc
 import chromahub.rhythm.app.shared.presentation.components.common.ExpressiveShapeTarget
 import chromahub.rhythm.app.shared.presentation.components.common.rememberExpressiveShapeFor
 import chromahub.rhythm.app.shared.presentation.components.common.WaveSlider
+import chromahub.rhythm.app.shared.presentation.components.common.rememberSyncedSliderState
 import chromahub.rhythm.app.shared.presentation.components.common.M3CircularLoader
 import chromahub.rhythm.app.ui.theme.RhythmTheme
 import chromahub.rhythm.app.util.MediaUtils
@@ -728,8 +728,7 @@ fun ExternalPlaybackBottomSheet(
                                     isPlaying = isPlaying
                                 )
                             } else {
-                                val seekSliderState = remember { SliderState(value = displayedProgress) }
-                                seekSliderState.value = displayedProgress
+                                val seekSliderState = rememberSyncedSliderState(value = displayedProgress)
                                 Slider(
                                     state = seekSliderState,
                                     onValueChange = { newProgress ->

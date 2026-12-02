@@ -263,9 +263,11 @@ fun CookieHorizontalSlider(
                                     break
                                 }
 
-                                if (pointerChange.position.x != pointerChange.previousPosition.x) {
+                                if (pointerChange.position != pointerChange.previousPosition) {
                                     pointerChange.consume()
-                                    dispatchValue(pointerChange.position.x)
+                                    if (pointerChange.position.x != pointerChange.previousPosition.x) {
+                                        dispatchValue(pointerChange.position.x)
+                                    }
                                 }
                             }
                         } finally {

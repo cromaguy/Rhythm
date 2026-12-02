@@ -68,8 +68,8 @@ import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderState
 import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
+import chromahub.rhythm.app.shared.presentation.components.common.rememberSyncedSliderState
 import androidx.compose.runtime.*
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.Alignment
@@ -1122,14 +1122,11 @@ fun MediaScanSettingsScreen(onBackClick: () -> Unit) {
                                         .padding(horizontal = 20.dp, vertical = 20.dp),
                                     horizontalAlignment = Alignment.CenterHorizontally
                                 ) {
-                                    val mediaScanSliderState = remember {
-                                        SliderState(
-                                            value = currentSeconds,
-                                            steps = 59,
-                                            trackRange = 0f..300f
-                                        )
-                                    }
-                                    mediaScanSliderState.value = currentSeconds
+                                    val mediaScanSliderState = rememberSyncedSliderState(
+                                        value = currentSeconds,
+                                        steps = 59,
+                                        valueRange = 0f..300f
+                                    )
                                     Slider(
                                         state = mediaScanSliderState,
                                         onValueChange = { value ->

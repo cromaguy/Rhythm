@@ -64,8 +64,9 @@ import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderState
 import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
+import chromahub.rhythm.app.shared.presentation.components.common.rememberSyncedSliderState
+import kotlin.math.roundToInt
 import androidx.compose.runtime.*
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.Alignment
@@ -728,17 +729,14 @@ fun PlayerCustomizationSettingsScreen(onBackClick: () -> Unit) {
                     .padding(horizontal = 24.dp)
                     .padding(bottom = 24.dp)
             ) {
-                val radiusSliderState = remember(tempRadius) {
-                    SliderState(
-                        value = tempRadius.toFloat(),
-                        steps = 39,
-                        trackRange = 0f..40f
-                    )
-                }
-                radiusSliderState.value = tempRadius.toFloat()
+                val radiusSliderState = rememberSyncedSliderState(
+                    value = tempRadius.toFloat(),
+                    steps = 39,
+                    valueRange = 0f..40f
+                )
                 Slider(
                     state = radiusSliderState,
-                    onValueChange = { tempRadius = it.toInt() },
+                    onValueChange = { tempRadius = it.roundToInt() },
                     onValueChangeFinished = {
                         HapticUtils.performHapticFeedback(context, haptics, HapticType.LIGHT)
                         appSettings.setPlayerArtworkCornerRadius(tempRadius)
@@ -811,14 +809,11 @@ fun PlayerCustomizationSettingsScreen(onBackClick: () -> Unit) {
                     .padding(horizontal = 24.dp)
                     .padding(bottom = 24.dp)
             ) {
-                val intensitySliderState = remember(tempIntensity) {
-                    SliderState(
-                        value = tempIntensity,
-                        steps = 39,
-                        trackRange = 0.0f..1.0f
-                    )
-                }
-                intensitySliderState.value = tempIntensity
+                val intensitySliderState = rememberSyncedSliderState(
+                    value = tempIntensity,
+                    steps = 39,
+                    valueRange = 0.0f..1.0f
+                )
                 Slider(
                     state = intensitySliderState,
                     onValueChange = { tempIntensity = it },

@@ -37,8 +37,9 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.ui.graphics.graphicsLayer
 import kotlinx.coroutines.delay
 import androidx.compose.material3.*
-import androidx.compose.material3.SliderState
 import androidx.compose.runtime.*
+import chromahub.rhythm.app.shared.presentation.components.common.rememberSyncedSliderState
+import kotlin.math.roundToInt
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -725,17 +726,14 @@ fun WidgetCornerRadiusSheet(
                 .padding(horizontal = 24.dp)
                 .padding(bottom = 24.dp)
         ) {
-            val tempRadiusSliderState = remember(tempRadius) {
-                SliderState(
-                    value = tempRadius.toFloat(),
-                    steps = 59,
-                    trackRange = 0f..60f
-                )
-            }
-            tempRadiusSliderState.value = tempRadius.toFloat()
+            val tempRadiusSliderState = rememberSyncedSliderState(
+                value = tempRadius.toFloat(),
+                steps = 59,
+                valueRange = 0f..60f
+            )
             Slider(
                 state = tempRadiusSliderState,
-                onValueChange = { tempRadius = it.toInt() },
+                onValueChange = { tempRadius = it.roundToInt() },
                 onValueChangeFinished = {
                     HapticUtils.performHapticFeedback(context, hapticFeedback, HapticType.LIGHT)
                     appSettings.setWidgetCornerRadius(tempRadius)

@@ -48,8 +48,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
@@ -64,12 +62,8 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberUpdatedState
@@ -80,12 +74,9 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
 import androidx.compose.ui.unit.max
-import chromahub.rhythm.app.util.HapticType
-import chromahub.rhythm.app.util.HapticUtils
 import kotlinx.coroutines.isActive
 import kotlin.math.PI
 import kotlin.math.abs
-import kotlin.math.roundToInt
 import kotlin.math.sin
 
 /**
@@ -393,14 +384,11 @@ fun StyledProgressBar(
     onSeekFinished: (() -> Unit)? = null
 ) {
     val density = LocalDensity.current
-    val context = LocalContext.current
-    val hapticFeedback = LocalHapticFeedback.current
 
     val latestOnSeek by rememberUpdatedState(onSeek)
     val latestOnSeekFinished by rememberUpdatedState(onSeekFinished)
 
     var isPointerSeeking by remember { mutableStateOf(false) }
-    var lastHapticValue by remember { mutableIntStateOf(Int.MIN_VALUE) }
     val effectiveInteracting = isInteracting || isPointerSeeking
 
     val effectiveThumbSize = if (showThumb && thumbStyle != ThumbStyle.NONE) thumbSize * thumbStyle.sizeScale else 0.dp
@@ -413,6 +401,9 @@ fun StyledProgressBar(
 
     LaunchedEffect(normalizedProgress, effectiveInteracting, enabled) {
         val target = normalizedProgress
+        if (isPointerSeeking) {
+            return@LaunchedEffect
+        }
         if (!enabled || effectiveInteracting) {
             renderedNormalizedProgress.floatValue = target
             lastProgressUpdateNanos = System.nanoTime()
@@ -444,6 +435,7 @@ fun StyledProgressBar(
     }
 
     val hasThumb = showThumb && thumbStyle != ThumbStyle.NONE
+    val delegatesToWaveSlider = style == ProgressStyle.WAVY && hasThumb
     val displayProgress = if (onSeek != null) renderedNormalizedProgress.floatValue else progress
     val containerHeight = when {
         hasThumb -> thumbContainerHeight(height, effectiveThumbSize)
@@ -456,57 +448,16 @@ fun StyledProgressBar(
         else -> height
     }
 
-    val gestureModifier = if (onSeek != null && enabled) {
-        Modifier.pointerInput(enabled, trackEdgePaddingPx) {
-            fun valueForX(rawX: Float): Float {
-                val edgePadding = trackEdgePaddingPx.coerceIn(0f, size.width / 2f)
-                val trackStart = edgePadding
-                val trackEnd = size.width - edgePadding
-                val trackWidth = (trackEnd - trackStart).coerceAtLeast(1f)
-                return ((rawX - trackStart) / trackWidth).coerceIn(0f, 1f)
-            }
-
-            awaitEachGesture {
-                try {
-                    val down = awaitFirstDown(requireUnconsumed = false)
-                    isPointerSeeking = true
-                    down.consume()
-                    var latestGestureValue = valueForX(down.position.x)
-                    latestOnSeek?.invoke(latestGestureValue)
-                    lastHapticValue = (latestGestureValue * 100).roundToInt()
-                    HapticUtils.performHapticFeedback(context, hapticFeedback, HapticType.LIGHT)
-
-                    var pointerId = down.id
-                    while (true) {
-                        val event = awaitPointerEvent()
-                        val change = event.changes.firstOrNull { it.id == pointerId }
-                            ?: event.changes.firstOrNull { it.pressed }
-                            ?: break
-
-                        pointerId = change.id
-                        if (!change.pressed) {
-                            change.consume()
-                            break
-                        }
-
-                        if (change.position != change.previousPosition) {
-                            change.consume()
-                            latestGestureValue = valueForX(change.position.x)
-                            latestOnSeek?.invoke(latestGestureValue)
-                            val newTick = (latestGestureValue * 100).roundToInt()
-                            if (newTick != lastHapticValue) {
-                                HapticUtils.performHapticFeedback(context, hapticFeedback, HapticType.LIGHT)
-                                lastHapticValue = newTick
-                            }
-                        }
-                    }
-
-                    latestOnSeekFinished?.invoke()
-                } finally {
-                    isPointerSeeking = false
-                }
-            }
-        }
+    // Do not attach an outer pointer handler when delegating to WaveSlider, which owns its own gesture box.
+    val gestureModifier = if (onSeek != null && enabled && !delegatesToWaveSlider) {
+        Modifier.horizontalSliderScrubbing(
+            enabled = true,
+            edgePaddingPx = trackEdgePaddingPx,
+            onPointerSeekingChange = { isPointerSeeking = it },
+            onNormalizedProgress = { renderedNormalizedProgress.floatValue = it },
+            onValueChange = { latestOnSeek?.invoke(it) },
+            onValueChangeFinished = { latestOnSeekFinished?.invoke() }
+        )
     } else Modifier
 
     Box(

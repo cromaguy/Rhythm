@@ -59,8 +59,8 @@ import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderState
 import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
+import chromahub.rhythm.app.shared.presentation.components.common.rememberSyncedSliderState
 import androidx.compose.runtime.*
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.Alignment
@@ -516,13 +516,10 @@ fun LyricsSettingsScreen(onBackClick: () -> Unit) {
                                             style = MaterialTheme.typography.bodyMedium,
                                             color = MaterialTheme.colorScheme.primary
                                         )
-                                        val lyricsSizeSliderState = remember(playerLyricsTextSize) {
-                                            SliderState(
-                                                value = playerLyricsTextSize,
-                                                trackRange = 0.5f..2.0f
-                                            )
-                                        }
-                                        lyricsSizeSliderState.value = playerLyricsTextSize
+                                        val lyricsSizeSliderState = rememberSyncedSliderState(
+                                            value = playerLyricsTextSize,
+                                            valueRange = 0.5f..2.0f
+                                        )
                                         Slider(
                                             state = lyricsSizeSliderState,
                                             onValueChange = { appSettings.setPlayerLyricsTextSize(it) },

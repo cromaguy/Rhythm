@@ -13,10 +13,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
-import androidx.compose.material3.SliderState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -26,6 +24,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import chromahub.rhythm.app.shared.presentation.components.common.ExpressiveButtonGroup
+import chromahub.rhythm.app.shared.presentation.components.common.rememberSyncedSliderState
 import chromahub.rhythm.app.util.HapticType
 import chromahub.rhythm.app.util.HapticUtils
 import java.util.Locale
@@ -79,10 +78,10 @@ fun ViperSliderRow(
             )
         }
 
-        val sliderState = remember(valueRange) {
-            SliderState(value = clamped, trackRange = valueRange)
-        }
-        sliderState.value = clamped
+        val sliderState = rememberSyncedSliderState(
+            value = clamped,
+            valueRange = valueRange
+        )
         Slider(
             state = sliderState,
             onValueChange = onValueChange,

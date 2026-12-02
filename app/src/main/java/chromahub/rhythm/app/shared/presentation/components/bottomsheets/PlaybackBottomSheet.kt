@@ -53,6 +53,8 @@ import chromahub.rhythm.app.shared.presentation.components.common.RhythmButtonSi
 import chromahub.rhythm.app.shared.presentation.components.common.RhythmButtonWeighted
 import chromahub.rhythm.app.shared.presentation.components.common.RhythmGroupedButton
 import chromahub.rhythm.app.shared.presentation.components.common.horizontalEdgeBlend
+import chromahub.rhythm.app.shared.presentation.components.common.rememberSyncedSliderState
+import kotlin.math.roundToInt
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AssistChip
@@ -73,7 +75,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.SheetState
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
-import androidx.compose.material3.SliderState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
@@ -956,14 +957,11 @@ private fun PlaybackQuickSettingsCard(
                                 color = MaterialTheme.colorScheme.primary
                             )
                             Spacer(modifier = Modifier.height(8.dp))
-                            val crossfadeSliderState = remember(crossfadeDuration) {
-                                SliderState(
-                                    value = crossfadeDuration,
-                                    steps = 8,
-                                    trackRange = 1f..10f
-                                )
-                            }
-                            crossfadeSliderState.value = crossfadeDuration
+                            val crossfadeSliderState = rememberSyncedSliderState(
+                                value = crossfadeDuration,
+                                steps = 8,
+                                valueRange = 1f..10f
+                            )
                             Slider(
                                 state = crossfadeSliderState,
                                 onValueChange = {
@@ -1211,14 +1209,11 @@ private fun PlaybackPitchCard(
                 
                 Spacer(modifier = Modifier.height(8.dp))
                 
-                val pitchSliderState = remember(selectedPitch) {
-                    SliderState(
-                        value = selectedPitch,
-                        steps = 54,
-                        trackRange = 0.25f..3.0f
-                    )
-                }
-                pitchSliderState.value = selectedPitch
+                val pitchSliderState = rememberSyncedSliderState(
+                    value = selectedPitch,
+                    steps = 54,
+                    valueRange = 0.25f..3.0f
+                )
                 Slider(
                     state = pitchSliderState,
                     onValueChange = { newValue ->
@@ -1391,16 +1386,13 @@ private fun AudioEffectsCard(
                                 fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.primary
                             )
-                            val bassBoostSliderState = remember(bassBoostStrength) {
-                                SliderState(
-                                    value = bassBoostStrength.toFloat(),
-                                    trackRange = 0f..1000f
-                                )
-                            }
-                            bassBoostSliderState.value = bassBoostStrength.toFloat()
+                            val bassBoostSliderState = rememberSyncedSliderState(
+                                value = bassBoostStrength.toFloat(),
+                                valueRange = 0f..1000f
+                            )
                             Slider(
                                 state = bassBoostSliderState,
-                                onValueChange = { onBassBoostStrengthChange(it.toInt()) },
+                                onValueChange = { onBassBoostStrengthChange(it.roundToInt()) },
                                 modifier = Modifier.fillMaxWidth(),
                                 colors = SliderDefaults.colors(
                                     thumbColor = MaterialTheme.colorScheme.primary,
@@ -1455,16 +1447,13 @@ private fun AudioEffectsCard(
                                 fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.primary
                             )
-                            val virtualizerSliderState = remember(virtualizerStrength) {
-                                SliderState(
-                                    value = virtualizerStrength.toFloat(),
-                                    trackRange = 0f..1000f
-                                )
-                            }
-                            virtualizerSliderState.value = virtualizerStrength.toFloat()
+                            val virtualizerSliderState = rememberSyncedSliderState(
+                                value = virtualizerStrength.toFloat(),
+                                valueRange = 0f..1000f
+                            )
                             Slider(
                                 state = virtualizerSliderState,
-                                onValueChange = { onVirtualizerStrengthChange(it.toInt()) },
+                                onValueChange = { onVirtualizerStrengthChange(it.roundToInt()) },
                                 modifier = Modifier.fillMaxWidth(),
                                 colors = SliderDefaults.colors(
                                     thumbColor = MaterialTheme.colorScheme.primary,

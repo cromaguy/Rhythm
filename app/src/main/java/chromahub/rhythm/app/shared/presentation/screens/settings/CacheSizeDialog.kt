@@ -58,8 +58,8 @@ import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderState
 import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
+import chromahub.rhythm.app.shared.presentation.components.common.rememberSyncedSliderState
 import androidx.compose.runtime.*
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.Alignment
@@ -258,14 +258,11 @@ fun CacheSizeDialog(
                     Spacer(modifier = Modifier.height(8.dp))
 
                     val cacheSliderSteps = ((2048 - 64) / 64) - 1
-                    val cacheSliderState = remember(cacheSliderSteps) {
-                        SliderState(
-                            value = selectedSizeMB,
-                            steps = cacheSliderSteps,
-                            trackRange = 64f..2048f
-                        )
-                    }
-                    cacheSliderState.value = selectedSizeMB
+                    val cacheSliderState = rememberSyncedSliderState(
+                        value = selectedSizeMB,
+                        steps = cacheSliderSteps,
+                        valueRange = 64f..2048f
+                    )
                     Slider(
                         state = cacheSliderState,
                         onValueChange = { newValue ->

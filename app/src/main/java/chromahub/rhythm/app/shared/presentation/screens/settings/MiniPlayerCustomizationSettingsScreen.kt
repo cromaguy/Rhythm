@@ -61,8 +61,9 @@ import androidx.compose.material3.*
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderState
 import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
+import chromahub.rhythm.app.shared.presentation.components.common.rememberSyncedSliderState
+import kotlin.math.roundToInt
 import androidx.compose.runtime.*
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.Alignment
@@ -552,17 +553,14 @@ fun MiniPlayerArtworkSizeSheet(
                 .padding(horizontal = 24.dp)
                 .padding(bottom = 24.dp)
         ) {
-            val sizeSliderState = remember(tempSize) {
-                SliderState(
-                    value = tempSize.toFloat(),
-                    steps = 31,
-                    trackRange = 40f..72f
-                )
-            }
-            sizeSliderState.value = tempSize.toFloat()
+            val sizeSliderState = rememberSyncedSliderState(
+                value = tempSize.toFloat(),
+                steps = 31,
+                valueRange = 40f..72f
+            )
             Slider(
                 state = sizeSliderState,
-                onValueChange = { tempSize = it.toInt() },
+                onValueChange = { tempSize = it.roundToInt() },
                 onValueChangeFinished = {
                     HapticUtils.performHapticFeedback(context, haptics, HapticType.LIGHT)
                     onSizeSelected(tempSize)
@@ -615,17 +613,14 @@ fun MiniPlayerCornerRadiusSheet(
                 .padding(horizontal = 24.dp)
                 .padding(bottom = 24.dp)
         ) {
-            val radiusSliderState = remember(tempRadius) {
-                SliderState(
-                    value = tempRadius.toFloat(),
-                    steps = 27,
-                    trackRange = 0f..28f
-                )
-            }
-            radiusSliderState.value = tempRadius.toFloat()
+            val radiusSliderState = rememberSyncedSliderState(
+                value = tempRadius.toFloat(),
+                steps = 27,
+                valueRange = 0f..28f
+            )
             Slider(
                 state = radiusSliderState,
-                onValueChange = { tempRadius = it.toInt() },
+                onValueChange = { tempRadius = it.roundToInt() },
                 onValueChangeFinished = {
                     HapticUtils.performHapticFeedback(context, haptics, HapticType.LIGHT)
                     onRadiusSelected(tempRadius)
