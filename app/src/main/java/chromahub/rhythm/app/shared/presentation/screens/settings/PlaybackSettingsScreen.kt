@@ -71,6 +71,7 @@ fun PlaybackSettingsScreen(
     val monoAudioEnabled by appSettings.monoAudioEnabled.collectAsState()
     val useSystemVolume by appSettings.useSystemVolume.collectAsState()
     val resumeOnDeviceReconnect by appSettings.resumeOnDeviceReconnect.collectAsState()
+    val autoPlayOnLaunch by appSettings.autoPlayOnLaunch.collectAsState()
     val audioOffloadEnabled by appSettings.audioOffloadEnabled.collectAsState()
     val isAudioOffloadActive by appSettings.isAudioOffloadActive.collectAsState()
     val batterySaverEnabled by appSettings.batterySaverEnabled.collectAsState()
@@ -140,6 +141,13 @@ fun PlaybackSettingsScreen(
                         description = context.getString(R.string.settings_stop_playback_on_close_desc),
                         toggleState = stopPlaybackOnAppClose,
                         onToggleChange = { appSettings.setStopPlaybackOnAppClose(it) }
+                    ),
+                    SettingItem(
+                        icon = RhythmIcons.Play,
+                        title = context.getString(R.string.settings_auto_play_on_launch),
+                        description = context.getString(R.string.settings_auto_play_on_launch_desc),
+                        toggleState = autoPlayOnLaunch,
+                        onToggleChange = { appSettings.setAutoPlayOnLaunch(it) }
                     ),
                     SettingItem(
                         icon = RhythmIcons.Player.Speed,

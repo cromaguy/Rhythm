@@ -140,6 +140,7 @@ class AppSettings private constructor(context: Context) {
         private const val KEY_AUDIO_ROUTING_MODE = "audio_routing_mode" // "default", "app", "system"
         private const val KEY_USB_BIT_PERFECT_MIGRATED = "usb_bit_perfect_migrated"
         private const val KEY_RESUME_ON_DEVICE_RECONNECT = "resume_on_device_reconnect"
+        private const val KEY_AUTO_PLAY_ON_LAUNCH = "auto_play_on_launch"
         private const val KEY_AUDIO_OFFLOAD_ENABLED = "audio_offload_enabled"
 
         private const val KEY_AUDIO_ENGINE_SOFTWARE_ENABLED = "audio_engine_software_enabled"
@@ -745,6 +746,9 @@ class AppSettings private constructor(context: Context) {
     
     private val _resumeOnDeviceReconnect = MutableStateFlow(prefs.getBoolean(KEY_RESUME_ON_DEVICE_RECONNECT, false))
     val resumeOnDeviceReconnect: StateFlow<Boolean> = _resumeOnDeviceReconnect.asStateFlow()
+
+    private val _autoPlayOnLaunch = MutableStateFlow(prefs.getBoolean(KEY_AUTO_PLAY_ON_LAUNCH, false))
+    val autoPlayOnLaunch: StateFlow<Boolean> = _autoPlayOnLaunch.asStateFlow()
     
     private val _crossfade = MutableStateFlow(prefs.getBoolean(KEY_CROSSFADE, true))
     val crossfade: StateFlow<Boolean> = _crossfade.asStateFlow()
@@ -2443,6 +2447,11 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
     fun setResumeOnDeviceReconnect(enable: Boolean) {
         prefs.edit { putBoolean(KEY_RESUME_ON_DEVICE_RECONNECT, enable) }
         _resumeOnDeviceReconnect.value = enable
+    }
+
+    fun setAutoPlayOnLaunch(enable: Boolean) {
+        prefs.edit { putBoolean(KEY_AUTO_PLAY_ON_LAUNCH, enable) }
+        _autoPlayOnLaunch.value = enable
     }
     
     fun setCrossfade(enable: Boolean) {
@@ -5628,6 +5637,7 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
         _useDynamicColors.value = prefs.getBoolean(KEY_USE_DYNAMIC_COLORS, false)
         _customColorScheme.value = prefs.getString(KEY_CUSTOM_COLOR_SCHEME, "Default") ?: "Default"
         _customFont.value = prefs.getString(KEY_CUSTOM_FONT, "Geom") ?: "Geom"
+        _autoPlayOnLaunch.value = prefs.getBoolean(KEY_AUTO_PLAY_ON_LAUNCH, false)
         
         // Library Settings
         _albumViewType.value = AlbumViewType.valueOf(prefs.getString(KEY_ALBUM_VIEW_TYPE, AlbumViewType.GRID.name) ?: AlbumViewType.GRID.name)

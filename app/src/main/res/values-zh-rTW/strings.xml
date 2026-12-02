@@ -2589,4 +2589,6 @@
     <string name="settings_scan_library_now">立即掃描音樂庫</string>
     <string name="settings_scan_library_now_desc">重新掃描裝置儲存空間並更新歌曲、專輯與演出者</string>
     <string name="library_manual_scan_started">正在掃描音樂庫…</string>
+    <string name="settings_auto_play_on_launch">啟動時自動播放</string>
+    <string name="settings_auto_play_on_launch_desc">開啟 Rhythm 時自動繼續播放佇列</string>
 </resources>

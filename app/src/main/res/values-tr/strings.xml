@@ -2552,4 +2552,6 @@
     <string name="settings_scan_library_now">Kitaplığı Şimdi Tara</string>
     <string name="settings_scan_library_now_desc">Depolamayı yeniden tarayarak şarkıları, albümleri ve sanatçıları güncelleyin</string>
     <string name="library_manual_scan_started">Müzik kitaplığı taranıyor…</string>
+    <string name="settings_auto_play_on_launch">Açılışta Otomatik Oynat</string>
+    <string name="settings_auto_play_on_launch_desc">Rhythm açıldığında sıra oynatmasını otomatik olarak sürdür</string>
 </resources>

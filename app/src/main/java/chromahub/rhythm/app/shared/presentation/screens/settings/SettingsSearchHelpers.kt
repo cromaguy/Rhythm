@@ -71,6 +71,7 @@ object SettingsInlineToggleRegistry {
         "autoBackupEnabled",
         "autoCheckForUpdates",
         "autoHideLyricsControls",
+        "autoPlayOnLaunch",
         "automix_bpm_sync_enabled",
         "agsl_fluid_backdrop_enabled",
         "alac_decoder_enabled",
@@ -183,6 +184,7 @@ object SettingsInlineToggleRegistry {
             "albumHideAbout" -> InlineBooleanSettingBinding(key, appSettings.albumHideAbout, appSettings::setAlbumHideAbout)
             "amoledTheme" -> InlineBooleanSettingBinding(key, appSettings.amoledTheme, appSettings::setAmoledTheme)
             "artistSeparatorEnabled" -> InlineBooleanSettingBinding(key, appSettings.artistSeparatorEnabled, appSettings::setArtistSeparatorEnabled)
+            "autoPlayOnLaunch" -> InlineBooleanSettingBinding(key, appSettings.autoPlayOnLaunch, appSettings::setAutoPlayOnLaunch)
             "audioOffloadEnabled" -> InlineBooleanSettingBinding(key, appSettings.audioOffloadEnabled, appSettings::setAudioOffloadEnabled)
             "autoBackupEnabled" -> InlineBooleanSettingBinding(key, appSettings.autoBackupEnabled, appSettings::setAutoBackupEnabled)
             "autoCheckForUpdates" -> InlineBooleanSettingBinding(key, appSettings.autoCheckForUpdates, appSettings::setAutoCheckForUpdates)

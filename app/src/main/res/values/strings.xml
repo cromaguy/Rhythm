@@ -3413,4 +3413,6 @@
     <string name="settings_scan_library_now">Scan Library Now</string>
     <string name="settings_scan_library_now_desc">Rescan device storage and refresh songs, albums, and artists</string>
     <string name="library_manual_scan_started">Scanning music library…</string>
+    <string name="settings_auto_play_on_launch">Auto-Play on App Launch</string>
+    <string name="settings_auto_play_on_launch_desc">Automatically resume queue playback when Rhythm opens</string>
 </resources>

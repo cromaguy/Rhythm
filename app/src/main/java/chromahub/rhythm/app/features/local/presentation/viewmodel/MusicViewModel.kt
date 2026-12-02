@@ -1848,6 +1848,7 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
                                 fetchLyricsForCurrentSong(forceRefresh = true)
                                 extractColorsFromAlbumArt(song)
                             }
+                            maybeAutoPlayOnLaunch(source = "restoreSavedQueue")
                         } ?: run {
                             Log.w(TAG, "MediaController not available yet, queue will be restored when controller is ready")
                             // Store for later restoration when controller becomes available.
@@ -1868,14 +1869,37 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
                 } else {
                     Log.w(TAG, "No valid songs found in saved queue, starting with empty queue")
                     pendingQueueRestore = null
+                    hasHandledStartupAutoPlay = true
                     _currentQueue.value = Queue(emptyList(), -1)
                     appSettings.clearSavedQueue()
                 }
             } catch (e: Exception) {
                 Log.e(TAG, "Error restoring saved queue", e)
+                hasHandledStartupAutoPlay = true
                 _currentQueue.value = Queue(emptyList(), -1)
             }
         }
+    }
+
+    private var hasHandledStartupAutoPlay = false
+
+    private fun maybeAutoPlayOnLaunch(source: String) {
+        val controller = mediaController ?: return
+        val shouldPlay = chromahub.rhythm.app.core.domain.playback.StartupAutoPlayPolicy.shouldAutoPlayOnLaunch(
+            autoPlayEnabled = appSettings.autoPlayOnLaunch.value,
+            hasHandledStartupAutoPlay = hasHandledStartupAutoPlay,
+            isAlreadyPlaying = controller.isPlaying || _isPlaying.value,
+            hasControllerItems = controller.mediaItemCount > 0,
+            isRhythmGuardBlocked = isRhythmGuardTimeoutActive()
+        )
+        hasHandledStartupAutoPlay = true
+        if (!shouldPlay) return
+        if (!canStartPlayback("autoPlayOnLaunch:$source")) return
+
+        Log.d(TAG, "Auto-play on app launch active (source=$source); resuming playback")
+        controller.play()
+        _isPlaying.value = true
+        startProgressUpdates()
     }
     
     /**
@@ -1887,6 +1911,7 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
             // Check if queue persistence is enabled
             if (!appSettings.queuePersistenceEnabled.value) {
                 Log.d(TAG, "Queue persistence is disabled, skipping restoration")
+                hasHandledStartupAutoPlay = true
                 return
             }
             
@@ -1899,6 +1924,7 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
 
             if (pendingRestore == null && hasActiveQueue && controllerItemCount > 0) {
                 Log.d(TAG, "Active queue already present in controller, skipping persisted queue restore")
+                maybeAutoPlayOnLaunch(source = "controllerAlreadyLoaded")
                 return
             }
             
@@ -1909,6 +1935,7 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
             } else {
                 Log.d(TAG, "No saved queue to restore")
                 pendingQueueRestore = null
+                hasHandledStartupAutoPlay = true
             }
         } catch (e: Exception) {
             Log.e(TAG, "Error in restoreQueueAfterControllerReady", e)
@@ -4232,6 +4259,10 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
 
                         // Restore queue if persistence is enabled and queue exists
                         restoreQueueAfterControllerReady()
+
+                        if (!hasHandledStartupAutoPlay && (mediaController?.mediaItemCount ?: 0) > 0) {
+                            maybeAutoPlayOnLaunch(source = "controllerConnected")
+                        }
 
                         // Debug the queue state after initialization
                         debugQueueState()

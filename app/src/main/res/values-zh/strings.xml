@@ -2623,4 +2623,6 @@
     <string name="settings_scan_library_now">立即扫描音乐库</string>
     <string name="settings_scan_library_now_desc">重新扫描设备存储并更新歌曲、专辑与艺术家</string>
     <string name="library_manual_scan_started">正在扫描音乐库…</string>
+    <string name="settings_auto_play_on_launch">启动时自动播放</string>
+    <string name="settings_auto_play_on_launch_desc">打开 Rhythm 时自动恢复队列播放</string>
 </resources>

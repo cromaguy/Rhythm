@@ -2589,4 +2589,6 @@
     <string name="settings_scan_library_now">Bibliothek jetzt scannen</string>
     <string name="settings_scan_library_now_desc">Gerätespeicher neu scannen und Titel, Alben sowie Künstler aktualisieren</string>
     <string name="library_manual_scan_started">Musikbibliothek wird gescannt…</string>
+    <string name="settings_auto_play_on_launch">Automatische Wiedergabe beim Start</string>
+    <string name="settings_auto_play_on_launch_desc">Wiedergabe der Warteschlange beim Öffnen von Rhythm automatisch fortsetzen</string>
 </resources>

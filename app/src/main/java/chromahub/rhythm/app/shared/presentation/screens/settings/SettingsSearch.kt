@@ -566,6 +566,16 @@ fun buildSettingsSearchIndex(context: Context): List<SearchableSettingItem> {
             settingKey = "resumeOnDeviceReconnect"
         ))
         add(SearchableSettingItem(
+            id = "auto_play_on_launch",
+            title = context.getString(R.string.settings_auto_play_on_launch),
+            description = context.getString(R.string.settings_auto_play_on_launch_desc),
+            keywords = listOf("auto play", "autoplay", "launch", "startup", "resume playback", "android tv", "car"),
+            icon = RhythmIcons.Play,
+            route = SettingsRoutes.PLAYBACK,
+            parentScreen = context.getString(R.string.settings_section_queue_playback),
+            settingKey = "autoPlayOnLaunch"
+        ))
+        add(SearchableSettingItem(
             id = "show_lyrics",
             title = context.getString(R.string.settings_show_lyrics),
             description = context.getString(R.string.settings_show_lyrics_desc),
