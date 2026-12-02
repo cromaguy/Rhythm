@@ -615,9 +615,7 @@
     <string name="miniplayer_swipe_right_hint">← முந்தையது</string>
     <string name="miniplayer_no_song">பாடல் இல்லை</string>
     <string name="badge_live">நேரலை</string>
-    <!-- Festive Greetings -->
     <!-- Settings -->
-    <string name="settings_tip_theme">வண்ணங்கள், எழுத்துருக்கள் மற்றும் பண்டிகை விளைவுகளுடன் உங்கள் கருப்பொருளைத் தனிப்பயனாக்குங்கள்</string>
     <string name="settings_tip_gestures">உள்ளுணர்வு ஸ்வைப்கள் மற்றும் தட்டுகள் மூலம் பிளேபேக்கை வேகமாக கட்டுப்படுத்தவும், கூடுதல் மெனுக்கள் தேவையில்லை.</string>
     <string name="settings_tip_gestures_swipe">முழு பிளேயரையும் திறக்க மினி பிளேயரில் மேல்நோக்கி ஸ்வைப் செய்யவும், பிறகு முடிந்ததும் டிஸ்மிஸ் செய்ய கீழே ஸ்வைப் செய்யவும்.</string>
     <string name="settings_tip_gestures_artwork">டிராக்குகளை மாற்ற கலைப்படைப்புகளை ஸ்வைப் செய்யவும் மற்றும் விரைவாக விளையாட அல்லது இடைநிறுத்தப்படுவதற்கு ஆல்பம் கலையை இருமுறை தட்டவும்.</string>
@@ -1300,32 +1298,21 @@
     <!-- Additional PlaceholderScreens UI Strings -->
     <string name="settings_about_lyrics_sources">பாடல் வரிகள் பற்றி</string>
     <string name="settings_about_multi_artist">மல்டி-ஆர்டிஸ்ட் பார்ஸிங் பற்றி</string>
-    <string name="settings_adjust_snowflake_size">ஸ்னோஃப்ளேக் அளவை சரிசெய்யவும் (சிறிய அளவு = அதிக ஸ்னோஃப்ளேக்ஸ்)</string>
-    <string name="settings_adjust_festive_decorations">காட்டப்படும் பண்டிகை அலங்காரங்களின் அளவை சரிசெய்யவும்</string>
     <string name="settings_adjust_artwork_corners">ஆல்பம் ஆர்ட்வொர்க் மூலைகளின் சுற்றுத்தன்மையை சரிசெய்கிறது</string>
     <string name="settings_always_start_collapsed">எப்பொழுதும் தொடக்கம் சுருக்கப்பட்டது</string>
     <string name="settings_artwork">கலைப்படைப்பு</string>
     <string name="settings_bass_boost">பாஸ் பூஸ்ட்</string>
     <string name="settings_carousel_style">கொணர்வி உடை</string>
-    <string name="settings_choose_festive_theme">பண்டிகை தீம் தேர்வு செய்யவும்</string>
     <string name="settings_choose_header_content">தலைப்பில் எதைக் காட்ட வேண்டும் என்பதைத் தேர்ந்தெடுக்கவும்</string>
     <string name="settings_configure_delimiters">டிலிமிட்டர்களை உள்ளமைக்கவும்</string>
     <string name="settings_customize_home_layout">முகப்புத் திரை அமைப்பைத் தனிப்பயனாக்கு</string>
     <string name="settings_customize_miniplayer">உங்கள் திரையின் அடிப்பகுதியில் தோன்றும் காம்பாக்ட் பிளேயரைத் தனிப்பயனாக்குங்கள்.</string>
-    <string name="settings_decoration_elements">அலங்கார கூறுகள்</string>
-    <string name="settings_decoration_intensity">அலங்கார தீவிரம்</string>
     <string name="settings_disable_unused_gestures">வேகமான பதிலுக்காக பயன்படுத்தப்படாத சைகைகளை முடக்கவும்</string>
     <string name="settings_disable_unused_sections">வேகமாக ஏற்றுவதற்கு பயன்படுத்தப்படாத பிரிவுகளை முடக்கவும்</string>
     <string name="settings_discover_carousel">டிஸ்கவர் கொணர்வி</string>
     <string name="settings_discover_carousel_info">டிஸ்கவர் கொணர்வி காட்சிப்படுத்தப்பட்ட ஆல்பங்கள்</string>
     <string name="settings_display_options">காட்சி விருப்பங்கள்</string>
     <string name="settings_examples">எடுத்துக்காட்டுகள்</string>
-    <string name="settings_intensity">தீவிரம்</string>
-    <string name="settings_more_festivals">எதிர்கால புதுப்பிப்புகளில் மேலும் திருவிழாக்கள் சேர்க்கப்படும்</string>
-    <string name="settings_select_festival">திருவிழாவைத் தேர்ந்தெடுக்கவும்</string>
-    <string name="settings_snowflake_display_area">ஸ்னோஃப்ளேக் காட்சிப் பகுதி</string>
-    <string name="settings_snowflake_size">ஸ்னோஃப்ளேக் அளவு</string>
-    <string name="settings_toggle_decoration_elements">தனிப்பட்ட அலங்கார கூறுகளை நிலையின்படி மாற்றவும்</string>
     <string name="settings_multi_artist_parsing_info">இயக்கப்படும் போது, Rhythm தானாகவே பல கலைஞர்களைக் கொண்ட கலைஞர் குறிச்சொற்களைப் பிரிக்கும். yt-dlp மூலம் பதிவிறக்கம் செய்யப்பட்ட பாடல்கள் அல்லது கலைஞர்களைப் பிரிக்க \'/\' போன்ற டிலிமிட்டர்களைப் பயன்படுத்தும் பிற கருவிகளுக்கு இது பயனுள்ளதாக இருக்கும்.\n\nபேக்ஸ்லாஷை (\\) டிலிமிட்டர்களில் இருந்து தப்பிக்கப் பயன்படுத்தலாம்.</string>
     <!-- Format Strings with Placeholders -->
     <string name="settings_cache_size_2gb">2 ஜிபி</string>
@@ -1569,26 +1556,9 @@
     <string name="settings_import_custom_font">தனிப்பயன் எழுத்துருவை இறக்குமதி செய்யவும்</string>
     <string name="settings_font_imported_name">இறக்குமதி செய்யப்பட்டது: %1$s</string>
     <string name="settings_import_font_desc">உங்கள் சொந்த எழுத்துரு கோப்பை (.ttf, .otf) இறக்குமதி செய்யவும்</string>
-    <string name="settings_festive_themes">பண்டிகை தீம்கள்</string>
-    <string name="settings_enable_festive">பண்டிகை தீம் இயக்கவும்</string>
-    <string name="settings_enable_festive_desc">ஆப்ஸ் முழுவதும் பண்டிகை அலங்காரங்களைக் காட்டு</string>
-    <string name="settings_auto_detect_holidays">விடுமுறை நாட்களைத் தானாகக் கண்டறிதல்</string>
-    <string name="settings_auto_detect_holidays_desc">விடுமுறை நாட்களுக்கான அலங்காரங்களைத் தானாகவே காட்டவும்</string>
     <string name="settings_theme_system">அமைப்பு</string>
     <string name="settings_theme_light">ஒளி</string>
     <string name="settings_theme_dark">இருள்</string>
-    <string name="settings_festival_christmas">கிறிஸ்துமஸ்</string>
-    <string name="settings_festival_new_year">புத்தாண்டு</string>
-    <string name="settings_area_full">முழு</string>
-    <string name="settings_area_top_third">மேல் ⅓</string>
-    <string name="settings_snowfall">பனிப்பொழிவு</string>
-    <string name="settings_snowfall_desc">அனிமேஷன் ஃபாலிங் ஸ்னோஃப்ளேக்ஸ்</string>
-    <string name="settings_top_lights">மேல் விளக்குகள்</string>
-    <string name="settings_top_lights_desc">உச்சியில் கிறிஸ்துமஸ் விளக்குகள்</string>
-    <string name="settings_side_garland">பக்க மாலை</string>
-    <string name="settings_side_garland_desc">பக்கங்களிலும் ஆபரணங்கள்</string>
-    <string name="settings_snow_pile">பனிக் குவியல்</string>
-    <string name="settings_snow_pile_desc">கீழே பனி</string>
     <!-- Crash Log History -->
     <string name="settings_crash_log_details">கிராஷ் பதிவு விவரங்கள்</string>
     <string name="settings_log_copied">பதிவு கிளிப்போர்டுக்கு நகலெடுக்கப்பட்டது</string>
@@ -1639,10 +1609,6 @@
     <string name="settings_queue_hours_format">நேர வடிவமைப்பில் நேரத்தைப் பயன்படுத்தவும்</string>
     <string name="settings_queue_hours_format_desc">நேர வடிவத்தில் மணிநேரம்</string>
     <!-- Experimental Features Search Strings -->
-    <string name="settings_exp_festive_theme">பண்டிகை தீம்</string>
-    <string name="settings_exp_festive_theme_desc">பண்டிகை அலங்காரங்கள்</string>
-    <string name="settings_exp_auto_detect_holidays">விடுமுறை நாட்களைத் தானாகக் கண்டறிதல்</string>
-    <string name="settings_exp_auto_detect_holidays_desc">விடுமுறை தீம்களைத் தானாகக் காட்டுங்கள்</string>
     <string name="settings_exp_ignore_mediastore">ஆல்பம் கலைக்குப் பதிலாக பாடல் கலையைக் காட்டு</string>
     <string name="settings_exp_ignore_mediastore_desc">ஒவ்வொரு பாடலிலிருந்தும் உட்பொதிக்கப்பட்ட கலைப்படைப்புகளை விரும்புங்கள்</string>
     <string name="settings_exp_codec_monitoring">கோடெக் கண்காணிப்பு</string>
@@ -1791,9 +1757,6 @@
     <string name="settings_home_screen">வீடு</string>
     <string name="settings_lyrics_source">பாடல் வரிகள்</string>
     <string name="settings_theme">தீம்</string>
-    <string name="theme_auto_detect">விடுமுறை நாட்களைத் தானாகக் கண்டறிதல்</string>
-    <string name="theme_enable_festive">பண்டிகை தீம் இயக்கவும்</string>
-    <string name="theme_festive_settings">பண்டிகை தீம் அமைப்புகள்</string>
     <string name="theme_font_import_failed">எழுத்துரு கோப்பை இறக்குமதி செய்ய முடியவில்லை</string>
     <string name="theme_font_imported">எழுத்துரு வெற்றிகரமாக இறக்குமதி செய்யப்பட்டது</string>
     <string name="theme_font_invalid">தவறான எழுத்துரு கோப்பு வடிவம்</string>
@@ -1988,9 +1951,6 @@
     <string name="expressiveshapessettingsscreen_choose_a_preset">முன்னமைவைத் தேர்ந்தெடுக்கவும்</string>
     <string name="expressiveshapessettingsscreen_select_a_theme_for">அனைத்து கூறுகளுக்கும் ஒரு தீம் தேர்ந்தெடுக்கவும்</string>
     <string name="expressiveshapessettingsscreen_choose_an_expressive_shape">வெளிப்படையான வடிவத்தைத் தேர்வு செய்யவும்</string>
-    <string name="festivesettingsscreen_festive_theme_type">பண்டிகை தீம் வகை</string>
-    <string name="festivesettingsscreen_about_festive_themes">பண்டிகை தீம்கள் பற்றி</string>
-    <string name="festivesettingsscreen_festive_decorations_add_a">பண்டிகை அலங்காரங்கள் உங்கள் இசை அனுபவத்திற்கு கொண்டாட்டத்தை சேர்க்கின்றன. தானாக கண்டறிதல் இயக்கப்பட்டால், கிறிஸ்துமஸ் (டிசம்பர் 15–31) போன்ற விடுமுறை நாட்களில் அலங்காரங்கள் தானாகவே தோன்றும்.</string>
     <string name="homescreencustomizationsettingsscreen_immersive_mode_is_active">மூழ்கும் முறை செயலில் உள்ளது. ஆதரிக்கப்படும் கண்டறிதல் கட்டுப்பாடுகள் மட்டுமே காட்டப்படுகின்றன.</string>
     <string name="homescreencustomizationsettingsscreen_album_count">ஆல்பம் எண்ணிக்கை</string>
     <string name="librarysettingsscreen_autofetch_artwork">ஆட்டோ-எடுத்து கலைப்படைப்பு</string>
@@ -2032,24 +1992,6 @@
     <string name="widgetsettingsscreen_widget_theme">விட்ஜெட் தீம்</string>
     <string name="widgetsettingsscreen_applies_to_glance_widgets">Glance விட்ஜெட்டுகளுக்கு மட்டுமே பொருந்தும்</string>
     <string name="widgetsettingsscreen_personalize_home_screen_widgets">முகப்புத் திரை விட்ஜெட்களைத் தனிப்பயனாக்குங்கள்</string>
-    <string name="festivesplashgreeting_merry_christmas">இனிய கிறிஸ்துமஸ்!</string>
-    <string name="festivesplashgreeting_seasons_greetings">🎅 சீசனின் வாழ்த்துக்கள் 🎁</string>
-    <string name="festivesplashgreeting_happy_new_year">புத்தாண்டு வாழ்த்துக்கள்!</string>
-    <string name="festivesplashgreeting_happy_halloween">ஹாலோவீன் வாழ்த்துக்கள்!</string>
-    <string name="festivesplashgreeting_spooky_season">👻 ஸ்பூக்கி சீசன் 🦇</string>
-    <string name="festivesplashgreeting_happy_valentines">இனிய காதலர் வாழ்த்துக்கள்!</string>
-    <string name="festivesplashgreeting_love_is_in_the">💖 காதல் காற்றில் உள்ளது💗</string>
-    <string name="festivethemeexamples_custom_festive_theme">தனிப்பயன் பண்டிகை தீம்</string>
-    <string name="festivethemeexamples_autodetected_theme">தானாக கண்டறியப்பட்ட தீம்</string>
-    <string name="festivethemeexamples_adjust_snowfall">பனிப்பொழிவை சரிசெய்யவும்</string>
-    <string name="festivethemeexamples_medium">நடுத்தர</string>
-    <string name="festivethemeexamples_heavy">கனமானது</string>
-    <string name="festivethemeexamples_performance_mode">⚡ செயல்திறன் முறை</string>
-    <string name="festivethemeexamples_optimized_for_lowerend_devices">குறைந்த-இறுதி சாதனங்களுக்கு உகந்ததாக உள்ளது</string>
-    <string name="festivethemeexamples_select_theme">தீம் தேர்ந்தெடுக்கவும்</string>
-    <string name="festivethemeexamples_christmas">🎄 கிறிஸ்துமஸ்</string>
-    <string name="festivethemeexamples_new_year">🎉 புத்தாண்டு</string>
-    <string name="festivethemeexamples_using_app_settings">பயன்பாட்டு அமைப்புகளைப் பயன்படுத்துதல்</string>
     <string name="playback_paused_zero_volume">ஒலியளவு பூஜ்ஜியத்தை எட்டியதால் பிளேபேக் இடைநிறுத்தப்பட்டது. கேட்பதைத் தொடங்க ஒலியளவை உயர்த்தவும்.</string>
     <string name="zero_volume_raise_volume">அளவை உயர்த்தவும்</string>
     <!-- New UI strings for translation -->

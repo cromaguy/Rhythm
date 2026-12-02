@@ -637,9 +637,7 @@
     <string name="miniplayer_swipe_right_hint">← Предыдущий</string>
     <string name="miniplayer_no_song">Песня не воспроизводится</string>
     <string name="badge_live">ПРЯМОЙ ЭФИР</string>
-    <!-- Festive Greetings -->
     <!-- Settings -->
-    <string name="settings_tip_theme">Настройте свою тему, используя цвета, шрифты и праздничные эффекты</string>
     <string name="settings_tip_gestures">Управляйте воспроизведением быстрее с помощью интуитивно понятных пролистываний и касаний без дополнительных меню.</string>
     <string name="settings_tip_gestures_swipe">Проведите пальцем вверх по мини-плееру, чтобы открыть его полностью, затем проведите пальцем вниз, чтобы закрыть его, когда закончите.</string>
     <string name="settings_tip_gestures_artwork">Проведите по обложке для переключения треков и дважды нажмите на обложку альбома для быстрого воспроизведения или паузы.</string>
@@ -1324,32 +1322,21 @@
     <!-- Additional PlaceholderScreens UI Strings -->
     <string name="settings_about_lyrics_sources">Об источниках текстов</string>
     <string name="settings_about_multi_artist">О разборе нескольких исполнителей</string>
-    <string name="settings_adjust_snowflake_size">Отрегулируйте размер снежинки (меньший размер = больше снежинок)</string>
-    <string name="settings_adjust_festive_decorations">Отрегулируйте количество отображаемых праздничных украшений</string>
     <string name="settings_adjust_artwork_corners">Регулирует закругленность углов обложки альбома</string>
     <string name="settings_always_start_collapsed">Всегда начинать свернуто</string>
     <string name="settings_artwork">Иллюстрации</string>
     <string name="settings_bass_boost">Усиление низких частот</string>
     <string name="settings_carousel_style">Стиль «карусель»</string>
-    <string name="settings_choose_festive_theme">Выберите праздничную тему</string>
     <string name="settings_choose_header_content">Выберите, что показывать в заголовке</string>
     <string name="settings_configure_delimiters">Настройка разделителей</string>
     <string name="settings_customize_home_layout">Настройка макета главного экрана</string>
     <string name="settings_customize_miniplayer">Настройте компактный плеер, который появляется в нижней части экрана.</string>
-    <string name="settings_decoration_elements">Элементы декора</string>
-    <string name="settings_decoration_intensity">Интенсивность декора</string>
     <string name="settings_disable_unused_gestures">Отключите неиспользуемые жесты для отзывчивости</string>
     <string name="settings_disable_unused_sections">Отключите неиспользуемые разделы для более быстрой загрузки</string>
     <string name="settings_discover_carousel">Откройте для себя карусель</string>
     <string name="settings_discover_carousel_info">Откройте для себя карусель с избранными альбомами</string>
     <string name="settings_display_options">Параметры отображения</string>
     <string name="settings_examples">Примеры</string>
-    <string name="settings_intensity">Интенсивность</string>
-    <string name="settings_more_festivals">В будущих обновлениях будут добавлены новые фестивали</string>
-    <string name="settings_select_festival">Выбор фестиваля</string>
-    <string name="settings_snowflake_display_area">Область отображения снежинки</string>
-    <string name="settings_snowflake_size">Размер снежинки</string>
-    <string name="settings_toggle_decoration_elements">Переключение отдельных элементов декора по положению</string>
     <string name="settings_multi_artist_parsing_info">Если этот параметр включен, Rhythm автоматически разделит теги исполнителей, содержащие несколько исполнителей. Это полезно для песен, загруженных с помощью yt-dlp или других инструментов, в которых для разделения исполнителей используются такие разделители, как «/».\n\nОбратная косая черта (\\) может использоваться для экранирования разделителей.</string>
     <!-- Format Strings with Placeholders -->
     <string name="settings_cache_size_2gb">2 ГБ</string>
@@ -1599,26 +1586,9 @@
     <string name="settings_import_custom_font">Импортировать собственный шрифт</string>
     <string name="settings_font_imported_name">Импортировано: %1$s</string>
     <string name="settings_import_font_desc">Импортируйте собственный файл шрифта (.ttf, .otf)</string>
-    <string name="settings_festive_themes">Праздничные темы</string>
-    <string name="settings_enable_festive">Включить праздничную тему</string>
-    <string name="settings_enable_festive_desc">Покажите праздничные украшения в приложении</string>
-    <string name="settings_auto_detect_holidays">Автоматическое определение праздников</string>
-    <string name="settings_auto_detect_holidays_desc">Автоматически показывать праздничные украшения</string>
     <string name="settings_theme_system">Система</string>
     <string name="settings_theme_light">Светлая</string>
     <string name="settings_theme_dark">Темная</string>
-    <string name="settings_festival_christmas">Рождество</string>
-    <string name="settings_festival_new_year">Новый год</string>
-    <string name="settings_area_full">Полный</string>
-    <string name="settings_area_top_third">Верхняя ⅓</string>
-    <string name="settings_snowfall">Снегопад</string>
-    <string name="settings_snowfall_desc">Анимированные падающие снежинки</string>
-    <string name="settings_top_lights">Верхние фонари</string>
-    <string name="settings_top_lights_desc">Рождественские гирлянды вверху</string>
-    <string name="settings_side_garland">Боковая гирлянда</string>
-    <string name="settings_side_garland_desc">Орнаменты по бокам</string>
-    <string name="settings_snow_pile">Снежная куча</string>
-    <string name="settings_snow_pile_desc">Снег внизу</string>
     <!-- Crash Log History -->
     <string name="settings_crash_log_details">Подробности журнала сбоев</string>
     <string name="settings_log_copied">Журнал скопирован в буфер обмена</string>
@@ -1669,10 +1639,6 @@
     <string name="settings_queue_hours_format">Использование часов в формате времени</string>
     <string name="settings_queue_hours_format_desc">Часы в формате времени</string>
     <!-- Experimental Features Search Strings -->
-    <string name="settings_exp_festive_theme">Праздничная тема</string>
-    <string name="settings_exp_festive_theme_desc">Праздничные украшения</string>
-    <string name="settings_exp_auto_detect_holidays">Автоматическое определение праздников</string>
-    <string name="settings_exp_auto_detect_holidays_desc">Автопоказ праздничных тем</string>
     <string name="settings_exp_ignore_mediastore">Показывать обложку песни вместо обложки альбома</string>
     <string name="settings_exp_ignore_mediastore_desc">Предпочитать встроенные обложки из каждой песни</string>
     <string name="settings_exp_codec_monitoring">Мониторинг кодеков</string>
@@ -1821,9 +1787,6 @@
     <string name="settings_home_screen">Главная страница</string>
     <string name="settings_lyrics_source">Тексты песен</string>
     <string name="settings_theme">Тема</string>
-    <string name="theme_auto_detect">Автоматическое определение праздников</string>
-    <string name="theme_enable_festive">Включить праздничную тему</string>
-    <string name="theme_festive_settings">Настройки праздничной темы</string>
     <string name="theme_font_import_failed">Не удалось импортировать файл шрифта</string>
     <string name="theme_font_imported">Шрифт успешно импортирован</string>
     <string name="theme_font_invalid">Неверный формат файла шрифта</string>
@@ -2018,9 +1981,6 @@
     <string name="expressiveshapessettingsscreen_choose_a_preset">Выберите предустановку</string>
     <string name="expressiveshapessettingsscreen_select_a_theme_for">Выберите тему для всех компонентов</string>
     <string name="expressiveshapessettingsscreen_choose_an_expressive_shape">Выберите выразительную форму</string>
-    <string name="festivesettingsscreen_festive_theme_type">Тип праздничной темы</string>
-    <string name="festivesettingsscreen_about_festive_themes">О праздничных темах</string>
-    <string name="festivesettingsscreen_festive_decorations_add_a">Праздничные украшения добавят нотку праздника вашему музыкальному наслаждению. Если автоматическое обнаружение включено, украшения появляются автоматически во время праздников, таких как Рождество (15–31 декабря).</string>
     <string name="homescreencustomizationsettingsscreen_immersive_mode_is_active">Режим погружения активен. Показаны только поддерживаемые элементы управления обнаружением.</string>
     <string name="homescreencustomizationsettingsscreen_album_count">Количество альбомов</string>
     <string name="librarysettingsscreen_autofetch_artwork">Автоматическое получение изображения</string>
@@ -2062,24 +2022,6 @@
     <string name="widgetsettingsscreen_widget_theme">Тема виджета</string>
     <string name="widgetsettingsscreen_applies_to_glance_widgets">Применяется только к виджетам Glance</string>
     <string name="widgetsettingsscreen_personalize_home_screen_widgets">Персонализация виджетов главного экрана</string>
-    <string name="festivesplashgreeting_merry_christmas">С Рождеством!</string>
-    <string name="festivesplashgreeting_seasons_greetings">🎅 Поздравления с сезоном 🎁</string>
-    <string name="festivesplashgreeting_happy_new_year">С Новым годом!</string>
-    <string name="festivesplashgreeting_happy_halloween">Счастливого Хэллоуина!</string>
-    <string name="festivesplashgreeting_spooky_season">👻 Жуткий сезон 🦇</string>
-    <string name="festivesplashgreeting_happy_valentines">С Днем Святого Валентина!</string>
-    <string name="festivesplashgreeting_love_is_in_the">💖 Любовь витает в воздухе 💗</string>
-    <string name="festivethemeexamples_custom_festive_theme">Пользовательская праздничная тема</string>
-    <string name="festivethemeexamples_autodetected_theme">Автоматически определяемая тема</string>
-    <string name="festivethemeexamples_adjust_snowfall">Настройка снегопада</string>
-    <string name="festivethemeexamples_medium">Средний</string>
-    <string name="festivethemeexamples_heavy">Тяжелый</string>
-    <string name="festivethemeexamples_performance_mode">⚡ Режим производительности</string>
-    <string name="festivethemeexamples_optimized_for_lowerend_devices">Оптимизировано для устройств более низкого уровня</string>
-    <string name="festivethemeexamples_select_theme">Выбор темы</string>
-    <string name="festivethemeexamples_christmas">🎄 Рождество</string>
-    <string name="festivethemeexamples_new_year">🎉 Новый год</string>
-    <string name="festivethemeexamples_using_app_settings">Использование настроек приложения</string>
     <string name="playback_paused_zero_volume">Воспроизведение было приостановлено, поскольку громкость достигла нуля. Увеличьте громкость, чтобы возобновить прослушивание.</string>
     <string name="zero_volume_raise_volume">Увеличение громкости</string>
     <!-- New UI strings for translation -->

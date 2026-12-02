@@ -604,9 +604,7 @@
     <string name="miniplayer_swipe_right_hint">← 이전</string>
     <string name="miniplayer_no_song">노래가 재생되지 않습니다.</string>
     <string name="badge_live">라이브</string>
-    <!-- Festive Greetings -->
     <!-- Settings -->
-    <string name="settings_tip_theme">색상, 글꼴, 축제 효과로 테마를 맞춤설정하세요.</string>
     <string name="settings_tip_gestures">추가 메뉴가 필요 없이 직관적인 스와이프와 탭으로 재생을 더 빠르게 제어할 수 있습니다.</string>
     <string name="settings_tip_gestures_swipe">미니 플레이어를 위로 스와이프하여 전체 플레이어를 열고, 완료되면 아래로 스와이프하여 닫습니다.</string>
     <string name="settings_tip_gestures_artwork">아트워크를 스와이프하여 트랙을 전환하고 앨범 아트를 두 번 탭하여 빠르게 재생하거나 일시 중지하세요.</string>
@@ -1288,32 +1286,21 @@
     <!-- Additional PlaceholderScreens UI Strings -->
     <string name="settings_about_lyrics_sources">가사 소스 정보</string>
     <string name="settings_about_multi_artist">멀티 아티스트 파싱에 대하여</string>
-    <string name="settings_adjust_snowflake_size">눈송이 크기 조정(더 작은 크기 = 더 많은 눈송이)</string>
-    <string name="settings_adjust_festive_decorations">표시되는 축제 장식의 양을 조정합니다.</string>
     <string name="settings_adjust_artwork_corners">앨범 아트워크 모서리의 원형 정도를 조정합니다.</string>
     <string name="settings_always_start_collapsed">항상 축소된 상태로 시작</string>
     <string name="settings_artwork">작품</string>
     <string name="settings_bass_boost">베이스 부스트</string>
     <string name="settings_carousel_style">캐러셀 스타일</string>
-    <string name="settings_choose_festive_theme">축제 테마 선택</string>
     <string name="settings_choose_header_content">헤더에 표시할 항목 선택</string>
     <string name="settings_configure_delimiters">구분 기호 구성</string>
     <string name="settings_customize_home_layout">홈 화면 레이아웃 사용자 정의</string>
     <string name="settings_customize_miniplayer">화면 하단에 표시되는 소형 플레이어를 맞춤설정하세요.</string>
-    <string name="settings_decoration_elements">장식 요소</string>
-    <string name="settings_decoration_intensity">장식 강도</string>
     <string name="settings_disable_unused_gestures">더 빠른 응답을 위해 사용하지 않는 제스처를 비활성화합니다.</string>
     <string name="settings_disable_unused_sections">더 빠른 로딩을 위해 사용하지 않는 섹션을 비활성화합니다.</string>
     <string name="settings_discover_carousel">캐러셀을 발견하세요</string>
     <string name="settings_discover_carousel_info">캐러셀에서 추천 앨범을 소개합니다.</string>
     <string name="settings_display_options">표시 옵션</string>
     <string name="settings_examples">예</string>
-    <string name="settings_intensity">강도</string>
-    <string name="settings_more_festivals">향후 업데이트에 더 많은 축제가 추가될 예정입니다.</string>
-    <string name="settings_select_festival">셀렉트 페스티벌</string>
-    <string name="settings_snowflake_display_area">눈송이 표시 영역</string>
-    <string name="settings_snowflake_size">눈송이 크기</string>
-    <string name="settings_toggle_decoration_elements">위치별로 개별 장식 요소를 전환합니다.</string>
     <string name="settings_multi_artist_parsing_info">활성화되면 Rhythm는 여러 아티스트가 포함된 아티스트 태그를 자동으로 분할합니다. 이는 yt-dlp 또는 \'/\'와 같은 구분 기호를 사용하여 아티스트를 구분하는 기타 도구로 다운로드한 노래에 유용합니다.\n\n백슬래시(\\)를 사용하여 구분 기호를 이스케이프할 수 있습니다.</string>
     <!-- Format Strings with Placeholders -->
     <string name="settings_cache_size_2gb">2GB</string>
@@ -1554,26 +1541,9 @@
     <string name="settings_import_custom_font">사용자 정의 글꼴 가져오기</string>
     <string name="settings_font_imported_name">가져옴: %1$s</string>
     <string name="settings_import_font_desc">나만의 글꼴 파일(.ttf, .otf) 가져오기</string>
-    <string name="settings_festive_themes">축제 테마</string>
-    <string name="settings_enable_festive">축제 테마 활성화</string>
-    <string name="settings_enable_festive_desc">앱 전체에 축제 장식 표시</string>
-    <string name="settings_auto_detect_holidays">공휴일 자동 감지</string>
-    <string name="settings_auto_detect_holidays_desc">휴일 장식을 자동으로 표시합니다.</string>
     <string name="settings_theme_system">시스템</string>
     <string name="settings_theme_light">빛</string>
     <string name="settings_theme_dark">다크</string>
-    <string name="settings_festival_christmas">크리스마스</string>
-    <string name="settings_festival_new_year">새해</string>
-    <string name="settings_area_full">전체</string>
-    <string name="settings_area_top_third">상단 ⅓</string>
-    <string name="settings_snowfall">강설량</string>
-    <string name="settings_snowfall_desc">떨어지는 눈송이 애니메이션</string>
-    <string name="settings_top_lights">상단 조명</string>
-    <string name="settings_top_lights_desc">상단의 크리스마스 조명</string>
-    <string name="settings_side_garland">사이드 갈란드</string>
-    <string name="settings_side_garland_desc">측면 장식</string>
-    <string name="settings_snow_pile">눈더미</string>
-    <string name="settings_snow_pile_desc">바닥에 눈</string>
     <!-- Crash Log History -->
     <string name="settings_crash_log_details">충돌 로그 세부 정보</string>
     <string name="settings_log_copied">클립보드에 복사된 로그</string>
@@ -1624,10 +1594,6 @@
     <string name="settings_queue_hours_format">시간 형식으로 시간 사용</string>
     <string name="settings_queue_hours_format_desc">시간 형식의 시간</string>
     <!-- Experimental Features Search Strings -->
-    <string name="settings_exp_festive_theme">축제 테마</string>
-    <string name="settings_exp_festive_theme_desc">축제 장식</string>
-    <string name="settings_exp_auto_detect_holidays">공휴일 자동 감지</string>
-    <string name="settings_exp_auto_detect_holidays_desc">휴일 테마 자동 표시</string>
     <string name="settings_exp_ignore_mediastore">앨범 아트 대신 노래 아트 표시</string>
     <string name="settings_exp_ignore_mediastore_desc">각 노래에 포함된 아트워크를 선호합니다.</string>
     <string name="settings_exp_codec_monitoring">코덱 모니터링</string>
@@ -1776,9 +1742,6 @@
     <string name="settings_home_screen">홈</string>
     <string name="settings_lyrics_source">가사</string>
     <string name="settings_theme">테마</string>
-    <string name="theme_auto_detect">공휴일 자동 감지</string>
-    <string name="theme_enable_festive">축제 테마 활성화</string>
-    <string name="theme_festive_settings">축제 테마 설정</string>
     <string name="theme_font_import_failed">글꼴 파일을 가져오지 못했습니다.</string>
     <string name="theme_font_imported">글꼴을 성공적으로 가져왔습니다.</string>
     <string name="theme_font_invalid">잘못된 글꼴 파일 형식</string>
@@ -1973,9 +1936,6 @@
     <string name="expressiveshapessettingsscreen_choose_a_preset">사전 설정 선택</string>
     <string name="expressiveshapessettingsscreen_select_a_theme_for">모든 구성 요소에 대한 테마 선택</string>
     <string name="expressiveshapessettingsscreen_choose_an_expressive_shape">표현력이 풍부한 모양을 선택하세요</string>
-    <string name="festivesettingsscreen_festive_theme_type">축제 테마 유형</string>
-    <string name="festivesettingsscreen_about_festive_themes">축제 테마에 대하여</string>
-    <string name="festivesettingsscreen_festive_decorations_add_a">축제 장식은 음악 경험에 축하의 느낌을 더해줍니다. 자동 감지가 활성화되면 크리스마스와 같은 휴일(12월 15~31일) 동안 장식이 자동으로 나타납니다.</string>
     <string name="homescreencustomizationsettingsscreen_immersive_mode_is_active">몰입형 모드가 활성화되었습니다. 지원되는 검색 컨트롤만 표시됩니다.</string>
     <string name="homescreencustomizationsettingsscreen_album_count">앨범 수</string>
     <string name="librarysettingsscreen_autofetch_artwork">아트워크 자동 가져오기</string>
@@ -2017,24 +1977,6 @@
     <string name="widgetsettingsscreen_widget_theme">위젯 테마</string>
     <string name="widgetsettingsscreen_applies_to_glance_widgets">Glance 위젯에만 적용됩니다.</string>
     <string name="widgetsettingsscreen_personalize_home_screen_widgets">홈 화면 위젯을 개인화하세요</string>
-    <string name="festivesplashgreeting_merry_christmas">메리 크리스마스!</string>
-    <string name="festivesplashgreeting_seasons_greetings">🎅 시즌그리팅 🎁</string>
-    <string name="festivesplashgreeting_happy_new_year">새해 복 많이 받으세요!</string>
-    <string name="festivesplashgreeting_happy_halloween">해피 할로윈!</string>
-    <string name="festivesplashgreeting_spooky_season">👻 으스스한 계절 🦇</string>
-    <string name="festivesplashgreeting_happy_valentines">해피 발렌타인!</string>
-    <string name="festivesplashgreeting_love_is_in_the">💖 사랑은 공중에 있습니다 💗</string>
-    <string name="festivethemeexamples_custom_festive_theme">맞춤 축제 테마</string>
-    <string name="festivethemeexamples_autodetected_theme">자동 감지된 테마</string>
-    <string name="festivethemeexamples_adjust_snowfall">강설량 조정</string>
-    <string name="festivethemeexamples_medium">미디엄</string>
-    <string name="festivethemeexamples_heavy">헤비</string>
-    <string name="festivethemeexamples_performance_mode">⚡ 성능 모드</string>
-    <string name="festivethemeexamples_optimized_for_lowerend_devices">저가형 장치에 최적화됨</string>
-    <string name="festivethemeexamples_select_theme">테마 선택</string>
-    <string name="festivethemeexamples_christmas">🎄 크리스마스</string>
-    <string name="festivethemeexamples_new_year">🎉 새해</string>
-    <string name="festivethemeexamples_using_app_settings">앱 설정 사용</string>
     <string name="playback_paused_zero_volume">볼륨이 0에 도달하여 재생이 일시 중지되었습니다. 듣기를 재개하려면 볼륨을 높이세요.</string>
     <string name="zero_volume_raise_volume">볼륨 높이기</string>
     <!-- New UI strings for translation -->

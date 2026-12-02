@@ -1541,7 +1541,6 @@ fun SettingsTipsRow(
                 )
             }
             val themeDescs = listOf(
-                context.getString(R.string.settings_tip_theme),
                 context.getString(R.string.settings_tip_theme_desc_1),
                 context.getString(R.string.settings_tip_theme_desc_2)
             )

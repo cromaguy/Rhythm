@@ -615,9 +615,7 @@
     <string name="miniplayer_swipe_right_hint">← Vorige</string>
     <string name="miniplayer_no_song">Er wordt geen nummer afgespeeld</string>
     <string name="badge_live">LIVE</string>
-    <!-- Festive Greetings -->
     <!-- Settings -->
-    <string name="settings_tip_theme">Pas je thema aan met kleuren, lettertypen en feestelijke effecten</string>
     <string name="settings_tip_gestures">Bedien het afspelen sneller met intuïtieve swipes en tikken, geen extra menu\'s nodig.</string>
     <string name="settings_tip_gestures_swipe">Veeg omhoog over de minispeler om de volledige speler te openen en veeg vervolgens omlaag om te sluiten als je klaar bent.</string>
     <string name="settings_tip_gestures_artwork">Veeg over de illustraties om van nummer te wisselen en dubbeltik op albumhoezen om snel af te spelen of te pauzeren.</string>
@@ -1300,32 +1298,21 @@
     <!-- Additional PlaceholderScreens UI Strings -->
     <string name="settings_about_lyrics_sources">Over songtekstbronnen</string>
     <string name="settings_about_multi_artist">Over parseren door meerdere artiesten</string>
-    <string name="settings_adjust_snowflake_size">Pas de sneeuwvlokgrootte aan (kleiner formaat = meer sneeuwvlokken)</string>
-    <string name="settings_adjust_festive_decorations">Pas het aantal weergegeven feestelijke decoraties aan</string>
     <string name="settings_adjust_artwork_corners">Past de ronding van de hoeken van albumhoezen aan</string>
     <string name="settings_always_start_collapsed">Begin altijd samengevouwen</string>
     <string name="settings_artwork">Kunstwerken</string>
     <string name="settings_bass_boost">Basversterking</string>
     <string name="settings_carousel_style">Carrouselstijl</string>
-    <string name="settings_choose_festive_theme">Kies een feestelijk thema</string>
     <string name="settings_choose_header_content">Kies wat je in de koptekst wilt weergeven</string>
     <string name="settings_configure_delimiters">Scheidingstekens configureren</string>
     <string name="settings_customize_home_layout">Pas de indeling van het startscherm aan</string>
     <string name="settings_customize_miniplayer">Pas de compacte speler aan die onderaan je scherm verschijnt.</string>
-    <string name="settings_decoration_elements">Decoratie-elementen</string>
-    <string name="settings_decoration_intensity">Decoratie-intensiteit</string>
     <string name="settings_disable_unused_gestures">Schakel ongebruikte gebaren uit voor een snellere reactie</string>
     <string name="settings_disable_unused_sections">Schakel ongebruikte secties uit voor sneller laden</string>
     <string name="settings_discover_carousel">Ontdek Carrousel</string>
     <string name="settings_discover_carousel_info">Ontdek carrouselshowcases met aanbevolen albums</string>
     <string name="settings_display_options">Weergaveopties</string>
     <string name="settings_examples">Voorbeelden</string>
-    <string name="settings_intensity">Intensiteit</string>
-    <string name="settings_more_festivals">In toekomstige updates zullen meer festivals worden toegevoegd</string>
-    <string name="settings_select_festival">Selecteer Festival</string>
-    <string name="settings_snowflake_display_area">Sneeuwvlokweergavegebied</string>
-    <string name="settings_snowflake_size">Sneeuwvlokgrootte</string>
-    <string name="settings_toggle_decoration_elements">Schakel individuele decoratie-elementen op positie in</string>
     <string name="settings_multi_artist_parsing_info">Indien ingeschakeld, splitst Rhythm automatisch artiestentags die meerdere artiesten bevatten. Dit is handig voor nummers die zijn gedownload met yt-dlp of andere tools die scheidingstekens zoals \'/\' gebruiken om artiesten te scheiden.\n\nBackslash (\\) kan worden gebruikt om scheidingstekens te ontwijken.</string>
     <!-- Format Strings with Placeholders -->
     <string name="settings_cache_size_2gb">2 GB</string>
@@ -1569,26 +1556,9 @@
     <string name="settings_import_custom_font">Aangepast lettertype importeren</string>
     <string name="settings_font_imported_name">Geïmporteerd: %1$s</string>
     <string name="settings_import_font_desc">Importeer uw eigen lettertypebestand (.ttf, .otf)</string>
-    <string name="settings_festive_themes">Feestelijke thema\'s</string>
-    <string name="settings_enable_festive">Feestelijk thema inschakelen</string>
-    <string name="settings_enable_festive_desc">Toon feestelijke decoraties in de hele app</string>
-    <string name="settings_auto_detect_holidays">Vakanties automatisch detecteren</string>
-    <string name="settings_auto_detect_holidays_desc">Laat decoraties voor feestdagen automatisch zien</string>
     <string name="settings_theme_system">Systeem</string>
     <string name="settings_theme_light">Licht</string>
     <string name="settings_theme_dark">Donker</string>
-    <string name="settings_festival_christmas">Kerstmis</string>
-    <string name="settings_festival_new_year">Nieuwjaar</string>
-    <string name="settings_area_full">Vol</string>
-    <string name="settings_area_top_third">Bovenste ⅓</string>
-    <string name="settings_snowfall">Sneeuwval</string>
-    <string name="settings_snowfall_desc">Geanimeerde vallende sneeuwvlokken</string>
-    <string name="settings_top_lights">Bovenlichten</string>
-    <string name="settings_top_lights_desc">Kerstverlichting bovenaan</string>
-    <string name="settings_side_garland">Zijslinger</string>
-    <string name="settings_side_garland_desc">Versieringen aan de zijkanten</string>
-    <string name="settings_snow_pile">Sneeuwstapel</string>
-    <string name="settings_snow_pile_desc">Sneeuw op de bodem</string>
     <!-- Crash Log History -->
     <string name="settings_crash_log_details">Details crashlogboek</string>
     <string name="settings_log_copied">Logboek gekopieerd naar klembord</string>
@@ -1639,10 +1609,6 @@
     <string name="settings_queue_hours_format">Gebruik uren in tijdnotatie</string>
     <string name="settings_queue_hours_format_desc">Uren in tijdformaat</string>
     <!-- Experimental Features Search Strings -->
-    <string name="settings_exp_festive_theme">Feestelijk thema</string>
-    <string name="settings_exp_festive_theme_desc">Feestelijke versieringen</string>
-    <string name="settings_exp_auto_detect_holidays">Vakanties automatisch detecteren</string>
-    <string name="settings_exp_auto_detect_holidays_desc">Vakantiethema\'s automatisch weergeven</string>
     <string name="settings_exp_ignore_mediastore">Songhoezen weergeven in plaats van albumhoezen</string>
     <string name="settings_exp_ignore_mediastore_desc">Geef de voorkeur aan ingebedde illustraties van elk nummer</string>
     <string name="settings_exp_codec_monitoring">Codec-bewaking</string>
@@ -1791,9 +1757,6 @@
     <string name="settings_home_screen">Thuis</string>
     <string name="settings_lyrics_source">Teksten</string>
     <string name="settings_theme">Thema</string>
-    <string name="theme_auto_detect">Vakanties automatisch detecteren</string>
-    <string name="theme_enable_festive">Feestelijk thema inschakelen</string>
-    <string name="theme_festive_settings">Feestelijke thema-instellingen</string>
     <string name="theme_font_import_failed">Kan lettertypebestand niet importeren</string>
     <string name="theme_font_imported">Lettertype succesvol geïmporteerd</string>
     <string name="theme_font_invalid">Ongeldig lettertypebestandsformaat</string>
@@ -1988,9 +1951,6 @@
     <string name="expressiveshapessettingsscreen_choose_a_preset">Kies een voorinstelling</string>
     <string name="expressiveshapessettingsscreen_select_a_theme_for">Selecteer een thema voor alle componenten</string>
     <string name="expressiveshapessettingsscreen_choose_an_expressive_shape">Kies een expressieve vorm</string>
-    <string name="festivesettingsscreen_festive_theme_type">Feestelijk thematype</string>
-    <string name="festivesettingsscreen_about_festive_themes">Over feestelijke thema\'s</string>
-    <string name="festivesettingsscreen_festive_decorations_add_a">Feestelijke decoraties voegen een feestelijk tintje toe aan je muziekervaring. Wanneer automatische detectie is ingeschakeld, verschijnen decoraties automatisch tijdens feestdagen zoals Kerstmis (15–31 december).</string>
     <string name="homescreencustomizationsettingsscreen_immersive_mode_is_active">Immersieve modus is actief. Alleen ondersteunde ontdekkingsbesturingselementen worden weergegeven.</string>
     <string name="homescreencustomizationsettingsscreen_album_count">Albumtelling</string>
     <string name="librarysettingsscreen_autofetch_artwork">Kunstwerk automatisch ophalen</string>
@@ -2032,24 +1992,6 @@
     <string name="widgetsettingsscreen_widget_theme">Widgetthema</string>
     <string name="widgetsettingsscreen_applies_to_glance_widgets">Geldt alleen voor Glance widgets</string>
     <string name="widgetsettingsscreen_personalize_home_screen_widgets">Personaliseer startschermwidgets</string>
-    <string name="festivesplashgreeting_merry_christmas">Vrolijk kerstfeest!</string>
-    <string name="festivesplashgreeting_seasons_greetings">🎅 Seizoensgroeten 🎁</string>
-    <string name="festivesplashgreeting_happy_new_year">Gelukkig nieuwjaar!</string>
-    <string name="festivesplashgreeting_happy_halloween">Fijne Halloween!</string>
-    <string name="festivesplashgreeting_spooky_season">👻 Spookachtig seizoen 🦇</string>
-    <string name="festivesplashgreeting_happy_valentines">Fijne Valentijnsdag!</string>
-    <string name="festivesplashgreeting_love_is_in_the">💖 Er hangt liefde in de lucht 💗</string>
-    <string name="festivethemeexamples_custom_festive_theme">Aangepast feestelijk thema</string>
-    <string name="festivethemeexamples_autodetected_theme">Automatisch gedetecteerd thema</string>
-    <string name="festivethemeexamples_adjust_snowfall">Sneeuwval aanpassen</string>
-    <string name="festivethemeexamples_medium">Gemiddeld</string>
-    <string name="festivethemeexamples_heavy">Zwaar</string>
-    <string name="festivethemeexamples_performance_mode">⚡ Prestatiemodus</string>
-    <string name="festivethemeexamples_optimized_for_lowerend_devices">Geoptimaliseerd voor apparaten uit het lagere segment</string>
-    <string name="festivethemeexamples_select_theme">Selecteer Thema</string>
-    <string name="festivethemeexamples_christmas">🎄Kerstmis</string>
-    <string name="festivethemeexamples_new_year">🎉 Nieuwjaar</string>
-    <string name="festivethemeexamples_using_app_settings">App-instellingen gebruiken</string>
     <string name="playback_paused_zero_volume">Het afspelen is gepauzeerd omdat het volume nul bereikte. Verhoog het volume om het luisteren te hervatten.</string>
     <string name="zero_volume_raise_volume">Verhoog het volume</string>
     <!-- New UI strings for translation -->

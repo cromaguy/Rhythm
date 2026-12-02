@@ -1704,106 +1704,6 @@ fun buildSettingsSearchIndex(context: Context): List<SearchableSettingItem> {
             settingKey = "customFont"
         ))
         add(SearchableSettingItem(
-            id = "theme_festive_enabled",
-            title = context.getString(R.string.settings_enable_festive),
-            description = context.getString(R.string.settings_enable_festive_desc),
-            keywords = listOf("festive", "holiday", "christmas", "new year", "decorations", "theme"),
-            icon = MaterialSymbolIcon("celebration"),
-            route = SettingsRoutes.THEME_CUSTOMIZATION,
-            parentScreen = context.getString(R.string.settings_theme_customization),
-            settingKey = "festiveThemeEnabled"
-        ))
-        add(SearchableSettingItem(
-            id = "theme_festive_auto_detect",
-            title = context.getString(R.string.settings_auto_detect_holidays),
-            description = context.getString(R.string.settings_auto_detect_holidays_desc),
-            keywords = listOf("auto detect", "holiday", "seasonal", "automatic", "festive"),
-            icon = RhythmIcons.AutoAwesome,
-            route = SettingsRoutes.THEME_CUSTOMIZATION,
-            parentScreen = context.getString(R.string.settings_theme_customization),
-            settingKey = "festiveThemeAutoDetect"
-        ))
-        add(SearchableSettingItem(
-            id = "theme_festival_type",
-            title = context.getString(R.string.settings_select_festival),
-            description = context.getString(R.string.settings_choose_festive_theme),
-            keywords = listOf("festival", "christmas", "new year", "holiday theme", "festive type"),
-            icon = MaterialSymbolIcon("celebration"),
-            route = SettingsRoutes.THEME_CUSTOMIZATION,
-            parentScreen = context.getString(R.string.settings_theme_customization),
-            settingKey = "festiveThemeType"
-        ))
-        add(SearchableSettingItem(
-            id = "theme_festive_intensity",
-            title = context.getString(R.string.settings_decoration_intensity),
-            description = context.getString(R.string.settings_adjust_festive_decorations),
-            keywords = listOf("intensity", "decoration", "festive", "amount", "strength"),
-            icon = MaterialSymbolIcon("linear_scale"),
-            route = SettingsRoutes.THEME_CUSTOMIZATION,
-            parentScreen = context.getString(R.string.settings_theme_customization),
-            settingKey = "festiveThemeIntensity"
-        ))
-        add(SearchableSettingItem(
-            id = "theme_festive_snowflake_size",
-            title = context.getString(R.string.settings_snowflake_size),
-            description = context.getString(R.string.settings_adjust_snowflake_size),
-            keywords = listOf("snowflake", "size", "snow", "festive", "particle size"),
-            icon = MaterialSymbolIcon("linear_scale"),
-            route = SettingsRoutes.THEME_CUSTOMIZATION,
-            parentScreen = context.getString(R.string.settings_theme_customization),
-            settingKey = "festiveSnowflakeSize"
-        ))
-        add(SearchableSettingItem(
-            id = "theme_festive_snowflake_area",
-            title = context.getString(R.string.settings_snowflake_display_area),
-            description = context.getString(R.string.settings_toggle_decoration_elements),
-            keywords = listOf("snowflake area", "full", "sides", "top", "coverage", "festive"),
-            icon = MaterialSymbolIcon("graphic_eq"),
-            route = SettingsRoutes.THEME_CUSTOMIZATION,
-            parentScreen = context.getString(R.string.settings_theme_customization),
-            settingKey = "festiveSnowflakeArea"
-        ))
-        add(SearchableSettingItem(
-            id = "theme_festive_snowfall",
-            title = context.getString(R.string.settings_snowfall),
-            description = context.getString(R.string.settings_snowfall_desc),
-            keywords = listOf("snowfall", "snow", "animation", "festive", "decoration"),
-            icon = RhythmIcons.Visibility,
-            route = SettingsRoutes.THEME_CUSTOMIZATION,
-            parentScreen = context.getString(R.string.settings_theme_customization),
-            settingKey = "festiveShowSnowfall"
-        ))
-        add(SearchableSettingItem(
-            id = "theme_festive_top_lights",
-            title = context.getString(R.string.settings_top_lights),
-            description = context.getString(R.string.settings_top_lights_desc),
-            keywords = listOf("top lights", "lights", "christmas lights", "festive", "decoration"),
-            icon = RhythmIcons.Visibility,
-            route = SettingsRoutes.THEME_CUSTOMIZATION,
-            parentScreen = context.getString(R.string.settings_theme_customization),
-            settingKey = "festiveShowTopLights"
-        ))
-        add(SearchableSettingItem(
-            id = "theme_festive_side_garland",
-            title = context.getString(R.string.settings_side_garland),
-            description = context.getString(R.string.settings_side_garland_desc),
-            keywords = listOf("side garland", "garland", "ornaments", "festive", "decoration"),
-            icon = RhythmIcons.Visibility,
-            route = SettingsRoutes.THEME_CUSTOMIZATION,
-            parentScreen = context.getString(R.string.settings_theme_customization),
-            settingKey = "festiveShowSideGarland"
-        ))
-        add(SearchableSettingItem(
-            id = "theme_festive_snow_pile",
-            title = context.getString(R.string.settings_snow_pile),
-            description = context.getString(R.string.settings_snow_pile_desc),
-            keywords = listOf("snow pile", "bottom snow", "festive", "decoration"),
-            icon = RhythmIcons.Visibility,
-            route = SettingsRoutes.THEME_CUSTOMIZATION,
-            parentScreen = context.getString(R.string.settings_theme_customization),
-            settingKey = "festiveShowBottomSnow"
-        ))
-        add(SearchableSettingItem(
             id = "theme_floating_navigation",
             title = context.getString(R.string.settings_floating_navigation),
             description = context.getString(R.string.settings_floating_navigation_desc),
@@ -2606,24 +2506,6 @@ fun buildSettingsSearchIndex(context: Context): List<SearchableSettingItem> {
         ))
 
         
-        add(SearchableSettingItem(
-            id = "exp_festive_theme",
-            title = context.getString(R.string.settings_exp_festive_theme),
-            description = context.getString(R.string.settings_exp_festive_theme_desc),
-            keywords = listOf("festive", "christmas", "new year", "decoration", "snow", "snowflake"),
-            icon = MaterialSymbolIcon("celebration"),
-            route = SettingsRoutes.THEME_CUSTOMIZATION,
-            parentScreen = context.getString(R.string.settings_theme_customization)
-        ))
-        add(SearchableSettingItem(
-            id = "exp_auto_detect_holidays",
-            title = context.getString(R.string.settings_exp_auto_detect_holidays),
-            description = context.getString(R.string.settings_exp_auto_detect_holidays_desc),
-            keywords = listOf("auto detect", "holiday", "automatic", "festive", "seasonal"),
-            icon = RhythmIcons.AutoAwesome,
-            route = SettingsRoutes.THEME_CUSTOMIZATION,
-            parentScreen = context.getString(R.string.settings_theme_customization)
-        ))
         add(SearchableSettingItem(
             id = "exp_ignore_mediastore",
             title = context.getString(R.string.settings_exp_ignore_mediastore),

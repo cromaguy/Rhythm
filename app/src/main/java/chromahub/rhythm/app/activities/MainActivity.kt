@@ -74,7 +74,6 @@ import chromahub.rhythm.app.R
 import chromahub.rhythm.app.shared.presentation.components.icons.RhythmIcons
 import chromahub.rhythm.app.shared.presentation.navigation.RhythmNavigation
 import chromahub.rhythm.app.ui.theme.RhythmTheme
-import chromahub.rhythm.app.ui.theme.festive.FestiveOverlayFromSettings
 import chromahub.rhythm.app.shared.presentation.viewmodel.ThemeViewModel
 import chromahub.rhythm.app.shared.presentation.viewmodel.AppUpdaterViewModel
 import chromahub.rhythm.app.util.CrashReporter
@@ -245,13 +244,12 @@ class MainActivity : AppCompatActivity() {
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
                 ) {
-                    FestiveOverlayFromSettings {
-                        // Show the initialization loader first, then transition to the app
-                        val hasShownBetaPopup by appSettings.hasShownBetaPopup.collectAsState()
-                        var showBetaPopup by remember { mutableStateOf(false) }
-                        val currentAppVersion by appUpdaterViewModel.currentVersion.collectAsState() // Observe current version
-                        val updateChannel by appUpdaterViewModel.updateChannel.collectAsState() // Observe update channel
-                        var showMediaScanLoader by rememberSaveable { mutableStateOf(false) }
+                    // Show the initialization loader first, then transition to the app
+                    val hasShownBetaPopup by appSettings.hasShownBetaPopup.collectAsState()
+                    var showBetaPopup by remember { mutableStateOf(false) }
+                    val currentAppVersion by appUpdaterViewModel.currentVersion.collectAsState() // Observe current version
+                    val updateChannel by appUpdaterViewModel.updateChannel.collectAsState() // Observe update channel
+                    var showMediaScanLoader by rememberSaveable { mutableStateOf(false) }
 
                     // State for permission handling and app initialization.
                     // rememberSaveable so these survive configuration changes (e.g. system theme toggle)
@@ -771,7 +769,6 @@ class MainActivity : AppCompatActivity() {
                                 }
                             }
                         }
-                    }
                     }
                 }
             }

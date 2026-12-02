@@ -615,9 +615,7 @@
     <string name="miniplayer_swipe_right_hint">← Önceki</string>
     <string name="miniplayer_no_song">Şarkı çalmıyor</string>
     <string name="badge_live">CANLI</string>
-    <!-- Festive Greetings -->
     <!-- Settings -->
-    <string name="settings_tip_theme">Temanızı renkler, yazı tipleri ve şenlik efektleriyle özelleştirin</string>
     <string name="settings_tip_gestures">Sezgisel kaydırma ve dokunuşlarla oynatmayı daha hızlı kontrol edin, ekstra menülere gerek yok.</string>
     <string name="settings_tip_gestures_swipe">Tam oynatıcıyı açmak için mini oynatıcıda yukarı kaydırın, ardından işiniz bittiğinde kapatmak için aşağı kaydırın.</string>
     <string name="settings_tip_gestures_artwork">Parçaları değiştirmek için resmi kaydırın ve hızlı oynatma veya duraklatma için albüm kapağına iki kez dokunun.</string>
@@ -1300,32 +1298,21 @@
     <!-- Additional PlaceholderScreens UI Strings -->
     <string name="settings_about_lyrics_sources">Şarkı Sözü Kaynakları Hakkında</string>
     <string name="settings_about_multi_artist">Çok Sanatçılı Ayrıştırma Hakkında</string>
-    <string name="settings_adjust_snowflake_size">Kar tanesi boyutunu ayarlayın (daha küçük boyut = daha fazla kar tanesi)</string>
-    <string name="settings_adjust_festive_decorations">Gösterilen şenlikli dekorasyonların miktarını ayarlayın</string>
     <string name="settings_adjust_artwork_corners">Albüm kapağı köşelerinin yuvarlaklığını ayarlar</string>
     <string name="settings_always_start_collapsed">Daima Daraltılmış Başlat</string>
     <string name="settings_artwork">Yapıt</string>
     <string name="settings_bass_boost">Bas Kuvvetlendirme</string>
     <string name="settings_carousel_style">Atlıkarınca Stili</string>
-    <string name="settings_choose_festive_theme">Festival temasını seçin</string>
     <string name="settings_choose_header_content">Başlıkta neyin gösterileceğini seçin</string>
     <string name="settings_configure_delimiters">Sınırlayıcıları Yapılandır</string>
     <string name="settings_customize_home_layout">Ana ekran düzenini özelleştirin</string>
     <string name="settings_customize_miniplayer">Ekranınızın alt kısmında görünen kompakt oynatıcıyı özelleştirin.</string>
-    <string name="settings_decoration_elements">Dekorasyon Elemanları</string>
-    <string name="settings_decoration_intensity">Dekorasyon Yoğunluğu</string>
     <string name="settings_disable_unused_gestures">Daha hızlı yanıt için kullanılmayan hareketleri devre dışı bırakın</string>
     <string name="settings_disable_unused_sections">Daha hızlı yükleme için kullanılmayan bölümleri devre dışı bırakın</string>
     <string name="settings_discover_carousel">Atlıkarıncayı Keşfet</string>
     <string name="settings_discover_carousel_info">Discover carousel öne çıkan albümleri sergiliyor</string>
     <string name="settings_display_options">Ekran Seçenekleri</string>
     <string name="settings_examples">Örnekler</string>
-    <string name="settings_intensity">Yoğunluk</string>
-    <string name="settings_more_festivals">Gelecekteki güncellemelere daha fazla festival eklenecek</string>
-    <string name="settings_select_festival">Festival Seçin</string>
-    <string name="settings_snowflake_display_area">Kar Tanesi Gösterim Alanı</string>
-    <string name="settings_snowflake_size">Kar Tanesi Boyutu</string>
-    <string name="settings_toggle_decoration_elements">Bireysel dekorasyon öğelerini konuma göre değiştirin</string>
     <string name="settings_multi_artist_parsing_info">Etkinleştirildiğinde, Rhythm birden fazla sanatçı içeren sanatçı etiketlerini otomatik olarak böler. Bu, yt-dlp ile indirilen şarkılar veya sanatçıları ayırmak için \'/\' gibi sınırlayıcılar kullanan diğer araçlar için kullanışlıdır.\n\nTers Eğik Çizgi (\\) sınırlayıcılardan kaçmak için kullanılabilir.</string>
     <!-- Format Strings with Placeholders -->
     <string name="settings_cache_size_2gb">2GB</string>
@@ -1569,26 +1556,9 @@
     <string name="settings_import_custom_font">Özel Yazı Tipini İçe Aktar</string>
     <string name="settings_font_imported_name">İçe aktarıldı: %1$s</string>
     <string name="settings_import_font_desc">Kendi yazı tipi dosyanızı (.ttf, .otf) içe aktarın</string>
-    <string name="settings_festive_themes">Festival Temaları</string>
-    <string name="settings_enable_festive">Festival Temasını Etkinleştir</string>
-    <string name="settings_enable_festive_desc">Festival dekorasyonlarını uygulama genelinde gösterin</string>
-    <string name="settings_auto_detect_holidays">Tatilleri Otomatik Algıla</string>
-    <string name="settings_auto_detect_holidays_desc">Tatil dekorasyonlarını otomatik olarak göster</string>
     <string name="settings_theme_system">Sistem</string>
     <string name="settings_theme_light">Işık</string>
     <string name="settings_theme_dark">Karanlık</string>
-    <string name="settings_festival_christmas">Noel</string>
-    <string name="settings_festival_new_year">Yeni Yıl</string>
-    <string name="settings_area_full">Tam</string>
-    <string name="settings_area_top_third">Üst ⅓</string>
-    <string name="settings_snowfall">Kar yağışı</string>
-    <string name="settings_snowfall_desc">Animasyonlu düşen kar taneleri</string>
-    <string name="settings_top_lights">Üst Işıklar</string>
-    <string name="settings_top_lights_desc">Üstte Noel ışıkları</string>
-    <string name="settings_side_garland">Yan Çelenk</string>
-    <string name="settings_side_garland_desc">Yanlardaki süslemeler</string>
-    <string name="settings_snow_pile">Kar Yığını</string>
-    <string name="settings_snow_pile_desc">Dipte kar</string>
     <!-- Crash Log History -->
     <string name="settings_crash_log_details">Kilitlenme Günlüğü Ayrıntıları</string>
     <string name="settings_log_copied">Günlük panoya kopyalandı</string>
@@ -1639,10 +1609,6 @@
     <string name="settings_queue_hours_format">Saatleri Zaman Formatında Kullanın</string>
     <string name="settings_queue_hours_format_desc">Zaman formatında saat</string>
     <!-- Experimental Features Search Strings -->
-    <string name="settings_exp_festive_theme">Festival Teması</string>
-    <string name="settings_exp_festive_theme_desc">Festival dekorasyonları</string>
-    <string name="settings_exp_auto_detect_holidays">Tatilleri Otomatik Algıla</string>
-    <string name="settings_exp_auto_detect_holidays_desc">Tatil temalarını otomatik göster</string>
     <string name="settings_exp_ignore_mediastore">Albüm Kapağı Yerine Şarkı Resmini Göster</string>
     <string name="settings_exp_ignore_mediastore_desc">Her şarkının gömülü resimlerini tercih edin</string>
     <string name="settings_exp_codec_monitoring">Codec İzleme</string>
@@ -1791,9 +1757,6 @@
     <string name="settings_home_screen">Ana sayfa</string>
     <string name="settings_lyrics_source">Şarkı Sözleri</string>
     <string name="settings_theme">Tema</string>
-    <string name="theme_auto_detect">Tatilleri Otomatik Algıla</string>
-    <string name="theme_enable_festive">Festival Temasını Etkinleştir</string>
-    <string name="theme_festive_settings">Festival Teması Ayarları</string>
     <string name="theme_font_import_failed">Yazı tipi dosyası içe aktarılamadı</string>
     <string name="theme_font_imported">Yazı tipi başarıyla içe aktarıldı</string>
     <string name="theme_font_invalid">Geçersiz yazı tipi dosyası biçimi</string>
@@ -1988,9 +1951,6 @@
     <string name="expressiveshapessettingsscreen_choose_a_preset">Bir Ön Ayar Seçin</string>
     <string name="expressiveshapessettingsscreen_select_a_theme_for">Tüm bileşenler için bir tema seçin</string>
     <string name="expressiveshapessettingsscreen_choose_an_expressive_shape">Etkileyici bir şekil seçin</string>
-    <string name="festivesettingsscreen_festive_theme_type">Şenlikli Tema Türü</string>
-    <string name="festivesettingsscreen_about_festive_themes">Festival Temaları Hakkında</string>
-    <string name="festivesettingsscreen_festive_decorations_add_a">Şenlikli dekorasyonlar müzik deneyiminize bir kutlama dokunuşu katar. Otomatik algılama etkinleştirildiğinde, Noel gibi tatillerde (15–31 Aralık) dekorasyonlar otomatik olarak görünür.</string>
     <string name="homescreencustomizationsettingsscreen_immersive_mode_is_active">Sürükleyici mod etkin. Yalnızca desteklenen keşfetme denetimleri gösterilir.</string>
     <string name="homescreencustomizationsettingsscreen_album_count">Albüm Sayısı</string>
     <string name="librarysettingsscreen_autofetch_artwork">Resmi Otomatik Getir</string>
@@ -2032,24 +1992,6 @@
     <string name="widgetsettingsscreen_widget_theme">Widget Teması</string>
     <string name="widgetsettingsscreen_applies_to_glance_widgets">Yalnızca Glance widget\'ları için geçerlidir</string>
     <string name="widgetsettingsscreen_personalize_home_screen_widgets">Ana ekran widget\'larını kişiselleştirin</string>
-    <string name="festivesplashgreeting_merry_christmas">Mutlu Noeller!</string>
-    <string name="festivesplashgreeting_seasons_greetings">🎅 Sezondan Selamlar 🎁</string>
-    <string name="festivesplashgreeting_happy_new_year">Yeni Yılınız Kutlu Olsun!</string>
-    <string name="festivesplashgreeting_happy_halloween">Cadılar Bayramınız Kutlu Olsun!</string>
-    <string name="festivesplashgreeting_spooky_season">👻 Ürkütücü Sezon 🦇</string>
-    <string name="festivesplashgreeting_happy_valentines">Sevgililer Günü\'nüz kutlu olsun!</string>
-    <string name="festivesplashgreeting_love_is_in_the">💖 Havada Aşk Var 💗</string>
-    <string name="festivethemeexamples_custom_festive_theme">Özel Festival Teması</string>
-    <string name="festivethemeexamples_autodetected_theme">Otomatik Algılanan Tema</string>
-    <string name="festivethemeexamples_adjust_snowfall">Kar Yağışını Ayarlayın</string>
-    <string name="festivethemeexamples_medium">Orta</string>
-    <string name="festivethemeexamples_heavy">Ağır</string>
-    <string name="festivethemeexamples_performance_mode">⚡ Performans Modu</string>
-    <string name="festivethemeexamples_optimized_for_lowerend_devices">Alt seviye cihazlar için optimize edilmiştir</string>
-    <string name="festivethemeexamples_select_theme">Tema Seçin</string>
-    <string name="festivethemeexamples_christmas">🎄 Noel</string>
-    <string name="festivethemeexamples_new_year">🎉 Yeni Yıl</string>
-    <string name="festivethemeexamples_using_app_settings">Uygulama Ayarlarını Kullanma</string>
     <string name="playback_paused_zero_volume">Ses düzeyi sıfıra ulaştığı için oynatma duraklatıldı. Dinlemeye devam etmek için ses seviyesini yükseltin.</string>
     <string name="zero_volume_raise_volume">Sesi Yükselt</string>
     <!-- New UI strings for translation -->

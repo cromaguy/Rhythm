@@ -615,9 +615,7 @@
     <string name="miniplayer_swipe_right_hint">← Zurück</string>
     <string name="miniplayer_no_song">Kein Lied läuft</string>
     <string name="badge_live">LEBEN</string>
-    <!-- Festive Greetings -->
     <!-- Settings -->
-    <string name="settings_tip_theme">Passen Sie Ihr Design mit Farben, Schriftarten und festlichen Effekten an</string>
     <string name="settings_tip_gestures">Steuern Sie die Wiedergabe schneller durch intuitives Wischen und Tippen, ohne dass zusätzliche Menüs erforderlich sind.</string>
     <string name="settings_tip_gestures_swipe">Wischen Sie auf dem Miniplayer nach oben, um den vollständigen Player zu öffnen, und wischen Sie dann nach unten, um ihn zu schließen, wenn Sie fertig sind.</string>
     <string name="settings_tip_gestures_artwork">Wischen Sie über das Cover, um zwischen Titeln zu wechseln, und tippen Sie zweimal auf das Albumcover, um es schnell abzuspielen oder anzuhalten.</string>
@@ -1300,32 +1298,21 @@
     <!-- Additional PlaceholderScreens UI Strings -->
     <string name="settings_about_lyrics_sources">Über Liedtextquellen</string>
     <string name="settings_about_multi_artist">Über Multi-Artist-Parsing</string>
-    <string name="settings_adjust_snowflake_size">Schneeflockengröße anpassen (kleinere Größe = mehr Schneeflocken)</string>
-    <string name="settings_adjust_festive_decorations">Passen Sie die Anzahl der angezeigten festlichen Dekorationen an</string>
     <string name="settings_adjust_artwork_corners">Passt die Rundheit der Ecken des Albumcovers an</string>
     <string name="settings_always_start_collapsed">Immer minimiert starten</string>
     <string name="settings_artwork">Kunstwerk</string>
     <string name="settings_bass_boost">Bassverstärkung</string>
     <string name="settings_carousel_style">Karussellstil</string>
-    <string name="settings_choose_festive_theme">Wählen Sie ein festliches Thema</string>
     <string name="settings_choose_header_content">Wählen Sie aus, was in der Kopfzeile angezeigt werden soll</string>
     <string name="settings_configure_delimiters">Trennzeichen konfigurieren</string>
     <string name="settings_customize_home_layout">Passen Sie das Layout des Startbildschirms an</string>
     <string name="settings_customize_miniplayer">Passen Sie den kompakten Player an, der unten auf Ihrem Bildschirm angezeigt wird.</string>
-    <string name="settings_decoration_elements">Dekorationselemente</string>
-    <string name="settings_decoration_intensity">Dekorationsintensität</string>
     <string name="settings_disable_unused_gestures">Deaktivieren Sie nicht verwendete Gesten für eine schnellere Reaktion</string>
     <string name="settings_disable_unused_sections">Deaktivieren Sie nicht verwendete Abschnitte, um das Laden zu beschleunigen</string>
     <string name="settings_discover_carousel">Entdecken Sie Karussell</string>
     <string name="settings_discover_carousel_info">Discover Carousel präsentiert ausgewählte Alben</string>
     <string name="settings_display_options">Anzeigeoptionen</string>
     <string name="settings_examples">Beispiele</string>
-    <string name="settings_intensity">Intensität</string>
-    <string name="settings_more_festivals">Weitere Festivals werden in zukünftigen Updates hinzugefügt</string>
-    <string name="settings_select_festival">Wählen Sie Festival</string>
-    <string name="settings_snowflake_display_area">Schneeflocken-Anzeigebereich</string>
-    <string name="settings_snowflake_size">Schneeflockengröße</string>
-    <string name="settings_toggle_decoration_elements">Einzelne Dekorationselemente nach Position umschalten</string>
     <string name="settings_multi_artist_parsing_info">Wenn aktiviert, teilt Rhythm automatisch Künstler-Tags auf, die mehrere Künstler enthalten. Dies ist nützlich für Songs, die mit yt-dlp oder anderen Tools heruntergeladen wurden, die Trennzeichen wie „/“ zur Trennung von Künstlern verwenden.\n\nBackslash (\\) kann verwendet werden, um Trennzeichen zu maskieren.</string>
     <!-- Format Strings with Placeholders -->
     <string name="settings_cache_size_2gb">2 GB</string>
@@ -1569,26 +1556,9 @@
     <string name="settings_import_custom_font">Benutzerdefinierte Schriftart importieren</string>
     <string name="settings_font_imported_name">Importiert: %1$s</string>
     <string name="settings_import_font_desc">Importieren Sie Ihre eigene Schriftartdatei (.ttf, .otf)</string>
-    <string name="settings_festive_themes">Festliche Themen</string>
-    <string name="settings_enable_festive">Aktivieren Sie das festliche Thema</string>
-    <string name="settings_enable_festive_desc">Zeigen Sie festliche Dekorationen in der gesamten App an</string>
-    <string name="settings_auto_detect_holidays">Feiertage automatisch erkennen</string>
-    <string name="settings_auto_detect_holidays_desc">Dekorationen für Feiertage automatisch anzeigen</string>
     <string name="settings_theme_system">System</string>
     <string name="settings_theme_light">Licht</string>
     <string name="settings_theme_dark">Dunkel</string>
-    <string name="settings_festival_christmas">Weihnachten</string>
-    <string name="settings_festival_new_year">Neujahr</string>
-    <string name="settings_area_full">Voll</string>
-    <string name="settings_area_top_third">Oben ⅓</string>
-    <string name="settings_snowfall">Schneefall</string>
-    <string name="settings_snowfall_desc">Animierte fallende Schneeflocken</string>
-    <string name="settings_top_lights">Oberlichter</string>
-    <string name="settings_top_lights_desc">Weihnachtsbeleuchtung oben</string>
-    <string name="settings_side_garland">Seitengirlande</string>
-    <string name="settings_side_garland_desc">Verzierungen an den Seiten</string>
-    <string name="settings_snow_pile">Schneehaufen</string>
-    <string name="settings_snow_pile_desc">Unten liegt Schnee</string>
     <!-- Crash Log History -->
     <string name="settings_crash_log_details">Details zum Absturzprotokoll</string>
     <string name="settings_log_copied">Protokoll in die Zwischenablage kopiert</string>
@@ -1639,10 +1609,6 @@
     <string name="settings_queue_hours_format">Verwenden Sie Stunden im Zeitformat</string>
     <string name="settings_queue_hours_format_desc">Stunden im Zeitformat</string>
     <!-- Experimental Features Search Strings -->
-    <string name="settings_exp_festive_theme">Festliches Thema</string>
-    <string name="settings_exp_festive_theme_desc">Festliche Dekorationen</string>
-    <string name="settings_exp_auto_detect_holidays">Feiertage automatisch erkennen</string>
-    <string name="settings_exp_auto_detect_holidays_desc">Weihnachtsthemen automatisch anzeigen</string>
     <string name="settings_exp_ignore_mediastore">Song-Art statt Album-Art anzeigen</string>
     <string name="settings_exp_ignore_mediastore_desc">Bevorzugen Sie eingebettete Grafiken aus jedem Lied</string>
     <string name="settings_exp_codec_monitoring">Codec-Überwachung</string>
@@ -1791,9 +1757,6 @@
     <string name="settings_home_screen">Zuhause</string>
     <string name="settings_lyrics_source">Liedtext</string>
     <string name="settings_theme">Thema</string>
-    <string name="theme_auto_detect">Feiertage automatisch erkennen</string>
-    <string name="theme_enable_festive">Festliches Thema aktivieren</string>
-    <string name="theme_festive_settings">Festliche Themeneinstellungen</string>
     <string name="theme_font_import_failed">Schriftartdatei konnte nicht importiert werden</string>
     <string name="theme_font_imported">Schriftart erfolgreich importiert</string>
     <string name="theme_font_invalid">Ungültiges Schriftartdateiformat</string>
@@ -1988,9 +1951,6 @@
     <string name="expressiveshapessettingsscreen_choose_a_preset">Wählen Sie eine Voreinstellung</string>
     <string name="expressiveshapessettingsscreen_select_a_theme_for">Wählen Sie ein Thema für alle Komponenten</string>
     <string name="expressiveshapessettingsscreen_choose_an_expressive_shape">Wählen Sie eine ausdrucksstarke Form</string>
-    <string name="festivesettingsscreen_festive_theme_type">Festlicher Thementyp</string>
-    <string name="festivesettingsscreen_about_festive_themes">Über festliche Themen</string>
-    <string name="festivesettingsscreen_festive_decorations_add_a">Festliche Dekorationen verleihen Ihrem Musikerlebnis einen Hauch von Feierlichkeit. Wenn die automatische Erkennung aktiviert ist, werden Dekorationen an Feiertagen wie Weihnachten (15.–31. Dezember) automatisch angezeigt.</string>
     <string name="homescreencustomizationsettingsscreen_immersive_mode_is_active">Immersiver Modus ist aktiv. Es werden nur unterstützte Erkennungssteuerelemente angezeigt.</string>
     <string name="homescreencustomizationsettingsscreen_album_count">Albumanzahl</string>
     <string name="librarysettingsscreen_autofetch_artwork">Bildmaterial automatisch abrufen</string>
@@ -2032,24 +1992,6 @@
     <string name="widgetsettingsscreen_widget_theme">Widget-Theme</string>
     <string name="widgetsettingsscreen_applies_to_glance_widgets">Gilt nur für Glance-Widgets</string>
     <string name="widgetsettingsscreen_personalize_home_screen_widgets">Personalisieren Sie die Widgets für den Startbildschirm</string>
-    <string name="festivesplashgreeting_merry_christmas">Frohe Weihnachten!</string>
-    <string name="festivesplashgreeting_seasons_greetings">🎅 Weihnachtsgrüße 🎁</string>
-    <string name="festivesplashgreeting_happy_new_year">Frohes neues Jahr!</string>
-    <string name="festivesplashgreeting_happy_halloween">Fröhliches Halloween!</string>
-    <string name="festivesplashgreeting_spooky_season">👻 Gruselige Jahreszeit 🦇</string>
-    <string name="festivesplashgreeting_happy_valentines">Fröhlichen Valentinstag!</string>
-    <string name="festivesplashgreeting_love_is_in_the">💖Liebe liegt in der Luft 💗</string>
-    <string name="festivethemeexamples_custom_festive_theme">Benutzerdefiniertes festliches Thema</string>
-    <string name="festivethemeexamples_autodetected_theme">Automatisch erkanntes Thema</string>
-    <string name="festivethemeexamples_adjust_snowfall">Schneefall anpassen</string>
-    <string name="festivethemeexamples_medium">Mittel</string>
-    <string name="festivethemeexamples_heavy">Schwer</string>
-    <string name="festivethemeexamples_performance_mode">⚡ Leistungsmodus</string>
-    <string name="festivethemeexamples_optimized_for_lowerend_devices">Optimiert für Geräte der unteren Preisklasse</string>
-    <string name="festivethemeexamples_select_theme">Thema auswählen</string>
-    <string name="festivethemeexamples_christmas">🎄 Weihnachten</string>
-    <string name="festivethemeexamples_new_year">🎉 Neues Jahr</string>
-    <string name="festivethemeexamples_using_app_settings">App-Einstellungen verwenden</string>
     <string name="playback_paused_zero_volume">Die Wiedergabe wurde angehalten, da die Lautstärke Null erreichte. Erhöhen Sie die Lautstärke, um mit dem Hören fortzufahren.</string>
     <string name="zero_volume_raise_volume">Lautstärke erhöhen</string>
     <!-- New UI strings for translation -->

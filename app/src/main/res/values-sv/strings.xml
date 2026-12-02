@@ -615,9 +615,7 @@
     <string name="miniplayer_swipe_right_hint">← Föregående</string>
     <string name="miniplayer_no_song">Ingen låt spelas</string>
     <string name="badge_live">LIVE</string>
-    <!-- Festive Greetings -->
     <!-- Settings -->
-    <string name="settings_tip_theme">Anpassa ditt tema med färger, typsnitt och festliga effekter</string>
     <string name="settings_tip_gestures">Styr uppspelningen snabbare med intuitiva svep och tryck, inga extra menyer behövs.</string>
     <string name="settings_tip_gestures_swipe">Svep uppåt på minispelaren för att öppna hela spelaren, svep sedan nedåt för att ta bort när du är klar.</string>
     <string name="settings_tip_gestures_artwork">Dra konstverk för att byta spår och dubbeltryck på albumomslag för snabb uppspelning eller paus.</string>
@@ -1300,32 +1298,21 @@
     <!-- Additional PlaceholderScreens UI Strings -->
     <string name="settings_about_lyrics_sources">Om sångtextkällor</string>
     <string name="settings_about_multi_artist">Om Multi-Artist Parsing</string>
-    <string name="settings_adjust_snowflake_size">Justera snöflingornas storlek (mindre storlek = fler snöflingor)</string>
-    <string name="settings_adjust_festive_decorations">Justera mängden festliga dekorationer som visas</string>
     <string name="settings_adjust_artwork_corners">Justerar rundheten i hörnen för albumbilder</string>
     <string name="settings_always_start_collapsed">Börja alltid komprimerad</string>
     <string name="settings_artwork">Konstverk</string>
     <string name="settings_bass_boost">Basförstärkning</string>
     <string name="settings_carousel_style">Karusellstil</string>
-    <string name="settings_choose_festive_theme">Välj festtema</string>
     <string name="settings_choose_header_content">Välj vad som ska visas i rubriken</string>
     <string name="settings_configure_delimiters">Konfigurera avgränsare</string>
     <string name="settings_customize_home_layout">Anpassa startskärmens layout</string>
     <string name="settings_customize_miniplayer">Anpassa den kompakta spelaren som visas längst ner på skärmen.</string>
-    <string name="settings_decoration_elements">Dekorationselement</string>
-    <string name="settings_decoration_intensity">Dekorationsintensitet</string>
     <string name="settings_disable_unused_gestures">Inaktivera oanvända gester för snabbare svar</string>
     <string name="settings_disable_unused_sections">Inaktivera oanvända sektioner för snabbare laddning</string>
     <string name="settings_discover_carousel">Upptäck karusellen</string>
     <string name="settings_discover_carousel_info">Upptäck karusell visar utvalda album</string>
     <string name="settings_display_options">Visningsalternativ</string>
     <string name="settings_examples">Exempel</string>
-    <string name="settings_intensity">Intensitet</string>
-    <string name="settings_more_festivals">Fler festivaler kommer att läggas till i framtida uppdateringar</string>
-    <string name="settings_select_festival">Välj Festival</string>
-    <string name="settings_snowflake_display_area">Snöflingavisningsområde</string>
-    <string name="settings_snowflake_size">Snöflinga storlek</string>
-    <string name="settings_toggle_decoration_elements">Växla individuella dekorationselement efter position</string>
     <string name="settings_multi_artist_parsing_info">När det är aktiverat kommer Rhythm automatiskt att dela upp artisttaggar som innehåller flera artister. Detta är användbart för låtar som laddas ner med yt-dlp eller andra verktyg som använder avgränsare som \'/\' för att separera artister.\n\nOmvänt snedstreck (\\) kan användas för att undvika avgränsare.</string>
     <!-- Format Strings with Placeholders -->
     <string name="settings_cache_size_2gb">2 GB</string>
@@ -1569,26 +1556,9 @@
     <string name="settings_import_custom_font">Importera anpassat teckensnitt</string>
     <string name="settings_font_imported_name">Importerad: %1$s</string>
     <string name="settings_import_font_desc">Importera din egen typsnittsfil (.ttf, .otf)</string>
-    <string name="settings_festive_themes">Festliga teman</string>
-    <string name="settings_enable_festive">Aktivera festligt tema</string>
-    <string name="settings_enable_festive_desc">Visa festliga dekorationer i hela appen</string>
-    <string name="settings_auto_detect_holidays">Autoupptäck helgdagar</string>
-    <string name="settings_auto_detect_holidays_desc">Visa dekorationer för helgdagar automatiskt</string>
     <string name="settings_theme_system">System</string>
     <string name="settings_theme_light">Ljus</string>
     <string name="settings_theme_dark">Mörkt</string>
-    <string name="settings_festival_christmas">Jul</string>
-    <string name="settings_festival_new_year">Nytt år</string>
-    <string name="settings_area_full">Full</string>
-    <string name="settings_area_top_third">Topp ⅓</string>
-    <string name="settings_snowfall">Snöfall</string>
-    <string name="settings_snowfall_desc">Animerade fallande snöflingor</string>
-    <string name="settings_top_lights">Toppljus</string>
-    <string name="settings_top_lights_desc">Julbelysning i toppen</string>
-    <string name="settings_side_garland">Sidogirland</string>
-    <string name="settings_side_garland_desc">Ornament på sidorna</string>
-    <string name="settings_snow_pile">Snöhög</string>
-    <string name="settings_snow_pile_desc">Snö i botten</string>
     <!-- Crash Log History -->
     <string name="settings_crash_log_details">Information om kraschlogg</string>
     <string name="settings_log_copied">Loggen har kopierats till urklipp</string>
@@ -1639,10 +1609,6 @@
     <string name="settings_queue_hours_format">Använd timmar i tidsformat</string>
     <string name="settings_queue_hours_format_desc">Timmar i tidsformat</string>
     <!-- Experimental Features Search Strings -->
-    <string name="settings_exp_festive_theme">Festligt tema</string>
-    <string name="settings_exp_festive_theme_desc">Festdekorationer</string>
-    <string name="settings_exp_auto_detect_holidays">Autoupptäck helgdagar</string>
-    <string name="settings_exp_auto_detect_holidays_desc">Visa semesterteman automatiskt</string>
     <string name="settings_exp_ignore_mediastore">Visa sångkonst istället för albumomslag</string>
     <string name="settings_exp_ignore_mediastore_desc">Föredrar inbäddade konstverk från varje låt</string>
     <string name="settings_exp_codec_monitoring">Codec-övervakning</string>
@@ -1791,9 +1757,6 @@
     <string name="settings_home_screen">Hem</string>
     <string name="settings_lyrics_source">Texter</string>
     <string name="settings_theme">Tema</string>
-    <string name="theme_auto_detect">Autoupptäck helgdagar</string>
-    <string name="theme_enable_festive">Aktivera festligt tema</string>
-    <string name="theme_festive_settings">Festliga temainställningar</string>
     <string name="theme_font_import_failed">Det gick inte att importera teckensnittsfil</string>
     <string name="theme_font_imported">Teckensnittet har importerats</string>
     <string name="theme_font_invalid">Ogiltigt teckensnittsfilformat</string>
@@ -1988,9 +1951,6 @@
     <string name="expressiveshapessettingsscreen_choose_a_preset">Välj en förinställning</string>
     <string name="expressiveshapessettingsscreen_select_a_theme_for">Välj ett tema för alla komponenter</string>
     <string name="expressiveshapessettingsscreen_choose_an_expressive_shape">Välj en uttrycksfull form</string>
-    <string name="festivesettingsscreen_festive_theme_type">Festlig tematyp</string>
-    <string name="festivesettingsscreen_about_festive_themes">Om festliga teman</string>
-    <string name="festivesettingsscreen_festive_decorations_add_a">Festliga dekorationer lägger till en touch av fest till din musikupplevelse. När automatisk identifiering är aktiverat visas dekorationer automatiskt under helgdagar som jul (15–31 december).</string>
     <string name="homescreencustomizationsettingsscreen_immersive_mode_is_active">Uppslukningsläget är aktivt. Endast stödda upptäcktskontroller visas.</string>
     <string name="homescreencustomizationsettingsscreen_album_count">Albumräkning</string>
     <string name="librarysettingsscreen_autofetch_artwork">Auto-hämta konstverk</string>
@@ -2032,24 +1992,6 @@
     <string name="widgetsettingsscreen_widget_theme">Widgettema</string>
     <string name="widgetsettingsscreen_applies_to_glance_widgets">Gäller endast Glance widgets</string>
     <string name="widgetsettingsscreen_personalize_home_screen_widgets">Anpassa startskärmswidgetar</string>
-    <string name="festivesplashgreeting_merry_christmas">God jul!</string>
-    <string name="festivesplashgreeting_seasons_greetings">🎅 Säsongens hälsningar 🎁</string>
-    <string name="festivesplashgreeting_happy_new_year">Gott nytt år!</string>
-    <string name="festivesplashgreeting_happy_halloween">Glad Halloween!</string>
-    <string name="festivesplashgreeting_spooky_season">👻 Spooky Season 🦇</string>
-    <string name="festivesplashgreeting_happy_valentines">Glad alla hjärtans dag!</string>
-    <string name="festivesplashgreeting_love_is_in_the">💖 Kärlek finns i luften 💗</string>
-    <string name="festivethemeexamples_custom_festive_theme">Anpassat festligt tema</string>
-    <string name="festivethemeexamples_autodetected_theme">Autoupptäckt tema</string>
-    <string name="festivethemeexamples_adjust_snowfall">Justera snöfall</string>
-    <string name="festivethemeexamples_medium">Medium</string>
-    <string name="festivethemeexamples_heavy">Tung</string>
-    <string name="festivethemeexamples_performance_mode">⚡ Prestandaläge</string>
-    <string name="festivethemeexamples_optimized_for_lowerend_devices">Optimerad för lägre enheter</string>
-    <string name="festivethemeexamples_select_theme">Välj tema</string>
-    <string name="festivethemeexamples_christmas">🎄 Jul</string>
-    <string name="festivethemeexamples_new_year">🎉 Nytt år</string>
-    <string name="festivethemeexamples_using_app_settings">Använda appinställningar</string>
     <string name="playback_paused_zero_volume">Uppspelningen pausades eftersom volymen nådde noll. Höj volymen för att fortsätta lyssna.</string>
     <string name="zero_volume_raise_volume">Höj volymen</string>
     <!-- New UI strings for translation -->

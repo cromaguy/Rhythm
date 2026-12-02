@@ -206,7 +206,6 @@ Yes! Comprehensive theming:
 - Custom color schemes
 - Font selection
 - Material Symbols icons
-- Festive seasonal themes
 
 ### Is there an A–Z scroll bar?
 

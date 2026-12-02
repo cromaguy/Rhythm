@@ -615,9 +615,7 @@
     <string name="miniplayer_swipe_right_hint">← पिछला</string>
     <string name="miniplayer_no_song">कोई गाना नहीं बज रहा है</string>
     <string name="badge_live">लाइव</string>
-    <!-- Festive Greetings -->
     <!-- Settings -->
-    <string name="settings_tip_theme">अपनी थीम को रंगों, फ़ॉन्ट और उत्सव प्रभावों के साथ अनुकूलित करें</string>
     <string name="settings_tip_gestures">सहज स्वाइप और टैप से प्लेबैक को तेजी से नियंत्रित करें, किसी अतिरिक्त मेनू की आवश्यकता नहीं है।</string>
     <string name="settings_tip_gestures_swipe">पूरा प्लेयर खोलने के लिए मिनी प्लेयर पर ऊपर की ओर स्वाइप करें, फिर पूरा होने पर आउट करने के लिए नीचे की ओर स्वाइप करें।</string>
     <string name="settings_tip_gestures_artwork">ट्रैक बदलने के लिए कलाकृति को स्वाइप करें और त्वरित चलाने या रोकने के लिए एल्बम कला पर दो बार टैप करें।</string>
@@ -1300,32 +1298,21 @@
     <!-- Additional PlaceholderScreens UI Strings -->
     <string name="settings_about_lyrics_sources">गीत स्रोतों के बारे में</string>
     <string name="settings_about_multi_artist">मल्टी-आर्टिस्ट पार्सिंग के बारे में</string>
-    <string name="settings_adjust_snowflake_size">बर्फ के टुकड़े का आकार समायोजित करें (छोटा आकार = अधिक बर्फ के टुकड़े)</string>
-    <string name="settings_adjust_festive_decorations">दिखाई गई उत्सव की सजावट की मात्रा को समायोजित करें</string>
     <string name="settings_adjust_artwork_corners">एल्बम कलाकृति के कोनों की गोलाई को समायोजित करता है</string>
     <string name="settings_always_start_collapsed">हमेशा प्रारंभ संक्षिप्त होता है</string>
     <string name="settings_artwork">कलाकृति</string>
     <string name="settings_bass_boost">बास बूस्ट</string>
     <string name="settings_carousel_style">हिंडोला शैली</string>
-    <string name="settings_choose_festive_theme">उत्सव की थीम चुनें</string>
     <string name="settings_choose_header_content">चुनें कि हेडर में क्या दिखाना है</string>
     <string name="settings_configure_delimiters">डिलीमीटर कॉन्फ़िगर करें</string>
     <string name="settings_customize_home_layout">होम स्क्रीन लेआउट को अनुकूलित करें</string>
     <string name="settings_customize_miniplayer">अपनी स्क्रीन के नीचे दिखाई देने वाले कॉम्पैक्ट प्लेयर को कस्टमाइज़ करें।</string>
-    <string name="settings_decoration_elements">सजावट तत्व</string>
-    <string name="settings_decoration_intensity">सजावट की तीव्रता</string>
     <string name="settings_disable_unused_gestures">तेज़ प्रतिक्रिया के लिए अप्रयुक्त इशारों को अक्षम करें</string>
     <string name="settings_disable_unused_sections">तेजी से लोड करने के लिए अप्रयुक्त अनुभागों को अक्षम करें</string>
     <string name="settings_discover_carousel">कैरोसेल की खोज करें</string>
     <string name="settings_discover_carousel_info">हिंडोला शोकेस में प्रदर्शित एल्बम खोजें</string>
     <string name="settings_display_options">प्रदर्शन विकल्प</string>
     <string name="settings_examples">उदाहरण</string>
-    <string name="settings_intensity">तीव्रता</string>
-    <string name="settings_more_festivals">भविष्य के अपडेट में और त्यौहार जोड़े जाएंगे</string>
-    <string name="settings_select_festival">महोत्सव का चयन करें</string>
-    <string name="settings_snowflake_display_area">स्नोफ्लेक प्रदर्शन क्षेत्र</string>
-    <string name="settings_snowflake_size">बर्फ के टुकड़े का आकार</string>
-    <string name="settings_toggle_decoration_elements">अलग-अलग सजावट तत्वों को स्थिति के अनुसार टॉगल करें</string>
     <string name="settings_multi_artist_parsing_info">सक्षम होने पर, Rhythm स्वचालित रूप से एकाधिक कलाकारों वाले कलाकार टैग को विभाजित कर देगा। यह yt-dlp या अन्य टूल से डाउनलोड किए गए गानों के लिए उपयोगी है जो कलाकारों को अलग करने के लिए \'/\' जैसे डिलीमीटर का उपयोग करते हैं।\n\nबैकस्लैश (\\) का उपयोग सीमांकक से बचने के लिए किया जा सकता है।</string>
     <!-- Format Strings with Placeholders -->
     <string name="settings_cache_size_2gb">2 जीबी</string>
@@ -1569,26 +1556,9 @@
     <string name="settings_import_custom_font">कस्टम फ़ॉन्ट आयात करें</string>
     <string name="settings_font_imported_name">आयातित: %1$s</string>
     <string name="settings_import_font_desc">अपनी स्वयं की फ़ॉन्ट फ़ाइल आयात करें (.ttf, .otf)</string>
-    <string name="settings_festive_themes">उत्सव की थीम</string>
-    <string name="settings_enable_festive">उत्सव थीम सक्षम करें</string>
-    <string name="settings_enable_festive_desc">पूरे ऐप में उत्सव की सजावट दिखाएं</string>
-    <string name="settings_auto_detect_holidays">छुट्टियों का स्वतः पता लगाएं</string>
-    <string name="settings_auto_detect_holidays_desc">छुट्टियों के लिए सजावट स्वचालित रूप से दिखाएं</string>
     <string name="settings_theme_system">प्रणाली</string>
     <string name="settings_theme_light">प्रकाश</string>
     <string name="settings_theme_dark">अंधेरा</string>
-    <string name="settings_festival_christmas">क्रिसमस</string>
-    <string name="settings_festival_new_year">नया साल</string>
-    <string name="settings_area_full">पूर्ण</string>
-    <string name="settings_area_top_third">शीर्ष ⅓</string>
-    <string name="settings_snowfall">बर्फबारी</string>
-    <string name="settings_snowfall_desc">एनिमेटेड गिरती हुई बर्फ़ के टुकड़े</string>
-    <string name="settings_top_lights">टॉप लाइट्स</string>
-    <string name="settings_top_lights_desc">शीर्ष पर क्रिसमस रोशनी</string>
-    <string name="settings_side_garland">साइड गारलैंड</string>
-    <string name="settings_side_garland_desc">किनारों पर आभूषण</string>
-    <string name="settings_snow_pile">बर्फ का ढेर</string>
-    <string name="settings_snow_pile_desc">नीचे बर्फ़</string>
     <!-- Crash Log History -->
     <string name="settings_crash_log_details">क्रैश लॉग विवरण</string>
     <string name="settings_log_copied">लॉग को क्लिपबोर्ड पर कॉपी किया गया</string>
@@ -1639,10 +1609,6 @@
     <string name="settings_queue_hours_format">समय प्रारूप में घंटों का उपयोग करें</string>
     <string name="settings_queue_hours_format_desc">समय प्रारूप में घंटे</string>
     <!-- Experimental Features Search Strings -->
-    <string name="settings_exp_festive_theme">उत्सव थीम</string>
-    <string name="settings_exp_festive_theme_desc">उत्सव की सजावट</string>
-    <string name="settings_exp_auto_detect_holidays">छुट्टियों का स्वतः पता लगाएं</string>
-    <string name="settings_exp_auto_detect_holidays_desc">ऑटो-शो हॉलिडे थीम</string>
     <string name="settings_exp_ignore_mediastore">एल्बम कला के बजाय गीत कला दिखाएँ</string>
     <string name="settings_exp_ignore_mediastore_desc">प्रत्येक गीत से एम्बेडेड कलाकृति को प्राथमिकता दें</string>
     <string name="settings_exp_codec_monitoring">कोडेक मॉनिटरिंग</string>
@@ -1791,9 +1757,6 @@
     <string name="settings_home_screen">घर</string>
     <string name="settings_lyrics_source">गीत</string>
     <string name="settings_theme">थीम</string>
-    <string name="theme_auto_detect">छुट्टियों का स्वतः पता लगाएं</string>
-    <string name="theme_enable_festive">उत्सव थीम सक्षम करें</string>
-    <string name="theme_festive_settings">उत्सव थीम सेटिंग्स</string>
     <string name="theme_font_import_failed">फ़ॉन्ट फ़ाइल आयात करने में विफल</string>
     <string name="theme_font_imported">फ़ॉन्ट सफलतापूर्वक आयात किया गया</string>
     <string name="theme_font_invalid">अमान्य फ़ॉन्ट फ़ाइल स्वरूप</string>
@@ -1988,9 +1951,6 @@
     <string name="expressiveshapessettingsscreen_choose_a_preset">एक प्रीसेट चुनें</string>
     <string name="expressiveshapessettingsscreen_select_a_theme_for">सभी घटकों के लिए एक थीम चुनें</string>
     <string name="expressiveshapessettingsscreen_choose_an_expressive_shape">एक अभिव्यंजक आकार चुनें</string>
-    <string name="festivesettingsscreen_festive_theme_type">उत्सव थीम प्रकार</string>
-    <string name="festivesettingsscreen_about_festive_themes">उत्सव की थीम के बारे में</string>
-    <string name="festivesettingsscreen_festive_decorations_add_a">उत्सव की सजावट आपके संगीत अनुभव में उत्सव का स्पर्श जोड़ती है। जब ऑटो-डिटेक्ट सक्षम होता है, तो क्रिसमस (15–31 दिसंबर) जैसी छुट्टियों के दौरान सजावट स्वचालित रूप से दिखाई देती है।</string>
     <string name="homescreencustomizationsettingsscreen_immersive_mode_is_active">इमर्सिव मोड सक्रिय है। केवल समर्थित खोज नियंत्रण दिखाए गए हैं।</string>
     <string name="homescreencustomizationsettingsscreen_album_count">एल्बम संख्या</string>
     <string name="librarysettingsscreen_autofetch_artwork">ऑटो-फ़ेच कलाकृति</string>
@@ -2032,24 +1992,6 @@
     <string name="widgetsettingsscreen_widget_theme">विजेट थीम</string>
     <string name="widgetsettingsscreen_applies_to_glance_widgets">केवल Glance विजेट पर लागू होता है</string>
     <string name="widgetsettingsscreen_personalize_home_screen_widgets">होम स्क्रीन विजेट को वैयक्तिकृत करें</string>
-    <string name="festivesplashgreeting_merry_christmas">मेरी क्रिसमस!</string>
-    <string name="festivesplashgreeting_seasons_greetings">🎅 ऋतु की शुभकामनाएँ 🎁</string>
-    <string name="festivesplashgreeting_happy_new_year">नया साल मुबारक!</string>
-    <string name="festivesplashgreeting_happy_halloween">हैप्पी हैलोवीन!</string>
-    <string name="festivesplashgreeting_spooky_season">👻 डरावना सीज़न 🦇</string>
-    <string name="festivesplashgreeting_happy_valentines">हैप्पी वैलेंटाइन!</string>
-    <string name="festivesplashgreeting_love_is_in_the">💖प्यार हवा में है 💗</string>
-    <string name="festivethemeexamples_custom_festive_theme">कस्टम उत्सव थीम</string>
-    <string name="festivethemeexamples_autodetected_theme">ऑटो-डिटेक्टेड थीम</string>
-    <string name="festivethemeexamples_adjust_snowfall">बर्फबारी को समायोजित करें</string>
-    <string name="festivethemeexamples_medium">मध्यम</string>
-    <string name="festivethemeexamples_heavy">भारी</string>
-    <string name="festivethemeexamples_performance_mode">⚡ प्रदर्शन मोड</string>
-    <string name="festivethemeexamples_optimized_for_lowerend_devices">निचले स्तर के उपकरणों के लिए अनुकूलित</string>
-    <string name="festivethemeexamples_select_theme">थीम चुनें</string>
-    <string name="festivethemeexamples_christmas">🎄 क्रिसमस</string>
-    <string name="festivethemeexamples_new_year">🎉 नया साल</string>
-    <string name="festivethemeexamples_using_app_settings">ऐप सेटिंग्स का उपयोग करना</string>
     <string name="playback_paused_zero_volume">वॉल्यूम शून्य पर पहुंचने के कारण प्लेबैक रोक दिया गया था। सुनना फिर से शुरू करने के लिए वॉल्यूम बढ़ाएँ।</string>
     <string name="zero_volume_raise_volume">आवाज़ बढ़ाएँ</string>
     <!-- New UI strings for translation -->

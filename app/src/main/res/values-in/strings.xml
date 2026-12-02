@@ -604,9 +604,7 @@
     <string name="miniplayer_swipe_right_hint">← Sebelumnya</string>
     <string name="miniplayer_no_song">Tidak ada lagu yang diputar</string>
     <string name="badge_live">LANGSUNG</string>
-    <!-- Festive Greetings -->
     <!-- Settings -->
-    <string name="settings_tip_theme">Sesuaikan tema Anda dengan warna, font, dan efek meriah</string>
     <string name="settings_tip_gestures">Kontrol pemutaran lebih cepat dengan gesekan dan ketukan intuitif, tidak perlu menu tambahan.</string>
     <string name="settings_tip_gestures_swipe">Geser ke atas pada pemutar mini untuk membuka pemutar penuh, lalu geser ke bawah untuk menutupnya setelah selesai.</string>
     <string name="settings_tip_gestures_artwork">Gesek karya seni untuk berpindah trek dan ketuk dua kali sampul album untuk memutar atau menjeda dengan cepat.</string>
@@ -1288,32 +1286,21 @@
     <!-- Additional PlaceholderScreens UI Strings -->
     <string name="settings_about_lyrics_sources">Tentang Sumber Lirik</string>
     <string name="settings_about_multi_artist">Tentang Parsing Multi-Artis</string>
-    <string name="settings_adjust_snowflake_size">Sesuaikan ukuran kepingan salju (ukuran lebih kecil = lebih banyak kepingan salju)</string>
-    <string name="settings_adjust_festive_decorations">Sesuaikan jumlah dekorasi perayaan yang ditampilkan</string>
     <string name="settings_adjust_artwork_corners">Menyesuaikan kebulatan sudut sampul album</string>
     <string name="settings_always_start_collapsed">Selalu Mulai Runtuh</string>
     <string name="settings_artwork">Karya seni</string>
     <string name="settings_bass_boost">Peningkatan Bass</string>
     <string name="settings_carousel_style">Gaya Korsel</string>
-    <string name="settings_choose_festive_theme">Pilih tema perayaan</string>
     <string name="settings_choose_header_content">Pilih apa yang ingin ditampilkan di header</string>
     <string name="settings_configure_delimiters">Konfigurasikan Pembatas</string>
     <string name="settings_customize_home_layout">Sesuaikan tata letak layar beranda</string>
     <string name="settings_customize_miniplayer">Sesuaikan pemutar ringkas yang muncul di bagian bawah layar Anda.</string>
-    <string name="settings_decoration_elements">Elemen Dekorasi</string>
-    <string name="settings_decoration_intensity">Intensitas Dekorasi</string>
     <string name="settings_disable_unused_gestures">Nonaktifkan gerakan yang tidak digunakan untuk respons yang lebih cepat</string>
     <string name="settings_disable_unused_sections">Nonaktifkan bagian yang tidak digunakan untuk memuat lebih cepat</string>
     <string name="settings_discover_carousel">Temukan Korsel</string>
     <string name="settings_discover_carousel_info">Temukan carousel menampilkan album unggulan</string>
     <string name="settings_display_options">Opsi Tampilan</string>
     <string name="settings_examples">Contoh</string>
-    <string name="settings_intensity">Intensitas</string>
-    <string name="settings_more_festivals">Lebih banyak festival akan ditambahkan di pembaruan mendatang</string>
-    <string name="settings_select_festival">Pilih Festival</string>
-    <string name="settings_snowflake_display_area">Area Tampilan Kepingan Salju</string>
-    <string name="settings_snowflake_size">Ukuran Kepingan Salju</string>
-    <string name="settings_toggle_decoration_elements">Alihkan elemen dekorasi individual berdasarkan posisinya</string>
     <string name="settings_multi_artist_parsing_info">Saat diaktifkan, Rhythm memisahkan tag artis yang memuat beberapa nama — seperti “Artis A/Artis B” — menjadi artis terpisah. Pilih pemisah yang digunakan: garis miring, koma, titik koma, tanda tambah, atau ampersand.\n\nGunakan garis miring terbalik () agar karakter pemisah tetap menjadi bagian dari nama artis.</string>
     <!-- Format Strings with Placeholders -->
     <string name="settings_cache_size_2gb">2GB</string>
@@ -1554,26 +1541,9 @@
     <string name="settings_import_custom_font">Impor Font Kustom</string>
     <string name="settings_font_imported_name">Diimpor: %1$s</string>
     <string name="settings_import_font_desc">Impor file font Anda sendiri (.ttf, .otf)</string>
-    <string name="settings_festive_themes">Tema Perayaan</string>
-    <string name="settings_enable_festive">Aktifkan Tema Perayaan</string>
-    <string name="settings_enable_festive_desc">Tampilkan dekorasi perayaan di seluruh aplikasi</string>
-    <string name="settings_auto_detect_holidays">Deteksi Otomatis Hari Libur</string>
-    <string name="settings_auto_detect_holidays_desc">Secara otomatis menampilkan dekorasi untuk hari libur</string>
     <string name="settings_theme_system">Sistem</string>
     <string name="settings_theme_light">Ringan</string>
     <string name="settings_theme_dark">Gelap</string>
-    <string name="settings_festival_christmas">Natal</string>
-    <string name="settings_festival_new_year">Tahun Baru</string>
-    <string name="settings_area_full">Penuh</string>
-    <string name="settings_area_top_third">Teratas ⅓</string>
-    <string name="settings_snowfall">Hujan salju</string>
-    <string name="settings_snowfall_desc">Animasi kepingan salju yang berjatuhan</string>
-    <string name="settings_top_lights">Lampu Atas</string>
-    <string name="settings_top_lights_desc">Lampu Natal di atas</string>
-    <string name="settings_side_garland">Karangan Bunga Samping</string>
-    <string name="settings_side_garland_desc">Ornamen di sisinya</string>
-    <string name="settings_snow_pile">Tumpukan Salju</string>
-    <string name="settings_snow_pile_desc">Salju di bagian bawah</string>
     <!-- Crash Log History -->
     <string name="settings_crash_log_details">Detail Log Kerusakan</string>
     <string name="settings_log_copied">Log disalin ke clipboard</string>
@@ -1624,10 +1594,6 @@
     <string name="settings_queue_hours_format">Gunakan Jam dalam Format Waktu</string>
     <string name="settings_queue_hours_format_desc">Jam dalam format waktu</string>
     <!-- Experimental Features Search Strings -->
-    <string name="settings_exp_festive_theme">Tema Perayaan</string>
-    <string name="settings_exp_festive_theme_desc">Dekorasi perayaan</string>
-    <string name="settings_exp_auto_detect_holidays">Deteksi Otomatis Hari Libur</string>
-    <string name="settings_exp_auto_detect_holidays_desc">Tampilkan tema liburan secara otomatis</string>
     <string name="settings_exp_ignore_mediastore">Tampilkan Seni Lagu, Bukan Seni Album</string>
     <string name="settings_exp_ignore_mediastore_desc">Lebih memilih karya seni yang disematkan dari setiap lagu</string>
     <string name="settings_exp_codec_monitoring">Pemantauan Kodek</string>
@@ -1776,9 +1742,6 @@
     <string name="settings_home_screen">Rumah</string>
     <string name="settings_lyrics_source">Lirik</string>
     <string name="settings_theme">Tema</string>
-    <string name="theme_auto_detect">Deteksi Otomatis Hari Libur</string>
-    <string name="theme_enable_festive">Aktifkan Tema Perayaan</string>
-    <string name="theme_festive_settings">Pengaturan Tema Perayaan</string>
     <string name="theme_font_import_failed">Gagal mengimpor file font</string>
     <string name="theme_font_imported">Font berhasil diimpor</string>
     <string name="theme_font_invalid">Format file font tidak valid</string>
@@ -1973,9 +1936,6 @@
     <string name="expressiveshapessettingsscreen_choose_a_preset">Pilih Prasetel</string>
     <string name="expressiveshapessettingsscreen_select_a_theme_for">Pilih tema untuk semua komponen</string>
     <string name="expressiveshapessettingsscreen_choose_an_expressive_shape">Pilih bentuk yang ekspresif</string>
-    <string name="festivesettingsscreen_festive_theme_type">Jenis Tema Perayaan</string>
-    <string name="festivesettingsscreen_about_festive_themes">Tentang Tema Perayaan</string>
-    <string name="festivesettingsscreen_festive_decorations_add_a">Dekorasi meriah menambah sentuhan perayaan pada pengalaman musik Anda. Jika deteksi otomatis diaktifkan, dekorasi akan muncul secara otomatis selama hari libur seperti Natal (15–31 Desember).</string>
     <string name="homescreencustomizationsettingsscreen_immersive_mode_is_active">Mode imersif aktif. Hanya kontrol penemuan yang didukung yang ditampilkan.</string>
     <string name="homescreencustomizationsettingsscreen_album_count">Jumlah Album</string>
     <string name="librarysettingsscreen_autofetch_artwork">Ambil Otomatis Sampul Trek yang Hilang</string>
@@ -2017,24 +1977,6 @@
     <string name="widgetsettingsscreen_widget_theme">Tema Widget</string>
     <string name="widgetsettingsscreen_applies_to_glance_widgets">Hanya berlaku untuk widget Glance</string>
     <string name="widgetsettingsscreen_personalize_home_screen_widgets">Personalisasi widget layar beranda</string>
-    <string name="festivesplashgreeting_merry_christmas">Selamat Natal!</string>
-    <string name="festivesplashgreeting_seasons_greetings">🎅 Salam Musim 🎁</string>
-    <string name="festivesplashgreeting_happy_new_year">Selamat Tahun Baru!</string>
-    <string name="festivesplashgreeting_happy_halloween">Selamat Halloween!</string>
-    <string name="festivesplashgreeting_spooky_season">👻 Musim Seram 🦇</string>
-    <string name="festivesplashgreeting_happy_valentines">Selamat Hari Valentine!</string>
-    <string name="festivesplashgreeting_love_is_in_the">💖 Cinta ada di Udara 💗</string>
-    <string name="festivethemeexamples_custom_festive_theme">Tema Perayaan Khusus</string>
-    <string name="festivethemeexamples_autodetected_theme">Tema Terdeteksi Otomatis</string>
-    <string name="festivethemeexamples_adjust_snowfall">Sesuaikan Hujan Salju</string>
-    <string name="festivethemeexamples_medium">Sedang</string>
-    <string name="festivethemeexamples_heavy">Berat</string>
-    <string name="festivethemeexamples_performance_mode">⚡ Mode Performa</string>
-    <string name="festivethemeexamples_optimized_for_lowerend_devices">Dioptimalkan untuk perangkat kelas bawah</string>
-    <string name="festivethemeexamples_select_theme">Pilih Tema</string>
-    <string name="festivethemeexamples_christmas">🎄 Natal</string>
-    <string name="festivethemeexamples_new_year">🎉 Tahun Baru</string>
-    <string name="festivethemeexamples_using_app_settings">Menggunakan Pengaturan Aplikasi</string>
     <string name="playback_paused_zero_volume">Pemutaran dihentikan sementara karena volume mencapai nol. Naikkan volume untuk melanjutkan mendengarkan.</string>
     <string name="zero_volume_raise_volume">Naikkan Volume</string>
     <!-- New UI strings for translation -->
@@ -2722,10 +2664,6 @@
     <string name="backup_restore_completed_message">Pemulihan berhasil diselesaikan.\n\nBagian yang dipulihkan:\n%1$s</string>
     <string name="backup_completed_message">Pencadangan berhasil diselesaikan.\n\nBagian yang disertakan:\n%1$s</string>
     <string name="settings_cache_size_mb">%1$s MB</string>
-    <string name="festive_enabled_desc">Tampilkan dekorasi perayaan di seluruh aplikasi</string>
-    <string name="festive_auto_detect_desc">Tampilkan dekorasi secara otomatis saat hari libur</string>
-    <string name="festive_christmas_desc">Dekorasi salju turun</string>
-    <string name="festive_new_year_desc">Salju perayaan dan kilauan</string>
     <plurals name="settings_count_songs">
         <item quantity="other">%1$d lagu</item>
     </plurals>

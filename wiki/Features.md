@@ -29,7 +29,6 @@ Complete guide to all features and capabilities in Rhythm Music Player.
 - **Material You**: Automatic color extraction from wallpaper
 - **Light/Dark Modes**: System, light, or dark theme
 - **Custom Color Schemes**: Create personalized palettes
-- **Festive Themes**: Seasonal decorations (Christmas, Halloween, etc.)
 - **Font Customization**: Choose from system fonts or import custom fonts
 
 ### Modern UI Components
@@ -251,7 +250,6 @@ Beyond local playback, Rhythm supports a complete streaming ecosystem through **
 ### Appearance Settings
 - Theme selection (Light/Dark/System)
 - Material You dynamic colors
-- Festive theme toggles
 - Font selection
 - Home screen customization
 

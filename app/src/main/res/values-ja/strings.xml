@@ -604,9 +604,7 @@
     <string name="miniplayer_swipe_right_hint">← 前へ</string>
     <string name="miniplayer_no_song">曲が再生されない</string>
     <string name="badge_live">ライブ</string>
-    <!-- Festive Greetings -->
     <!-- Settings -->
-    <string name="settings_tip_theme">色、フォント、お祭り効果でテーマをカスタマイズ</string>
     <string name="settings_tip_gestures">直感的なスワイプとタップで再生をより速く制御でき、追加のメニューは必要ありません。</string>
     <string name="settings_tip_gestures_swipe">ミニ プレーヤーを上にスワイプして完全なプレーヤーを開き、完了したら下にスワイプして閉じます。</string>
     <string name="settings_tip_gestures_artwork">アートワークをスワイプしてトラックを切り替え、ジャケットをダブルタップしてクイック再生または一時停止します。</string>
@@ -1288,32 +1286,21 @@
     <!-- Additional PlaceholderScreens UI Strings -->
     <string name="settings_about_lyrics_sources">歌詞の出典について</string>
     <string name="settings_about_multi_artist">マルチアーティスト解析について</string>
-    <string name="settings_adjust_snowflake_size">雪の結晶のサイズを調整します (サイズが小さい = 雪の結晶が多くなります)</string>
-    <string name="settings_adjust_festive_decorations">お祭り飾りの表示量を調整する</string>
     <string name="settings_adjust_artwork_corners">ジャケットの角の丸みを調整します</string>
     <string name="settings_always_start_collapsed">常に折りたたんで開始</string>
     <string name="settings_artwork">アートワーク</string>
     <string name="settings_bass_boost">低音ブースト</string>
     <string name="settings_carousel_style">カルーセルスタイル</string>
-    <string name="settings_choose_festive_theme">お祝いのテーマを選択する</string>
     <string name="settings_choose_header_content">ヘッダーに表示する内容を選択する</string>
     <string name="settings_configure_delimiters">区切り文字の設定</string>
     <string name="settings_customize_home_layout">ホーム画面のレイアウトをカスタマイズする</string>
     <string name="settings_customize_miniplayer">画面下部に表示されるコンパクトプレーヤーをカスタマイズします。</string>
-    <string name="settings_decoration_elements">装飾要素</string>
-    <string name="settings_decoration_intensity">装飾の強さ</string>
     <string name="settings_disable_unused_gestures">応答を速くするために未使用のジェスチャーを無効にする</string>
     <string name="settings_disable_unused_sections">読み込みを高速化するために未使用のセクションを無効にする</string>
     <string name="settings_discover_carousel">カルーセルを発見する</string>
     <string name="settings_discover_carousel_info">注目のアルバムを紹介するカルーセルを発見</string>
     <string name="settings_display_options">表示オプション</string>
     <string name="settings_examples">例</string>
-    <string name="settings_intensity">強度</string>
-    <string name="settings_more_festivals">今後のアップデートでさらに多くのフェスティバルが追加される予定</string>
-    <string name="settings_select_festival">セレクトフェスティバル</string>
-    <string name="settings_snowflake_display_area">雪の結晶表示エリア</string>
-    <string name="settings_snowflake_size">雪の結晶のサイズ</string>
-    <string name="settings_toggle_decoration_elements">位置ごとに個別の装飾要素を切り替えます</string>
     <string name="settings_multi_artist_parsing_info">有効にすると、Rhythm は複数のアーティストを含むアーティスト タグを自動的に分割します。これは、yt-dlp または「/」などの区切り文字を使用してアーティストを区切るその他のツールでダウンロードした曲に便利です。\n\nバックスラッシュ (\\) を使用して区切り文字をエスケープできます。</string>
     <!-- Format Strings with Placeholders -->
     <string name="settings_cache_size_2gb">2GB</string>
@@ -1554,26 +1541,9 @@
     <string name="settings_import_custom_font">カスタムフォントのインポート</string>
     <string name="settings_font_imported_name">インポート済み: %1$s</string>
     <string name="settings_import_font_desc">独自のフォント ファイル (.ttf、.otf) をインポートします。</string>
-    <string name="settings_festive_themes">お祭りのテーマ</string>
-    <string name="settings_enable_festive">お祭りテーマを有効にする</string>
-    <string name="settings_enable_festive_desc">アプリ全体にお祭りの装飾を表示する</string>
-    <string name="settings_auto_detect_holidays">祝日の自動検出</string>
-    <string name="settings_auto_detect_holidays_desc">休日の装飾を自動的に表示する</string>
     <string name="settings_theme_system">システム</string>
     <string name="settings_theme_light">ライト</string>
     <string name="settings_theme_dark">ダーク</string>
-    <string name="settings_festival_christmas">クリスマス</string>
-    <string name="settings_festival_new_year">新年</string>
-    <string name="settings_area_full">満杯</string>
-    <string name="settings_area_top_third">上位 ⅓</string>
-    <string name="settings_snowfall">降雪</string>
-    <string name="settings_snowfall_desc">アニメーションで降る雪の結晶</string>
-    <string name="settings_top_lights">トップライト</string>
-    <string name="settings_top_lights_desc">頂上にはクリスマスイルミネーション</string>
-    <string name="settings_side_garland">サイドガーランド</string>
-    <string name="settings_side_garland_desc">側面の飾り</string>
-    <string name="settings_snow_pile">雪の山</string>
-    <string name="settings_snow_pile_desc">底に雪が残る</string>
     <!-- Crash Log History -->
     <string name="settings_crash_log_details">クラッシュログの詳細</string>
     <string name="settings_log_copied">ログをクリップボードにコピーしました</string>
@@ -1624,10 +1594,6 @@
     <string name="settings_queue_hours_format">時刻形式で時間を使用する</string>
     <string name="settings_queue_hours_format_desc">時間形式の時間</string>
     <!-- Experimental Features Search Strings -->
-    <string name="settings_exp_festive_theme">お祭りのテーマ</string>
-    <string name="settings_exp_festive_theme_desc">お祭り飾り</string>
-    <string name="settings_exp_auto_detect_holidays">祝日の自動検出</string>
-    <string name="settings_exp_auto_detect_holidays_desc">ホリデーテーマの自動表示</string>
     <string name="settings_exp_ignore_mediastore">ジャケットの代わりにソングアートを表示</string>
     <string name="settings_exp_ignore_mediastore_desc">各曲の埋め込みアートワークを優先する</string>
     <string name="settings_exp_codec_monitoring">コーデック監視</string>
@@ -1776,9 +1742,6 @@
     <string name="settings_home_screen">ホーム</string>
     <string name="settings_lyrics_source">歌詞</string>
     <string name="settings_theme">テーマ</string>
-    <string name="theme_auto_detect">祝日の自動検出</string>
-    <string name="theme_enable_festive">お祭りテーマを有効にする</string>
-    <string name="theme_festive_settings">お祭りテーマの設定</string>
     <string name="theme_font_import_failed">フォントファイルのインポートに失敗しました</string>
     <string name="theme_font_imported">フォントが正常にインポートされました</string>
     <string name="theme_font_invalid">無効なフォント ファイル形式です</string>
@@ -1973,9 +1936,6 @@
     <string name="expressiveshapessettingsscreen_choose_a_preset">プリセットを選択する</string>
     <string name="expressiveshapessettingsscreen_select_a_theme_for">すべてのコンポーネントのテーマを選択します</string>
     <string name="expressiveshapessettingsscreen_choose_an_expressive_shape">表情豊かな形状を選ぶ</string>
-    <string name="festivesettingsscreen_festive_theme_type">お祭りテーマの種類</string>
-    <string name="festivesettingsscreen_about_festive_themes">お祭りテーマについて</string>
-    <string name="festivesettingsscreen_festive_decorations_add_a">お祭りの装飾は、音楽体験にお祝いの雰囲気を加えます。自動検出が有効になっている場合、クリスマス (12 月 15 ～ 12 月 31 日) などの休暇中に装飾が自動的に表示されます。</string>
     <string name="homescreencustomizationsettingsscreen_immersive_mode_is_active">イマーシブモードがアクティブです。サポートされている検出コントロールのみが表示されます。</string>
     <string name="homescreencustomizationsettingsscreen_album_count">アルバム数</string>
     <string name="librarysettingsscreen_autofetch_artwork">アートワークの自動取得</string>
@@ -2017,24 +1977,6 @@
     <string name="widgetsettingsscreen_widget_theme">ウィジェットテーマ</string>
     <string name="widgetsettingsscreen_applies_to_glance_widgets">Glance ウィジェットのみに適用されます</string>
     <string name="widgetsettingsscreen_personalize_home_screen_widgets">ホーム画面ウィジェットをカスタマイズする</string>
-    <string name="festivesplashgreeting_merry_christmas">メリークリスマス！</string>
-    <string name="festivesplashgreeting_seasons_greetings">🎅季節のご挨拶🎁</string>
-    <string name="festivesplashgreeting_happy_new_year">明けましておめでとうございます！</string>
-    <string name="festivesplashgreeting_happy_halloween">ハッピーハロウィン!</string>
-    <string name="festivesplashgreeting_spooky_season">👻不気味な季節🦇</string>
-    <string name="festivesplashgreeting_happy_valentines">ハッピーバレンタイン!</string>
-    <string name="festivesplashgreeting_love_is_in_the">💖 愛は空中にあります 💗</string>
-    <string name="festivethemeexamples_custom_festive_theme">カスタムお祭りテーマ</string>
-    <string name="festivethemeexamples_autodetected_theme">自動検出されたテーマ</string>
-    <string name="festivethemeexamples_adjust_snowfall">降雪量を調整する</string>
-    <string name="festivethemeexamples_medium">中</string>
-    <string name="festivethemeexamples_heavy">重い</string>
-    <string name="festivethemeexamples_performance_mode">⚡パフォーマンスモード</string>
-    <string name="festivethemeexamples_optimized_for_lowerend_devices">ローエンドデバイス向けに最適化</string>
-    <string name="festivethemeexamples_select_theme">テーマの選択</string>
-    <string name="festivethemeexamples_christmas">🎄クリスマス</string>
-    <string name="festivethemeexamples_new_year">🎉新年</string>
-    <string name="festivethemeexamples_using_app_settings">アプリ設定の利用</string>
     <string name="playback_paused_zero_volume">音量がゼロになったため、再生が一時停止されました。音量を上げるとリスニングが再開されます。</string>
     <string name="zero_volume_raise_volume">音量を上げる</string>
     <!-- New UI strings for translation -->

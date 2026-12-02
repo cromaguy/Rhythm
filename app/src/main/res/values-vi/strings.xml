@@ -604,9 +604,7 @@
     <string name="miniplayer_swipe_right_hint">← Trước đó</string>
     <string name="miniplayer_no_song">Không phát bài hát</string>
     <string name="badge_live">TRỰC TIẾP</string>
-    <!-- Festive Greetings -->
     <!-- Settings -->
-    <string name="settings_tip_theme">Tùy chỉnh chủ đề của bạn bằng màu sắc, phông chữ và hiệu ứng lễ hội</string>
     <string name="settings_tip_gestures">Kiểm soát quá trình phát lại nhanh hơn bằng thao tác vuốt và chạm trực quan, không cần thêm menu.</string>
     <string name="settings_tip_gestures_swipe">Vuốt lên trên trình phát mini để mở trình phát đầy đủ, sau đó vuốt xuống để loại bỏ khi hoàn tất.</string>
     <string name="settings_tip_gestures_artwork">Vuốt tác phẩm nghệ thuật để chuyển bài hát và nhấn đúp vào ảnh bìa album để phát hoặc tạm dừng nhanh.</string>
@@ -1288,32 +1286,21 @@
     <!-- Additional PlaceholderScreens UI Strings -->
     <string name="settings_about_lyrics_sources">Về nguồn lời bài hát</string>
     <string name="settings_about_multi_artist">Giới thiệu về phân tích cú pháp nhiều nghệ sĩ</string>
-    <string name="settings_adjust_snowflake_size">Điều chỉnh kích thước bông tuyết (kích thước nhỏ hơn = nhiều bông tuyết hơn)</string>
-    <string name="settings_adjust_festive_decorations">Điều chỉnh số lượng đồ trang trí lễ hội được hiển thị</string>
     <string name="settings_adjust_artwork_corners">Điều chỉnh độ tròn của các góc ảnh bìa album</string>
     <string name="settings_always_start_collapsed">Luôn bắt đầu thu gọn</string>
     <string name="settings_artwork">Tác phẩm nghệ thuật</string>
     <string name="settings_bass_boost">Tăng âm trầm</string>
     <string name="settings_carousel_style">Phong cách băng chuyền</string>
-    <string name="settings_choose_festive_theme">Chọn chủ đề lễ hội</string>
     <string name="settings_choose_header_content">Chọn nội dung hiển thị trong tiêu đề</string>
     <string name="settings_configure_delimiters">Cấu hình dấu phân cách</string>
     <string name="settings_customize_home_layout">Tùy chỉnh bố cục màn hình chính</string>
     <string name="settings_customize_miniplayer">Tùy chỉnh trình phát nhỏ gọn xuất hiện ở cuối màn hình của bạn.</string>
-    <string name="settings_decoration_elements">Yếu tố trang trí</string>
-    <string name="settings_decoration_intensity">Cường độ trang trí</string>
     <string name="settings_disable_unused_gestures">Tắt các cử chỉ không sử dụng để phản hồi nhanh hơn</string>
     <string name="settings_disable_unused_sections">Tắt các phần không sử dụng để tải nhanh hơn</string>
     <string name="settings_discover_carousel">Khám phá băng chuyền</string>
     <string name="settings_discover_carousel_info">Băng chuyền khám phá giới thiệu các album nổi bật</string>
     <string name="settings_display_options">Tùy chọn hiển thị</string>
     <string name="settings_examples">Ví dụ</string>
-    <string name="settings_intensity">Cường độ</string>
-    <string name="settings_more_festivals">Nhiều lễ hội khác sẽ được bổ sung trong các bản cập nhật trong tương lai</string>
-    <string name="settings_select_festival">Chọn lễ hội</string>
-    <string name="settings_snowflake_display_area">Khu trưng bày bông tuyết</string>
-    <string name="settings_snowflake_size">Kích thước bông tuyết</string>
-    <string name="settings_toggle_decoration_elements">Chuyển đổi các yếu tố trang trí riêng lẻ theo vị trí</string>
     <string name="settings_multi_artist_parsing_info">Khi được bật, Rhythm sẽ tự động phân chia thẻ nghệ sĩ chứa nhiều nghệ sĩ. Điều này hữu ích đối với các bài hát được tải xuống bằng yt-dlp hoặc các công cụ khác sử dụng dấu phân cách như \'/\' để phân tách nghệ sĩ.\n\nDấu gạch chéo ngược (\\) có thể được sử dụng để thoát khỏi dấu phân cách.</string>
     <!-- Format Strings with Placeholders -->
     <string name="settings_cache_size_2gb">2GB</string>
@@ -1554,26 +1541,9 @@
     <string name="settings_import_custom_font">Nhập phông chữ tùy chỉnh</string>
     <string name="settings_font_imported_name">Đã nhập: %1$s</string>
     <string name="settings_import_font_desc">Nhập tệp phông chữ của riêng bạn (.ttf, .otf)</string>
-    <string name="settings_festive_themes">Chủ đề lễ hội</string>
-    <string name="settings_enable_festive">Kích hoạt chủ đề lễ hội</string>
-    <string name="settings_enable_festive_desc">Hiển thị trang trí lễ hội trên ứng dụng</string>
-    <string name="settings_auto_detect_holidays">Tự động phát hiện ngày nghỉ</string>
-    <string name="settings_auto_detect_holidays_desc">Tự động hiển thị đồ trang trí cho ngày lễ</string>
     <string name="settings_theme_system">Hệ thống</string>
     <string name="settings_theme_light">Ánh sáng</string>
     <string name="settings_theme_dark">Bóng tối</string>
-    <string name="settings_festival_christmas">Giáng sinh</string>
-    <string name="settings_festival_new_year">Năm Mới</string>
-    <string name="settings_area_full">Đầy đủ</string>
-    <string name="settings_area_top_third">Đỉnh ⅓</string>
-    <string name="settings_snowfall">Tuyết rơi</string>
-    <string name="settings_snowfall_desc">Hoạt hình những bông tuyết rơi</string>
-    <string name="settings_top_lights">Đèn trên cùng</string>
-    <string name="settings_top_lights_desc">Đèn Giáng sinh trên đỉnh</string>
-    <string name="settings_side_garland">Vòng hoa bên</string>
-    <string name="settings_side_garland_desc">Đồ trang trí ở hai bên</string>
-    <string name="settings_snow_pile">Đống Tuyết</string>
-    <string name="settings_snow_pile_desc">Tuyết ở phía dưới</string>
     <!-- Crash Log History -->
     <string name="settings_crash_log_details">Chi tiết nhật ký sự cố</string>
     <string name="settings_log_copied">Đã sao chép nhật ký vào khay nhớ tạm</string>
@@ -1624,10 +1594,6 @@
     <string name="settings_queue_hours_format">Sử dụng Giờ trong Định dạng Thời gian</string>
     <string name="settings_queue_hours_format_desc">Giờ ở định dạng thời gian</string>
     <!-- Experimental Features Search Strings -->
-    <string name="settings_exp_festive_theme">Chủ đề lễ hội</string>
-    <string name="settings_exp_festive_theme_desc">Trang trí lễ hội</string>
-    <string name="settings_exp_auto_detect_holidays">Tự động phát hiện ngày nghỉ</string>
-    <string name="settings_exp_auto_detect_holidays_desc">Tự động hiển thị chủ đề ngày lễ</string>
     <string name="settings_exp_ignore_mediastore">Hiển thị ảnh bìa bài hát thay vì ảnh bìa album</string>
     <string name="settings_exp_ignore_mediastore_desc">Thích tác phẩm nghệ thuật được nhúng từ mỗi bài hát</string>
     <string name="settings_exp_codec_monitoring">Giám sát mã hóa</string>
@@ -1776,9 +1742,6 @@
     <string name="settings_home_screen">Trang chủ</string>
     <string name="settings_lyrics_source">Lời bài hát</string>
     <string name="settings_theme">Chủ đề</string>
-    <string name="theme_auto_detect">Tự động phát hiện ngày nghỉ</string>
-    <string name="theme_enable_festive">Kích hoạt chủ đề lễ hội</string>
-    <string name="theme_festive_settings">Cài đặt chủ đề lễ hội</string>
     <string name="theme_font_import_failed">Không thể nhập tập tin phông chữ</string>
     <string name="theme_font_imported">Đã nhập phông chữ thành công</string>
     <string name="theme_font_invalid">Định dạng tệp phông chữ không hợp lệ</string>
@@ -1973,9 +1936,6 @@
     <string name="expressiveshapessettingsscreen_choose_a_preset">Chọn một cài đặt trước</string>
     <string name="expressiveshapessettingsscreen_select_a_theme_for">Chọn chủ đề cho tất cả các thành phần</string>
     <string name="expressiveshapessettingsscreen_choose_an_expressive_shape">Chọn hình dạng biểu cảm</string>
-    <string name="festivesettingsscreen_festive_theme_type">Loại chủ đề lễ hội</string>
-    <string name="festivesettingsscreen_about_festive_themes">Về chủ đề lễ hội</string>
-    <string name="festivesettingsscreen_festive_decorations_add_a">Trang trí lễ hội mang lại cảm giác ăn mừng cho trải nghiệm âm nhạc của bạn. Khi bật tính năng tự động phát hiện, đồ trang trí sẽ tự động xuất hiện trong các ngày lễ như Giáng sinh (15–31/12).</string>
     <string name="homescreencustomizationsettingsscreen_immersive_mode_is_active">Chế độ nhập vai đang hoạt động. Chỉ các điều khiển khám phá được hỗ trợ mới được hiển thị.</string>
     <string name="homescreencustomizationsettingsscreen_album_count">Số lượng album</string>
     <string name="librarysettingsscreen_autofetch_artwork">Tự động tìm nạp tác phẩm nghệ thuật</string>
@@ -2017,24 +1977,6 @@
     <string name="widgetsettingsscreen_widget_theme">Chủ đề tiện ích</string>
     <string name="widgetsettingsscreen_applies_to_glance_widgets">Chỉ áp dụng cho tiện ích Glance</string>
     <string name="widgetsettingsscreen_personalize_home_screen_widgets">Cá nhân hóa widget màn hình chính</string>
-    <string name="festivesplashgreeting_merry_christmas">Giáng sinh vui vẻ!</string>
-    <string name="festivesplashgreeting_seasons_greetings">🎅 Lời chào mùa 🎁</string>
-    <string name="festivesplashgreeting_happy_new_year">Chúc mừng năm mới!</string>
-    <string name="festivesplashgreeting_happy_halloween">Halloween vui vẻ!</string>
-    <string name="festivesplashgreeting_spooky_season">👻 Mùa Ma Quái 🦇</string>
-    <string name="festivesplashgreeting_happy_valentines">Lễ tình nhân vui vẻ!</string>
-    <string name="festivesplashgreeting_love_is_in_the">💖 Tình yêu ở trong không khí 💗</string>
-    <string name="festivethemeexamples_custom_festive_theme">Chủ đề lễ hội tùy chỉnh</string>
-    <string name="festivethemeexamples_autodetected_theme">Chủ đề được phát hiện tự động</string>
-    <string name="festivethemeexamples_adjust_snowfall">Điều chỉnh lượng tuyết rơi</string>
-    <string name="festivethemeexamples_medium">Trung bình</string>
-    <string name="festivethemeexamples_heavy">Nặng</string>
-    <string name="festivethemeexamples_performance_mode">⚡ Chế độ hiệu suất</string>
-    <string name="festivethemeexamples_optimized_for_lowerend_devices">Tối ưu hóa cho các thiết bị cấp thấp hơn</string>
-    <string name="festivethemeexamples_select_theme">Chọn chủ đề</string>
-    <string name="festivethemeexamples_christmas">🎄 Giáng sinh</string>
-    <string name="festivethemeexamples_new_year">🎉 Năm Mới</string>
-    <string name="festivethemeexamples_using_app_settings">Sử dụng Cài đặt ứng dụng</string>
     <string name="playback_paused_zero_volume">Việc phát lại bị tạm dừng do âm lượng đạt mức 0. Tăng âm lượng để tiếp tục nghe.</string>
     <string name="zero_volume_raise_volume">Tăng âm lượng</string>
     <!-- New UI strings for translation -->

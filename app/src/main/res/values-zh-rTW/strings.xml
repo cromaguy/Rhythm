@@ -604,9 +604,7 @@
     <string name="miniplayer_swipe_right_hint">← 上一頁</string>
     <string name="miniplayer_no_song">沒有播放歌曲</string>
     <string name="badge_live">直播</string>
-    <!-- Festive Greetings -->
     <!-- Settings -->
-    <string name="settings_tip_theme">使用顏色、字體和節日效果自訂您的主題</string>
     <string name="settings_tip_gestures">透過直覺的滑動和點擊更快地控制播放，無需額外的選單。</string>
     <string name="settings_tip_gestures_swipe">向上滑動迷你播放器以開啟完整播放器，然後向下滑動以在完成後關閉。</string>
     <string name="settings_tip_gestures_artwork">滑動插圖可切換曲目，雙擊專輯插圖可快速播放或暫停。</string>
@@ -1288,32 +1286,21 @@
     <!-- Additional PlaceholderScreens UI Strings -->
     <string name="settings_about_lyrics_sources">關於歌詞來源</string>
     <string name="settings_about_multi_artist">關於多藝人解析</string>
-    <string name="settings_adjust_snowflake_size">調整雪花大小（較小的尺寸=更多的雪花）</string>
-    <string name="settings_adjust_festive_decorations">調整節慶裝飾的顯示數量</string>
     <string name="settings_adjust_artwork_corners">調整專輯封面角的圓度</string>
     <string name="settings_always_start_collapsed">總是開始折疊</string>
     <string name="settings_artwork">藝術品</string>
     <string name="settings_bass_boost">低音增強</string>
     <string name="settings_carousel_style">輪播風格</string>
-    <string name="settings_choose_festive_theme">選擇節慶主題</string>
     <string name="settings_choose_header_content">選擇標題中顯示的內容</string>
     <string name="settings_configure_delimiters">配置分隔符</string>
     <string name="settings_customize_home_layout">自訂主畫面佈局</string>
     <string name="settings_customize_miniplayer">自訂出現在螢幕底部的緊湊型播放器。</string>
-    <string name="settings_decoration_elements">裝飾元素</string>
-    <string name="settings_decoration_intensity">裝修強度</string>
     <string name="settings_disable_unused_gestures">停用未使用的手勢以獲得更快的回應</string>
     <string name="settings_disable_unused_sections">停用未使用的部分以加快載入速度</string>
     <string name="settings_discover_carousel">探索輪播</string>
     <string name="settings_discover_carousel_info">發現輪播展示精選專輯</string>
     <string name="settings_display_options">顯示選項</string>
     <string name="settings_examples">例子</string>
-    <string name="settings_intensity">強度</string>
-    <string name="settings_more_festivals">更多節日將在未來更新時新增</string>
-    <string name="settings_select_festival">選擇節日</string>
-    <string name="settings_snowflake_display_area">雪花展示區</string>
-    <string name="settings_snowflake_size">雪花尺寸</string>
-    <string name="settings_toggle_decoration_elements">按位置切換各個裝飾元素</string>
     <string name="settings_multi_artist_parsing_info">啟用後，Rhythm將自動分割包含多個藝人的藝術家標籤。這對於使用 yt-dlp 或其他使用“/”等分隔符號來分隔藝人的工具下載的歌曲非常有用。\n\n可以用反斜線 (\\) 跳脫分隔符號。</string>
     <!-- Format Strings with Placeholders -->
     <string name="settings_cache_size_2gb">2GB</string>
@@ -1554,26 +1541,9 @@
     <string name="settings_import_custom_font">匯入自訂字體</string>
     <string name="settings_font_imported_name">匯入：%1$s</string>
     <string name="settings_import_font_desc">匯入自己的字型檔（.ttf、.otf）</string>
-    <string name="settings_festive_themes">節慶主題</string>
-    <string name="settings_enable_festive">啟用節慶主題</string>
-    <string name="settings_enable_festive_desc">在應用程式中顯示節日裝飾</string>
-    <string name="settings_auto_detect_holidays">自動偵測假期</string>
-    <string name="settings_auto_detect_holidays_desc">自動顯示節日裝飾</string>
     <string name="settings_theme_system">系統</string>
     <string name="settings_theme_light">光</string>
     <string name="settings_theme_dark">黑暗</string>
-    <string name="settings_festival_christmas">聖誕節</string>
-    <string name="settings_festival_new_year">新年</string>
-    <string name="settings_area_full">完整</string>
-    <string name="settings_area_top_third">前⅓</string>
-    <string name="settings_snowfall">降雪</string>
-    <string name="settings_snowfall_desc">動畫飄落的雪花</string>
-    <string name="settings_top_lights">頂燈</string>
-    <string name="settings_top_lights_desc">頂部的聖誕彩燈</string>
-    <string name="settings_side_garland">側花環</string>
-    <string name="settings_side_garland_desc">側面飾物</string>
-    <string name="settings_snow_pile">雪堆</string>
-    <string name="settings_snow_pile_desc">下雪了</string>
     <!-- Crash Log History -->
     <string name="settings_crash_log_details">崩潰日誌詳細信息</string>
     <string name="settings_log_copied">日誌複製到剪貼簿</string>
@@ -1624,10 +1594,6 @@
     <string name="settings_queue_hours_format">使用時間格式的小時</string>
     <string name="settings_queue_hours_format_desc">時間格式的小時</string>
     <!-- Experimental Features Search Strings -->
-    <string name="settings_exp_festive_theme">節慶主題</string>
-    <string name="settings_exp_festive_theme_desc">節慶裝飾品</string>
-    <string name="settings_exp_auto_detect_holidays">自動偵測假期</string>
-    <string name="settings_exp_auto_detect_holidays_desc">自動展示節慶主題</string>
     <string name="settings_exp_ignore_mediastore">顯示歌曲藝術而非專輯藝術</string>
     <string name="settings_exp_ignore_mediastore_desc">喜歡每首歌的嵌入式藝術作品</string>
     <string name="settings_exp_codec_monitoring">編解碼器監控</string>
@@ -1776,9 +1742,6 @@
     <string name="settings_home_screen">首頁</string>
     <string name="settings_lyrics_source">歌詞</string>
     <string name="settings_theme">主題</string>
-    <string name="theme_auto_detect">自動偵測節日</string>
-    <string name="theme_enable_festive">啟用節慶主題</string>
-    <string name="theme_festive_settings">節慶主題設定</string>
     <string name="theme_font_import_failed">字型檔匯入失敗</string>
     <string name="theme_font_imported">字型匯入成功</string>
     <string name="theme_font_invalid">字型檔格式無效</string>
@@ -1973,9 +1936,6 @@
     <string name="expressiveshapessettingsscreen_choose_a_preset">選擇預設模板</string>
     <string name="expressiveshapessettingsscreen_select_a_theme_for">為所有組件選擇一個主題</string>
     <string name="expressiveshapessettingsscreen_choose_an_expressive_shape">選擇一個Expressive形狀</string>
-    <string name="festivesettingsscreen_festive_theme_type">節慶主題型</string>
-    <string name="festivesettingsscreen_about_festive_themes">關於節日主題</string>
-    <string name="festivesettingsscreen_festive_decorations_add_a">節慶裝飾為您的音樂體驗增添慶祝色彩。啟用自動偵測後，裝飾品會在聖誕節（12 月 15 日至 31 日）等假期期間自動出現。</string>
     <string name="homescreencustomizationsettingsscreen_immersive_mode_is_active">沉浸模式已啟動。未支援的發現選項已被隱藏。</string>
     <string name="homescreencustomizationsettingsscreen_album_count">專輯數量</string>
     <string name="librarysettingsscreen_autofetch_artwork">自動取得封面</string>
@@ -2017,24 +1977,6 @@
     <string name="widgetsettingsscreen_widget_theme">小工具主題</string>
     <string name="widgetsettingsscreen_applies_to_glance_widgets">僅 Glance 小工具</string>
     <string name="widgetsettingsscreen_personalize_home_screen_widgets">個人化主螢幕小工具</string>
-    <string name="festivesplashgreeting_merry_christmas">聖誕快樂！</string>
-    <string name="festivesplashgreeting_seasons_greetings">🎅 期間限定的問候 🎁</string>
-    <string name="festivesplashgreeting_happy_new_year">新年快樂！</string>
-    <string name="festivesplashgreeting_happy_halloween">萬聖節快樂！</string>
-    <string name="festivesplashgreeting_spooky_season">👻 萬聖季 🦇</string>
-    <string name="festivesplashgreeting_happy_valentines">情人節快樂！</string>
-    <string name="festivesplashgreeting_love_is_in_the">💖 Love is in the Air 💗</string>
-    <string name="festivethemeexamples_custom_festive_theme">客製化節日主題</string>
-    <string name="festivethemeexamples_autodetected_theme">自動偵測主題</string>
-    <string name="festivethemeexamples_adjust_snowfall">調整降雪量</string>
-    <string name="festivethemeexamples_medium">中等</string>
-    <string name="festivethemeexamples_heavy">大</string>
-    <string name="festivethemeexamples_performance_mode">⚡ 性能模式</string>
-    <string name="festivethemeexamples_optimized_for_lowerend_devices">低階裝置最佳化</string>
-    <string name="festivethemeexamples_select_theme">選擇主題</string>
-    <string name="festivethemeexamples_christmas">🎄 聖誕節</string>
-    <string name="festivethemeexamples_new_year">🎉 新年</string>
-    <string name="festivethemeexamples_using_app_settings">使用應用程式設定</string>
     <string name="playback_paused_zero_volume">由於音量調到零，已暫停播放。提高音量以繼續收聽。</string>
     <string name="zero_volume_raise_volume">提高音量</string>
     <!-- New UI strings for translation -->

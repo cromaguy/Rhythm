@@ -604,9 +604,7 @@
     <string name="miniplayer_swipe_right_hint">← ก่อนหน้า</string>
     <string name="miniplayer_no_song">ไม่มีการเล่นเพลง</string>
     <string name="badge_live">สด</string>
-    <!-- Festive Greetings -->
     <!-- Settings -->
-    <string name="settings_tip_theme">ปรับแต่งธีมของคุณด้วยสี แบบอักษร และเอฟเฟกต์เทศกาล</string>
     <string name="settings_tip_gestures">ควบคุมการเล่นได้เร็วขึ้นด้วยการปัดและแตะอย่างเป็นธรรมชาติ ไม่จำเป็นต้องใช้เมนูเพิ่มเติม</string>
     <string name="settings_tip_gestures_swipe">ปัดขึ้นบนเครื่องเล่นขนาดเล็กเพื่อเปิดเครื่องเล่นแบบเต็ม จากนั้นปัดลงเพื่อปิดเมื่อเสร็จสิ้น</string>
     <string name="settings_tip_gestures_artwork">ปัดอาร์ตเวิร์กเพื่อสลับแทร็กและแตะสองครั้งที่ปกอัลบั้มเพื่อเล่นหรือหยุดชั่วคราวอย่างรวดเร็ว</string>
@@ -1288,32 +1286,21 @@
     <!-- Additional PlaceholderScreens UI Strings -->
     <string name="settings_about_lyrics_sources">เกี่ยวกับแหล่งที่มาของเนื้อเพลง</string>
     <string name="settings_about_multi_artist">เกี่ยวกับการแยกวิเคราะห์หลายศิลปิน</string>
-    <string name="settings_adjust_snowflake_size">ปรับขนาดเกล็ดหิมะ (ขนาดเล็กลง = เกล็ดหิมะมากขึ้น)</string>
-    <string name="settings_adjust_festive_decorations">ปรับจำนวนการตกแต่งตามเทศกาลที่แสดง</string>
     <string name="settings_adjust_artwork_corners">ปรับความกลมของมุมปกอัลบั้ม</string>
     <string name="settings_always_start_collapsed">เริ่มยุบเสมอ</string>
     <string name="settings_artwork">งานศิลปะ</string>
     <string name="settings_bass_boost">เพิ่มเสียงเบส</string>
     <string name="settings_carousel_style">สไตล์ม้าหมุน</string>
-    <string name="settings_choose_festive_theme">เลือกธีมเทศกาล</string>
     <string name="settings_choose_header_content">เลือกสิ่งที่จะแสดงในส่วนหัว</string>
     <string name="settings_configure_delimiters">กำหนดค่าตัวคั่น</string>
     <string name="settings_customize_home_layout">ปรับแต่งเค้าโครงหน้าจอหลัก</string>
     <string name="settings_customize_miniplayer">ปรับแต่งเครื่องเล่นขนาดกะทัดรัดที่ปรากฏที่ด้านล่างของหน้าจอ</string>
-    <string name="settings_decoration_elements">องค์ประกอบการตกแต่ง</string>
-    <string name="settings_decoration_intensity">ความเข้มของการตกแต่ง</string>
     <string name="settings_disable_unused_gestures">ปิดการใช้งานท่าทางที่ไม่ได้ใช้เพื่อการตอบสนองที่รวดเร็วยิ่งขึ้น</string>
     <string name="settings_disable_unused_sections">ปิดการใช้งานส่วนที่ไม่ได้ใช้เพื่อให้โหลดเร็วขึ้น</string>
     <string name="settings_discover_carousel">ค้นพบม้าหมุน</string>
     <string name="settings_discover_carousel_info">ค้นพบม้าหมุนนำเสนออัลบั้มเด่น</string>
     <string name="settings_display_options">ตัวเลือกการแสดงผล</string>
     <string name="settings_examples">ตัวอย่าง</string>
-    <string name="settings_intensity">ความเข้ม</string>
-    <string name="settings_more_festivals">เทศกาลเพิ่มเติมจะถูกเพิ่มในการอัพเดทในอนาคต</string>
-    <string name="settings_select_festival">เลือกเทศกาล</string>
-    <string name="settings_snowflake_display_area">พื้นที่แสดงเกล็ดหิมะ</string>
-    <string name="settings_snowflake_size">ขนาดเกล็ดหิมะ</string>
-    <string name="settings_toggle_decoration_elements">สลับองค์ประกอบการตกแต่งแต่ละรายการตามตำแหน่ง</string>
     <string name="settings_multi_artist_parsing_info">เมื่อเปิดใช้งาน Rhythm จะแยกแท็กศิลปินที่มีศิลปินหลายรายโดยอัตโนมัติ สิ่งนี้มีประโยชน์สำหรับเพลงที่ดาวน์โหลดด้วย yt-dlp หรือเครื่องมืออื่นๆ ที่ใช้ตัวคั่น เช่น \'/\' เพื่อแยกศิลปิน\n\nแบ็กสแลช (\\) สามารถใช้เพื่อหลีกตัวคั่นได้</string>
     <!-- Format Strings with Placeholders -->
     <string name="settings_cache_size_2gb">2 กิกะไบต์</string>
@@ -1554,26 +1541,9 @@
     <string name="settings_import_custom_font">นำเข้าแบบอักษรที่กำหนดเอง</string>
     <string name="settings_font_imported_name">นำเข้า: %1$s</string>
     <string name="settings_import_font_desc">นำเข้าไฟล์ฟอนต์ของคุณเอง (.ttf, .otf)</string>
-    <string name="settings_festive_themes">ธีมงานรื่นเริง</string>
-    <string name="settings_enable_festive">เปิดใช้งานธีมเทศกาล</string>
-    <string name="settings_enable_festive_desc">แสดงการตกแต่งตามเทศกาลทั่วทั้งแอป</string>
-    <string name="settings_auto_detect_holidays">ตรวจจับวันหยุดอัตโนมัติ</string>
-    <string name="settings_auto_detect_holidays_desc">แสดงการตกแต่งสำหรับวันหยุดโดยอัตโนมัติ</string>
     <string name="settings_theme_system">ระบบ</string>
     <string name="settings_theme_light">แสงสว่าง</string>
     <string name="settings_theme_dark">มืด</string>
-    <string name="settings_festival_christmas">คริสต์มาส</string>
-    <string name="settings_festival_new_year">ปีใหม่</string>
-    <string name="settings_area_full">เต็ม</string>
-    <string name="settings_area_top_third">สูงสุด ⅓</string>
-    <string name="settings_snowfall">หิมะตก</string>
-    <string name="settings_snowfall_desc">เกล็ดหิมะที่ร่วงหล่นแบบเคลื่อนไหว</string>
-    <string name="settings_top_lights">ไฟยอดนิยม</string>
-    <string name="settings_top_lights_desc">ไฟคริสต์มาสอยู่ด้านบน</string>
-    <string name="settings_side_garland">พวงมาลัยข้าง</string>
-    <string name="settings_side_garland_desc">ของประดับด้านข้าง</string>
-    <string name="settings_snow_pile">กองหิมะ</string>
-    <string name="settings_snow_pile_desc">หิมะที่ด้านล่าง</string>
     <!-- Crash Log History -->
     <string name="settings_crash_log_details">รายละเอียดบันทึกข้อขัดข้อง</string>
     <string name="settings_log_copied">คัดลอกบันทึกไปยังคลิปบอร์ดแล้ว</string>
@@ -1624,10 +1594,6 @@
     <string name="settings_queue_hours_format">ใช้ชั่วโมงในรูปแบบเวลา</string>
     <string name="settings_queue_hours_format_desc">ชั่วโมงในรูปแบบเวลา</string>
     <!-- Experimental Features Search Strings -->
-    <string name="settings_exp_festive_theme">ธีมงานรื่นเริง</string>
-    <string name="settings_exp_festive_theme_desc">ตกแต่งงานรื่นเริง</string>
-    <string name="settings_exp_auto_detect_holidays">ตรวจจับวันหยุดอัตโนมัติ</string>
-    <string name="settings_exp_auto_detect_holidays_desc">แสดงธีมวันหยุดอัตโนมัติ</string>
     <string name="settings_exp_ignore_mediastore">แสดงหน้าปกเพลงแทนหน้าปกอัลบั้ม</string>
     <string name="settings_exp_ignore_mediastore_desc">ชอบงานศิลปะที่ฝังไว้จากแต่ละเพลง</string>
     <string name="settings_exp_codec_monitoring">การตรวจสอบตัวแปลงสัญญาณ</string>
@@ -1776,9 +1742,6 @@
     <string name="settings_home_screen">บ้าน</string>
     <string name="settings_lyrics_source">เนื้อเพลง</string>
     <string name="settings_theme">ธีม</string>
-    <string name="theme_auto_detect">ตรวจจับวันหยุดอัตโนมัติ</string>
-    <string name="theme_enable_festive">เปิดใช้งานธีมเทศกาล</string>
-    <string name="theme_festive_settings">การตั้งค่าธีมงานรื่นเริง</string>
     <string name="theme_font_import_failed">ไม่สามารถนำเข้าไฟล์ฟอนต์</string>
     <string name="theme_font_imported">นำเข้าแบบอักษรสำเร็จแล้ว</string>
     <string name="theme_font_invalid">รูปแบบไฟล์ฟอนต์ไม่ถูกต้อง</string>
@@ -1973,9 +1936,6 @@
     <string name="expressiveshapessettingsscreen_choose_a_preset">เลือกค่าที่ตั้งล่วงหน้า</string>
     <string name="expressiveshapessettingsscreen_select_a_theme_for">เลือกธีมสำหรับส่วนประกอบทั้งหมด</string>
     <string name="expressiveshapessettingsscreen_choose_an_expressive_shape">เลือกรูปร่างที่แสดงออก</string>
-    <string name="festivesettingsscreen_festive_theme_type">ประเภทธีมงานรื่นเริง</string>
-    <string name="festivesettingsscreen_about_festive_themes">เกี่ยวกับธีมงานรื่นเริง</string>
-    <string name="festivesettingsscreen_festive_decorations_add_a">การตกแต่งตามเทศกาลช่วยเพิ่มสัมผัสแห่งการเฉลิมฉลองให้กับประสบการณ์ทางดนตรีของคุณ เมื่อเปิดใช้งานการตรวจจับอัตโนมัติ ของประดับตกแต่งจะปรากฏขึ้นโดยอัตโนมัติในช่วงวันหยุด เช่น คริสต์มาส (15–31 ธ.ค.)</string>
     <string name="homescreencustomizationsettingsscreen_immersive_mode_is_active">โหมดสมจริงเปิดใช้งานอยู่ แสดงเฉพาะส่วนควบคุมการค้นพบที่รองรับเท่านั้น</string>
     <string name="homescreencustomizationsettingsscreen_album_count">จำนวนอัลบั้ม</string>
     <string name="librarysettingsscreen_autofetch_artwork">ดึงข้อมูลงานศิลปะอัตโนมัติ</string>
@@ -2017,24 +1977,6 @@
     <string name="widgetsettingsscreen_widget_theme">ธีมวิดเจ็ต</string>
     <string name="widgetsettingsscreen_applies_to_glance_widgets">ใช้กับวิดเจ็ต Glance เท่านั้น</string>
     <string name="widgetsettingsscreen_personalize_home_screen_widgets">ปรับแต่งวิดเจ็ตหน้าจอหลักในแบบของคุณ</string>
-    <string name="festivesplashgreeting_merry_christmas">สุขสันต์วันคริสต์มาส!</string>
-    <string name="festivesplashgreeting_seasons_greetings">🎅 คำทักทายประจำฤดูกาล 🎁</string>
-    <string name="festivesplashgreeting_happy_new_year">สวัสดีปีใหม่!</string>
-    <string name="festivesplashgreeting_happy_halloween">สุขสันต์วันฮาโลวีน!</string>
-    <string name="festivesplashgreeting_spooky_season">🎃 ฤดูสยองขวัญ 🦇</string>
-    <string name="festivesplashgreeting_happy_valentines">สุขสันต์วันวาเลนไทน์!</string>
-    <string name="festivesplashgreeting_love_is_in_the">💖 ความรักอยู่ในอากาศ 💗</string>
-    <string name="festivethemeexamples_custom_festive_theme">ธีมงานรื่นเริงแบบกำหนดเอง</string>
-    <string name="festivethemeexamples_autodetected_theme">ธีมที่ตรวจพบอัตโนมัติ</string>
-    <string name="festivethemeexamples_adjust_snowfall">ปรับหิมะตก</string>
-    <string name="festivethemeexamples_medium">ปานกลาง</string>
-    <string name="festivethemeexamples_heavy">หนัก</string>
-    <string name="festivethemeexamples_performance_mode">⚡ โหมดประสิทธิภาพ</string>
-    <string name="festivethemeexamples_optimized_for_lowerend_devices">ปรับให้เหมาะสมสำหรับอุปกรณ์ระดับล่าง</string>
-    <string name="festivethemeexamples_select_theme">เลือกธีม</string>
-    <string name="festivethemeexamples_christmas">คริสต์มาส</string>
-    <string name="festivethemeexamples_new_year">🎉 ปีใหม่</string>
-    <string name="festivethemeexamples_using_app_settings">การใช้การตั้งค่าแอพ</string>
     <string name="playback_paused_zero_volume">การเล่นถูกหยุดชั่วคราวเนื่องจากระดับเสียงถึงศูนย์ เพิ่มระดับเสียงเพื่อฟังต่อ</string>
     <string name="zero_volume_raise_volume">เพิ่มระดับเสียง</string>
     <!-- New UI strings for translation -->

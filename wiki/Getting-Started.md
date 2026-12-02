@@ -111,7 +111,6 @@ Browse by:
 - **Dark Mode**: Easy on the eyes
 - **Material You**: Dynamic colors from wallpaper
 - **Custom Schemes**: Create your own color palette
-- **Festive Themes**: Seasonal themes (Diwali, Christmas)
 
 ### Player Customization
 - **Progress Bar Style**: Choose your preferred design

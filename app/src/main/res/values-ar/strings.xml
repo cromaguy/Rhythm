@@ -659,9 +659,7 @@
     <string name="miniplayer_swipe_right_hint">← السابق</string>
     <string name="miniplayer_no_song">لا توجد أغنية قيد التشغيل</string>
     <string name="badge_live">مباشر</string>
-    <!-- Festive Greetings -->
     <!-- Settings -->
-    <string name="settings_tip_theme">قم بتخصيص المظهر الخاص بك باستخدام الألوان والخطوط والتأثيرات الاحتفالية</string>
     <string name="settings_tip_gestures">يمكنك التحكم في التشغيل بشكل أسرع من خلال التمريرات والنقرات البديهية، دون الحاجة إلى قوائم إضافية.</string>
     <string name="settings_tip_gestures_swipe">اسحب لأعلى على المشغل الصغير لفتح المشغل الكامل، ثم اسحب لأسفل للرفض عند الانتهاء.</string>
     <string name="settings_tip_gestures_artwork">قم بتمرير العمل الفني لتبديل المسارات وانقر نقرًا مزدوجًا على صورة الألبوم للتشغيل السريع أو الإيقاف المؤقت.</string>
@@ -1348,32 +1346,21 @@
     <!-- Additional PlaceholderScreens UI Strings -->
     <string name="settings_about_lyrics_sources">حول مصادر كلمات الأغاني</string>
     <string name="settings_about_multi_artist">حول التحليل متعدد الفنانين</string>
-    <string name="settings_adjust_snowflake_size">ضبط حجم ندفة الثلج (حجم أصغر = المزيد من ندفة الثلج)</string>
-    <string name="settings_adjust_festive_decorations">ضبط كمية زينة الأعياد المعروضة</string>
     <string name="settings_adjust_artwork_corners">يضبط استدارة زوايا العمل الفني للألبوم</string>
     <string name="settings_always_start_collapsed">ابدأ دائمًا بالانهيار</string>
     <string name="settings_artwork">عمل فني</string>
     <string name="settings_bass_boost">تعزيز الجهير</string>
     <string name="settings_carousel_style">نمط دائري</string>
-    <string name="settings_choose_festive_theme">اختر موضوعًا احتفاليًا</string>
     <string name="settings_choose_header_content">اختر ما تريد إظهاره في الرأس</string>
     <string name="settings_configure_delimiters">تكوين المحددات</string>
     <string name="settings_customize_home_layout">تخصيص تخطيط الشاشة الرئيسية</string>
     <string name="settings_customize_miniplayer">قم بتخصيص المشغل المضغوط الذي يظهر أسفل الشاشة.</string>
-    <string name="settings_decoration_elements">عناصر الديكور</string>
-    <string name="settings_decoration_intensity">كثافة الديكور</string>
     <string name="settings_disable_unused_gestures">تعطيل الإيماءات غير المستخدمة للاستجابة بشكل أسرع</string>
     <string name="settings_disable_unused_sections">تعطيل الأقسام غير المستخدمة للتحميل بشكل أسرع</string>
     <string name="settings_discover_carousel">اكتشف كاروسيل</string>
     <string name="settings_discover_carousel_info">اكتشف الكاروسيل يعرض الألبومات المميزة</string>
     <string name="settings_display_options">خيارات العرض</string>
     <string name="settings_examples">أمثلة</string>
-    <string name="settings_intensity">الشدة</string>
-    <string name="settings_more_festivals">سيتم إضافة المزيد من المهرجانات في التحديثات المستقبلية</string>
-    <string name="settings_select_festival">اختر المهرجان</string>
-    <string name="settings_snowflake_display_area">منطقة عرض ندفة الثلج</string>
-    <string name="settings_snowflake_size">حجم ندفة الثلج</string>
-    <string name="settings_toggle_decoration_elements">تبديل عناصر الزخرفة الفردية حسب الموضع</string>
     <string name="settings_multi_artist_parsing_info">عند التمكين، سيقوم Rhythm تلقائيًا بتقسيم علامات الفنان التي تحتوي على فنانين متعددين. يعد هذا مفيدًا للأغاني التي تم تنزيلها باستخدام yt-dlp أو الأدوات الأخرى التي تستخدم محددات مثل \"/\" للفصل بين الفنانين. يمكن استخدام الخط المائل العكسي\n\n(\\) للهروب من المحددات.</string>
     <!-- Format Strings with Placeholders -->
     <string name="settings_cache_size_2gb">2 جيجابايت</string>
@@ -1629,26 +1616,9 @@
     <string name="settings_import_custom_font">استيراد الخط المخصص</string>
     <string name="settings_font_imported_name">مستورد: %1$s</string>
     <string name="settings_import_font_desc">استيراد ملف الخط الخاص بك (.ttf، .otf)</string>
-    <string name="settings_festive_themes">موضوعات الأعياد</string>
-    <string name="settings_enable_festive">تمكين موضوع الأعياد</string>
-    <string name="settings_enable_festive_desc">إظهار زخارف الأعياد عبر التطبيق</string>
-    <string name="settings_auto_detect_holidays">الكشف التلقائي عن الإجازات</string>
-    <string name="settings_auto_detect_holidays_desc">إظهار زينة الأعياد تلقائيًا</string>
     <string name="settings_theme_system">النظام</string>
     <string name="settings_theme_light">النور</string>
     <string name="settings_theme_dark">الظلام</string>
-    <string name="settings_festival_christmas">عيد الميلاد</string>
-    <string name="settings_festival_new_year">رأس السنة</string>
-    <string name="settings_area_full">كامل</string>
-    <string name="settings_area_top_third">أعلى ⅓</string>
-    <string name="settings_snowfall">تساقط الثلوج</string>
-    <string name="settings_snowfall_desc">تساقط الثلوج المتحركة</string>
-    <string name="settings_top_lights">الأضواء العلوية</string>
-    <string name="settings_top_lights_desc">أضواء عيد الميلاد في الأعلى</string>
-    <string name="settings_side_garland">الطوق الجانبي</string>
-    <string name="settings_side_garland_desc">الزخارف على الجوانب</string>
-    <string name="settings_snow_pile">كومة الثلج</string>
-    <string name="settings_snow_pile_desc">الثلج في الأسفل</string>
     <!-- Crash Log History -->
     <string name="settings_crash_log_details">تفاصيل سجل الأعطال</string>
     <string name="settings_log_copied">تم نسخ السجل إلى الحافظة</string>
@@ -1699,10 +1669,6 @@
     <string name="settings_queue_hours_format">استخدم الساعات بتنسيق زمني</string>
     <string name="settings_queue_hours_format_desc">الساعات بتنسيق زمني</string>
     <!-- Experimental Features Search Strings -->
-    <string name="settings_exp_festive_theme">موضوع احتفالي</string>
-    <string name="settings_exp_festive_theme_desc">زينة الأعياد</string>
-    <string name="settings_exp_auto_detect_holidays">الكشف التلقائي عن الإجازات</string>
-    <string name="settings_exp_auto_detect_holidays_desc">العرض التلقائي لموضوعات العطلات</string>
     <string name="settings_exp_ignore_mediastore">عرض صورة الأغنية بدلاً من صورة الألبوم</string>
     <string name="settings_exp_ignore_mediastore_desc">يفضل العمل الفني المضمن من كل أغنية</string>
     <string name="settings_exp_codec_monitoring">مراقبة برنامج الترميز</string>
@@ -1851,9 +1817,6 @@
     <string name="settings_home_screen">الصفحة الرئيسية</string>
     <string name="settings_lyrics_source">كلمات</string>
     <string name="settings_theme">الموضوع</string>
-    <string name="theme_auto_detect">الكشف التلقائي عن الإجازات</string>
-    <string name="theme_enable_festive">تمكين موضوع الأعياد</string>
-    <string name="theme_festive_settings">إعدادات موضوع الأعياد</string>
     <string name="theme_font_import_failed">فشل في استيراد ملف الخط</string>
     <string name="theme_font_imported">تم استيراد الخط بنجاح</string>
     <string name="theme_font_invalid">تنسيق ملف الخط غير صالح</string>
@@ -2048,9 +2011,6 @@
     <string name="expressiveshapessettingsscreen_choose_a_preset">اختر إعدادًا مسبقًا</string>
     <string name="expressiveshapessettingsscreen_select_a_theme_for">حدد موضوعًا لجميع المكونات</string>
     <string name="expressiveshapessettingsscreen_choose_an_expressive_shape">اختر شكلاً معبراً</string>
-    <string name="festivesettingsscreen_festive_theme_type">نوع الموضوع الاحتفالي</string>
-    <string name="festivesettingsscreen_about_festive_themes">حول موضوعات الأعياد</string>
-    <string name="festivesettingsscreen_festive_decorations_add_a">تضيف ديكورات الأعياد لمسة احتفالية إلى تجربتك الموسيقية. عند تمكين الاكتشاف التلقائي، تظهر الزخارف تلقائيًا أثناء العطلات مثل عيد الميلاد (15–31 ديسمبر).</string>
     <string name="homescreencustomizationsettingsscreen_immersive_mode_is_active">الوضع الغامر نشط. يتم عرض عناصر التحكم في الاكتشاف المدعومة فقط.</string>
     <string name="homescreencustomizationsettingsscreen_album_count">عدد الألبومات</string>
     <string name="librarysettingsscreen_autofetch_artwork">جلب العمل الفني تلقائيًا</string>
@@ -2092,24 +2052,6 @@
     <string name="widgetsettingsscreen_widget_theme">موضوع القطعة</string>
     <string name="widgetsettingsscreen_applies_to_glance_widgets">ينطبق على عناصر واجهة المستخدم Glance فقط</string>
     <string name="widgetsettingsscreen_personalize_home_screen_widgets">تخصيص أدوات الشاشة الرئيسية</string>
-    <string name="festivesplashgreeting_merry_christmas">عيد ميلاد سعيد!</string>
-    <string name="festivesplashgreeting_seasons_greetings">🎅 تهاني الموسم 🎁</string>
-    <string name="festivesplashgreeting_happy_new_year">سنة جديدة سعيدة!</string>
-    <string name="festivesplashgreeting_happy_halloween">عيد الهالوين السعيد!</string>
-    <string name="festivesplashgreeting_spooky_season">👻 الموسم المرعب 🦇</string>
-    <string name="festivesplashgreeting_happy_valentines">عيد حب سعيد!</string>
-    <string name="festivesplashgreeting_love_is_in_the">💖 الحب في الهواء 💗</string>
-    <string name="festivethemeexamples_custom_festive_theme">موضوع احتفالي مخصص</string>
-    <string name="festivethemeexamples_autodetected_theme">الموضوع الذي تم اكتشافه تلقائيًا</string>
-    <string name="festivethemeexamples_adjust_snowfall">ضبط تساقط الثلوج</string>
-    <string name="festivethemeexamples_medium">متوسطة</string>
-    <string name="festivethemeexamples_heavy">ثقيل</string>
-    <string name="festivethemeexamples_performance_mode">⚡وضع الأداء</string>
-    <string name="festivethemeexamples_optimized_for_lowerend_devices">مُحسّن للأجهزة ذات المواصفات المنخفضة</string>
-    <string name="festivethemeexamples_select_theme">حدد الموضوع</string>
-    <string name="festivethemeexamples_christmas">🎄 عيد الميلاد</string>
-    <string name="festivethemeexamples_new_year">🎉 رأس السنة</string>
-    <string name="festivethemeexamples_using_app_settings">استخدام إعدادات التطبيق</string>
     <string name="playback_paused_zero_volume">تم إيقاف التشغيل مؤقتًا لأن مستوى الصوت وصل إلى الصفر. ارفع مستوى الصوت لاستئناف الاستماع.</string>
     <string name="zero_volume_raise_volume">رفع الصوت</string>
     <!-- New UI strings for translation -->

@@ -416,20 +416,6 @@ class AppSettings private constructor(context: Context) {
         private const val KEY_STUCK_PLAYER_DETECTION_ENABLED = "stuck_player_detection_enabled"
         private const val KEY_TRACK_ERROR_CHECKER_ENABLED = "track_error_checker_enabled"
         
-        // Festive Theme Settings
-        private const val KEY_FESTIVE_THEME_ENABLED = "festive_theme_enabled"
-        private const val KEY_FESTIVE_THEME_TYPE = "festive_theme_type"
-        private const val KEY_FESTIVE_THEME_INTENSITY = "festive_theme_intensity"
-        private const val KEY_FESTIVE_THEME_AUTO_DETECT = "festive_theme_auto_detect"
-        private const val KEY_FESTIVE_SNOWFLAKE_SIZE = "festive_snowflake_size"
-        private const val KEY_FESTIVE_SNOWFLAKE_AREA = "festive_snowflake_area"
-        
-        // Festive Decoration Position Settings
-        private const val KEY_FESTIVE_SHOW_TOP_LIGHTS = "festive_show_top_lights"
-        private const val KEY_FESTIVE_SHOW_SIDE_GARLAND = "festive_show_side_garland"
-        private const val KEY_FESTIVE_SHOW_BOTTOM_SNOW = "festive_show_bottom_snow"
-        private const val KEY_FESTIVE_SHOW_SNOWFALL = "festive_show_snowfall"
-        
         // Blacklisted Songs
         private const val KEY_BLACKLISTED_SONGS = "blacklisted_songs"
         
@@ -2053,25 +2039,6 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
     private val _enableAlbumEditing = MutableStateFlow(prefs.getBoolean(KEY_ENABLE_ALBUM_EDITING, false))
     val enableAlbumEditing: StateFlow<Boolean> = _enableAlbumEditing.asStateFlow()
     
-    // Festive Theme Settings
-    private val _festiveThemeEnabled = MutableStateFlow(prefs.getBoolean(KEY_FESTIVE_THEME_ENABLED, true))
-    val festiveThemeEnabled: StateFlow<Boolean> = _festiveThemeEnabled.asStateFlow()
-    
-    private val _festiveThemeType = MutableStateFlow(prefs.getString(KEY_FESTIVE_THEME_TYPE, "CHRISTMAS") ?: "CHRISTMAS")
-    val festiveThemeType: StateFlow<String> = _festiveThemeType.asStateFlow()
-    
-    private val _festiveThemeIntensity = MutableStateFlow(prefs.getFloat(KEY_FESTIVE_THEME_INTENSITY, 0.5f))
-    val festiveThemeIntensity: StateFlow<Float> = _festiveThemeIntensity.asStateFlow()
-    
-    private val _festiveThemeAutoDetect = MutableStateFlow(prefs.getBoolean(KEY_FESTIVE_THEME_AUTO_DETECT, true))
-    val festiveThemeAutoDetect: StateFlow<Boolean> = _festiveThemeAutoDetect.asStateFlow()
-    
-    private val _festiveSnowflakeSize = MutableStateFlow(prefs.getFloat(KEY_FESTIVE_SNOWFLAKE_SIZE, 1.0f))
-    val festiveSnowflakeSize: StateFlow<Float> = _festiveSnowflakeSize.asStateFlow()
-    
-    private val _festiveSnowflakeArea = MutableStateFlow(prefs.getString(KEY_FESTIVE_SNOWFLAKE_AREA, "FULL_SCREEN") ?: "FULL_SCREEN")
-    val festiveSnowflakeArea: StateFlow<String> = _festiveSnowflakeArea.asStateFlow()
-    
     // Developer & Debugging Settings
     private val _trackErrorCheckerEnabled = MutableStateFlow(prefs.getBoolean(KEY_TRACK_ERROR_CHECKER_ENABLED, true))
     val trackErrorCheckerEnabled: StateFlow<Boolean> = _trackErrorCheckerEnabled.asStateFlow()
@@ -2191,19 +2158,6 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
         _isLosslessArtworkActive.value = calculateIsLosslessArtworkActive()
         _isAutoFetchArtworkActive.value = calculateIsAutoFetchArtworkActive()
     }
-    
-    // Festive Decoration Position Settings
-    private val _festiveShowTopLights = MutableStateFlow(prefs.getBoolean(KEY_FESTIVE_SHOW_TOP_LIGHTS, true))
-    val festiveShowTopLights: StateFlow<Boolean> = _festiveShowTopLights.asStateFlow()
-    
-    private val _festiveShowSideGarland = MutableStateFlow(prefs.getBoolean(KEY_FESTIVE_SHOW_SIDE_GARLAND, true))
-    val festiveShowSideGarland: StateFlow<Boolean> = _festiveShowSideGarland.asStateFlow()
-    
-    private val _festiveShowBottomSnow = MutableStateFlow(prefs.getBoolean(KEY_FESTIVE_SHOW_BOTTOM_SNOW, true))
-    val festiveShowBottomSnow: StateFlow<Boolean> = _festiveShowBottomSnow.asStateFlow()
-    
-    private val _festiveShowSnowfall = MutableStateFlow(prefs.getBoolean(KEY_FESTIVE_SHOW_SNOWFALL, true))
-    val festiveShowSnowfall: StateFlow<Boolean> = _festiveShowSnowfall.asStateFlow()
     
     // Blacklisted Songs
     private val _blacklistedSongs = MutableStateFlow<List<String>>(
@@ -4347,58 +4301,6 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
     fun setUseSettings(enabled: Boolean) {
         prefs.edit { putBoolean(KEY_USE_SETTINGS, enabled) }
         _useSettings.value = enabled
-    }
-    
-    // Festive Theme Settings Methods
-    fun setFestiveThemeEnabled(enabled: Boolean) {
-        prefs.edit { putBoolean(KEY_FESTIVE_THEME_ENABLED, enabled) }
-        _festiveThemeEnabled.value = enabled
-    }
-    
-    fun setFestiveThemeType(type: String) {
-        prefs.edit { putString(KEY_FESTIVE_THEME_TYPE, type) }
-        _festiveThemeType.value = type
-    }
-    
-    fun setFestiveThemeIntensity(intensity: Float) {
-        prefs.edit { putFloat(KEY_FESTIVE_THEME_INTENSITY, intensity) }
-        _festiveThemeIntensity.value = intensity
-    }
-    
-    fun setFestiveThemeAutoDetect(autoDetect: Boolean) {
-        prefs.edit { putBoolean(KEY_FESTIVE_THEME_AUTO_DETECT, autoDetect) }
-        _festiveThemeAutoDetect.value = autoDetect
-    }
-    
-    fun setFestiveSnowflakeSize(size: Float) {
-        prefs.edit { putFloat(KEY_FESTIVE_SNOWFLAKE_SIZE, size) }
-        _festiveSnowflakeSize.value = size
-    }
-    
-    fun setFestiveSnowflakeArea(area: String) {
-        prefs.edit { putString(KEY_FESTIVE_SNOWFLAKE_AREA, area) }
-        _festiveSnowflakeArea.value = area
-    }
-    
-    // Festive Decoration Position Methods
-    fun setFestiveShowTopLights(show: Boolean) {
-        prefs.edit { putBoolean(KEY_FESTIVE_SHOW_TOP_LIGHTS, show) }
-        _festiveShowTopLights.value = show
-    }
-    
-    fun setFestiveShowSideGarland(show: Boolean) {
-        prefs.edit { putBoolean(KEY_FESTIVE_SHOW_SIDE_GARLAND, show) }
-        _festiveShowSideGarland.value = show
-    }
-    
-    fun setFestiveShowBottomSnow(show: Boolean) {
-        prefs.edit { putBoolean(KEY_FESTIVE_SHOW_BOTTOM_SNOW, show) }
-        _festiveShowBottomSnow.value = show
-    }
-    
-    fun setFestiveShowSnowfall(show: Boolean) {
-        prefs.edit { putBoolean(KEY_FESTIVE_SHOW_SNOWFALL, show) }
-        _festiveShowSnowfall.value = show
     }
     
     // Blacklisted Songs Methods

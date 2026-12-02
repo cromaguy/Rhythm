@@ -41,8 +41,6 @@
     <string name="settings_theme_system">Süsteemi kujundus</string>
     <string name="settings_theme_light">Hele kujundus</string>
     <string name="settings_theme_dark">Tume kujundus</string>
-    <string name="settings_festival_christmas">Jõulud</string>
-    <string name="settings_snowfall">Lumesadu</string>
     <string name="settings_recommended">Soovitatud</string>
     <string name="settings_carousel_default">Vaikimisi</string>
     <string name="settings_shapes">Kujundid</string>
