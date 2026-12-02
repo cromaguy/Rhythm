@@ -253,7 +253,7 @@ fun ArtistDetailScreen(
     }
 
     val rawArtistSongs = songsOverride ?: artistContent?.songs.orEmpty()
-    val artistAlbums = albumsOverride ?: artistContent?.albums.orEmpty()
+    val rawArtistAlbums = albumsOverride ?: artistContent?.albums.orEmpty()
     val isArtistContentLoading = isContentLoadingOverride ?: (
         if (songsOverride != null && albumsOverride != null) {
             false
@@ -265,6 +265,14 @@ fun ArtistDetailScreen(
     // Sort State
     var sortOrder by remember { mutableStateOf(ArtistSortOrder.DEFAULT) }
     var showSortMenu by remember { mutableStateOf(false) }
+    var albumSortNewestFirst by remember { mutableStateOf(true) }
+
+    val artistAlbums = remember(rawArtistAlbums, albumSortNewestFirst) {
+        chromahub.rhythm.app.core.domain.library.AlbumSortPolicy.sortArtistDiscography(
+            albums = rawArtistAlbums,
+            newestFirst = albumSortNewestFirst
+        )
+    }
 
     val artistSongs = remember(rawArtistSongs, sortOrder) {
         when (sortOrder) {
@@ -628,7 +636,9 @@ fun ArtistDetailScreen(
                                         artistAlbums = artistAlbums,
                                         viewModel = viewModel,
                                         onAlbumClick = onAlbumClick,
-                                        haptics = haptics
+                                        haptics = haptics,
+                                        newestFirst = albumSortNewestFirst,
+                                        onToggleSort = { albumSortNewestFirst = !albumSortNewestFirst }
                                     )
                                 }
                             }
@@ -1035,7 +1045,9 @@ fun ArtistDetailScreen(
                                         artistAlbums = artistAlbums,
                                         viewModel = viewModel,
                                         onAlbumClick = onAlbumClick,
-                                        haptics = haptics
+                                        haptics = haptics,
+                                        newestFirst = albumSortNewestFirst,
+                                        onToggleSort = { albumSortNewestFirst = !albumSortNewestFirst }
                                     )
                                 }
                             }
@@ -1261,7 +1273,9 @@ private fun ArtistAlbumsSection(
     artistAlbums: List<Album>,
     viewModel: MusicViewModel,
     onAlbumClick: (Album) -> Unit,
-    haptics: androidx.compose.ui.hapticfeedback.HapticFeedback
+    haptics: androidx.compose.ui.hapticfeedback.HapticFeedback,
+    newestFirst: Boolean = true,
+    onToggleSort: (() -> Unit)? = null
 ) {
     val context = LocalContext.current
     
@@ -1280,27 +1294,66 @@ private fun ArtistAlbumsSection(
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold
             )
-            Surface(
-                shape = RoundedCornerShape(16.dp),
-                color = MaterialTheme.colorScheme.secondaryContainer
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                if (onToggleSort != null && artistAlbums.size > 1) {
+                    Surface(
+                        onClick = {
+                            HapticUtils.performHapticFeedback(context, haptics, HapticType.LIGHT)
+                            onToggleSort()
+                        },
+                        shape = RoundedCornerShape(16.dp),
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = context.getString(
+                                    if (newestFirst) R.string.artist_albums_sort_newest
+                                    else R.string.artist_albums_sort_oldest
+                                ),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                fontWeight = FontWeight.Medium
+                            )
+                            Icon(
+                                imageVector = chromahub.rhythm.app.shared.presentation.components.icons.MaterialSymbolIcon(
+                                    if (newestFirst) "arrow_downward" else "arrow_upward"
+                                ),
+                                contentDescription = null,
+                                modifier = Modifier.size(14.dp),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                }
+                Surface(
+                    shape = RoundedCornerShape(16.dp),
+                    color = MaterialTheme.colorScheme.secondaryContainer
                 ) {
-                    Icon(
-                        imageVector = RhythmIcons.Album,
-                        contentDescription = null,
-                        modifier = Modifier.size(14.dp),
-                        tint = MaterialTheme.colorScheme.onSecondaryContainer
-                    )
-                    Text(
-                        text = "${artistAlbums.size}",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer,
-                        fontWeight = FontWeight.Bold
-                    )
+                    Row(
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = RhythmIcons.Album,
+                            contentDescription = null,
+                            modifier = Modifier.size(14.dp),
+                            tint = MaterialTheme.colorScheme.onSecondaryContainer
+                        )
+                        Text(
+                            text = "${artistAlbums.size}",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
                 }
             }
         }

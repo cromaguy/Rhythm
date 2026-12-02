@@ -2544,4 +2544,7 @@
     <string name="library_view_grid_1x1">1 × 1 Izgara</string>
     <string name="library_view_grid_2x2">2 × 2 Izgara</string>
     <string name="library_view_grid_3x3">3 × 3 Izgara</string>
+    <string name="library_sort_artist_year">Sanatçı ve Yıl</string>
+    <string name="artist_albums_sort_newest">Önce en yeni</string>
+    <string name="artist_albums_sort_oldest">Önce en eski</string>
 </resources>

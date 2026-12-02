@@ -555,6 +555,8 @@ fun LibraryScreen(
             MusicViewModel.SortOrder.TITLE_DESC -> songs.sortedByLowercase(descending = true) { it.title }
             MusicViewModel.SortOrder.ARTIST_ASC -> songs.sortedByLowercase { it.artist }
             MusicViewModel.SortOrder.ARTIST_DESC -> songs.sortedByLowercase(descending = true) { it.artist }
+            MusicViewModel.SortOrder.ARTIST_YEAR_ASC -> chromahub.rhythm.app.core.domain.library.AlbumSortPolicy.sortSongsByArtistThenYear(songs, ascending = true)
+            MusicViewModel.SortOrder.ARTIST_YEAR_DESC -> chromahub.rhythm.app.core.domain.library.AlbumSortPolicy.sortSongsByArtistThenYear(songs, ascending = false)
             MusicViewModel.SortOrder.ALBUM_ASC -> songs.sortedByLowercase { it.album }
             MusicViewModel.SortOrder.ALBUM_DESC -> songs.sortedByLowercase(descending = true) { it.album }
             MusicViewModel.SortOrder.YEAR_ASC -> songs.sortedBy { it.year }
@@ -587,8 +589,10 @@ fun LibraryScreen(
         when (sortOrder) {
             MusicViewModel.SortOrder.TITLE_ASC -> albums.sortedBy { it.title.lowercase() }
             MusicViewModel.SortOrder.TITLE_DESC -> albums.sortedByDescending { it.title.lowercase() }
-            MusicViewModel.SortOrder.ARTIST_ASC -> albums.sortedBy { it.artist.lowercase() }
-            MusicViewModel.SortOrder.ARTIST_DESC -> albums.sortedByDescending { it.artist.lowercase() }
+            MusicViewModel.SortOrder.ARTIST_ASC,
+            MusicViewModel.SortOrder.ARTIST_YEAR_ASC -> chromahub.rhythm.app.core.domain.library.AlbumSortPolicy.sortAlbumsByArtistThenYear(albums, ascending = true)
+            MusicViewModel.SortOrder.ARTIST_DESC,
+            MusicViewModel.SortOrder.ARTIST_YEAR_DESC -> chromahub.rhythm.app.core.domain.library.AlbumSortPolicy.sortAlbumsByArtistThenYear(albums, ascending = false)
             MusicViewModel.SortOrder.ALBUM_ASC -> albums.sortedBy { it.title.lowercase() }
             MusicViewModel.SortOrder.ALBUM_DESC -> albums.sortedByDescending { it.title.lowercase() }
             MusicViewModel.SortOrder.YEAR_ASC -> albums.sortedBy { it.year }
@@ -1136,7 +1140,7 @@ fun LibraryScreen(
                                     content = {
                                         val sortIcon = when (sortOrder) {
                                             MusicViewModel.SortOrder.TITLE_ASC, MusicViewModel.SortOrder.TITLE_DESC -> RhythmIcons.SortByAlpha
-                                            MusicViewModel.SortOrder.ARTIST_ASC, MusicViewModel.SortOrder.ARTIST_DESC -> RhythmIcons.ArtistFilled
+                                            MusicViewModel.SortOrder.ARTIST_ASC, MusicViewModel.SortOrder.ARTIST_DESC, MusicViewModel.SortOrder.ARTIST_YEAR_ASC, MusicViewModel.SortOrder.ARTIST_YEAR_DESC -> RhythmIcons.ArtistFilled
                                             MusicViewModel.SortOrder.ALBUM_ASC, MusicViewModel.SortOrder.ALBUM_DESC -> RhythmIcons.AlbumFilled
                                             MusicViewModel.SortOrder.YEAR_ASC, MusicViewModel.SortOrder.YEAR_DESC -> MaterialSymbolIcon("calendar_month", filled = true)
                                             MusicViewModel.SortOrder.DATE_ADDED_ASC, MusicViewModel.SortOrder.DATE_ADDED_DESC -> RhythmIcons.DateRange
@@ -1145,14 +1149,15 @@ fun LibraryScreen(
                                         val sortText = when (sortOrder) {
                                             MusicViewModel.SortOrder.TITLE_ASC, MusicViewModel.SortOrder.TITLE_DESC -> context.getString(R.string.library_sort_title)
                                             MusicViewModel.SortOrder.ARTIST_ASC, MusicViewModel.SortOrder.ARTIST_DESC -> context.getString(R.string.library_sort_artist)
+                                            MusicViewModel.SortOrder.ARTIST_YEAR_ASC, MusicViewModel.SortOrder.ARTIST_YEAR_DESC -> context.getString(R.string.library_sort_artist_year)
                                             MusicViewModel.SortOrder.ALBUM_ASC, MusicViewModel.SortOrder.ALBUM_DESC -> context.getString(R.string.library_sort_album)
                                             MusicViewModel.SortOrder.YEAR_ASC, MusicViewModel.SortOrder.YEAR_DESC -> context.getString(R.string.metadata_year)
                                             MusicViewModel.SortOrder.DATE_ADDED_ASC, MusicViewModel.SortOrder.DATE_ADDED_DESC -> context.getString(R.string.library_sort_date_added)
                                             MusicViewModel.SortOrder.DATE_MODIFIED_ASC, MusicViewModel.SortOrder.DATE_MODIFIED_DESC -> context.getString(R.string.library_sort_date_modified)
                                         }
                                         val sortArrowIcon = when (sortOrder) {
-                                            MusicViewModel.SortOrder.TITLE_ASC, MusicViewModel.SortOrder.ARTIST_ASC, MusicViewModel.SortOrder.ALBUM_ASC, MusicViewModel.SortOrder.YEAR_ASC, MusicViewModel.SortOrder.DATE_ADDED_ASC, MusicViewModel.SortOrder.DATE_MODIFIED_ASC -> RhythmIcons.ArrowUpward
-                                            MusicViewModel.SortOrder.TITLE_DESC, MusicViewModel.SortOrder.ARTIST_DESC, MusicViewModel.SortOrder.ALBUM_DESC, MusicViewModel.SortOrder.YEAR_DESC, MusicViewModel.SortOrder.DATE_ADDED_DESC, MusicViewModel.SortOrder.DATE_MODIFIED_DESC -> RhythmIcons.ArrowDownward
+                                            MusicViewModel.SortOrder.TITLE_ASC, MusicViewModel.SortOrder.ARTIST_ASC, MusicViewModel.SortOrder.ARTIST_YEAR_ASC, MusicViewModel.SortOrder.ALBUM_ASC, MusicViewModel.SortOrder.YEAR_ASC, MusicViewModel.SortOrder.DATE_ADDED_ASC, MusicViewModel.SortOrder.DATE_MODIFIED_ASC -> RhythmIcons.ArrowUpward
+                                            MusicViewModel.SortOrder.TITLE_DESC, MusicViewModel.SortOrder.ARTIST_DESC, MusicViewModel.SortOrder.ARTIST_YEAR_DESC, MusicViewModel.SortOrder.ALBUM_DESC, MusicViewModel.SortOrder.YEAR_DESC, MusicViewModel.SortOrder.DATE_ADDED_DESC, MusicViewModel.SortOrder.DATE_MODIFIED_DESC -> RhythmIcons.ArrowDownward
                                         }
                                         Row(verticalAlignment = Alignment.CenterVertically) {
                                             Icon(
@@ -1268,13 +1273,14 @@ fun LibraryScreen(
                                 val currentKey = when (activeSortOrder) {
                                     MusicViewModel.SortOrder.TITLE_ASC, MusicViewModel.SortOrder.TITLE_DESC -> "TITLE"
                                     MusicViewModel.SortOrder.ARTIST_ASC, MusicViewModel.SortOrder.ARTIST_DESC -> "ARTIST"
+                                    MusicViewModel.SortOrder.ARTIST_YEAR_ASC, MusicViewModel.SortOrder.ARTIST_YEAR_DESC -> "ARTIST_YEAR"
                                     MusicViewModel.SortOrder.ALBUM_ASC, MusicViewModel.SortOrder.ALBUM_DESC -> "ALBUM"
                                     MusicViewModel.SortOrder.YEAR_ASC, MusicViewModel.SortOrder.YEAR_DESC -> "YEAR"
                                     MusicViewModel.SortOrder.DATE_ADDED_ASC, MusicViewModel.SortOrder.DATE_ADDED_DESC -> "DATE_ADDED"
                                     MusicViewModel.SortOrder.DATE_MODIFIED_ASC, MusicViewModel.SortOrder.DATE_MODIFIED_DESC -> "DATE_MODIFIED"
                                 }
                                 val isAscending = when (activeSortOrder) {
-                                    MusicViewModel.SortOrder.TITLE_ASC, MusicViewModel.SortOrder.ARTIST_ASC, MusicViewModel.SortOrder.ALBUM_ASC, MusicViewModel.SortOrder.YEAR_ASC, MusicViewModel.SortOrder.DATE_ADDED_ASC, MusicViewModel.SortOrder.DATE_MODIFIED_ASC -> true
+                                    MusicViewModel.SortOrder.TITLE_ASC, MusicViewModel.SortOrder.ARTIST_ASC, MusicViewModel.SortOrder.ARTIST_YEAR_ASC, MusicViewModel.SortOrder.ALBUM_ASC, MusicViewModel.SortOrder.YEAR_ASC, MusicViewModel.SortOrder.DATE_ADDED_ASC, MusicViewModel.SortOrder.DATE_MODIFIED_ASC -> true
                                     else -> false
                                 }
 
@@ -1282,6 +1288,7 @@ fun LibraryScreen(
                                     return when (key) {
                                         "TITLE" -> if (asc) MusicViewModel.SortOrder.TITLE_ASC else MusicViewModel.SortOrder.TITLE_DESC
                                         "ARTIST" -> if (asc) MusicViewModel.SortOrder.ARTIST_ASC else MusicViewModel.SortOrder.ARTIST_DESC
+                                        "ARTIST_YEAR" -> if (asc) MusicViewModel.SortOrder.ARTIST_YEAR_ASC else MusicViewModel.SortOrder.ARTIST_YEAR_DESC
                                         "ALBUM" -> if (asc) MusicViewModel.SortOrder.ALBUM_ASC else MusicViewModel.SortOrder.ALBUM_DESC
                                         "YEAR" -> if (asc) MusicViewModel.SortOrder.YEAR_ASC else MusicViewModel.SortOrder.YEAR_DESC
                                         "DATE_ADDED" -> if (asc) MusicViewModel.SortOrder.DATE_ADDED_ASC else MusicViewModel.SortOrder.DATE_ADDED_DESC
@@ -1293,6 +1300,7 @@ fun LibraryScreen(
                                 val sortOptions = listOf(
                                     RhythmSortOption("TITLE", context.getString(R.string.library_sort_title), RhythmIcons.SortByAlpha),
                                     RhythmSortOption("ARTIST", context.getString(R.string.library_sort_artist), RhythmIcons.ArtistFilled),
+                                    RhythmSortOption("ARTIST_YEAR", context.getString(R.string.library_sort_artist_year), MaterialSymbolIcon("sort", filled = true)),
                                     RhythmSortOption("ALBUM", context.getString(R.string.library_sort_album), RhythmIcons.AlbumFilled),
                                     RhythmSortOption("YEAR", context.getString(R.string.metadata_year), RhythmIcons.CalendarMonth),
                                     RhythmSortOption("DATE_ADDED", context.getString(R.string.library_sort_date_added), RhythmIcons.DateRange),
@@ -7028,8 +7036,10 @@ fun YearGroupedSongsContent(
             val sortedSongs = when (sortOrder) {
                 MusicViewModel.SortOrder.TITLE_ASC -> yearSongs.sortedWith(NaturalSortComparator.comparator<Song> { it.title })
                 MusicViewModel.SortOrder.TITLE_DESC -> yearSongs.sortedWith(NaturalSortComparator.comparator<Song> { it.title }.reversed())
-                MusicViewModel.SortOrder.ARTIST_ASC -> yearSongs.sortedWith(NaturalSortComparator.comparator<Song> { it.artist })
-                MusicViewModel.SortOrder.ARTIST_DESC -> yearSongs.sortedWith(NaturalSortComparator.comparator<Song> { it.artist }.reversed())
+                MusicViewModel.SortOrder.ARTIST_ASC,
+                MusicViewModel.SortOrder.ARTIST_YEAR_ASC -> yearSongs.sortedWith(NaturalSortComparator.comparator<Song> { it.artist })
+                MusicViewModel.SortOrder.ARTIST_DESC,
+                MusicViewModel.SortOrder.ARTIST_YEAR_DESC -> yearSongs.sortedWith(NaturalSortComparator.comparator<Song> { it.artist }.reversed())
                 MusicViewModel.SortOrder.DATE_ADDED_DESC -> yearSongs.sortedByDescending { it.dateAdded }
                 MusicViewModel.SortOrder.DATE_ADDED_ASC -> yearSongs.sortedBy { it.dateAdded }
                 MusicViewModel.SortOrder.DATE_MODIFIED_DESC -> yearSongs.sortedByDescending { it.dateModified }

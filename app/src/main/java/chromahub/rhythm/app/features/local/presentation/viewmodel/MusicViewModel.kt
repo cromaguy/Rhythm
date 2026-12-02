@@ -1214,6 +1214,8 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
         TITLE_DESC,
         ARTIST_ASC,
         ARTIST_DESC,
+        ARTIST_YEAR_ASC,
+        ARTIST_YEAR_DESC,
         ALBUM_ASC,
         ALBUM_DESC,
         YEAR_ASC,
@@ -8100,6 +8102,40 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
         return PlaylistImportExportUtils.PlaylistExportFormat.values().toList()
     }
     
+    private fun sortSongsByOrder(songsList: List<Song>, order: SortOrder): List<Song> = when (order) {
+        SortOrder.TITLE_ASC -> songsList.sortedWith(NaturalSortComparator.comparator<Song> { it.title })
+        SortOrder.TITLE_DESC -> songsList.sortedWith(NaturalSortComparator.comparator<Song> { it.title }.reversed())
+        SortOrder.ARTIST_ASC -> songsList.sortedWith(NaturalSortComparator.comparator<Song> { it.artist })
+        SortOrder.ARTIST_DESC -> songsList.sortedWith(NaturalSortComparator.comparator<Song> { it.artist }.reversed())
+        SortOrder.ARTIST_YEAR_ASC -> chromahub.rhythm.app.core.domain.library.AlbumSortPolicy.sortSongsByArtistThenYear(songsList, ascending = true)
+        SortOrder.ARTIST_YEAR_DESC -> chromahub.rhythm.app.core.domain.library.AlbumSortPolicy.sortSongsByArtistThenYear(songsList, ascending = false)
+        SortOrder.ALBUM_ASC -> songsList.sortedWith(NaturalSortComparator.comparator<Song> { it.album })
+        SortOrder.ALBUM_DESC -> songsList.sortedWith(NaturalSortComparator.comparator<Song> { it.album }.reversed())
+        SortOrder.YEAR_ASC -> songsList.sortedBy { it.year }
+        SortOrder.YEAR_DESC -> songsList.sortedByDescending { it.year }
+        SortOrder.DATE_ADDED_ASC -> songsList.sortedBy { it.dateAdded }
+        SortOrder.DATE_ADDED_DESC -> songsList.sortedByDescending { it.dateAdded }
+        SortOrder.DATE_MODIFIED_ASC -> songsList.sortedBy { it.dateModified }
+        SortOrder.DATE_MODIFIED_DESC -> songsList.sortedByDescending { it.dateModified }
+    }
+
+    private fun sortAlbumsByOrder(albumsList: List<Album>, order: SortOrder): List<Album> = when (order) {
+        SortOrder.TITLE_ASC -> albumsList.sortedWith(NaturalSortComparator.comparator<Album> { it.title })
+        SortOrder.TITLE_DESC -> albumsList.sortedWith(NaturalSortComparator.comparator<Album> { it.title }.reversed())
+        SortOrder.ARTIST_ASC,
+        SortOrder.ARTIST_YEAR_ASC -> chromahub.rhythm.app.core.domain.library.AlbumSortPolicy.sortAlbumsByArtistThenYear(albumsList, ascending = true)
+        SortOrder.ARTIST_DESC,
+        SortOrder.ARTIST_YEAR_DESC -> chromahub.rhythm.app.core.domain.library.AlbumSortPolicy.sortAlbumsByArtistThenYear(albumsList, ascending = false)
+        SortOrder.ALBUM_ASC -> albumsList.sortedWith(NaturalSortComparator.comparator<Album> { it.title })
+        SortOrder.ALBUM_DESC -> albumsList.sortedWith(NaturalSortComparator.comparator<Album> { it.title }.reversed())
+        SortOrder.YEAR_ASC -> albumsList.sortedBy { it.year }
+        SortOrder.YEAR_DESC -> albumsList.sortedByDescending { it.year }
+        SortOrder.DATE_ADDED_ASC -> albumsList.sortedBy { it.id.toLongOrNull() ?: 0L }
+        SortOrder.DATE_ADDED_DESC -> albumsList.sortedByDescending { it.id.toLongOrNull() ?: 0L }
+        SortOrder.DATE_MODIFIED_ASC -> albumsList.sortedBy { it.dateModified }
+        SortOrder.DATE_MODIFIED_DESC -> albumsList.sortedByDescending { it.dateModified }
+    }
+
     // Sort library functionality
     fun sortLibrary() {
         viewModelScope.launch {
@@ -8108,7 +8144,9 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
                 SortOrder.TITLE_ASC -> SortOrder.TITLE_DESC
                 SortOrder.TITLE_DESC -> SortOrder.ARTIST_ASC
                 SortOrder.ARTIST_ASC -> SortOrder.ARTIST_DESC
-                SortOrder.ARTIST_DESC -> SortOrder.ALBUM_ASC
+                SortOrder.ARTIST_DESC -> SortOrder.ARTIST_YEAR_ASC
+                SortOrder.ARTIST_YEAR_ASC -> SortOrder.ARTIST_YEAR_DESC
+                SortOrder.ARTIST_YEAR_DESC -> SortOrder.ALBUM_ASC
                 SortOrder.ALBUM_ASC -> SortOrder.ALBUM_DESC
                 SortOrder.ALBUM_DESC -> SortOrder.YEAR_ASC
                 SortOrder.YEAR_ASC -> SortOrder.YEAR_DESC
@@ -8118,42 +8156,13 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
                 SortOrder.DATE_MODIFIED_ASC -> SortOrder.DATE_MODIFIED_DESC
                 SortOrder.DATE_MODIFIED_DESC -> SortOrder.TITLE_ASC
             }
-            
-            // Sort songs based on current sort order
-            _songs.value = when (_sortOrder.value) {
-                SortOrder.TITLE_ASC -> _songs.value.sortedWith(NaturalSortComparator.comparator<Song> { it.title })
-                SortOrder.TITLE_DESC -> _songs.value.sortedWith(NaturalSortComparator.comparator<Song> { it.title }.reversed())
-                SortOrder.ARTIST_ASC -> _songs.value.sortedWith(NaturalSortComparator.comparator<Song> { it.artist })
-                SortOrder.ARTIST_DESC -> _songs.value.sortedWith(NaturalSortComparator.comparator<Song> { it.artist }.reversed())
-                SortOrder.ALBUM_ASC -> _songs.value.sortedWith(NaturalSortComparator.comparator<Song> { it.album })
-                SortOrder.ALBUM_DESC -> _songs.value.sortedWith(NaturalSortComparator.comparator<Song> { it.album }.reversed())
-                SortOrder.YEAR_ASC -> _songs.value.sortedBy { it.year }
-                SortOrder.YEAR_DESC -> _songs.value.sortedByDescending { it.year }
-                SortOrder.DATE_ADDED_ASC -> _songs.value.sortedBy { it.dateAdded }
-                SortOrder.DATE_ADDED_DESC -> _songs.value.sortedByDescending { it.dateAdded }
-                SortOrder.DATE_MODIFIED_ASC -> _songs.value.sortedBy { it.dateModified }
-                SortOrder.DATE_MODIFIED_DESC -> _songs.value.sortedByDescending { it.dateModified }
-            }
-            
-            // Sort albums based on current sort order
-            _albums.value = when (_sortOrder.value) {
-                SortOrder.TITLE_ASC -> _albums.value.sortedWith(NaturalSortComparator.comparator<Album> { it.title })
-                SortOrder.TITLE_DESC -> _albums.value.sortedWith(NaturalSortComparator.comparator<Album> { it.title }.reversed())
-                SortOrder.ARTIST_ASC -> _albums.value.sortedWith(NaturalSortComparator.comparator<Album> { it.artist })
-                SortOrder.ARTIST_DESC -> _albums.value.sortedWith(NaturalSortComparator.comparator<Album> { it.artist }.reversed())
-                SortOrder.ALBUM_ASC -> _albums.value.sortedWith(NaturalSortComparator.comparator<Album> { it.title })
-                SortOrder.ALBUM_DESC -> _albums.value.sortedWith(NaturalSortComparator.comparator<Album> { it.title }.reversed())
-                SortOrder.YEAR_ASC -> _albums.value.sortedBy { it.year }
-                SortOrder.YEAR_DESC -> _albums.value.sortedByDescending { it.year }
-                SortOrder.DATE_ADDED_ASC -> _albums.value.sortedBy { it.id.toLongOrNull() ?: 0L } // Placeholder for date added
-                SortOrder.DATE_ADDED_DESC -> _albums.value.sortedByDescending { it.id.toLongOrNull() ?: 0L } // Placeholder for date added
-                SortOrder.DATE_MODIFIED_ASC -> _albums.value.sortedBy { it.dateModified }
-                SortOrder.DATE_MODIFIED_DESC -> _albums.value.sortedByDescending { it.dateModified }
-            }
+
+            _songs.value = sortSongsByOrder(_songs.value, _sortOrder.value)
+            _albums.value = sortAlbumsByOrder(_albums.value, _sortOrder.value)
             
             // Sort playlists by name, keeping the default playlists at the top
             val isDescending = when (_sortOrder.value) {
-                SortOrder.TITLE_DESC, SortOrder.ARTIST_DESC, SortOrder.ALBUM_DESC,
+                SortOrder.TITLE_DESC, SortOrder.ARTIST_DESC, SortOrder.ARTIST_YEAR_DESC, SortOrder.ALBUM_DESC,
                 SortOrder.YEAR_DESC, SortOrder.DATE_ADDED_DESC, SortOrder.DATE_MODIFIED_DESC -> true
                 else -> false
             }
@@ -8186,38 +8195,9 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
                 _sortOrder.value = newSortOrder
                 // Save sort order to AppSettings for persistence
                 appSettings.setSongsSortOrder(newSortOrder.name)
-                
-                // Sort songs based on new sort order
-                _songs.value = when (newSortOrder) {
-                    SortOrder.TITLE_ASC -> _songs.value.sortedWith(NaturalSortComparator.comparator<Song> { it.title })
-                    SortOrder.TITLE_DESC -> _songs.value.sortedWith(NaturalSortComparator.comparator<Song> { it.title }.reversed())
-                    SortOrder.ARTIST_ASC -> _songs.value.sortedWith(NaturalSortComparator.comparator<Song> { it.artist })
-                    SortOrder.ARTIST_DESC -> _songs.value.sortedWith(NaturalSortComparator.comparator<Song> { it.artist }.reversed())
-                    SortOrder.ALBUM_ASC -> _songs.value.sortedWith(NaturalSortComparator.comparator<Song> { it.album })
-                    SortOrder.ALBUM_DESC -> _songs.value.sortedWith(NaturalSortComparator.comparator<Song> { it.album }.reversed())
-                    SortOrder.YEAR_ASC -> _songs.value.sortedBy { it.year }
-                    SortOrder.YEAR_DESC -> _songs.value.sortedByDescending { it.year }
-                    SortOrder.DATE_ADDED_ASC -> _songs.value.sortedBy { it.dateAdded }
-                    SortOrder.DATE_ADDED_DESC -> _songs.value.sortedByDescending { it.dateAdded }
-                    SortOrder.DATE_MODIFIED_ASC -> _songs.value.sortedBy { it.dateModified }
-                    SortOrder.DATE_MODIFIED_DESC -> _songs.value.sortedByDescending { it.dateModified }
-                }
-                
-                // Sort albums based on new sort order
-                _albums.value = when (newSortOrder) {
-                    SortOrder.TITLE_ASC -> _albums.value.sortedWith(NaturalSortComparator.comparator<Album> { it.title })
-                    SortOrder.TITLE_DESC -> _albums.value.sortedWith(NaturalSortComparator.comparator<Album> { it.title }.reversed())
-                    SortOrder.ARTIST_ASC -> _albums.value.sortedWith(NaturalSortComparator.comparator<Album> { it.artist })
-                    SortOrder.ARTIST_DESC -> _albums.value.sortedWith(NaturalSortComparator.comparator<Album> { it.artist }.reversed())
-                    SortOrder.ALBUM_ASC -> _albums.value.sortedWith(NaturalSortComparator.comparator<Album> { it.title })
-                    SortOrder.ALBUM_DESC -> _albums.value.sortedWith(NaturalSortComparator.comparator<Album> { it.title }.reversed())
-                    SortOrder.YEAR_ASC -> _albums.value.sortedBy { it.year }
-                    SortOrder.YEAR_DESC -> _albums.value.sortedByDescending { it.year }
-                    SortOrder.DATE_ADDED_ASC -> _albums.value.sortedBy { it.id.toLongOrNull() ?: 0L } // Placeholder for date added
-                    SortOrder.DATE_ADDED_DESC -> _albums.value.sortedByDescending { it.id.toLongOrNull() ?: 0L } // Placeholder for date added
-                    SortOrder.DATE_MODIFIED_ASC -> _albums.value.sortedBy { it.dateModified }
-                    SortOrder.DATE_MODIFIED_DESC -> _albums.value.sortedByDescending { it.dateModified }
-                }
+
+                _songs.value = sortSongsByOrder(_songs.value, newSortOrder)
+                _albums.value = sortAlbumsByOrder(_albums.value, newSortOrder)
                 
                 // Sort playlists, keeping the default playlists at the top
                 val newBaseComparator = compareBy<Playlist> { 
@@ -8232,9 +8212,9 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
                     }
                 }
                 val newPlaylistComparator = when (newSortOrder) {
-                    SortOrder.TITLE_ASC, SortOrder.ARTIST_ASC, SortOrder.ALBUM_ASC ->
+                    SortOrder.TITLE_ASC, SortOrder.ARTIST_ASC, SortOrder.ARTIST_YEAR_ASC, SortOrder.ALBUM_ASC ->
                         newBaseComparator.thenBy(String.CASE_INSENSITIVE_ORDER) { it.name }
-                    SortOrder.TITLE_DESC, SortOrder.ARTIST_DESC, SortOrder.ALBUM_DESC ->
+                    SortOrder.TITLE_DESC, SortOrder.ARTIST_DESC, SortOrder.ARTIST_YEAR_DESC, SortOrder.ALBUM_DESC ->
                         newBaseComparator.thenByDescending(String.CASE_INSENSITIVE_ORDER) { it.name }
                     SortOrder.YEAR_ASC, SortOrder.DATE_ADDED_ASC ->
                         newBaseComparator.thenBy { it.dateCreated }

@@ -2581,4 +2581,7 @@
     <string name="library_view_grid_1x1">1 × 1 Raster</string>
     <string name="library_view_grid_2x2">2 × 2 Raster</string>
     <string name="library_view_grid_3x3">3 × 3 Raster</string>
+    <string name="library_sort_artist_year">Künstler &amp; Jahr</string>
+    <string name="artist_albums_sort_newest">Neueste zuerst</string>
+    <string name="artist_albums_sort_oldest">Älteste zuerst</string>
 </resources>

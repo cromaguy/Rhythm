@@ -20,7 +20,9 @@ fun songFastScrollLabel(song: Song?, sortOrder: MusicViewModel.SortOrder): Strin
         MusicViewModel.SortOrder.TITLE_DESC -> extractFastScrollGlyph(song?.title)
 
         MusicViewModel.SortOrder.ARTIST_ASC,
-        MusicViewModel.SortOrder.ARTIST_DESC -> extractFastScrollGlyph(song?.artist)
+        MusicViewModel.SortOrder.ARTIST_DESC,
+        MusicViewModel.SortOrder.ARTIST_YEAR_ASC,
+        MusicViewModel.SortOrder.ARTIST_YEAR_DESC -> extractFastScrollGlyph(song?.artist)
 
         MusicViewModel.SortOrder.ALBUM_ASC,
         MusicViewModel.SortOrder.ALBUM_DESC -> extractFastScrollGlyph(song?.album)
@@ -36,7 +38,9 @@ fun albumFastScrollLabel(album: Album?, sortOrder: MusicViewModel.SortOrder): St
         MusicViewModel.SortOrder.ALBUM_DESC -> extractFastScrollGlyph(album?.title)
 
         MusicViewModel.SortOrder.ARTIST_ASC,
-        MusicViewModel.SortOrder.ARTIST_DESC -> extractFastScrollGlyph(album?.artist)
+        MusicViewModel.SortOrder.ARTIST_DESC,
+        MusicViewModel.SortOrder.ARTIST_YEAR_ASC,
+        MusicViewModel.SortOrder.ARTIST_YEAR_DESC -> extractFastScrollGlyph(album?.artist)
 
         else -> null
     }

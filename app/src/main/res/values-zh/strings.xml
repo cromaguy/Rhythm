@@ -2615,4 +2615,7 @@
     <string name="library_view_grid_1x1">1 × 1 网格</string>
     <string name="library_view_grid_2x2">2 × 2 网格</string>
     <string name="library_view_grid_3x3">3 × 3 网格</string>
+    <string name="library_sort_artist_year">艺术家和年份</string>
+    <string name="artist_albums_sort_newest">最新优先</string>
+    <string name="artist_albums_sort_oldest">最早优先</string>
 </resources>

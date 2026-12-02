@@ -2581,4 +2581,7 @@
     <string name="library_view_grid_1x1">1 × 1 格狀</string>
     <string name="library_view_grid_2x2">2 × 2 格狀</string>
     <string name="library_view_grid_3x3">3 × 3 格狀</string>
+    <string name="library_sort_artist_year">演出者與年份</string>
+    <string name="artist_albums_sort_newest">最新優先</string>
+    <string name="artist_albums_sort_oldest">最舊優先</string>
 </resources>
