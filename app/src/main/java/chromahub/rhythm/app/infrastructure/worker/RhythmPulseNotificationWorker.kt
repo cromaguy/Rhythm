@@ -61,32 +61,18 @@ class RhythmPulseNotificationWorker(
     }
 
     private fun choosePulseMessage(): String {
-        val greeting = when (Calendar.getInstance().get(Calendar.HOUR_OF_DAY)) {
-            in 5..11 -> "Good morning. Start with one favorite track."
-            in 12..16 -> "Good afternoon. A focus playlist can help you stay on track."
-            in 17..21 -> "Good evening. A calmer playlist can help you unwind."
-            else -> "Late night reminder: keep volume at a comfortable level."
-        }
-
-        val listeningTips = listOf(
-            "Tip: let a full song play before skipping.",
-            "Tip: lower volume if listening for a long session.",
-            "Tip: taking short breaks helps reduce listening fatigue.",
-            "Tip: album play can provide a smoother listening flow.",
-            "Tip: use shuffle when you want variety without manual changes.",
-            "Tip: keep your queue organized for easier playback control."
+        val candidates = RhythmPulseMessagePolicy.messageCandidateResIds(
+            Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
+        )
+        val lastIndex = prefs.getInt(KEY_LAST_MESSAGE_INDEX, -1)
+        val index = RhythmPulseMessagePolicy.selectNextIndex(
+            candidateCount = candidates.size,
+            lastIndex = lastIndex,
+            randomIndex = Random.nextInt(candidates.size)
         )
 
-        val candidates = listOf(greeting) + listeningTips
-        val lastIndex = prefs.getInt(KEY_LAST_MESSAGE_INDEX, -1)
-        var index = Random.nextInt(candidates.size)
-
-        if (candidates.size > 1 && index == lastIndex) {
-            index = (index + 1) % candidates.size
-        }
-
         prefs.edit { putInt(KEY_LAST_MESSAGE_INDEX, index) }
-        return candidates[index]
+        return applicationContext.getString(candidates[index])
     }
 
     private fun sendPulseNotification(message: String) {

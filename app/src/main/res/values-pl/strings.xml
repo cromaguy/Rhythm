@@ -415,7 +415,7 @@
     <string name="player_loading_lyrics">Ładowanie tekstu…</string>
     <string name="player_queue">Kolejka</string>
     <string name="player_speed_label">Szybkość</string>
-    <string name="player_pitch_label">Skok</string>
+    <string name="player_pitch_label">Wysokość dźwięku</string>
     <string name="sync_with_speed">Synchronizuj z szybkością</string>
     <!-- SearchScreen -->
     <string name="search_view_all_songs">Wyświetl wszystkie utwory</string>

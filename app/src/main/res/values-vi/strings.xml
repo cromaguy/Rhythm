@@ -382,7 +382,7 @@
     <string name="player_loading_lyrics">Đang tải lời bài hát…</string>
     <string name="player_queue">Hàng đợi</string>
     <string name="player_speed_label">Tốc độ</string>
-    <string name="player_pitch_label">Sân</string>
+    <string name="player_pitch_label">Cao độ</string>
     <string name="sync_with_speed">Đồng bộ hóa với tốc độ</string>
     <!-- SearchScreen -->
     <string name="search_view_all_songs">Xem tất cả bài hát</string>

@@ -415,7 +415,7 @@
     <string name="player_loading_lyrics">Завантаження тексту…</string>
     <string name="player_queue">Черга</string>
     <string name="player_speed_label">Швидкість</string>
-    <string name="player_pitch_label">Висота</string>
+    <string name="player_pitch_label">Висота тону</string>
     <string name="sync_with_speed">Синхронізація зі швидкістю</string>
     <!-- SearchScreen -->
     <string name="search_view_all_songs">Переглянути всі пісні</string>

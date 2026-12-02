@@ -393,7 +393,7 @@
     <string name="player_loading_lyrics">Songtekst laden…</string>
     <string name="player_queue">Wachtrij</string>
     <string name="player_speed_label">Snelheid</string>
-    <string name="player_pitch_label">Hoogte</string>
+    <string name="player_pitch_label">Toonhoogte</string>
     <string name="sync_with_speed">Synchroniseren met snelheid</string>
     <!-- SearchScreen -->
     <string name="search_view_all_songs">Bekijk alle nummers</string>

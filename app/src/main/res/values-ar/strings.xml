@@ -437,7 +437,7 @@
     <string name="player_loading_lyrics">جارٍ تحميل كلمات الأغاني…</string>
     <string name="player_queue">قائمة الانتظار</string>
     <string name="player_speed_label">السرعة</string>
-    <string name="player_pitch_label">الملعب</string>
+    <string name="player_pitch_label">طبقة الصوت</string>
     <string name="sync_with_speed">المزامنة مع السرعة</string>
     <!-- SearchScreen -->
     <string name="search_view_all_songs">عرض جميع الأغاني</string>

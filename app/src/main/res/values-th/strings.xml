@@ -382,7 +382,7 @@
     <string name="player_loading_lyrics">กำลังโหลดเนื้อเพลง…</string>
     <string name="player_queue">คิว</string>
     <string name="player_speed_label">ความเร็ว</string>
-    <string name="player_pitch_label">ขว้าง</string>
+    <string name="player_pitch_label">ระดับเสียง</string>
     <string name="sync_with_speed">ซิงค์ด้วยความเร็ว</string>
     <!-- SearchScreen -->
     <string name="search_view_all_songs">ดูเพลงทั้งหมด</string>

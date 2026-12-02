@@ -415,7 +415,7 @@
     <string name="player_loading_lyrics">Загрузка текста…</string>
     <string name="player_queue">Очередь</string>
     <string name="player_speed_label">Скорость</string>
-    <string name="player_pitch_label">Шаг</string>
+    <string name="player_pitch_label">Высота тона</string>
     <string name="sync_with_speed">Синхронизация со скоростью</string>
     <!-- SearchScreen -->
     <string name="search_view_all_songs">Просмотреть все песни</string>

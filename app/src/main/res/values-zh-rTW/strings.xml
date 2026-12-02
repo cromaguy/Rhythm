@@ -2543,4 +2543,14 @@
     <string name="exp_track_error_checker">曲目故障檢查器</string>
     <string name="exp_track_error_checker_desc">攔截損壞或無法讀取的曲目，以避免無限載入和自動跳過循環</string>
     <string name="unknown_album_name">未知專輯</string>
+    <string name="rhythm_pulse_greeting_morning">早安。從一首最喜歡的歌曲開始吧。</string>
+    <string name="rhythm_pulse_greeting_afternoon">午安。專注播放清單能幫助你保持步調。</string>
+    <string name="rhythm_pulse_greeting_evening">晚安。柔和一點的播放清單有助於放鬆心情。</string>
+    <string name="rhythm_pulse_greeting_night">深夜提醒：請將音量維持在舒適的範圍。</string>
+    <string name="rhythm_pulse_tip_full_song">小撇步：跳過前不妨先完整聽完一首歌。</string>
+    <string name="rhythm_pulse_tip_lower_volume">小撇步：長時間聆聽時請適度調低音量。</string>
+    <string name="rhythm_pulse_tip_breaks">小撇步：適時短暫休息有助於減少聽覺疲勞。</string>
+    <string name="rhythm_pulse_tip_album_play">小撇步：以專輯順序播放能帶來更流暢的聆聽體驗。</string>
+    <string name="rhythm_pulse_tip_shuffle">小撇步：不需手動切換，開啟隨機播放即可增添變化。</string>
+    <string name="rhythm_pulse_tip_queue">小撇步：整理好播放佇列，讓播放控制更順手。</string>
 </resources>

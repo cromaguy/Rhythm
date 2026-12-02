@@ -393,7 +393,7 @@
     <string name="player_loading_lyrics">Şarkı sözleri yükleniyor…</string>
     <string name="player_queue">Sıra</string>
     <string name="player_speed_label">Hız</string>
-    <string name="player_pitch_label">Satış Konuşması</string>
+    <string name="player_pitch_label">Ses Perdesi</string>
     <string name="sync_with_speed">Hızla Senkronizasyon</string>
     <!-- SearchScreen -->
     <string name="search_view_all_songs">Tüm Şarkıları Görüntüle</string>
@@ -2505,4 +2505,15 @@
         <item quantity="other">%1$d oynatma listesi</item>
     </plurals>
     <string name="duration_minutes_format">%1$dm</string>
+    <string name="player_chip_repeat">Tekrar</string>
+    <string name="rhythm_pulse_greeting_morning">Günaydın. Sevdiğin bir parçayla başla.</string>
+    <string name="rhythm_pulse_greeting_afternoon">İyi öğleden sonralar. Odak çalma listesi temponu korumana yardımcı olabilir.</string>
+    <string name="rhythm_pulse_greeting_evening">İyi akşamlar. Daha sakin bir çalma listesi dinlenmene yardımcı olabilir.</string>
+    <string name="rhythm_pulse_greeting_night">Gece hatırlatması: Ses düzeyini rahat bir seviyede tut.</string>
+    <string name="rhythm_pulse_tip_full_song">İpucu: Atlamadan önce bir şarkının tamamını dinle.</string>
+    <string name="rhythm_pulse_tip_lower_volume">İpucu: Uzun süre dinliyorsan sesi biraz kıs.</string>
+    <string name="rhythm_pulse_tip_breaks">İpucu: Kısa molalar vermek kulak yorgunluğunu azaltır.</string>
+    <string name="rhythm_pulse_tip_album_play">İpucu: Albüm halinde çalmak daha akıcı bir dinleme deneyimi sunar.</string>
+    <string name="rhythm_pulse_tip_shuffle">İpucu: Elle değişiklik yapmadan çeşitlilik için karışık çalmayı kullan.</string>
+    <string name="rhythm_pulse_tip_queue">İpucu: Daha kolay kontrol için sıranı düzenli tut.</string>
 </resources>

@@ -404,7 +404,7 @@
     <string name="player_loading_lyrics">Carregando letras…</string>
     <string name="player_queue">Fila</string>
     <string name="player_speed_label">Velocidade</string>
-    <string name="player_pitch_label">Argumento</string>
+    <string name="player_pitch_label">Tom</string>
     <string name="sync_with_speed">Sincronizar com velocidade</string>
     <!-- SearchScreen -->
     <string name="search_view_all_songs">Ver todas as músicas</string>

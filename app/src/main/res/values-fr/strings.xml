@@ -404,7 +404,7 @@
     <string name="player_loading_lyrics">Chargement des paroles…</string>
     <string name="player_queue">File d\'attente</string>
     <string name="player_speed_label">Vitesse</string>
-    <string name="player_pitch_label">Emplacement</string>
+    <string name="player_pitch_label">Hauteur tonale</string>
     <string name="sync_with_speed">Synchronisation avec la vitesse</string>
     <!-- SearchScreen -->
     <string name="search_view_all_songs">Afficher toutes les chansons</string>

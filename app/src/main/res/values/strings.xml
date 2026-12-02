@@ -3367,4 +3367,14 @@
     <string name="exp_listenbrainz_sheet_subtitle">Scrobble plays using your user token</string>
     <string name="exp_maloja_sheet_subtitle">Connect your self-hosted scrobble server</string>
     <string name="exp_discord_sheet_subtitle">Show what you\'re playing on Discord</string>
+    <string name="rhythm_pulse_greeting_morning">Good morning. Start with one favorite track.</string>
+    <string name="rhythm_pulse_greeting_afternoon">Good afternoon. A focus playlist can help you stay on track.</string>
+    <string name="rhythm_pulse_greeting_evening">Good evening. A calmer playlist can help you unwind.</string>
+    <string name="rhythm_pulse_greeting_night">Late night reminder: keep volume at a comfortable level.</string>
+    <string name="rhythm_pulse_tip_full_song">Tip: let a full song play before skipping.</string>
+    <string name="rhythm_pulse_tip_lower_volume">Tip: lower volume if listening for a long session.</string>
+    <string name="rhythm_pulse_tip_breaks">Tip: taking short breaks helps reduce listening fatigue.</string>
+    <string name="rhythm_pulse_tip_album_play">Tip: album play can provide a smoother listening flow.</string>
+    <string name="rhythm_pulse_tip_shuffle">Tip: use shuffle when you want variety without manual changes.</string>
+    <string name="rhythm_pulse_tip_queue">Tip: keep your queue organized for easier playback control.</string>
 </resources>

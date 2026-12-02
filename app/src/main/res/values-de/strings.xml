@@ -2542,4 +2542,15 @@
     <string name="widget_tip_cookie_corners">Wählen Sie aus, was mit den unteren Ecken des Cookie-Widgets geschehen soll – überspringen, mischen, wiederholen, favorisieren oder ausblenden</string>
     <string name="widget_tip_stats_widget">Wählen Sie den vom Statistik-Widget angezeigten Zeitraum und das untere Symbol aus</string>
     <string name="widget_tip_resize_settings">Durch langes Drücken auf ein Widget können Sie dessen Größe ändern oder dessen Einstellungen öffnen</string>
+    <string name="player_chip_repeat">Wiederholen</string>
+    <string name="rhythm_pulse_greeting_morning">Guten Morgen. Starte mit einem deiner Lieblingstitel.</string>
+    <string name="rhythm_pulse_greeting_afternoon">Guten Tag. Eine Fokus-Playlist hilft dir, dranzubleiben.</string>
+    <string name="rhythm_pulse_greeting_evening">Guten Abend. Eine ruhigere Playlist hilft dir beim Entspannen.</string>
+    <string name="rhythm_pulse_greeting_night">Später Hinweis: Halte die Lautstärke auf einem angenehmen Niveau.</string>
+    <string name="rhythm_pulse_tip_full_song">Tipp: Lass ein komplettes Lied durchlaufen, bevor du überspringst.</string>
+    <string name="rhythm_pulse_tip_lower_volume">Tipp: Verringere bei langen Hörsitzungen die Lautstärke.</string>
+    <string name="rhythm_pulse_tip_breaks">Tipp: Kurze Pausen helfen, Hörermüdung zu vermeiden.</string>
+    <string name="rhythm_pulse_tip_album_play">Tipp: Die Albumwiedergabe sorgt für einen ruhigeren Hörfluss.</string>
+    <string name="rhythm_pulse_tip_shuffle">Tipp: Nutze Zufallswiedergabe für Abwechslung ohne manuelles Wechseln.</string>
+    <string name="rhythm_pulse_tip_queue">Tipp: Halte deine Warteschlange geordnet für einfachere Steuerung.</string>
 </resources>

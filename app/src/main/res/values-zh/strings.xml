@@ -2576,4 +2576,15 @@
     <string name="folder_blocked_success">屏蔽的文件夹：%1$s</string>
     <string name="folder_whitelisted_success">白名单文件夹：%1$s</string>
     <string name="error_folder_add_failed">无法解析文件夹路径。请选择有效的文件夹。</string>
+    <string name="player_chip_repeat">循环</string>
+    <string name="rhythm_pulse_greeting_morning">早安。从一首最喜欢的歌曲开始吧。</string>
+    <string name="rhythm_pulse_greeting_afternoon">下午好。专注歌单能帮助你保持状态。</string>
+    <string name="rhythm_pulse_greeting_evening">晚上好。舒缓一些的歌单有助于放松。</string>
+    <string name="rhythm_pulse_greeting_night">深夜提醒：请将音量保持在舒适的水平。</string>
+    <string name="rhythm_pulse_tip_full_song">小贴士：在跳过之前先完整听完一首歌吧。</string>
+    <string name="rhythm_pulse_tip_lower_volume">小贴士：长时间聆听时请适当调低音量。</string>
+    <string name="rhythm_pulse_tip_breaks">小贴士：短暂休息有助于减轻听力疲劳。</string>
+    <string name="rhythm_pulse_tip_album_play">小贴士：按专辑播放可以带来更连贯的听歌体验。</string>
+    <string name="rhythm_pulse_tip_shuffle">小贴士：无需手动切歌，使用随机播放即可享受丰富变化。</string>
+    <string name="rhythm_pulse_tip_queue">小贴士：整理好播放队列，让控制更轻松。</string>
 </resources>
