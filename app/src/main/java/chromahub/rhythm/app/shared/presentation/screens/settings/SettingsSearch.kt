@@ -773,6 +773,16 @@ fun buildSettingsSearchIndex(context: Context): List<SearchableSettingItem> {
             settingKey = "mediaScanMode"
         ))
         add(SearchableSettingItem(
+            id = "manual_library_scan_only",
+            title = context.getString(R.string.settings_manual_library_scan),
+            description = context.getString(R.string.settings_manual_library_scan_desc),
+            keywords = listOf("manual scan", "auto scan", "startup scan", "refresh library", "disable auto scan", "media scan"),
+            icon = MaterialSymbolIcon("sync_disabled"),
+            route = SettingsRoutes.MEDIA_SCAN,
+            parentScreen = context.getString(R.string.settings_media_scan_title),
+            settingKey = "manualLibraryScanOnly"
+        ))
+        add(SearchableSettingItem(
             id = "media_manage_folders",
             title = context.getString(R.string.settings_manage_folders),
             description = context.getString(R.string.settings_manage_folders_desc),

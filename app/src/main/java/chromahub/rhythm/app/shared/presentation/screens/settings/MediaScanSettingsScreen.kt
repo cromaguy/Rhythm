@@ -200,6 +200,7 @@ fun MediaScanSettingsScreen(onBackClick: () -> Unit) {
     // Get current media scan mode from settings
     val mediaScanMode by appSettings.mediaScanMode.collectAsState()
     val includeHiddenWhitelistedMedia by appSettings.includeHiddenWhitelistedMedia.collectAsState()
+    val manualLibraryScanOnly by appSettings.manualLibraryScanOnly.collectAsState()
     val minimumDuration by appSettings.minimumDuration.collectAsState()
 
     // Mode state
@@ -500,6 +501,35 @@ fun MediaScanSettingsScreen(onBackClick: () -> Unit) {
 
             item {
                 val scanBehaviorItems = listOf(
+                    toMaterial3SettingsItem(
+                        context = context,
+                        hapticFeedback = haptic,
+                        item = SettingItem(
+                            icon = MaterialSymbolIcon("sync_disabled"),
+                            title = context.getString(R.string.settings_manual_library_scan),
+                            description = context.getString(R.string.settings_manual_library_scan_desc),
+                            toggleState = manualLibraryScanOnly,
+                            onToggleChange = { appSettings.setManualLibraryScanOnly(it) }
+                        )
+                    ),
+                    toMaterial3SettingsItem(
+                        context = context,
+                        hapticFeedback = haptic,
+                        item = SettingItem(
+                            icon = MaterialSymbolIcon("sync"),
+                            title = context.getString(R.string.settings_scan_library_now),
+                            description = context.getString(R.string.settings_scan_library_now_desc),
+                            onClick = {
+                                HapticUtils.performHapticFeedback(context, haptic, HapticType.HEAVY)
+                                musicViewModel.refreshLibrary(showMediaScanLoader = false)
+                                Toast.makeText(
+                                    context,
+                                    context.getString(R.string.library_manual_scan_started),
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                            }
+                        )
+                    ),
                     toMaterial3SettingsItem(
                         context = context,
                         hapticFeedback = haptic,

@@ -3408,4 +3408,9 @@
     <string name="library_sort_artist_year">Artist &amp; Year</string>
     <string name="artist_albums_sort_newest">Newest first</string>
     <string name="artist_albums_sort_oldest">Oldest first</string>
+    <string name="settings_manual_library_scan">Manual Library Scan Only</string>
+    <string name="settings_manual_library_scan_desc">Disable automatic background scans on app launch and use pull-to-refresh or Scan Now instead</string>
+    <string name="settings_scan_library_now">Scan Library Now</string>
+    <string name="settings_scan_library_now_desc">Rescan device storage and refresh songs, albums, and artists</string>
+    <string name="library_manual_scan_started">Scanning music library…</string>
 </resources>

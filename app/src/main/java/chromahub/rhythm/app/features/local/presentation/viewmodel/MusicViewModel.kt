@@ -1976,40 +1976,32 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
             try {
                 val lastScan = appSettings.lastScanTimestamp.value
                 val cachedCount = _songs.value.size
-                if (cachedCount == 0 || repository.isLibraryStale(lastScan, cachedCount)) {
+                val manualScanOnly = appSettings.manualLibraryScanOnly.value
+                val shouldCheckStaleness = !manualScanOnly || (cachedCount == 0 && lastScan <= 0L)
+                val isStale = if (shouldCheckStaleness) {
+                    repository.isLibraryStale(lastScan, cachedCount)
+                } else {
+                    false
+                }
+                if (chromahub.rhythm.app.core.domain.library.LibraryScanPolicy.shouldRunAutoStartupScan(
+                        manualScanOnly = manualScanOnly,
+                        cachedSongCount = cachedCount,
+                        lastScanTimestampMs = lastScan,
+                        isStale = isStale
+                    )
+                ) {
                     Log.d(TAG, "Library is empty or stale on startup (count=$cachedCount), triggering background refresh")
                     performMediaStoreRefresh()
+                } else if (manualScanOnly) {
+                    Log.d(TAG, "Manual library scan mode active; skipped automatic startup scan (count=$cachedCount)")
                 }
             } catch (e: Exception) {
                 Log.e(TAG, "Error during startup staleness check", e)
             }
         }
-        
-        // Register ContentObserver for automatic MediaStore updates
-        // Use a full refresh instead of incremental scan to detect removed/re-added songs.
-        // Cancel any pending refresh job before scheduling a new one (debounce pattern).
-        mediaStoreObserverRegisteredTimeMs = SystemClock.elapsedRealtime()
-        repository.registerMediaStoreObserver {
-            val timeSinceRegistration = SystemClock.elapsedRealtime() - mediaStoreObserverRegisteredTimeMs
-            if (timeSinceRegistration < 5000) {
-                Log.d(TAG, "Ignoring false-positive startup MediaStore observer callback ($timeSinceRegistration ms since registration)")
-                return@registerMediaStoreObserver
-            }
-            Log.d(TAG, "MediaStore changed, scheduling debounce check for refresh")
-            mediaStoreRefreshJob?.cancel()
-            mediaStoreRefreshJob = viewModelScope.launch {
-                delay(2000) // Debounce window
-                val lastScan = appSettings.lastScanTimestamp.value
-                val cachedCount = _songs.value.size
-                if (repository.isLibraryStale(lastScan, cachedCount)) {
-                    Log.d(TAG, "MediaStore changed and library is stale. Performing full refresh.")
-                    performMediaStoreRefresh()
-                } else {
-                    Log.d(TAG, "MediaStore callback received, but library is up-to-date. Skipping refresh.")
-                }
-            }
-        }
-        
+
+        registerDebouncedMediaStoreObserver()
+
         // Start artwork fetching in background after a delay
         viewModelScope.launch {
             delay(1500) // Wait 1.5 seconds for UI to fully settle
@@ -2156,16 +2148,16 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
     
-    // Keep old method for library refresh which needs immediate execution
-    private suspend fun startBackgroundTasks() {
-        armLibrarySetupCompletionNotification()
-
-        // Register ContentObserver for automatic MediaStore updates
+    private fun registerDebouncedMediaStoreObserver() {
         mediaStoreObserverRegisteredTimeMs = SystemClock.elapsedRealtime()
         repository.registerMediaStoreObserver {
             val timeSinceRegistration = SystemClock.elapsedRealtime() - mediaStoreObserverRegisteredTimeMs
             if (timeSinceRegistration < 5000) {
                 Log.d(TAG, "Ignoring false-positive startup MediaStore observer callback ($timeSinceRegistration ms since registration)")
+                return@registerMediaStoreObserver
+            }
+            if (appSettings.manualLibraryScanOnly.value) {
+                Log.d(TAG, "Manual library scan mode active; ignoring MediaStore observer change")
                 return@registerMediaStoreObserver
             }
             Log.d(TAG, "MediaStore changed, scheduling debounce check for refresh")
@@ -2174,14 +2166,26 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
                 delay(2000) // Debounce window
                 val lastScan = appSettings.lastScanTimestamp.value
                 val cachedCount = _songs.value.size
-                if (repository.isLibraryStale(lastScan, cachedCount)) {
+                val isStale = repository.isLibraryStale(lastScan, cachedCount)
+                if (chromahub.rhythm.app.core.domain.library.LibraryScanPolicy.shouldHandleMediaStoreObserverChange(
+                        manualScanOnly = appSettings.manualLibraryScanOnly.value,
+                        isStale = isStale
+                    )
+                ) {
                     Log.d(TAG, "MediaStore changed and library is stale. Performing full refresh.")
                     performMediaStoreRefresh()
                 } else {
-                    Log.d(TAG, "MediaStore callback received, but library is up-to-date. Skipping refresh.")
+                    Log.d(TAG, "MediaStore callback received, skipping refresh.")
                 }
             }
         }
+    }
+
+    // Keep old method for library refresh which needs immediate execution
+    private suspend fun startBackgroundTasks() {
+        armLibrarySetupCompletionNotification()
+
+        registerDebouncedMediaStoreObserver()
         
         // Start artwork fetching in background without blocking initialization
         viewModelScope.launch {

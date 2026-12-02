@@ -2584,4 +2584,9 @@
     <string name="library_sort_artist_year">演出者與年份</string>
     <string name="artist_albums_sort_newest">最新優先</string>
     <string name="artist_albums_sort_oldest">最舊優先</string>
+    <string name="settings_manual_library_scan">僅手動掃描音樂庫</string>
+    <string name="settings_manual_library_scan_desc">停用啟動時的自動背景掃描，改為下拉更新或手動掃描</string>
+    <string name="settings_scan_library_now">立即掃描音樂庫</string>
+    <string name="settings_scan_library_now_desc">重新掃描裝置儲存空間並更新歌曲、專輯與演出者</string>
+    <string name="library_manual_scan_started">正在掃描音樂庫…</string>
 </resources>

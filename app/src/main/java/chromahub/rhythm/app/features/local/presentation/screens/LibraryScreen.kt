@@ -377,6 +377,7 @@ fun LibraryScreen(
     val hiddenTabs by appSettings.hiddenLibraryTabs.collectAsState()
     val showLibraryBottomBarAlways by appSettings.showLibraryBottomBarAlways.collectAsState()
     val showLibraryFilterChips by appSettings.showLibraryFilterChips.collectAsState()
+    val manualLibraryScanOnly by appSettings.manualLibraryScanOnly.collectAsState()
     val explorerSortOrderString by appSettings.explorerSortOrder.collectAsState()
     val explorerSortOrder = remember(explorerSortOrderString) {
         ExplorerSortOrder.fromStorage(explorerSortOrderString)
@@ -1113,6 +1114,14 @@ fun LibraryScreen(
                     ) {
                         HeaderActionGroup(
                             actions = listOfNotNull(
+                                if (manualLibraryScanOnly && currentTabId != "EXPLORER") HeaderAction(
+                                    icon = MaterialSymbolIcon("sync"),
+                                    contentDescription = context.getString(R.string.settings_scan_library_now),
+                                    onClick = {
+                                        HapticUtils.performHapticFeedback(context, haptics, HapticType.HEAVY)
+                                        onRefreshClick()
+                                    }
+                                ) else null,
                                 if (showShuffle) HeaderAction(
                                     icon = RhythmIcons.Shuffle,
                                     contentDescription = context.getString(R.string.cd_shuffle),

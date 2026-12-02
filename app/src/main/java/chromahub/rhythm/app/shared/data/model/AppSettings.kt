@@ -387,6 +387,7 @@ class AppSettings private constructor(context: Context) {
         private const val KEY_UPDATE_STATUS_NOTIFICATIONS_ENABLED = "update_status_notifications_enabled" // Notify for no-update/error states
         private const val KEY_MEDIA_SCAN_MODE = "media_scan_mode" // Mode for media scanning: "blacklist" or "whitelist"
         private const val KEY_INCLUDE_HIDDEN_WHITELISTED_MEDIA = "include_hidden_whitelisted_media"
+        private const val KEY_MANUAL_LIBRARY_SCAN_ONLY = "manual_library_scan_only"
         private const val KEY_UPDATE_CHECK_INTERVAL_HOURS = "update_check_interval_hours" // Configurable interval
 
         // Beta Program
@@ -1987,6 +1988,11 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
         prefs.getBoolean(KEY_INCLUDE_HIDDEN_WHITELISTED_MEDIA, true)
     )
     val includeHiddenWhitelistedMedia: StateFlow<Boolean> = _includeHiddenWhitelistedMedia.asStateFlow()
+
+    private val _manualLibraryScanOnly = MutableStateFlow(
+        prefs.getBoolean(KEY_MANUAL_LIBRARY_SCAN_ONLY, false)
+    )
+    val manualLibraryScanOnly: StateFlow<Boolean> = _manualLibraryScanOnly.asStateFlow()
 
     private val _updateCheckIntervalHours = MutableStateFlow(prefs.getInt(KEY_UPDATE_CHECK_INTERVAL_HOURS, 6))
     val updateCheckIntervalHours: StateFlow<Int> = _updateCheckIntervalHours.asStateFlow()
@@ -4210,6 +4216,11 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
         }
     }
 
+    fun setManualLibraryScanOnly(manualOnly: Boolean) {
+        prefs.edit { putBoolean(KEY_MANUAL_LIBRARY_SCAN_ONLY, manualOnly) }
+        _manualLibraryScanOnly.value = manualOnly
+    }
+
     fun setUpdateCheckIntervalHours(hours: Int) {
         prefs.edit { putInt(KEY_UPDATE_CHECK_INTERVAL_HOURS, hours) }
         _updateCheckIntervalHours.value = hours
@@ -5803,6 +5814,7 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
         _updateStatusNotificationsEnabled.value = prefs.getBoolean(KEY_UPDATE_STATUS_NOTIFICATIONS_ENABLED, false)
         _mediaScanMode.value = MediaScanMode.fromValue(prefs.getString(KEY_MEDIA_SCAN_MODE, "blacklist") ?: "blacklist")
         _includeHiddenWhitelistedMedia.value = prefs.getBoolean(KEY_INCLUDE_HIDDEN_WHITELISTED_MEDIA, true)
+        _manualLibraryScanOnly.value = prefs.getBoolean(KEY_MANUAL_LIBRARY_SCAN_ONLY, false)
         _updateCheckIntervalHours.value = prefs.getInt(KEY_UPDATE_CHECK_INTERVAL_HOURS, 6)
         
         // Re-schedule update notification worker if settings changed

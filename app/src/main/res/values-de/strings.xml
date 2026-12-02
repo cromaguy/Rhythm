@@ -2584,4 +2584,9 @@
     <string name="library_sort_artist_year">Künstler &amp; Jahr</string>
     <string name="artist_albums_sort_newest">Neueste zuerst</string>
     <string name="artist_albums_sort_oldest">Älteste zuerst</string>
+    <string name="settings_manual_library_scan">Nur manueller Bibliotheksscan</string>
+    <string name="settings_manual_library_scan_desc">Automatische Hintergrundscans beim App-Start deaktivieren und manuell aktualisieren</string>
+    <string name="settings_scan_library_now">Bibliothek jetzt scannen</string>
+    <string name="settings_scan_library_now_desc">Gerätespeicher neu scannen und Titel, Alben sowie Künstler aktualisieren</string>
+    <string name="library_manual_scan_started">Musikbibliothek wird gescannt…</string>
 </resources>

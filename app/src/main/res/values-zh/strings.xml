@@ -2618,4 +2618,9 @@
     <string name="library_sort_artist_year">艺术家和年份</string>
     <string name="artist_albums_sort_newest">最新优先</string>
     <string name="artist_albums_sort_oldest">最早优先</string>
+    <string name="settings_manual_library_scan">仅手动扫描音乐库</string>
+    <string name="settings_manual_library_scan_desc">禁用启动时的自动后台扫描，改为下拉刷新或手动扫描</string>
+    <string name="settings_scan_library_now">立即扫描音乐库</string>
+    <string name="settings_scan_library_now_desc">重新扫描设备存储并更新歌曲、专辑与艺术家</string>
+    <string name="library_manual_scan_started">正在扫描音乐库…</string>
 </resources>

@@ -109,6 +109,7 @@ object SettingsInlineToggleRegistry {
         "lyricNoAnimation",
         "lyricsApiFallbackRetry",
         "main_thread_stall_watchdog",
+        "manualLibraryScanOnly",
         "monoAudioEnabled",
         "music_haptics_enabled",
         "playerAmbientBackdropEnabled",
@@ -223,6 +224,7 @@ object SettingsInlineToggleRegistry {
                 appSettings.setMainThreadStallMonitorEnabled(enabled)
                 chromahub.rhythm.app.RhythmApplication.instance.setStallMonitorEnabled(enabled)
             }
+            "manualLibraryScanOnly" -> InlineBooleanSettingBinding(key, appSettings.manualLibraryScanOnly, appSettings::setManualLibraryScanOnly)
             "monoAudioEnabled" -> InlineBooleanSettingBinding(key, appSettings.monoAudioEnabled, appSettings::setMonoAudioEnabled)
             "playerAmbientBackdropEnabled" -> InlineBooleanSettingBinding(key, appSettings.playerAmbientBackdropEnabled, appSettings::setPlayerAmbientBackdropEnabled)
             "playerAmbientInfiniteZoom" -> InlineBooleanSettingBinding(key, appSettings.playerAmbientInfiniteZoom, appSettings::setPlayerAmbientInfiniteZoom)

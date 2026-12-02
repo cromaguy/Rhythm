@@ -2547,4 +2547,9 @@
     <string name="library_sort_artist_year">Sanatçı ve Yıl</string>
     <string name="artist_albums_sort_newest">Önce en yeni</string>
     <string name="artist_albums_sort_oldest">Önce en eski</string>
+    <string name="settings_manual_library_scan">Yalnızca El İle Kitaplık Taraması</string>
+    <string name="settings_manual_library_scan_desc">Açılıştaki otomatik arka plan taramalarını devre dışı bırakıp yalnızca el ile yenileyin</string>
+    <string name="settings_scan_library_now">Kitaplığı Şimdi Tara</string>
+    <string name="settings_scan_library_now_desc">Depolamayı yeniden tarayarak şarkıları, albümleri ve sanatçıları güncelleyin</string>
+    <string name="library_manual_scan_started">Müzik kitaplığı taranıyor…</string>
 </resources>
