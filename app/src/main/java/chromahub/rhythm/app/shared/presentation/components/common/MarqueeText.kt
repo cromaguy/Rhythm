@@ -5,21 +5,24 @@
 
 package chromahub.rhythm.app.shared.presentation.components.common
 
-import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.MarqueeSpacing
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.BlendMode
@@ -28,16 +31,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.SubcomposeLayout
-import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.delay
-import androidx.compose.ui.composed
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.runtime.collectAsState
 import chromahub.rhythm.app.shared.data.model.AppSettings
+import kotlinx.coroutines.delay
 
 @Composable
 fun AutoScrollingTextOnDemand(
@@ -54,19 +55,13 @@ fun AutoScrollingTextOnDemand(
     val isMarqueeActive by appSettings.isMarqueeActive.collectAsState()
     val effectivelyEnabled = enabled && (!respectGlobalSetting || isMarqueeActive)
 
-    var overflow by remember(text, effectivelyEnabled) { mutableStateOf(false) }
-
-    // Use a measurement text on first composition to detect overflow
-    if (!overflow || !effectivelyEnabled) {
+    if (!effectivelyEnabled) {
         Text(
             text = text,
             style = style,
             maxLines = 1,
-            softWrap = false,
+            overflow = TextOverflow.Ellipsis,
             textAlign = textAlign,
-            onTextLayout = { res: TextLayoutResult -> 
-                overflow = res.hasVisualOverflow 
-            },
             modifier = modifier
         )
     } else {
@@ -81,8 +76,7 @@ fun AutoScrollingTextOnDemand(
 }
 
 /**
- * Auto-scrolling text with gradient fade on edges.
- * Only applies marquee effect when text overflows the available space.
+ * Auto-scrolling text with smooth edge alpha masks when content exceeds bounded width.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -96,55 +90,65 @@ fun AutoScrollingText(
     initialDelayMillis: Int = 1500,
     velocity: Dp = 25.dp
 ) {
-    SubcomposeLayout(modifier = modifier.clipToBounds()) { constraints ->
-        val textPlaceable = subcompose("text") {
-            Text(text = text, style = style, maxLines = 1)
-        }[0].measure(constraints.copy(maxWidth = Int.MAX_VALUE))
+    // DstIn alpha-masking requires an opaque inside stop (1f) and transparent edge stop (0f);
+    // passing Color.Transparent as gradientEdgeColor previously zeroed out the entire text!
+    val opaqueMask = Color.Black
 
-        val isOverflowing = textPlaceable.width > constraints.maxWidth
+    SubcomposeLayout(modifier = modifier.clipToBounds()) { constraints ->
+        val textPlaceable = subcompose("measure_$text") {
+            Text(text = text, style = style, maxLines = 1, softWrap = false)
+        }[0].measure(constraints.copy(minWidth = 0, maxWidth = Int.MAX_VALUE))
+
+        val isOverflowing = MarqueePolicy.shouldAnimateMarquee(
+            textWidthPx = textPlaceable.width,
+            maxWidthPx = constraints.maxWidth,
+            effectivelyEnabled = true
+        )
 
         val content = @Composable {
+            val fillModifier = if (constraints.hasBoundedWidth) Modifier.fillMaxWidth() else Modifier
             if (isOverflowing) {
                 val fadeAnimationDuration = 500
-
-                var isScrolling by remember { mutableStateOf(false) }
-                LaunchedEffect(Unit) {
-                    isScrolling = false // Ensure initial state
+                var isScrolling by remember(text, initialDelayMillis) { mutableStateOf(false) }
+                LaunchedEffect(text, initialDelayMillis) {
+                    isScrolling = false
                     delay(initialDelayMillis.toLong())
                     isScrolling = true
                 }
 
-                val animatedLeftGradientStartColor by animateColorAsState(
-                    targetValue = if (isScrolling) Color.Transparent else gradientEdgeColor,
+                val leftMaskAlpha by animateFloatAsState(
+                    targetValue = MarqueePolicy.computeLeftMaskAlpha(isScrolling),
                     animationSpec = tween(durationMillis = fadeAnimationDuration),
-                    label = "LeftGradientStartColor"
+                    label = "LeftMaskAlpha"
                 )
 
                 Box(
-                    modifier = Modifier
+                    modifier = fillModifier
                         .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
                         .drawWithContent {
                             drawContent()
-                            val gradientWidthPx = gradientWidth.toPx()
-
-                            // Left fade-in: Animates its color from opaque to transparent
-                            drawRect(
-                                brush = Brush.horizontalGradient(
-                                    colors = listOf(animatedLeftGradientStartColor, gradientEdgeColor),
-                                    startX = 0f,
-                                    endX = gradientWidthPx
-                                ),
-                                blendMode = BlendMode.DstIn
+                            val fadeWidthPx = MarqueePolicy.computeSafeFadeEdgeWidthPx(
+                                requestedFadePx = gradientWidth.toPx(),
+                                containerWidthPx = size.width
                             )
-                            // Right fade-out: Always visible for overflow
-                            drawRect(
-                                brush = Brush.horizontalGradient(
-                                    colors = listOf(gradientEdgeColor, Color.Transparent),
-                                    startX = size.width - gradientWidthPx,
-                                    endX = size.width
-                                ),
-                                blendMode = BlendMode.DstIn
-                            )
+                            if (fadeWidthPx > 0f) {
+                                drawRect(
+                                    brush = Brush.horizontalGradient(
+                                        colors = listOf(opaqueMask.copy(alpha = leftMaskAlpha), opaqueMask),
+                                        startX = 0f,
+                                        endX = fadeWidthPx
+                                    ),
+                                    blendMode = BlendMode.DstIn
+                                )
+                                drawRect(
+                                    brush = Brush.horizontalGradient(
+                                        colors = listOf(opaqueMask, Color.Transparent),
+                                        startX = size.width - fadeWidthPx,
+                                        endX = size.width
+                                    ),
+                                    blendMode = BlendMode.DstIn
+                                )
+                            }
                         }
                 ) {
                     Text(
@@ -152,12 +156,15 @@ fun AutoScrollingText(
                         style = style,
                         textAlign = textAlign,
                         maxLines = 1,
-                        modifier = Modifier.basicMarquee(
-                            iterations = Int.MAX_VALUE,
-                            spacing = MarqueeSpacing(gradientWidth + 6.dp),
-                            velocity = velocity,
-                            initialDelayMillis = initialDelayMillis
-                        )
+                        softWrap = false,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .basicMarquee(
+                                iterations = Int.MAX_VALUE,
+                                spacing = MarqueeSpacing(gradientWidth + 6.dp),
+                                velocity = velocity,
+                                initialDelayMillis = initialDelayMillis
+                            )
                     )
                 }
             } else {
@@ -166,11 +173,13 @@ fun AutoScrollingText(
                     style = style,
                     textAlign = textAlign,
                     maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = fillModifier
                 )
             }
         }
 
-        val contentPlaceable = subcompose("content", content)[0].measure(constraints)
+        val contentPlaceable = subcompose("content_${isOverflowing}_$text", content)[0].measure(constraints)
         layout(contentPlaceable.width, contentPlaceable.height) {
             contentPlaceable.place(0, 0)
         }

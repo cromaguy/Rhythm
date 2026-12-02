@@ -2409,41 +2409,15 @@ fun AutoScrollingText(
     gradientWidth: Dp = 24.dp,
     initialDelayMillis: Int = 1500
 ) {
-    var overflow by remember { mutableStateOf(false) }
-    var showScrolling by remember { mutableStateOf(false) }
-
-    LaunchedEffect(Unit) {
-        if (overflow) {
-            delay(initialDelayMillis.toLong())
-            showScrolling = true
-        }
-    }
-
-    Box(modifier = modifier.fillMaxWidth()) {
-        if (!showScrolling || !overflow) {
-            Text(
-                text = text,
-                style = style,
-                maxLines = 1,
-                softWrap = false,
-                onTextLayout = { res: androidx.compose.ui.text.TextLayoutResult -> 
-                    overflow = res.hasVisualOverflow 
-                }
-            )
-        } else {
-            // Animated scrolling version
-            Text(
-                text = text,
-                style = style,
-                maxLines = 1,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .graphicsLayer {
-                        clip = true
-                    }
-            )
-        }
-    }
+    AutoScrollingText(
+        text = text,
+        modifier = modifier,
+        style = style,
+        textAlign = null,
+        gradientEdgeColor = gradientEdgeColor,
+        gradientWidth = gradientWidth,
+        initialDelayMillis = initialDelayMillis
+    )
 }
 
 /**
