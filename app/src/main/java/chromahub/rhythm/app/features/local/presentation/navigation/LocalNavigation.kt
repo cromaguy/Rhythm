@@ -5,6 +5,7 @@
 
 package chromahub.rhythm.app.features.local.presentation.navigation
 
+import chromahub.rhythm.app.core.domain.library.LibraryTabPolicy
 import chromahub.rhythm.app.core.domain.library.UnifiedLibraryMerger
 import chromahub.rhythm.app.shared.presentation.components.icons.RhythmIcons
 import chromahub.rhythm.app.shared.presentation.components.icons.MaterialSymbolIcon
@@ -231,6 +232,19 @@ import androidx.compose.material3.OutlinedTextField // Redundant, but ensuring i
 import androidx.compose.foundation.shape.CircleShape // Redundant, but ensuring it's there
 import androidx.compose.ui.text.style.TextAlign // Redundant, but ensuring it's there
 import androidx.compose.ui.res.stringResource
+
+private fun libraryTabFromId(tabId: String?): LibraryTab {
+    return when (LibraryTabPolicy.resolveTabIdFromRouteArg(tabId)) {
+        "LIKED" -> LibraryTab.LIKED
+        "PLAYLISTS" -> LibraryTab.PLAYLISTS
+        "ALBUMS" -> LibraryTab.ALBUMS
+        "ARTISTS" -> LibraryTab.ARTISTS
+        "ALBUM_ARTISTS" -> LibraryTab.ALBUM_ARTISTS
+        "DATES" -> LibraryTab.DATES
+        "EXPLORER" -> LibraryTab.EXPLORER
+        else -> LibraryTab.SONGS
+    }
+}
 
 sealed class Screen(val route: String) {
     object Home : Screen("home")
@@ -497,20 +511,25 @@ fun LocalNavigation(
     val darkMode by themeViewModel.darkMode.collectAsState()
     
     // Library tab order settings - used to determine first visible tab
+    val appMode by appSettings.appMode.collectAsState()
+    val isStreamingMode = appMode == "STREAMING"
+    val unifiedLibraryEnabled by appSettings.unifiedLibraryEnabled.collectAsState()
     val libraryTabOrder by appSettings.libraryTabOrder.collectAsState()
     val hiddenLibraryTabs by appSettings.hiddenLibraryTabs.collectAsState()
-    
-    // Compute the first visible tab based on user's tab order (respecting hidden tabs)
-    val firstVisibleLibraryTab = remember(libraryTabOrder, hiddenLibraryTabs) {
-        val firstVisibleId = libraryTabOrder.firstOrNull { !hiddenLibraryTabs.contains(it) }
-        when (firstVisibleId) {
-            "SONGS" -> LibraryTab.SONGS
-            "PLAYLISTS" -> LibraryTab.PLAYLISTS
-            "ALBUMS" -> LibraryTab.ALBUMS
-            "ARTISTS" -> LibraryTab.ARTISTS
-            "EXPLORER" -> LibraryTab.EXPLORER
-            else -> LibraryTab.SONGS // Default fallback
-        }
+
+    val firstVisibleLibraryTab = remember(
+        libraryTabOrder,
+        hiddenLibraryTabs,
+        isStreamingMode,
+        unifiedLibraryEnabled
+    ) {
+        val visibleIds = LibraryTabPolicy.resolveVisibleTabIds(
+            tabOrder = libraryTabOrder,
+            hiddenTabs = hiddenLibraryTabs,
+            isStreamingMode = isStreamingMode,
+            unifiedLibraryEnabled = unifiedLibraryEnabled
+        )
+        libraryTabFromId(visibleIds.firstOrNull())
     }
     
     // Default landing screen
@@ -3779,13 +3798,7 @@ private fun LocalNavigationContent(
                     }
                 ) {
                     val tabArg = it.arguments?.getString("tab") ?: "songs"
-                    val initialTab = when (tabArg) {
-                        "playlists" -> LibraryTab.PLAYLISTS
-                        "albums" -> LibraryTab.ALBUMS
-                        "artists" -> LibraryTab.ARTISTS
-                        "explorer" -> LibraryTab.EXPLORER
-                        else -> LibraryTab.SONGS
-                    }
+                    val initialTab = libraryTabFromId(tabArg)
 
                     LibraryScreen(
                         songs = displaySongs,

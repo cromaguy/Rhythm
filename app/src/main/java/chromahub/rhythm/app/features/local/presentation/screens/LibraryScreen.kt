@@ -12,6 +12,7 @@ import chromahub.rhythm.app.shared.presentation.components.common.dragToSelect
 
 import chromahub.rhythm.app.shared.presentation.components.icons.RhythmIcons
 import chromahub.rhythm.app.shared.presentation.components.icons.MaterialSymbolIcon
+import chromahub.rhythm.app.core.domain.library.LibraryTabPolicy
 import chromahub.rhythm.app.core.domain.library.UnifiedLibraryMerger
 import chromahub.rhythm.app.shared.presentation.components.icons.Icon
 import chromahub.rhythm.app.util.ArtistSeparator
@@ -305,7 +306,7 @@ private fun LazyGridState.shouldShowScrollbar(): Boolean {
     return lastItemBottom > layoutInfo.viewportEndOffset - 120
 }
 
-enum class LibraryTab { SONGS, PLAYLISTS, ALBUMS, ARTISTS, EXPLORER }
+enum class LibraryTab { SONGS, LIKED, PLAYLISTS, ALBUMS, ARTISTS, ALBUM_ARTISTS, DATES, EXPLORER }
 
 enum class LibraryPlaylistSortOrder {
     NAME_ASC,
@@ -376,59 +377,56 @@ fun LibraryScreen(
     val showLibraryBottomBarAlways by appSettings.showLibraryBottomBarAlways.collectAsState()
     val gestureLibrarySwipeTabs by appSettings.gestureLibrarySwipeTabs.collectAsState()
 
-    // Show Album Artists tab by default in Go mode or Unified Library, hidden in local-only mode
-    val effectiveHiddenTabs = remember(hiddenTabs, isStreamingMode, unifiedLibraryEnabled) {
-        if (isStreamingMode || unifiedLibraryEnabled) hiddenTabs - "ALBUM_ARTISTS" else hiddenTabs
+    val visibleTabIds = remember(tabOrder, hiddenTabs, isStreamingMode, unifiedLibraryEnabled) {
+        LibraryTabPolicy.resolveVisibleTabIds(
+            tabOrder = tabOrder,
+            hiddenTabs = hiddenTabs,
+            isStreamingMode = isStreamingMode,
+            unifiedLibraryEnabled = unifiedLibraryEnabled
+        )
     }
-    
-    val allowedStreamingTabs = setOf("SONGS", "LIKED", "PLAYLISTS", "ALBUMS", "ARTISTS", "ALBUM_ARTISTS")
-    val tabs = remember(tabOrder, effectiveHiddenTabs, isStreamingMode) {
-        tabOrder
-            .filter { !effectiveHiddenTabs.contains(it) && (!isStreamingMode || it in allowedStreamingTabs) }
-            .map { tabId ->
-                when (tabId) {
-                    "SONGS" -> context.getString(R.string.settings_tab_songs)
-                    "LIKED" -> context.getString(R.string.settings_tab_liked)
-                    "PLAYLISTS" -> context.getString(R.string.settings_tab_playlists)
-                    "ALBUMS" -> context.getString(R.string.settings_tab_albums)
-                    "ARTISTS" -> context.getString(R.string.settings_tab_artists)
-                    "ALBUM_ARTISTS" -> context.getString(R.string.settings_tab_album_artists)
-                    "DATES" -> context.getString(R.string.settings_tab_dates)
-                    "EXPLORER" -> context.getString(R.string.settings_tab_explorer)
-                    else -> tabId
-                }
+
+    val tabs = remember(visibleTabIds, context) {
+        visibleTabIds.map { tabId ->
+            when (tabId) {
+                "SONGS" -> context.getString(R.string.settings_tab_songs)
+                "LIKED" -> context.getString(R.string.settings_tab_liked)
+                "PLAYLISTS" -> context.getString(R.string.settings_tab_playlists)
+                "ALBUMS" -> context.getString(R.string.settings_tab_albums)
+                "ARTISTS" -> context.getString(R.string.settings_tab_artists)
+                "ALBUM_ARTISTS" -> context.getString(R.string.settings_tab_album_artists)
+                "DATES" -> context.getString(R.string.settings_tab_dates)
+                "EXPLORER" -> context.getString(R.string.settings_tab_explorer)
+                else -> tabId
             }
-    }
-    
-    val visibleTabIds = remember(tabOrder, effectiveHiddenTabs, isStreamingMode) {
-        tabOrder.filter {
-            !effectiveHiddenTabs.contains(it) && (!isStreamingMode || it in allowedStreamingTabs)
         }
     }
-    
+
     val initialTabIndex = remember(visibleTabIds, initialTab) {
-        val tabId = initialTab.name
-        visibleTabIds.indexOf(tabId).takeIf { it >= 0 } ?: 0
+        visibleTabIds.indexOf(initialTab.name).takeIf { it >= 0 } ?: 0
     }
-    
+
     var selectedTabIndex by rememberSaveable { mutableIntStateOf(initialTabIndex) }
     var expandedHeaderHeight by remember { mutableIntStateOf(0) }
     val pagerState = rememberPagerState(initialPage = selectedTabIndex) { tabs.size }
     val tabRowState = rememberLazyListState()
     val scope = rememberCoroutineScope()
     val haptics = LocalHapticFeedback.current
-    
+
     var previousVisibleTabIds by remember { mutableStateOf(visibleTabIds) }
-    
-    LaunchedEffect(tabs.size, visibleTabIds) {
-        val hasTabsChanged = previousVisibleTabIds != visibleTabIds
-        
-        if (hasTabsChanged) {
-            selectedTabIndex = 0
-            pagerState.scrollToPage(0)
-            tabRowState.animateScrollToItem(0)
+
+    LaunchedEffect(visibleTabIds) {
+        if (previousVisibleTabIds != visibleTabIds) {
+            val nextIndex = LibraryTabPolicy.resolveActiveTabIndexAfterChange(
+                previousVisibleTabIds = previousVisibleTabIds,
+                newVisibleTabIds = visibleTabIds,
+                currentIndex = selectedTabIndex
+            )
+            selectedTabIndex = nextIndex
+            pagerState.scrollToPage(nextIndex)
+            tabRowState.animateScrollToItem(nextIndex)
             previousVisibleTabIds = visibleTabIds
-        } else if (selectedTabIndex >= tabs.size) {
+        } else if (selectedTabIndex >= tabs.size && tabs.isNotEmpty()) {
             selectedTabIndex = 0
             pagerState.scrollToPage(0)
         }

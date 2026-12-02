@@ -26,6 +26,7 @@ import chromahub.rhythm.app.worker.BackupWorker
 import chromahub.rhythm.app.worker.RhythmPulseNotificationWorker
 import chromahub.rhythm.app.worker.UpdateNotificationWorker
 import chromahub.rhythm.app.BuildConfig
+import chromahub.rhythm.app.core.domain.library.LibraryTabPolicy
 import java.io.File
 import java.util.Date // Import Date for timestamp
 import java.util.concurrent.TimeUnit
@@ -993,27 +994,9 @@ class AppSettings private constructor(context: Context) {
     val artistCollaborationMode: StateFlow<Boolean> = _artistCollaborationMode.asStateFlow()
     
     // Library Tab Order
-    private val defaultTabOrder = listOf("SONGS", "LIKED", "PLAYLISTS", "ALBUMS", "ARTISTS", "ALBUM_ARTISTS", "EXPLORER")
+    private val defaultTabOrder = LibraryTabPolicy.DEFAULT_TAB_ORDER
     private val _libraryTabOrder = MutableStateFlow(
-        prefs.getString(KEY_LIBRARY_TAB_ORDER, null)
-            ?.split(",")
-            ?.filter { it.isNotBlank() }
-            ?.takeIf { it.isNotEmpty() }
-            ?.let { order ->
-                val withLiked = if ("LIKED" in order) order
-                else {
-                    val songsIndex = order.indexOf("SONGS")
-                    if (songsIndex >= 0) order.toMutableList().apply { add(songsIndex + 1, "LIKED") }
-                    else order + "LIKED"
-                }
-                if ("ALBUM_ARTISTS" in withLiked) withLiked
-                else {
-                    val artistsIndex = withLiked.indexOf("ARTISTS")
-                    if (artistsIndex >= 0) withLiked.toMutableList().apply { add(artistsIndex + 1, "ALBUM_ARTISTS") }
-                    else withLiked + "ALBUM_ARTISTS"
-                }
-            }
-            ?: defaultTabOrder
+        LibraryTabPolicy.normalizeTabOrder(prefs.getString(KEY_LIBRARY_TAB_ORDER, null))
     )
     val libraryTabOrder: StateFlow<List<String>> = _libraryTabOrder.asStateFlow()
 
@@ -1047,17 +1030,10 @@ class AppSettings private constructor(context: Context) {
     
     // Hidden Library Tabs
     private val _hiddenLibraryTabs = MutableStateFlow(
-        (prefs.getString(KEY_HIDDEN_LIBRARY_TABS, null)
-            ?.split(",")
-            ?.filter { it.isNotBlank() }
-            ?.toSet()
-            ?: emptySet()) + if ("ALBUM_ARTISTS" in (prefs.getString(KEY_LIBRARY_TAB_ORDER, null) ?: "")) {
-            // User already has an order that includes Album Artists (they enabled it explicitly)
-            emptySet()
-        } else {
-            // Legacy or fresh installs: hide the Album Artists tab by default
-            setOf("ALBUM_ARTISTS")
-        }
+        LibraryTabPolicy.computeInitialHiddenTabs(
+            rawHiddenTabs = prefs.getString(KEY_HIDDEN_LIBRARY_TABS, null),
+            rawTabOrder = prefs.getString(KEY_LIBRARY_TAB_ORDER, null)
+        )
     )
     val hiddenLibraryTabs: StateFlow<Set<String>> = _hiddenLibraryTabs.asStateFlow()
     
@@ -2799,9 +2775,10 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
     }
     
     fun setLibraryTabOrder(tabOrder: List<String>) {
-        val orderString = tabOrder.joinToString(",")
+        val sanitizedOrder = LibraryTabPolicy.sanitizeTabOrder(tabOrder)
+        val orderString = sanitizedOrder.joinToString(",")
         prefs.edit { putString(KEY_LIBRARY_TAB_ORDER, orderString) }
-        _libraryTabOrder.value = tabOrder
+        _libraryTabOrder.value = sanitizedOrder
     }
     
     fun resetLibraryTabOrder() {
@@ -2832,9 +2809,10 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
     }
     
     fun setHiddenLibraryTabs(hiddenTabs: Set<String>) {
-        val hiddenString = hiddenTabs.joinToString(",")
+        val sanitizedHidden = hiddenTabs.map { it.trim() }.filter { it.isNotBlank() }.toSet()
+        val hiddenString = sanitizedHidden.joinToString(",")
         prefs.edit { putString(KEY_HIDDEN_LIBRARY_TABS, hiddenString) }
-        _hiddenLibraryTabs.value = hiddenTabs
+        _hiddenLibraryTabs.value = sanitizedHidden
     }
     
     fun setHiddenPlayerChips(hiddenChips: Set<String>) {
