@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import chromahub.rhythm.app.shared.presentation.components.icons.RhythmIcons
 import chromahub.rhythm.app.shared.presentation.components.icons.MaterialSymbolIcon
 import chromahub.rhythm.app.shared.presentation.components.icons.Icon
+import chromahub.rhythm.app.shared.presentation.screens.player.SeekIntervalPolicy
 
 import android.app.Activity
 import android.content.ClipData
@@ -182,6 +183,7 @@ fun PlayerCustomizationSettingsScreen(onBackClick: () -> Unit) {
     val isExpressiveActive = playerThemeId != "MATERIAL"
     val playerShowGradientOverlay by appSettings.playerShowGradientOverlay.collectAsState()
     val playerShowSeekButtons by appSettings.playerShowSeekButtons.collectAsState()
+    val playerSeekIntervalSeconds by appSettings.playerSeekIntervalSeconds.collectAsState()
     val playerTextAlignment by appSettings.playerTextAlignment.collectAsState()
     val playerShowSongInfoOnArtwork by appSettings.playerShowSongInfoOnArtwork.collectAsState()
     val playerArtworkCornerRadius by appSettings.playerArtworkCornerRadius.collectAsState()
@@ -450,13 +452,50 @@ fun PlayerCustomizationSettingsScreen(onBackClick: () -> Unit) {
                             context = context,
                             hapticFeedback = haptics,
                             item = SettingItem(
-                                icon = RhythmIcons.Forward10,
+                                icon = MaterialSymbolIcon(
+                                    SeekIntervalPolicy.forwardSymbolName(playerSeekIntervalSeconds),
+                                    defaultWeight = 500
+                                ),
                                 title = context.getString(R.string.settings_seek_buttons),
-                                description = if (isExpressiveActive) context.getString(R.string.lyrics_settings_not_supported_expressive) else context.getString(R.string.settings_seek_buttons_desc),
+                                description = context.getString(
+                                    R.string.settings_seek_buttons_interval_desc,
+                                    playerSeekIntervalSeconds
+                                ),
                                 toggleState = playerShowSeekButtons,
                                 onToggleChange = { appSettings.setPlayerShowSeekButtons(it) },
-                                enabled = !isExpressiveActive
+                                enabled = true
                             )
+                        ),
+                        Material3SettingsItem(
+                            icon = MaterialSymbolIcon("timer"),
+                            title = { Text(context.getString(R.string.settings_seek_interval)) },
+                            description = {
+                                Column {
+                                    Text(
+                                        context.getString(
+                                            R.string.settings_seek_interval_desc,
+                                            playerSeekIntervalSeconds
+                                        )
+                                    )
+                                    Spacer(modifier = Modifier.height(12.dp))
+                                    val selectedIndex = SeekIntervalPolicy.VALID_INTERVALS_SECONDS
+                                        .indexOf(SeekIntervalPolicy.sanitizeIntervalSeconds(playerSeekIntervalSeconds))
+                                        .coerceAtLeast(0)
+                                    ExpressiveButtonGroup(
+                                        items = SeekIntervalPolicy.VALID_INTERVALS_SECONDS.map { seconds ->
+                                            context.getString(R.string.settings_seek_interval_option, seconds)
+                                        },
+                                        selectedIndex = selectedIndex,
+                                        onItemClick = { index ->
+                                            HapticUtils.performHapticFeedback(context, haptics, HapticType.LIGHT)
+                                            SeekIntervalPolicy.VALID_INTERVALS_SECONDS.getOrNull(index)?.let {
+                                                appSettings.setPlayerSeekIntervalSeconds(it)
+                                            }
+                                        },
+                                        modifier = Modifier.fillMaxWidth()
+                                    )
+                                }
+                            }
                         ),
                         toMaterial3SettingsItem(
                             context = context,

@@ -1885,8 +1885,17 @@ fun buildSettingsSearchIndex(context: Context): List<SearchableSettingItem> {
             id = "player_seek_buttons",
             title = context.getString(R.string.settings_player_seek_buttons),
             description = context.getString(R.string.settings_player_seek_buttons_desc),
-            keywords = listOf("seek", "skip", "forward", "backward", "10 seconds", "rewind"),
+            keywords = listOf("seek", "skip", "forward", "backward", "5 seconds", "10 seconds", "15 seconds", "30 seconds", "rewind"),
             icon = RhythmIcons.Forward10,
+            route = SettingsRoutes.PLAYER_CUSTOMIZATION,
+            parentScreen = context.getString(R.string.settings_player_customization)
+        ))
+        add(SearchableSettingItem(
+            id = "player_seek_interval",
+            title = context.getString(R.string.settings_seek_interval),
+            description = context.getString(R.string.settings_seek_interval_desc, 10),
+            keywords = listOf("seek interval", "skip duration", "5s", "10s", "15s", "30s", "fast forward", "rewind"),
+            icon = MaterialSymbolIcon("timer"),
             route = SettingsRoutes.PLAYER_CUSTOMIZATION,
             parentScreen = context.getString(R.string.settings_player_customization)
         ))

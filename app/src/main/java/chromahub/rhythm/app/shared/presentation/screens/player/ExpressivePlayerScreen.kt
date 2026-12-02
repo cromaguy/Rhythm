@@ -336,6 +336,8 @@ fun ExpressivePlayerScreen(
     val agslFluidBackdropEnabled by appSettings.uiPrefs.agslFluidBackdropEnabled.collectAsState()
     val playerAccentBackgroundEnabled by appSettings.playerAccentBackgroundEnabled.collectAsState()
     val playerMergeControlsToBottom by appSettings.playerMergeControlsToBottom.collectAsState()
+    val playerShowSeekButtons by appSettings.playerShowSeekButtons.collectAsState()
+    val playerSeekIntervalSeconds by appSettings.playerSeekIntervalSeconds.collectAsState()
     val playerShowAudioQualityBadges by appSettings.playerShowAudioQualityBadges.collectAsState()
     val expressiveQualityBadgeAlwaysVisible by appSettings.expressiveQualityBadgeAlwaysVisible.collectAsState()
     val currentPlaybackQuality by (musicViewModel?.currentPlaybackQuality ?: MediaPlaybackService.currentPlaybackQuality).collectAsState()
@@ -1708,6 +1710,82 @@ fun ExpressivePlayerScreen(
                                                 verticalAlignment = Alignment.CenterVertically
                                             ) {
                                                 Text(currentTimeStr, style = MaterialTheme.typography.labelMedium, color = onSurfaceVariantColor)
+                                                if (playerShowSeekButtons && canSeek) {
+                                                    val intervalSec = SeekIntervalPolicy.sanitizeIntervalSeconds(playerSeekIntervalSeconds)
+                                                    val quickSeekTint = when {
+                                                        needsDarkSurfaces -> ambientControlContent
+                                                        useAccentBackground -> accentFg
+                                                        else -> onSurfaceVariantColor
+                                                    }
+                                                    val quickSeekContainer = when {
+                                                        needsDarkSurfaces -> ambientControlContainer
+                                                        useAccentBackground -> accentGlassStrong
+                                                        else -> onSurfaceColor.copy(alpha = 0.08f)
+                                                    }
+                                                    Row(
+                                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                                        verticalAlignment = Alignment.CenterVertically
+                                                    ) {
+                                                        listOf(false, true).forEach { isForward ->
+                                                            val symbolName = if (isForward) {
+                                                                SeekIntervalPolicy.forwardSymbolName(intervalSec)
+                                                            } else {
+                                                                SeekIntervalPolicy.replaySymbolName(intervalSec)
+                                                            }
+                                                            val contentDesc = stringResource(
+                                                                if (isForward) R.string.expressivecomponents_seek_forward
+                                                                else R.string.expressivecomponents_seek_back
+                                                            )
+                                                            Row(
+                                                                modifier = Modifier
+                                                                    .clip(RoundedCornerShape(50))
+                                                                    .background(quickSeekContainer)
+                                                                    .clickable {
+                                                                        HapticUtils.performHapticFeedback(context, haptic, HapticType.LIGHT)
+                                                                        val targetFraction = if (isForward) {
+                                                                            SeekIntervalPolicy.computeSeekForwardFraction(
+                                                                                currentFraction = progress(),
+                                                                                totalDurationMs = totalTimeMs,
+                                                                                intervalSeconds = intervalSec
+                                                                            )
+                                                                        } else {
+                                                                            SeekIntervalPolicy.computeSeekBackFraction(
+                                                                                currentFraction = progress(),
+                                                                                totalDurationMs = totalTimeMs,
+                                                                                intervalSeconds = intervalSec
+                                                                            )
+                                                                        }
+                                                                        onSeek(targetFraction)
+                                                                    }
+                                                                    .padding(horizontal = 8.dp, vertical = 3.dp),
+                                                                verticalAlignment = Alignment.CenterVertically,
+                                                                horizontalArrangement = Arrangement.spacedBy(3.dp)
+                                                            ) {
+                                                                if (!isForward) {
+                                                                    Icon(
+                                                                        imageVector = MaterialSymbolIcon(symbolName, defaultWeight = 500),
+                                                                        contentDescription = contentDesc,
+                                                                        tint = quickSeekTint,
+                                                                        modifier = Modifier.size(14.dp)
+                                                                    )
+                                                                }
+                                                                Text(
+                                                                    text = if (isForward) "+${intervalSec}s" else "-${intervalSec}s",
+                                                                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+                                                                    color = quickSeekTint
+                                                                )
+                                                                if (isForward) {
+                                                                    Icon(
+                                                                        imageVector = MaterialSymbolIcon(symbolName, defaultWeight = 500),
+                                                                        contentDescription = contentDesc,
+                                                                        tint = quickSeekTint,
+                                                                        modifier = Modifier.size(14.dp)
+                                                                    )
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                }
                                                 Text(
                                                     text = totalTimeStr,
                                                     style = MaterialTheme.typography.labelMedium,

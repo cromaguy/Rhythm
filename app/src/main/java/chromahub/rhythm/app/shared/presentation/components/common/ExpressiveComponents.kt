@@ -15,7 +15,9 @@ import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.SelectableChipColors
 
 import chromahub.rhythm.app.shared.presentation.components.icons.RhythmIcons
+import chromahub.rhythm.app.shared.presentation.components.icons.MaterialSymbolIcon
 import chromahub.rhythm.app.shared.presentation.components.icons.Icon
+import chromahub.rhythm.app.shared.presentation.screens.player.SeekIntervalPolicy
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
@@ -1328,7 +1330,8 @@ fun ExpressivePlayerControlGroup(
     isLoading: Boolean = false,
     useGlassEffect: Boolean = false,
     showContainer: Boolean = true,
-    sizeScale: Float = 1f
+    sizeScale: Float = 1f,
+    seekIntervalSeconds: Int = SeekIntervalPolicy.DEFAULT_INTERVAL_SECONDS
 ) {
     // Animation state management
     var lastClicked by remember { mutableStateOf<PlaybackButtonType?>(null) }
@@ -1556,15 +1559,16 @@ fun ExpressivePlayerControlGroup(
                         },
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(
-                        imageVector = RhythmIcons.Replay10,
+                    SeekButtonIcon(
+                        intervalSeconds = seekIntervalSeconds,
+                        forward = false,
                         contentDescription = stringResource(R.string.expressivecomponents_seek_back),
                         tint = if (useGlassEffect) {
                             (if (isDark) Color.White else Color.Black).copy(alpha = 0.72f)
                         } else {
                             MaterialTheme.colorScheme.onSurfaceVariant
                         },
-                        modifier = Modifier.size(seekButtonSize * 0.5f)
+                        iconSize = seekButtonSize * 0.5f
                     )
                 }
             }
@@ -1623,15 +1627,16 @@ fun ExpressivePlayerControlGroup(
                         },
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(
-                        imageVector = RhythmIcons.Forward10,
+                    SeekButtonIcon(
+                        intervalSeconds = seekIntervalSeconds,
+                        forward = true,
                         contentDescription = stringResource(R.string.expressivecomponents_seek_forward),
                         tint = if (useGlassEffect) {
                             (if (isDark) Color.White else Color.Black).copy(alpha = 0.72f)
                         } else {
                             MaterialTheme.colorScheme.onSurfaceVariant
                         },
-                        modifier = Modifier.size(seekButtonSize * 0.5f)
+                        iconSize = seekButtonSize * 0.5f
                     )
                 }
             }
@@ -2057,6 +2062,49 @@ private fun ExpressiveMorphingToggleButton(
 // ADDITIONAL EXPRESSIVE ENHANCEMENTS
 // ============================================================================
 
+@Composable
+private fun SeekButtonIcon(
+    intervalSeconds: Int,
+    forward: Boolean,
+    contentDescription: String,
+    iconSize: Dp,
+    tint: Color = androidx.compose.material3.LocalContentColor.current
+) {
+    val sanitized = SeekIntervalPolicy.sanitizeIntervalSeconds(intervalSeconds)
+    val symbolName = if (forward) {
+        SeekIntervalPolicy.forwardSymbolName(sanitized)
+    } else {
+        SeekIntervalPolicy.replaySymbolName(sanitized)
+    }
+    if (sanitized == 15) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Icon(
+                imageVector = MaterialSymbolIcon(symbolName, defaultWeight = 500),
+                contentDescription = contentDescription,
+                tint = tint,
+                modifier = Modifier.size(iconSize * 0.72f)
+            )
+            Text(
+                text = "15",
+                color = tint,
+                fontSize = 9.sp,
+                lineHeight = 9.sp,
+                fontWeight = FontWeight.Bold
+            )
+        }
+    } else {
+        Icon(
+            imageVector = MaterialSymbolIcon(symbolName, defaultWeight = 500),
+            contentDescription = contentDescription,
+            tint = tint,
+            modifier = Modifier.size(iconSize)
+        )
+    }
+}
+
 /**
  * Expressive elevated player control group with shadow and depth
  * More prominent visual hierarchy for featured player sections
@@ -2072,7 +2120,8 @@ fun ExpressiveElevatedPlayerControlGroup(
     onSeekForward: () -> Unit,
     modifier: Modifier = Modifier,
     isExtraSmallWidth: Boolean = false,
-    isCompactWidth: Boolean = false
+    isCompactWidth: Boolean = false,
+    seekIntervalSeconds: Int = SeekIntervalPolicy.DEFAULT_INTERVAL_SECONDS
 ) {
     // Animated elevation based on playing state
     val elevation by animateDpAsState(
@@ -2150,14 +2199,15 @@ fun ExpressiveElevatedPlayerControlGroup(
                     }),
                     shapes = IconButtonDefaults.shapes()
                 ) {
-                    Icon(
-                        imageVector = RhythmIcons.Replay10,
+                    SeekButtonIcon(
+                        intervalSeconds = seekIntervalSeconds,
+                        forward = false,
                         contentDescription = stringResource(R.string.expressivecomponents_seek_back),
-                        modifier = Modifier.size(when {
+                        iconSize = when {
                             isExtraSmallWidth -> 24.dp
                             isCompactWidth -> 26.dp
                             else -> 30.dp
-                        })
+                        }
                     )
                 }
             }
@@ -2183,18 +2233,19 @@ fun ExpressiveElevatedPlayerControlGroup(
                     }),
                     shapes = IconButtonDefaults.shapes()
                 ) {
-                    Icon(
-                        imageVector = RhythmIcons.Forward10,
+                    SeekButtonIcon(
+                        intervalSeconds = seekIntervalSeconds,
+                        forward = true,
                         contentDescription = stringResource(R.string.expressivecomponents_seek_forward),
-                        modifier = Modifier.size(when {
+                        iconSize = when {
                             isExtraSmallWidth -> 24.dp
                             isCompactWidth -> 26.dp
                             else -> 30.dp
-                        })
+                        }
                     )
                 }
             }
-            
+
             FilledTonalIconButton(
                 onClick = onNext,
                 modifier = Modifier.size(when {

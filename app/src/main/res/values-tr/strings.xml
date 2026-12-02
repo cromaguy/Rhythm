@@ -2521,4 +2521,8 @@
     <string name="lyrics_word_style_sweep">Akış</string>
     <string name="lyrics_word_style_current">Etkin Kelime</string>
     <string name="lyrics_word_style_step">Adım</string>
+    <string name="settings_seek_buttons_interval_desc">%1$d saniyelik ileri/geri atlama düğmelerini göster</string>
+    <string name="settings_seek_interval">Arama Aralığı</string>
+    <string name="settings_seek_interval_desc">Arama düğmeleriyle %1$d saniye ileri veya geri atla</string>
+    <string name="settings_seek_interval_option">%1$ds</string>
 </resources>

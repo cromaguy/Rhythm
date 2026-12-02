@@ -8291,10 +8291,10 @@ private fun PlayerThemeSettingsSection(
                 tourToggleItem(
                     icon = RhythmIcons.Forward10,
                     title = context.getString(R.string.settings_seek_buttons),
-                    description = if (playerIsExpressive) context.getString(R.string.lyrics_settings_not_supported_expressive) else context.getString(R.string.settings_seek_buttons_desc),
+                    description = context.getString(R.string.settings_seek_buttons_desc),
                     checked = showSeekButtons,
                     context = context,
-                    enabled = !playerIsExpressive,
+                    enabled = true,
                     onCheckedChange = { appSettings.setPlayerShowSeekButtons(it) }
                 ),
                 tourSheetRow(

@@ -340,6 +340,7 @@ fun MaterialPlayerScreen(
     val playerLyricsAlignment by appSettingsInstance.playerLyricsAlignment.collectAsState()
     val playerShowArtBelowLyrics by appSettingsInstance.playerShowArtBelowLyrics.collectAsState()
     val playerShowSeekButtons by appSettingsInstance.playerShowSeekButtons.collectAsState()
+    val playerSeekIntervalSeconds by appSettingsInstance.playerSeekIntervalSeconds.collectAsState()
     val playerTextAlignment by appSettingsInstance.playerTextAlignment.collectAsState()
     val playerShowSongInfoOnArtwork by appSettingsInstance.playerShowSongInfoOnArtwork.collectAsState()
     val playerArtworkCornerRadius by appSettingsInstance.playerArtworkCornerRadius.collectAsState()
@@ -2729,8 +2730,11 @@ fun MaterialPlayerScreen(
                                         HapticType.HEAVY
                                     )
                                     onSeek(
-                                        ((progress() * totalTimeMs).toLong() - 10000).coerceAtLeast(0L)
-                                            .toFloat() / totalTimeMs
+                                        SeekIntervalPolicy.computeSeekBackFraction(
+                                            currentFraction = progress(),
+                                            totalDurationMs = totalTimeMs,
+                                            intervalSeconds = playerSeekIntervalSeconds
+                                        )
                                     )
                                 }
                             },
@@ -2742,8 +2746,11 @@ fun MaterialPlayerScreen(
                                         HapticType.HEAVY
                                     )
                                     onSeek(
-                                        ((progress() * totalTimeMs).toLong() + 10000).coerceAtMost(totalTimeMs)
-                                            .toFloat() / totalTimeMs
+                                        SeekIntervalPolicy.computeSeekForwardFraction(
+                                            currentFraction = progress(),
+                                            totalDurationMs = totalTimeMs,
+                                            intervalSeconds = playerSeekIntervalSeconds
+                                        )
                                     )
                                 }
                             },
@@ -2751,6 +2758,7 @@ fun MaterialPlayerScreen(
                             isCompactWidth = isCompactWidth,
                             isCompactHeight = isCompactHeight,
                             isLoading = showLoaderInPlayPauseButton,
+                            seekIntervalSeconds = playerSeekIntervalSeconds,
                             modifier = Modifier.padding(
                                 horizontal = when {
                                     isExtraSmallWidth -> 10.dp

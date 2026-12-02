@@ -2592,4 +2592,8 @@
     <string name="lyrics_word_style_sweep">渐变扫过</string>
     <string name="lyrics_word_style_current">仅当前词</string>
     <string name="lyrics_word_style_step">逐词切换</string>
+    <string name="settings_seek_buttons_interval_desc">显示 %1$d 秒快进/快退按钮</string>
+    <string name="settings_seek_interval">快进/快退间隔</string>
+    <string name="settings_seek_interval_desc">使用快进/快退按钮跳转 %1$d 秒</string>
+    <string name="settings_seek_interval_option">%1$d秒</string>
 </resources>

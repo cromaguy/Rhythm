@@ -3382,4 +3382,8 @@
     <string name="lyrics_word_style_sweep">Sweep</string>
     <string name="lyrics_word_style_current">Active Word</string>
     <string name="lyrics_word_style_step">Step</string>
+    <string name="settings_seek_buttons_interval_desc">Show %1$d-second skip forward/backward buttons</string>
+    <string name="settings_seek_interval">Seek Interval</string>
+    <string name="settings_seek_interval_desc">Skip %1$d seconds forward or backward with seek buttons</string>
+    <string name="settings_seek_interval_option">%1$ds</string>
 </resources>

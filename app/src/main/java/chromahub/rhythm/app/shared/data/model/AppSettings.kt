@@ -605,6 +605,7 @@ class AppSettings private constructor(context: Context) {
         private const val KEY_LYRICS_WORD_DISPLAY_STYLE = "lyrics_word_display_style"
         private const val KEY_PLAYER_SHOW_ART_BELOW_LYRICS = "player_show_art_below_lyrics" // Boolean
         private const val KEY_PLAYER_SHOW_SEEK_BUTTONS = "player_show_seek_buttons"
+        private const val KEY_PLAYER_SEEK_INTERVAL_SECONDS = "player_seek_interval_seconds"
         private const val KEY_PLAYER_TEXT_ALIGNMENT = "player_text_alignment" // "START", "CENTER", "END"
         private const val KEY_PLAYER_SHOW_SONG_INFO_ON_ARTWORK = "player_show_song_info_on_artwork"
         private const val KEY_PLAYER_ARTWORK_CORNER_RADIUS = "player_artwork_corner_radius" // 0-40 dp
@@ -5798,6 +5799,9 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
         ).key
         _playerShowArtBelowLyrics.value = prefs.getBoolean(KEY_PLAYER_SHOW_ART_BELOW_LYRICS, true)
         _playerShowSeekButtons.value = prefs.getBoolean(KEY_PLAYER_SHOW_SEEK_BUTTONS, true)
+        _playerSeekIntervalSeconds.value = chromahub.rhythm.app.shared.presentation.screens.player.SeekIntervalPolicy.sanitizeIntervalSeconds(
+            prefs.getInt(KEY_PLAYER_SEEK_INTERVAL_SECONDS, chromahub.rhythm.app.shared.presentation.screens.player.SeekIntervalPolicy.DEFAULT_INTERVAL_SECONDS)
+        )
         _playerTextAlignment.value = prefs.getString(KEY_PLAYER_TEXT_ALIGNMENT, "CENTER") ?: "CENTER"
         _playerShowSongInfoOnArtwork.value = prefs.getBoolean(KEY_PLAYER_SHOW_SONG_INFO_ON_ARTWORK, true)
         _playerArtworkCornerRadius.value = prefs.getInt(KEY_PLAYER_ARTWORK_CORNER_RADIUS, 28)
@@ -6355,6 +6359,18 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
     fun setPlayerShowSeekButtons(value: Boolean) {
         _playerShowSeekButtons.value = value
         prefs.edit { putBoolean(KEY_PLAYER_SHOW_SEEK_BUTTONS, value) }
+    }
+
+    private val _playerSeekIntervalSeconds = MutableStateFlow(
+        chromahub.rhythm.app.shared.presentation.screens.player.SeekIntervalPolicy.sanitizeIntervalSeconds(
+            prefs.getInt(KEY_PLAYER_SEEK_INTERVAL_SECONDS, chromahub.rhythm.app.shared.presentation.screens.player.SeekIntervalPolicy.DEFAULT_INTERVAL_SECONDS)
+        )
+    )
+    val playerSeekIntervalSeconds: StateFlow<Int> = _playerSeekIntervalSeconds.asStateFlow()
+    fun setPlayerSeekIntervalSeconds(seconds: Int) {
+        val sanitized = chromahub.rhythm.app.shared.presentation.screens.player.SeekIntervalPolicy.sanitizeIntervalSeconds(seconds)
+        _playerSeekIntervalSeconds.value = sanitized
+        prefs.edit { putInt(KEY_PLAYER_SEEK_INTERVAL_SECONDS, sanitized) }
     }
     
     private val _playerTextAlignment = MutableStateFlow(prefs.getString(KEY_PLAYER_TEXT_ALIGNMENT, "CENTER") ?: "CENTER")

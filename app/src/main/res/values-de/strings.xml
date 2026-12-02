@@ -2558,4 +2558,8 @@
     <string name="lyrics_word_style_sweep">Verlauf</string>
     <string name="lyrics_word_style_current">Aktives Wort</string>
     <string name="lyrics_word_style_step">Schritt</string>
+    <string name="settings_seek_buttons_interval_desc">Schaltflächen zum %1$d-sekündigen Vorwärts-/Rückwärtsspringen anzeigen</string>
+    <string name="settings_seek_interval">Sprungintervall</string>
+    <string name="settings_seek_interval_desc">Mit Suchschaltflächen %1$d Sekunden vor- oder zurückspringen</string>
+    <string name="settings_seek_interval_option">%1$ds</string>
 </resources>

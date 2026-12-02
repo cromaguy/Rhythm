@@ -2558,4 +2558,8 @@
     <string name="lyrics_word_style_sweep">漸層掃描</string>
     <string name="lyrics_word_style_current">僅目前字詞</string>
     <string name="lyrics_word_style_step">逐字切換</string>
+    <string name="settings_seek_buttons_interval_desc">顯示 %1$d 秒快轉/快退按鈕</string>
+    <string name="settings_seek_interval">快轉/快退間隔</string>
+    <string name="settings_seek_interval_desc">使用快轉/快退按鈕跳轉 %1$d 秒</string>
+    <string name="settings_seek_interval_option">%1$d秒</string>
 </resources>
