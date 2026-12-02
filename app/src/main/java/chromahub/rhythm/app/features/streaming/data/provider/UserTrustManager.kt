@@ -6,6 +6,7 @@
 package chromahub.rhythm.app.features.streaming.data.provider
 
 import android.util.Log
+import chromahub.rhythm.app.infrastructure.network.LocalNetworkAccessPolicy
 import okhttp3.OkHttpClient
 import java.security.KeyStore
 import java.security.cert.X509Certificate
@@ -70,37 +71,7 @@ internal object UserTrustManager {
      * Checks if a hostname corresponds to a local RFC1918 private network, loopback, or LAN domain.
      */
     fun isPrivateOrLocalHost(host: String): Boolean {
-        val lower = host.lowercase().trim().trimStart('[').trimEnd(']')
-        if (lower == "localhost" ||
-            lower.endsWith(".local") ||
-            lower.endsWith(".localdomain") ||
-            lower.endsWith(".lan") ||
-            lower.endsWith(".home") ||
-            lower.endsWith(".home.arpa") ||
-            lower.endsWith(".ts.net") ||
-            lower.endsWith(".mesh") ||
-            lower.endsWith(".internal") ||
-            lower.endsWith(".host") ||
-            lower.endsWith(".priv") ||
-            !lower.contains(".")
-        ) {
-            return true
-        }
-
-        if (lower == "::1" || lower.startsWith("fe80:") || lower.startsWith("fd") || lower.startsWith("fc")) {
-            return true
-        }
-
-        val parts = lower.split('.')
-        if (parts.size != 4) return false
-        val octets = parts.map { it.toIntOrNull() ?: return false }
-        val first = octets[0]
-        val second = octets[1]
-        return first == 10 ||
-            (first == 172 && second in 16..31) ||
-            (first == 192 && second == 168) ||
-            (first == 127) ||
-            (first == 100 && second in 64..127)
+        return LocalNetworkAccessPolicy.isPrivateOrLocalHost(host)
     }
 
     /**

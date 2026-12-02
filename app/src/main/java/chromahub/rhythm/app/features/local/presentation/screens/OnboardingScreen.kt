@@ -173,8 +173,11 @@ import chromahub.rhythm.app.shared.presentation.viewmodel.rememberAppUpdaterView
 import chromahub.rhythm.app.shared.presentation.viewmodel.AppVersion
 import chromahub.rhythm.app.features.local.presentation.viewmodel.MusicViewModel
 import chromahub.rhythm.app.features.streaming.presentation.viewmodel.StreamingMusicViewModel
+import chromahub.rhythm.app.features.streaming.presentation.components.StreamingConnectionErrorDetails
 import chromahub.rhythm.app.features.streaming.presentation.components.bottomsheets.NearbyServerDiscoverySheet
 import chromahub.rhythm.app.features.streaming.presentation.components.bottomsheets.NearbyServerScanner
+import chromahub.rhythm.app.features.streaming.presentation.components.rememberLocalNetworkPermissionController
+import chromahub.rhythm.app.infrastructure.network.LocalNetworkAccessPolicy
 import chromahub.rhythm.app.shared.presentation.components.common.RhythmWavyProgressLoader
 import chromahub.rhythm.app.shared.presentation.screens.settings.TunerAnimatedSwitch
 import chromahub.rhythm.app.ui.theme.ColorSchemeOption
@@ -1379,8 +1382,8 @@ fun EnhancedPermissionContent(
         )
     }
 
-    val localNetworkPermissions = if (Build.VERSION.SDK_INT >= 37) {
-        listOf("android.permission.ACCESS_LOCAL_NETWORK")
+    val localNetworkPermissions = if (Build.VERSION.SDK_INT >= LocalNetworkAccessPolicy.LOCAL_NETWORK_MIN_SDK) {
+        listOf(LocalNetworkAccessPolicy.ACCESS_LOCAL_NETWORK_PERMISSION)
     } else {
         emptyList()
     }
@@ -10016,6 +10019,10 @@ fun EnhancedStreamingSetupContent(
     val sessions by streamingViewModel.serviceSessions.collectAsState()
     val isLoading by streamingViewModel.isLoading.collectAsState()
     val error by streamingViewModel.error.collectAsState()
+    val requiresLocalNetworkPermission by streamingViewModel.requiresLocalNetworkPermission.collectAsState()
+    val localNetworkController = rememberLocalNetworkPermissionController(
+        onPermissionGrantedOnResume = { streamingViewModel.clearLocalNetworkPermissionError() }
+    )
     val rememberStreamingPasswords by appSettings.rememberStreamingPasswords.collectAsState()
     val currentStreamingService by appSettings.streamingService.collectAsState()
     val selectedProvider = currentStreamingService.ifBlank { "SUBSONIC" }
@@ -10067,6 +10074,22 @@ fun EnhancedStreamingSetupContent(
         R.drawable.ic_jellyfin
     } else {
         R.drawable.ic_subsonic
+    }
+
+    val handleConnect: () -> Unit = {
+        localNetworkController.connectWithPermissionCheck(
+            serverUrl = serverUrl,
+            onDenied = { streamingViewModel.reportLocalNetworkPermissionRequired() },
+            onConnect = {
+                appSettings.setStreamingService(selectedProvider)
+                streamingViewModel.connectService(
+                    serviceId = selectedProvider,
+                    serverUrl = serverUrl,
+                    username = username,
+                    password = passwordState.text.toString()
+                )
+            }
+        )
     }
 
     if (isTablet) {
@@ -10170,6 +10193,8 @@ fun EnhancedStreamingSetupContent(
                     isConnected = isConnected,
                     isLoading = isLoading,
                     error = error,
+                    requiresLocalNetworkPermission = requiresLocalNetworkPermission,
+                    localNetworkController = localNetworkController,
                     canSubmit = canSubmit,
                     selectedProviderName = providerDisplayName,
                     rememberStreamingPasswords = rememberStreamingPasswords,
@@ -10180,15 +10205,7 @@ fun EnhancedStreamingSetupContent(
                         scanner.rescan()
                         showDiscoverySheet = true
                     },
-                    onConnect = {
-                        appSettings.setStreamingService(selectedProvider)
-                        streamingViewModel.connectService(
-                            serviceId = selectedProvider,
-                            serverUrl = serverUrl,
-                            username = username,
-                            password = passwordState.text.toString()
-                        )
-                    },
+                    onConnect = handleConnect,
                     onDisconnect = {
                         streamingViewModel.disconnectService(selectedProvider)
                     },
@@ -10274,6 +10291,8 @@ fun EnhancedStreamingSetupContent(
                 isConnected = isConnected,
                 isLoading = isLoading,
                 error = error,
+                requiresLocalNetworkPermission = requiresLocalNetworkPermission,
+                localNetworkController = localNetworkController,
                 canSubmit = canSubmit,
                 selectedProviderName = providerDisplayName,
                 rememberStreamingPasswords = rememberStreamingPasswords,
@@ -10284,15 +10303,7 @@ fun EnhancedStreamingSetupContent(
                     scanner.rescan()
                     showDiscoverySheet = true
                 },
-                onConnect = {
-                    appSettings.setStreamingService(selectedProvider)
-                    streamingViewModel.connectService(
-                        serviceId = selectedProvider,
-                        serverUrl = serverUrl,
-                        username = username,
-                        password = passwordState.text.toString()
-                    )
-                },
+                onConnect = handleConnect,
                 onDisconnect = {
                     streamingViewModel.disconnectService(selectedProvider)
                 },
@@ -10369,6 +10380,8 @@ private fun StreamingSetupSelectionAndForm(
     isConnected: Boolean,
     isLoading: Boolean,
     error: String?,
+    requiresLocalNetworkPermission: Boolean,
+    localNetworkController: chromahub.rhythm.app.features.streaming.presentation.components.LocalNetworkPermissionController,
     canSubmit: Boolean,
     selectedProviderName: String,
     rememberStreamingPasswords: Boolean,
@@ -10514,29 +10527,13 @@ private fun StreamingSetupSelectionAndForm(
                         tint = MaterialTheme.colorScheme.error,
                         modifier = Modifier.size(24.dp)
                     )
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = error,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onErrorContainer
-                        )
-                        val isDomainUrl = remember(serverUrl) {
-                            val clean = serverUrl.trim().lowercase()
-                                .removePrefix("http://")
-                                .removePrefix("https://")
-                                .substringBefore(":")
-                                .substringBefore("/")
-                            clean.isNotEmpty() && !clean.matches(Regex("^(\\d{1,3}\\.){3}\\d{1,3}$")) && clean != "localhost"
-                        }
-                        if (isDomainUrl) {
-                            Spacer(modifier = Modifier.height(8.dp))
-                            Text(
-                                text = stringResource(id = R.string.streaming_service_setup_lan_hairpin_tip),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.85f)
-                            )
-                        }
-                    }
+                    StreamingConnectionErrorDetails(
+                        error = error,
+                        serverUrl = serverUrl,
+                        requiresLocalNetworkPermission = requiresLocalNetworkPermission,
+                        localNetworkController = localNetworkController,
+                        modifier = Modifier.weight(1f)
+                    )
                 }
             }
 

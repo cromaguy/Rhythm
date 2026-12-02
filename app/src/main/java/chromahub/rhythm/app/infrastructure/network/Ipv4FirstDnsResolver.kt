@@ -58,7 +58,7 @@ object Ipv4FirstDnsResolver : Dns {
     internal fun shouldUseDohFallback(hostname: String): Boolean {
         val trimmed = hostname.trim().lowercase()
         if (trimmed.isEmpty() || !trimmed.contains('.')) return false
-        if (trimmed.endsWith(".local") || trimmed.endsWith(".lan") || trimmed.endsWith(".internal")) return false
+        if (LocalNetworkAccessPolicy.isLocalOnlyDnsHost(trimmed)) return false
         if (IPV4_LITERAL_REGEX.matches(trimmed) || trimmed.contains(':')) return false
         return true
     }

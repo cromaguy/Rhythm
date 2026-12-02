@@ -60,7 +60,9 @@ import chromahub.rhythm.app.features.streaming.presentation.model.StreamingServi
 import chromahub.rhythm.app.features.streaming.presentation.viewmodel.StreamingMusicViewModel
 import chromahub.rhythm.app.shared.presentation.screens.settings.TunerAnimatedSwitch
 import chromahub.rhythm.app.shared.presentation.components.common.CollapsibleHeaderScreen
+import chromahub.rhythm.app.features.streaming.presentation.components.StreamingConnectionErrorDetails
 import chromahub.rhythm.app.features.streaming.presentation.components.bottomsheets.NearbyServerDiscoverySheet
+import chromahub.rhythm.app.features.streaming.presentation.components.rememberLocalNetworkPermissionController
 import chromahub.rhythm.app.shared.presentation.components.common.M3LinearLoader
 import chromahub.rhythm.app.shared.presentation.components.common.M3FourColorCircularLoader
 
@@ -76,8 +78,12 @@ fun StreamingServiceSetupScreen(
     val sessions by viewModel.serviceSessions.collectAsState()
     val isLoading by viewModel.isLoading.collectAsState()
     val error by viewModel.error.collectAsState()
+    val requiresLocalNetworkPermission by viewModel.requiresLocalNetworkPermission.collectAsState()
     val rememberStreamingPasswords by appSettings.rememberStreamingPasswords.collectAsState()
     val isBusy = isLoading
+    val localNetworkController = rememberLocalNetworkPermissionController(
+        onPermissionGrantedOnResume = { viewModel.clearLocalNetworkPermissionError() }
+    )
 
     val option = remember(serviceId) {
         StreamingServiceOptions.defaults.firstOrNull { it.id == serviceId }
@@ -294,29 +300,13 @@ fun StreamingServiceSetupScreen(
                             ),
                             shape = RoundedCornerShape(18.dp)
                         ) {
-                            Column(modifier = Modifier.padding(16.dp)) {
-                                Text(
-                                    text = error.orEmpty(),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onErrorContainer
-                                )
-                                val isDomainUrl = remember(serverUrl) {
-                                    val clean = serverUrl.trim().lowercase()
-                                        .removePrefix("http://")
-                                        .removePrefix("https://")
-                                        .substringBefore(":")
-                                        .substringBefore("/")
-                                    clean.isNotEmpty() && !clean.matches(Regex("^(\\d{1,3}\\.){3}\\d{1,3}$")) && clean != "localhost"
-                                }
-                                if (isDomainUrl) {
-                                    Spacer(modifier = Modifier.height(8.dp))
-                                    Text(
-                                        text = stringResource(id = R.string.streaming_service_setup_lan_hairpin_tip),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.85f)
-                                    )
-                                }
-                            }
+                            StreamingConnectionErrorDetails(
+                                error = error.orEmpty(),
+                                serverUrl = serverUrl,
+                                requiresLocalNetworkPermission = requiresLocalNetworkPermission,
+                                localNetworkController = localNetworkController,
+                                modifier = Modifier.padding(16.dp)
+                            )
                         }
                     }
                 }
@@ -330,11 +320,17 @@ fun StreamingServiceSetupScreen(
                     ) {
                         Button(
                             onClick = {
-                                viewModel.connectService(
-                                    serviceId = serviceId,
+                                localNetworkController.connectWithPermissionCheck(
                                     serverUrl = serverUrl,
-                                    username = username,
-                                    password = passwordState.text.toString()
+                                    onDenied = { viewModel.reportLocalNetworkPermissionRequired() },
+                                    onConnect = {
+                                        viewModel.connectService(
+                                            serviceId = serviceId,
+                                            serverUrl = serverUrl,
+                                            username = username,
+                                            password = passwordState.text.toString()
+                                        )
+                                    }
                                 )
                             },
                             modifier = Modifier.fillMaxWidth(),

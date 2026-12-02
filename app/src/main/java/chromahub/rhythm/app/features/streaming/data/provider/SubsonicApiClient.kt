@@ -1288,42 +1288,6 @@ class SubsonicApiClient internal constructor(
         return null
     }
 
-    private fun isPrivateHost(host: String): Boolean {
-        val lowerHost = host.lowercase()
-        if (lowerHost == "localhost" ||
-            lowerHost.endsWith(".local") ||
-            lowerHost.endsWith(".localdomain") ||
-            lowerHost.endsWith(".lan") ||
-            lowerHost.endsWith(".home") ||
-            lowerHost.endsWith(".home.arpa") ||
-            lowerHost.endsWith(".ts.net") ||
-            lowerHost.endsWith(".mesh") ||
-            lowerHost.endsWith(".internal") ||
-            lowerHost.endsWith(".host") ||
-            lowerHost.endsWith(".priv") ||
-            !lowerHost.contains(".")
-        ) {
-            return true
-        }
-
-        if (lowerHost == "::1" || lowerHost.startsWith("fe80:") || lowerHost.startsWith("fd") || lowerHost.startsWith("fc")) {
-            return true
-        }
-
-        val parts = lowerHost.split('.')
-        if (parts.size != 4) return false
-        val octets = parts.map { it.toIntOrNull() ?: return false }
-
-        val first = octets[0]
-        val second = octets[1]
-
-        return first == 10 ||
-            (first == 172 && second in 16..31) ||
-            (first == 192 && second == 168) ||
-            (first == 127) ||
-            (first == 100 && second in 64..127)
-    }
-
     private companion object {
         private const val TAG = "SubsonicApiClient"
         private const val PREFS_NAME = "streaming_subsonic_credentials"

@@ -16,7 +16,7 @@ import android.net.wifi.WifiManager
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.core.content.ContextCompat
+import chromahub.rhythm.app.infrastructure.network.LocalNetworkAccessPolicy
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -407,14 +407,8 @@ fun NearbyServerDiscoverySheet(
     }
 
     LaunchedEffect(Unit) {
-        if (Build.VERSION.SDK_INT >= 37) {
-            val hasPerm = ContextCompat.checkSelfPermission(
-                context,
-                "android.permission.ACCESS_LOCAL_NETWORK"
-            ) == PackageManager.PERMISSION_GRANTED
-            if (!hasPerm) {
-                permissionLauncher.launch("android.permission.ACCESS_LOCAL_NETWORK")
-            }
+        if (!LocalNetworkAccessPolicy.hasLocalNetworkPermission(context)) {
+            permissionLauncher.launch(LocalNetworkAccessPolicy.ACCESS_LOCAL_NETWORK_PERMISSION)
         }
     }
 

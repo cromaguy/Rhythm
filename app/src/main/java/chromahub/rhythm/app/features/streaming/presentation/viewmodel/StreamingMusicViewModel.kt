@@ -6,7 +6,9 @@
 package chromahub.rhythm.app.features.streaming.presentation.viewmodel
 
 import android.app.Application
+import android.os.Build
 import androidx.lifecycle.AndroidViewModel
+import chromahub.rhythm.app.infrastructure.network.LocalNetworkAccessPolicy
 import androidx.lifecycle.viewModelScope
 import chromahub.rhythm.app.core.domain.model.SourceType
 import chromahub.rhythm.app.core.domain.model.StreamingConfig
@@ -238,6 +240,9 @@ class StreamingMusicViewModel(application: Application) : AndroidViewModel(appli
     
     private val _error = MutableStateFlow<String?>(null)
     val error: StateFlow<String?> = _error.asStateFlow()
+
+    private val _requiresLocalNetworkPermission = MutableStateFlow(false)
+    val requiresLocalNetworkPermission: StateFlow<Boolean> = _requiresLocalNetworkPermission.asStateFlow()
     
     // Home content
     private val _recommendations = MutableStateFlow<List<StreamingSong>>(emptyList())
@@ -522,10 +527,22 @@ class StreamingMusicViewModel(application: Application) : AndroidViewModel(appli
         viewModelScope.launch {
             _isLoading.value = true
             _error.value = null
+            _requiresLocalNetworkPermission.value = false
 
             try {
                 val normalizedServiceId = normalizeServiceId(serviceId)
                 validateCredentials(normalizedServiceId, serverUrl, username, password)
+
+                if (LocalNetworkAccessPolicy.needsLocalNetworkPermission(getApplication(), serverUrl)) {
+                    _requiresLocalNetworkPermission.value = true
+                    _error.value = getApplication<Application>().getString(
+                        R.string.streaming_local_network_permission_required
+                    )
+                    notificationManager.notifyAuthenticationFailed(
+                        getSourceTypeName(sourceTypeFromServiceId(normalizedServiceId))
+                    )
+                    return@launch
+                }
 
                 val connection = providerRepository?.connect(
                     serviceId = normalizedServiceId,
@@ -535,6 +552,7 @@ class StreamingMusicViewModel(application: Application) : AndroidViewModel(appli
                     saveCredentials = appSettings.rememberStreamingPasswords.value
                 ) ?: throw IllegalStateException("Streaming repository is not initialized")
 
+                _requiresLocalNetworkPermission.value = false
                 serviceSessionRepository.connect(
                     serviceId = normalizedServiceId,
                     serverUrl = connection.serverUrl.trim(),
@@ -550,7 +568,15 @@ class StreamingMusicViewModel(application: Application) : AndroidViewModel(appli
                 // Show success notification
                 notificationManager.notifyAuthenticationSuccess(getSourceTypeName(sourceTypeFromServiceId(normalizedServiceId)))
             } catch (e: Exception) {
+                val missingLanPermission = LocalNetworkAccessPolicy.isFailureDueToMissingLocalNetworkPermission(
+                    sdkInt = Build.VERSION.SDK_INT,
+                    hasPermission = LocalNetworkAccessPolicy.hasLocalNetworkPermission(getApplication()),
+                    throwable = e
+                )
+                _requiresLocalNetworkPermission.value = missingLanPermission
                 val userMessage = when {
+                    missingLanPermission ->
+                        getApplication<Application>().getString(R.string.streaming_local_network_permission_required)
                     e is java.net.ConnectException ||
                     e is java.net.SocketTimeoutException ||
                     (e is java.io.IOException && (e.message?.contains("connect", ignoreCase = true) == true ||
@@ -583,6 +609,7 @@ class StreamingMusicViewModel(application: Application) : AndroidViewModel(appli
         viewModelScope.launch {
             _isLoading.value = true
             _error.value = null
+            _requiresLocalNetworkPermission.value = false
 
             try {
                 val normalizedServiceId = normalizeServiceId(serviceId)
@@ -631,6 +658,31 @@ class StreamingMusicViewModel(application: Application) : AndroidViewModel(appli
         _error.value = message
     }
     
+    /**
+     * Report that Android's local-network runtime permission is required to reach the server.
+     */
+    fun reportLocalNetworkPermissionRequired() {
+        _requiresLocalNetworkPermission.value = true
+        _error.value = getApplication<Application>().getString(
+            R.string.streaming_local_network_permission_required
+        )
+    }
+
+    /**
+     * Clear any local-network permission warning once permission has been granted.
+     */
+    fun clearLocalNetworkPermissionError() {
+        if (_requiresLocalNetworkPermission.value) {
+            _requiresLocalNetworkPermission.value = false
+            val permError = getApplication<Application>().getString(
+                R.string.streaming_local_network_permission_required
+            )
+            if (_error.value == permError) {
+                _error.value = null
+            }
+        }
+    }
+
     /**
      * Refresh the current service session connection status.
      */
@@ -2246,6 +2298,7 @@ class StreamingMusicViewModel(application: Application) : AndroidViewModel(appli
         if (connected) {
             lastSuccessfulAuthTimestamp = System.currentTimeMillis()
             _isAuthenticated.value = true
+            _requiresLocalNetworkPermission.value = false
             _streamingConfig.value = _streamingConfig.value.copy(
                 activeService = sourceTypeFromServiceId(normalizedServiceId),
                 isAuthenticated = true
@@ -2262,16 +2315,26 @@ class StreamingMusicViewModel(application: Application) : AndroidViewModel(appli
             return@withLock true
         }
 
+        val sessionUrl = serviceSessionRepository.getSession(normalizedServiceId).serverUrl
+        val needsLanPermission = LocalNetworkAccessPolicy.needsLocalNetworkPermission(
+            getApplication(),
+            sessionUrl
+        )
+        _requiresLocalNetworkPermission.value = needsLanPermission
         _isAuthenticated.value = false
         _streamingConfig.value = _streamingConfig.value.copy(
             activeService = sourceTypeFromServiceId(normalizedServiceId),
             isAuthenticated = false
         )
         updateOnlineStatus(false)
-        _error.value = getApplication<Application>().getString(
-            R.string.streaming_home_connect_selected_service,
-            getSourceTypeName(sourceTypeFromServiceId(normalizedServiceId))
-        )
+        _error.value = if (needsLanPermission) {
+            getApplication<Application>().getString(R.string.streaming_local_network_permission_required)
+        } else {
+            getApplication<Application>().getString(
+                R.string.streaming_home_connect_selected_service,
+                getSourceTypeName(sourceTypeFromServiceId(normalizedServiceId))
+            )
+        }
         switchToDownloadedMode()
         return@withLock false
     }

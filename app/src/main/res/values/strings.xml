@@ -1431,6 +1431,10 @@
     <string name="streaming_service_setup_disconnect">Disconnect</string>
     <string name="streaming_service_setup_connected_as">Connected as %1$s</string>
     <string name="streaming_service_setup_lan_hairpin_tip">Tip: If connecting to a domain name fails on local Wi-Fi but works on mobile data, your router may lack NAT loopback (Hairpin NAT). Try using your server\'s local IP address (e.g. 192.168.x.x) or configure local DNS.</string>
+    <string name="streaming_local_network_permission_required">Local network access is blocked. Allow Rhythm to find and connect to devices on local networks in Android permissions to reach your LAN server.</string>
+    <string name="streaming_local_network_permission_banner_title">Local network access required</string>
+    <string name="streaming_grant_local_network_permission">Allow local network access</string>
+    <string name="streaming_open_app_settings">Open app settings</string>
     <string name="streaming_home_selected_service_unavailable">Selected service is not connected</string>
     <string name="streaming_home_connect_selected_service">Connect %1$s to load Home and Search.</string>
     <string name="streaming_home_widget_new_releases_subtitle">Recently added albums from %1$s</string>

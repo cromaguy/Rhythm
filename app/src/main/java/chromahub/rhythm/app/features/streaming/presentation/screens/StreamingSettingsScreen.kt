@@ -62,6 +62,8 @@ import chromahub.rhythm.app.R
 import chromahub.rhythm.app.core.domain.model.StreamingQuality
 import chromahub.rhythm.app.core.utils.NetworkUtils
 import chromahub.rhythm.app.shared.presentation.screens.settings.TunerAnimatedSwitch
+import chromahub.rhythm.app.features.streaming.presentation.components.LocalNetworkPermissionActionButton
+import chromahub.rhythm.app.features.streaming.presentation.components.rememberLocalNetworkPermissionController
 import chromahub.rhythm.app.features.streaming.presentation.model.StreamingServiceOptions
 import chromahub.rhythm.app.features.streaming.presentation.viewmodel.StreamingMusicViewModel
 import chromahub.rhythm.app.shared.data.model.AppSettings
@@ -90,6 +92,13 @@ fun StreamingSettingsScreen(
     val appMode by appSettings.appMode.collectAsState()
     val sessions by viewModel.serviceSessions.collectAsState()
     val isLoading by viewModel.isLoading.collectAsState()
+    val requiresLocalNetworkPermission by viewModel.requiresLocalNetworkPermission.collectAsState()
+    val localNetworkController = rememberLocalNetworkPermissionController(
+        onPermissionGrantedOnResume = {
+            viewModel.clearLocalNetworkPermissionError()
+            viewModel.refreshCurrentSession()
+        }
+    )
     val streamingQuality by appSettings.streamingQuality.collectAsState()
     val allowCellularStreaming by appSettings.allowCellularStreaming.collectAsState()
     val offlineMode by appSettings.offlineMode.collectAsState()
@@ -140,6 +149,10 @@ fun StreamingSettingsScreen(
     val canStream = remember(allowCellularStreaming, offlineMode) {
         NetworkUtils.canStream(context, allowCellularStreaming) && !offlineMode
     }
+    val needsLocalNetworkBanner = !localNetworkController.hasPermission && (
+        requiresLocalNetworkPermission ||
+            (selectedSession != null && localNetworkController.needsPermissionForUrl(selectedSession.serverUrl))
+        )
 
     CollapsibleHeaderScreen(
         title = stringResource(id = R.string.streaming_settings_title),
@@ -161,6 +174,49 @@ fun StreamingSettingsScreen(
                     username = selectedSession?.username.orEmpty(),
                     serverUrl = selectedSession?.serverUrl.orEmpty()
                 )
+            }
+
+            if (needsLocalNetworkBanner) {
+                item {
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.errorContainer
+                        ),
+                        shape = RoundedCornerShape(16.dp)
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(
+                                    imageVector = RhythmIcons.Warning,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.error,
+                                    modifier = Modifier.size(22.dp)
+                                )
+                                Text(
+                                    text = stringResource(id = R.string.streaming_local_network_permission_banner_title),
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = MaterialTheme.colorScheme.onErrorContainer,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                            }
+                            Text(
+                                text = stringResource(id = R.string.streaming_local_network_permission_required),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onErrorContainer
+                            )
+                            LocalNetworkPermissionActionButton(controller = localNetworkController)
+                        }
+                    }
+                }
             }
             
             if (!canStream) {
