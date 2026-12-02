@@ -240,24 +240,34 @@ fun FullScreenLyricsView(
             .fillMaxSize()
             .background(baseBgColor)
             .nestedScroll(nestedScrollConnection)
-            .pointerInput(autoHideLyricsControls) {
+            .pointerInput(autoHideLyricsControls, controlsVisible) {
                 if (autoHideLyricsControls) {
                     awaitPointerEventScope {
                         while (true) {
-                            awaitPointerEvent(PointerEventPass.Initial)
-                            touchDetected()
+                            val event = awaitPointerEvent(PointerEventPass.Initial)
+                            if (controlsVisible && event.changes.any { it.pressed }) {
+                                touchDetected()
+                            }
                         }
                     }
                 }
             }
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null
-            ) {
+            .then(
                 if (autoHideLyricsControls) {
-                    showControls()
+                    Modifier.clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null
+                    ) {
+                        val nextVisible = LyricsInteractionPolicy.toggleControlsVisibilityOnBackgroundTap(
+                            autoHideEnabled = true,
+                            controlsVisible = controlsVisible
+                        )
+                        if (nextVisible) showControls() else controlsVisible = false
+                    }
+                } else {
+                    Modifier
                 }
-            }
+            )
     ) {
         // 1. DYNAMIC BACKGROUND: Blurred scaled album art with animated moving orbs (if enabled)
         if (showLyricsBackgroundArtwork) {

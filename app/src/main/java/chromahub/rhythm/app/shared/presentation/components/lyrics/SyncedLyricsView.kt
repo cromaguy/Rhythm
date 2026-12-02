@@ -273,13 +273,15 @@ fun SyncedLyricsView(
         }
     }
 
-    val handleSeek: (Long) -> Unit = remember(onSeek, tapLyricsToSeek) {
-        { timestamp ->
-            userScrolledRecently = false
-            previousLineIndex.intValue = -1
-            if (tapLyricsToSeek) {
-                onSeek?.invoke(timestamp)
+    val handleSeek: ((Long) -> Unit)? = remember(onSeek, tapLyricsToSeek) {
+        if (onSeek != null && tapLyricsToSeek) {
+            { timestamp ->
+                userScrolledRecently = false
+                previousLineIndex.intValue = -1
+                onSeek.invoke(timestamp)
             }
+        } else {
+            null
         }
     }
 
@@ -521,13 +523,24 @@ private fun SyncedLyricItem(
         TextAlign.End -> Alignment.End
         else -> Alignment.CenterHorizontally
     }
+    val canHandleRowTap = LyricsInteractionPolicy.shouldAttachRowClick(
+        hasSeekCallback = onSeek != null,
+        tapToSeekEnabled = true,
+        hasOverlayTapCallback = onTapLyricsView != null
+    )
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable {
-                onSeek?.invoke(line.timestamp)
-                onTapLyricsView?.invoke()
-            }
+            .then(
+                if (canHandleRowTap) {
+                    Modifier.clickable {
+                        onSeek?.invoke(line.timestamp)
+                        onTapLyricsView?.invoke()
+                    }
+                } else {
+                    Modifier
+                }
+            )
             .padding(vertical = 14.dp, horizontal = 20.dp)
             .graphicsLayer {
                 scaleX = scale

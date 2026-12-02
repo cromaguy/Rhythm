@@ -1302,7 +1302,7 @@ fun ExpressivePlayerScreen(
                         modifier = modifier,
                         contentAlignment = Alignment.Center
                     ) {
-                        Box(
+                        val gestureSurfaceModifier = if (showAlbumArt) {
                             Modifier
                                 .padding(horizontal = if (isCompactWidth) 12.dp else 24.dp)
                                 .fillMaxSize(if (isSmall) 0.75f else if (isTablet && !isLandscapeTablet) 0.55f else if (isCompactHeight) 0.78f else 0.88f)
@@ -1314,6 +1314,15 @@ fun ExpressivePlayerScreen(
                                     shape = artworkClipShape
                                     clip = true
                                 }
+                        } else {
+                            Modifier
+                                .fillMaxSize()
+                                .graphicsLayer {
+                                    translationX = artworkTranslationX
+                                }
+                        }
+                        Box(
+                            gestureSurfaceModifier
                                 .pointerInput(showLyrics, lyricsVisible, gestureArtworkDoubleTap, gestureArtworkSingleTap) {
                                     detectTapGestures(
                                         onDoubleTap = if (gestureArtworkDoubleTap) {
@@ -1353,63 +1362,65 @@ fun ExpressivePlayerScreen(
                                     }
                                 }
                         ) {
-                            val currentSongArt = debouncedSong.value?.artworkUri
+                            if (showAlbumArt) {
+                                val currentSongArt = debouncedSong.value?.artworkUri
 
-                            AnimatedContent(
-                                targetState = hasValidArtwork,
-                                transitionSpec = { fadeIn(tween(800)).togetherWith(fadeOut(tween(600))) },
-                                label = "artworkIconTransition",
-                                modifier = Modifier.fillMaxSize(),
-                                contentAlignment = Alignment.Center
-                            ) { validArtwork ->
-                                if (validArtwork) {
-                                    M3ImageUtils.M3MediaImage(
-                                        data = currentSongArt,
-                                        contentDescription = stringResource(R.string.content_desc_album_artwork),
-                                        modifier = Modifier.fillMaxSize(),
-                                        shape = artworkClipShape,
-                                        type = M3PlaceholderType.TRACK,
-                                        name = debouncedSong.value?.title,
-                                        expressiveShape = playerArtworkShape
-                                    )
-                                } else {
-                                    Box(
-                                        modifier = Modifier.fillMaxSize(),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Icon(
-                                            imageVector = RhythmIcons.MusicNote,
-                                            contentDescription = null,
-                                            modifier = Modifier.size(if (isSmall) 96.dp else 144.dp),
-                                            tint = when {
-                                                showDarkBg -> ambientTextColor.copy(alpha = 0.85f)
-                                                useAccentBackground -> accentFg
-                                                else -> monoFg
-                                            }
+                                AnimatedContent(
+                                    targetState = hasValidArtwork,
+                                    transitionSpec = { fadeIn(tween(800)).togetherWith(fadeOut(tween(600))) },
+                                    label = "artworkIconTransition",
+                                    modifier = Modifier.fillMaxSize(),
+                                    contentAlignment = Alignment.Center
+                                ) { validArtwork ->
+                                    if (validArtwork) {
+                                        M3ImageUtils.M3MediaImage(
+                                            data = currentSongArt,
+                                            contentDescription = stringResource(R.string.content_desc_album_artwork),
+                                            modifier = Modifier.fillMaxSize(),
+                                            shape = artworkClipShape,
+                                            type = M3PlaceholderType.TRACK,
+                                            name = debouncedSong.value?.title,
+                                            expressiveShape = playerArtworkShape
                                         )
+                                    } else {
+                                        Box(
+                                            modifier = Modifier.fillMaxSize(),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Icon(
+                                                imageVector = RhythmIcons.MusicNote,
+                                                contentDescription = null,
+                                                modifier = Modifier.size(if (isSmall) 96.dp else 144.dp),
+                                                tint = when {
+                                                    showDarkBg -> ambientTextColor.copy(alpha = 0.85f)
+                                                    useAccentBackground -> accentFg
+                                                    else -> monoFg
+                                                }
+                                            )
+                                        }
                                     }
                                 }
-                            }
 
-                            if (canvasArtwork?.preferredAnimationUrl != null) {
-                                CanvasArtworkPlayer(
-                                    primaryUrl = canvasArtwork.animated,
-                                    fallbackUrl = canvasArtwork.videoUrl,
-                                    isPlaying = isPlaying,
-                                    alwaysPlay = true,
-                                    modifier = Modifier.fillMaxSize().clip(artworkClipShape)
-                                )
-                            }
-                            if (canvasLoading && canvasArtwork == null) {
-                                Box(
-                                    Modifier.align(Alignment.TopEnd).padding(10.dp),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    M3CircularLoader(
-                                        modifier = Modifier.size(16.dp),
-                                        color = primaryColor,
-                                        strokeWidth = 2.5f
+                                if (canvasArtwork?.preferredAnimationUrl != null) {
+                                    CanvasArtworkPlayer(
+                                        primaryUrl = canvasArtwork.animated,
+                                        fallbackUrl = canvasArtwork.videoUrl,
+                                        isPlaying = isPlaying,
+                                        alwaysPlay = true,
+                                        modifier = Modifier.fillMaxSize().clip(artworkClipShape)
                                     )
+                                }
+                                if (canvasLoading && canvasArtwork == null) {
+                                    Box(
+                                        Modifier.align(Alignment.TopEnd).padding(10.dp),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        M3CircularLoader(
+                                            modifier = Modifier.size(16.dp),
+                                            color = primaryColor,
+                                            strokeWidth = 2.5f
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -1444,7 +1455,7 @@ fun ExpressivePlayerScreen(
                 // Use fully qualified AnimatedVisibility to avoid ColumnScope receiver capture
                 val artworkContent = @Composable { modifier: Modifier ->
                     androidx.compose.animation.AnimatedVisibility(
-                        visible = showAlbumArt || lyricsVisible,
+                        visible = ExpressivePlayerPolicy.shouldMountArtworkGestureSurface(lyricsVisible) || lyricsVisible,
                         enter = fadeIn() + slideInVertically { it / 2 },
                         exit = fadeOut() + slideOutVertically { it / 2 },
                         modifier = modifier
@@ -1529,11 +1540,10 @@ fun ExpressivePlayerScreen(
                                         val targetTitle = targetSong?.title ?: stringResource(R.string.unknown_track)
                                         val targetArtist = targetSong?.artist ?: stringResource(R.string.unknown_artist)
                                         val targetTitleLength = targetTitle.length
-                                        val targetLetterSpacing = when {
-                                            isCompactWidth || targetTitleLength > 32 -> (-0.6).sp
-                                            targetTitleLength > 24 -> (-1.0).sp
-                                            else -> (-1.5).sp
-                                        }
+                                        val targetLetterSpacing = ExpressivePlayerPolicy.resolveTitleLetterSpacingSp(
+                                            isCompactWidth = isCompactWidth,
+                                            titleLength = targetTitleLength
+                                        ).sp
                                         val targetTextStyle = when {
                                             isCompactWidth -> MaterialTheme.typography.headlineSmall
                                             isCompactHeight -> MaterialTheme.typography.headlineMedium
@@ -2437,7 +2447,7 @@ fun ExpressivePlayerScreen(
                             ) { showLyricsOnLeft ->
                                 if (showLyricsOnLeft) {
                                     lyricsView(Modifier.fillMaxSize().padding(horizontal = 24.dp))
-                                } else if (showAlbumArt) {
+                                } else {
                                     Box(Modifier.fillMaxSize()) {
                                         artworkView(Modifier.fillMaxSize(), false)
                                     }
@@ -2540,7 +2550,7 @@ fun ExpressivePlayerScreen(
                                     ) { isLyrics ->
                                         if (isLyrics) {
                                             lyricsView(Modifier.fillMaxSize().padding(horizontal = 48.dp, vertical = 16.dp))
-                                        } else if (showAlbumArt) {
+                                        } else {
                                             artworkView(Modifier.fillMaxSize().padding(bottom = 32.dp), false)
                                         }
                                     }

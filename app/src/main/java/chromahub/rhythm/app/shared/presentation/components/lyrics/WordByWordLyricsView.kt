@@ -332,13 +332,15 @@ fun WordByWordLyricsView(
         }
     }
 
-    val handleSeek: (Long) -> Unit = remember(onSeek, tapLyricsToSeek) {
-        { timestamp ->
-            userScrolledRecently = false
-            previousLineIndex.intValue = -1
-            if (tapLyricsToSeek) {
-                onSeek?.invoke(timestamp)
+    val handleSeek: ((Long) -> Unit)? = remember(onSeek, tapLyricsToSeek) {
+        if (onSeek != null && tapLyricsToSeek) {
+            { timestamp ->
+                userScrolledRecently = false
+                previousLineIndex.intValue = -1
+                onSeek.invoke(timestamp)
             }
+        } else {
+            null
         }
     }
 
@@ -706,13 +708,25 @@ private fun WordByWordLyricLineItem(
     }
     val backingScale = if (line.background) 0.84f else 1.0f
 
+    val canHandleRowTap = LyricsInteractionPolicy.shouldAttachRowClick(
+        hasSeekCallback = onSeek != null,
+        tapToSeekEnabled = true,
+        hasOverlayTapCallback = onTapLyricsView != null
+    )
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable {
-                onSeek?.invoke(line.lineTimestamp)
-                onTapLyricsView?.invoke()
-            }
+            .then(
+                if (canHandleRowTap) {
+                    Modifier.clickable {
+                        onSeek?.invoke(line.lineTimestamp)
+                        onTapLyricsView?.invoke()
+                    }
+                } else {
+                    Modifier
+                }
+            )
             .padding(
                 vertical = if (line.background) 6.dp else 12.dp,
                 horizontal = if (line.background) 24.dp else 16.dp
