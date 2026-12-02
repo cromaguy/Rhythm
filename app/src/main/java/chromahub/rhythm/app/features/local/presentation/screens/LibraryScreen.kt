@@ -376,6 +376,10 @@ fun LibraryScreen(
     val hiddenTabs by appSettings.hiddenLibraryTabs.collectAsState()
     val showLibraryBottomBarAlways by appSettings.showLibraryBottomBarAlways.collectAsState()
     val showLibraryFilterChips by appSettings.showLibraryFilterChips.collectAsState()
+    val explorerSortOrderString by appSettings.explorerSortOrder.collectAsState()
+    val explorerSortOrder = remember(explorerSortOrderString) {
+        ExplorerSortOrder.fromStorage(explorerSortOrderString)
+    }
     val gestureLibrarySwipeTabs by appSettings.gestureLibrarySwipeTabs.collectAsState()
 
     val visibleTabIds = remember(tabOrder, hiddenTabs, isStreamingMode, unifiedLibraryEnabled) {
@@ -1066,6 +1070,7 @@ fun LibraryScreen(
                     var showSortMenu by remember { mutableStateOf(false) }
                     var pendingSortOrder by remember { mutableStateOf<MusicViewModel.SortOrder?>(null) }
                     var showPlaylistSortMenu by remember { mutableStateOf(false) }
+                    var showExplorerSortMenu by remember { mutableStateOf(false) }
                     val playlistSortOrderString by appSettings.playlistSortOrder.collectAsState()
                     val playlistSortOrder = try {
                         LibraryPlaylistSortOrder.valueOf(playlistSortOrderString)
@@ -1197,6 +1202,43 @@ fun LibraryScreen(
                                             Icon(
                                                 imageVector = sortArrowIcon,
                                                 contentDescription = if (playlistSortOrder.name.endsWith("_ASC")) context.getString(R.string.library_sort_ascending) else context.getString(R.string.library_sort_descending),
+                                                modifier = Modifier.size(18.dp)
+                                            )
+                                        }
+                                    }
+                                ) else null,
+                                if (currentTabId == "EXPLORER") HeaderAction(
+                                    contentDescription = context.getString(R.string.content_desc_sort_explorer),
+                                    onClick = {
+                                        HapticUtils.performHapticFeedback(context, haptics, HapticType.HEAVY)
+                                        showExplorerSortMenu = true
+                                    },
+                                    content = {
+                                        val sortText = when (explorerSortOrder) {
+                                            ExplorerSortOrder.FILENAME_ASC, ExplorerSortOrder.FILENAME_DESC -> context.getString(R.string.library_sort_filename)
+                                            ExplorerSortOrder.TITLE_ASC, ExplorerSortOrder.TITLE_DESC -> context.getString(R.string.library_sort_title)
+                                            ExplorerSortOrder.DATE_MODIFIED_ASC, ExplorerSortOrder.DATE_MODIFIED_DESC -> context.getString(R.string.library_sort_date_modified)
+                                            ExplorerSortOrder.DATE_ADDED_ASC, ExplorerSortOrder.DATE_ADDED_DESC -> context.getString(R.string.library_sort_date_added)
+                                            ExplorerSortOrder.TRACK_NUMBER_ASC, ExplorerSortOrder.TRACK_NUMBER_DESC -> context.getString(R.string.sort_track_number)
+                                        }
+                                        val sortArrowIcon = if (explorerSortOrder.ascending) RhythmIcons.ArrowUpward else RhythmIcons.ArrowDownward
+                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                            Icon(
+                                                imageVector = RhythmIcons.Sort,
+                                                contentDescription = null,
+                                                modifier = Modifier.size(20.dp)
+                                            )
+                                            Spacer(modifier = Modifier.width(8.dp))
+                                            Text(
+                                                text = sortText,
+                                                style = MaterialTheme.typography.labelLarge,
+                                                fontWeight = FontWeight.Medium,
+                                                maxLines = 1
+                                            )
+                                            Spacer(modifier = Modifier.width(4.dp))
+                                            Icon(
+                                                imageVector = sortArrowIcon,
+                                                contentDescription = if (explorerSortOrder.ascending) context.getString(R.string.library_sort_ascending) else context.getString(R.string.library_sort_descending),
                                                 modifier = Modifier.size(18.dp)
                                             )
                                         }
@@ -1337,6 +1379,51 @@ fun LibraryScreen(
                                         showPlaylistSortMenu = false
                                         if (playlistSortOrder != newOrder) {
                                             appSettings.setPlaylistSortOrder(newOrder.name)
+                                        }
+                                    }
+                                )
+                            }
+                        }
+                    }
+
+                    if (currentTabId == "EXPLORER") {
+                        Box {
+                            DropdownMenu(
+                                expanded = showExplorerSortMenu,
+                                onDismissRequest = { showExplorerSortMenu = false },
+                                shape = RhythmSortMenuShape,
+                                containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                                shadowElevation = RhythmSortMenuElevation,
+                                modifier = Modifier
+                                    .widthIn(min = 250.dp)
+                                    .padding(8.dp)
+                            ) {
+                                val explorerSortOptions = listOf(
+                                    RhythmSortOption("FILENAME", context.getString(R.string.library_sort_filename), RhythmIcons.Folder),
+                                    RhythmSortOption("TITLE", context.getString(R.string.library_sort_title), RhythmIcons.SortByAlpha),
+                                    RhythmSortOption("DATE_MODIFIED", context.getString(R.string.library_sort_date_modified), MaterialSymbolIcon("edit_calendar", filled = true)),
+                                    RhythmSortOption("DATE_ADDED", context.getString(R.string.library_sort_date_added), RhythmIcons.DateRange),
+                                    RhythmSortOption("TRACK_NUMBER", context.getString(R.string.sort_track_number), MaterialSymbolIcon("format_list_numbered"))
+                                )
+
+                                RhythmSortMenuContent(
+                                    selectedKey = explorerSortOrder.key,
+                                    isAscending = explorerSortOrder.ascending,
+                                    options = explorerSortOptions,
+                                    onKeySelected = { key ->
+                                        HapticUtils.performHapticFeedback(context, haptics, HapticType.HEAVY)
+                                        val newOrder = ExplorerSortOrder.fromKey(key, explorerSortOrder.ascending)
+                                        showExplorerSortMenu = false
+                                        if (explorerSortOrder != newOrder) {
+                                            appSettings.setExplorerSortOrder(newOrder.name)
+                                        }
+                                    },
+                                    onDirectionToggled = { asc ->
+                                        HapticUtils.performHapticFeedback(context, haptics, HapticType.HEAVY)
+                                        val newOrder = ExplorerSortOrder.fromKey(explorerSortOrder.key, asc)
+                                        showExplorerSortMenu = false
+                                        if (explorerSortOrder != newOrder) {
+                                            appSettings.setExplorerSortOrder(newOrder.name)
                                         }
                                     }
                                 )
@@ -1975,7 +2062,8 @@ fun LibraryScreen(
                                         selectedSongIds = selectedSongIds,
                                         onSongLongPress = onSongLongPress,
                                         onSongSelectionToggle = onSongSelectionToggle,
-                                        multiSelectionState = multiSelectionState
+                                        multiSelectionState = multiSelectionState,
+                                        explorerSortOrder = explorerSortOrder
                                     )
                                 }
                             }

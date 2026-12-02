@@ -2538,4 +2538,6 @@
     <string name="settings_song_menu_hide_delete_desc">3 noktalı şarkı menüsünden Sil eylemini kaldır</string>
     <string name="settings_song_menu_hide_blacklist">Kara Liste Seçeneğini Gizle</string>
     <string name="settings_song_menu_hide_blacklist_desc">3 noktalı şarkı menüsünden Kara Listeye Ekle eylemini kaldır</string>
+    <string name="library_sort_filename">Dosya Adı</string>
+    <string name="content_desc_sort_explorer">Gezgin öğelerini sırala</string>
 </resources>

@@ -3399,4 +3399,6 @@
     <string name="settings_song_menu_hide_delete_desc">Remove the Delete action from the 3-dot song menu</string>
     <string name="settings_song_menu_hide_blacklist">Hide Blacklist Option</string>
     <string name="settings_song_menu_hide_blacklist_desc">Remove the Add to Blacklist action from the 3-dot song menu</string>
+    <string name="library_sort_filename">Filename</string>
+    <string name="content_desc_sort_explorer">Sort Explorer items</string>
 </resources>

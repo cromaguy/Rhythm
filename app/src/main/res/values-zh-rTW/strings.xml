@@ -2575,4 +2575,6 @@
     <string name="settings_song_menu_hide_delete_desc">從歌曲三點選單中移除「刪除歌曲」操作</string>
     <string name="settings_song_menu_hide_blacklist">隱藏黑名單選項</string>
     <string name="settings_song_menu_hide_blacklist_desc">從歌曲三點選單中移除「加入黑名單」操作</string>
+    <string name="library_sort_filename">檔案名稱</string>
+    <string name="content_desc_sort_explorer">排序檔案總管項目</string>
 </resources>

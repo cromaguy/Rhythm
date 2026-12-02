@@ -2609,4 +2609,6 @@
     <string name="settings_song_menu_hide_delete_desc">从歌曲三点菜单中隐藏“删除歌曲”操作</string>
     <string name="settings_song_menu_hide_blacklist">隐藏黑名单选项</string>
     <string name="settings_song_menu_hide_blacklist_desc">从歌曲三点菜单中隐藏“加入黑名单”操作</string>
+    <string name="library_sort_filename">文件名</string>
+    <string name="content_desc_sort_explorer">排序文件浏览器项目</string>
 </resources>

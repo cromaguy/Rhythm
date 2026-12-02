@@ -82,7 +82,8 @@ data class ExplorerItem(
     val isDirectory: Boolean,
     val itemCount: Int,
     val type: ExplorerItemType,
-    val song: Song? = null
+    val song: Song? = null,
+    val lastModifiedMs: Long = song?.dateModified ?: 0L
 )
 
 enum class ExplorerItemType {
@@ -171,7 +172,8 @@ fun SingleCardExplorerContent(
     selectedSongIds: Set<String> = emptySet(),
     onSongLongPress: (Song) -> Unit = {},
     onSongSelectionToggle: (Song) -> Unit = {},
-    multiSelectionState: chromahub.rhythm.app.features.local.presentation.viewmodel.MultiSelectionStateHolder? = null
+    multiSelectionState: chromahub.rhythm.app.features.local.presentation.viewmodel.MultiSelectionStateHolder? = null,
+    explorerSortOrder: ExplorerSortOrder = ExplorerSortOrder.FILENAME_ASC
 ) {
     val context = LocalContext.current
     val activity = context as Activity
@@ -486,8 +488,12 @@ fun SingleCardExplorerContent(
         }
     }
 
-    val currentFolderSongs = remember(currentItems) {
-        currentItems.filter { it.type == ExplorerItemType.FILE && it.song != null }
+    val sortedCurrentItems = remember(currentItems, explorerSortOrder) {
+        ExplorerSortPolicy.sortItems(currentItems, explorerSortOrder)
+    }
+
+    val currentFolderSongs = remember(sortedCurrentItems) {
+        sortedCurrentItems.filter { it.type == ExplorerItemType.FILE && it.song != null }
             .mapNotNull { it.song }
     }
 
@@ -519,7 +525,10 @@ fun SingleCardExplorerContent(
             slideIn.togetherWith(slideOut)
         }
     ) { activePath ->
-        val itemsForActivePath = directoryCache[activePath] ?: if (activePath == currentPath) currentItems else emptyList()
+        val rawItemsForActivePath = directoryCache[activePath] ?: if (activePath == currentPath) currentItems else emptyList()
+        val itemsForActivePath = remember(rawItemsForActivePath, explorerSortOrder) {
+            ExplorerSortPolicy.sortItems(rawItemsForActivePath, explorerSortOrder)
+        }
         val isPathLoading = (isLoadingDirectory || isInitialLoading || (isPathMapLoading && activePath != null)) && itemsForActivePath.isEmpty()
         val pathFolderSongs = remember(itemsForActivePath) {
             itemsForActivePath.filter { it.type == ExplorerItemType.FILE && it.song != null }.mapNotNull { it.song }
@@ -1443,7 +1452,8 @@ fun getDirectoryContentsOptimized(
                                     isDirectory = false,
                                     itemCount = 1,
                                     type = ExplorerItemType.FILE,
-                                    song = song
+                                    song = song,
+                                    lastModifiedMs = file.lastModified().takeIf { it > 0L } ?: song.dateModified
                                 ))
                             }
                         }

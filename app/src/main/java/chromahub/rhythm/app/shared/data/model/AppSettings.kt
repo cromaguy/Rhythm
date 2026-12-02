@@ -214,6 +214,7 @@ class AppSettings private constructor(context: Context) {
         private const val KEY_ALBUM_SORT_ORDER = "album_sort_order"
         private const val KEY_PLAYLIST_SORT_ORDER = "playlist_sort_order"
         private const val KEY_PLAYLIST_DETAIL_SORT_ORDER = "playlist_detail_sort_order"
+        private const val KEY_EXPLORER_SORT_ORDER = "explorer_sort_order"
         private const val KEY_ARTIST_COLLABORATION_MODE = "artist_collaboration_mode"
         private const val KEY_LIBRARY_TAB_ORDER = "library_tab_order"
         private const val KEY_LIBRARY_COMBINE_DISCS = "library_combine_discs"
@@ -995,6 +996,14 @@ class AppSettings private constructor(context: Context) {
     // Playlist Detail Sort Order (for songs within a playlist)
     private val _playlistDetailSortOrder = MutableStateFlow(prefs.getString(KEY_PLAYLIST_DETAIL_SORT_ORDER, "TITLE_ASC") ?: "TITLE_ASC")
     val playlistDetailSortOrder: StateFlow<String> = _playlistDetailSortOrder.asStateFlow()
+
+    // Explorer Sort Order (independent sort for Explorer tab files)
+    private val _explorerSortOrder = MutableStateFlow(
+        chromahub.rhythm.app.features.local.presentation.screens.ExplorerSortOrder.fromStorage(
+            prefs.getString(KEY_EXPLORER_SORT_ORDER, null)
+        ).name
+    )
+    val explorerSortOrder: StateFlow<String> = _explorerSortOrder.asStateFlow()
     
     // Artist Collaboration Mode
     private val _artistCollaborationMode = MutableStateFlow(prefs.getBoolean(KEY_ARTIST_COLLABORATION_MODE, false))
@@ -2793,6 +2802,12 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
     fun setPlaylistDetailSortOrder(sortOrder: String) {
         prefs.edit { putString(KEY_PLAYLIST_DETAIL_SORT_ORDER, sortOrder) }
         _playlistDetailSortOrder.value = sortOrder
+    }
+
+    fun setExplorerSortOrder(sortOrder: String) {
+        val normalized = chromahub.rhythm.app.features.local.presentation.screens.ExplorerSortOrder.fromStorage(sortOrder).name
+        prefs.edit { putString(KEY_EXPLORER_SORT_ORDER, normalized) }
+        _explorerSortOrder.value = normalized
     }
     
     fun setArtistCollaborationMode(enabled: Boolean) {
@@ -5565,6 +5580,10 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
         _albumViewType.value = AlbumViewType.valueOf(prefs.getString(KEY_ALBUM_VIEW_TYPE, AlbumViewType.GRID.name) ?: AlbumViewType.GRID.name)
         _artistViewType.value = ArtistViewType.valueOf(prefs.getString(KEY_ARTIST_VIEW_TYPE, ArtistViewType.GRID.name) ?: ArtistViewType.GRID.name)
         _albumSortOrder.value = prefs.getString(KEY_ALBUM_SORT_ORDER, "TRACK_NUMBER") ?: "TRACK_NUMBER"
+        _playlistSortOrder.value = prefs.getString(KEY_PLAYLIST_SORT_ORDER, "NAME_ASC") ?: "NAME_ASC"
+        _explorerSortOrder.value = chromahub.rhythm.app.features.local.presentation.screens.ExplorerSortOrder.fromStorage(
+            prefs.getString(KEY_EXPLORER_SORT_ORDER, null)
+        ).name
         _artistCollaborationMode.value = prefs.getBoolean(KEY_ARTIST_COLLABORATION_MODE, false)
         _songsSortOrder.value = prefs.getString(KEY_SONGS_SORT_ORDER, "TITLE_ASC") ?: "TITLE_ASC"
         _libraryCombineDiscs.value = prefs.getBoolean(KEY_LIBRARY_COMBINE_DISCS, false)

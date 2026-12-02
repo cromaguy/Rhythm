@@ -2575,4 +2575,6 @@
     <string name="settings_song_menu_hide_delete_desc">Entfernt die Löschaktion aus dem 3-Punkte-Menü von Titeln</string>
     <string name="settings_song_menu_hide_blacklist">Zur Blockliste hinzufügen ausblenden</string>
     <string name="settings_song_menu_hide_blacklist_desc">Entfernt die Blocklisten-Aktion aus dem 3-Punkte-Menü von Titeln</string>
+    <string name="library_sort_filename">Dateiname</string>
+    <string name="content_desc_sort_explorer">Explorer sortieren</string>
 </resources>
