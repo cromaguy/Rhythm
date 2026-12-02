@@ -241,6 +241,7 @@ fun ThemeCustomizationSettingsScreen(onBackClick: () -> Unit) {
     val expressiveColors by appSettings.expressiveColors.collectAsState()
     val themeIntensity by appSettings.themeIntensity.collectAsState()
     val floatingNavigationBar by appSettings.floatingNavigationBar.collectAsState()
+    val bottomNavIconOnly by appSettings.bottomNavIconOnly.collectAsState()
 
     // Font states
     val fontSource by appSettings.fontSource.collectAsState()
@@ -564,6 +565,13 @@ fun ThemeCustomizationSettingsScreen(onBackClick: () -> Unit) {
                         context.getString(R.string.settings_floating_navigation_desc),
                         toggleState = floatingNavigationBar,
                         onToggleChange = { appSettings.setFloatingNavigationBar(it) }
+                    ),
+                    SettingItem(
+                        MaterialSymbolIcon("label_off"),
+                        context.getString(R.string.settings_bottom_nav_icon_only),
+                        context.getString(R.string.settings_bottom_nav_icon_only_desc),
+                        toggleState = bottomNavIconOnly,
+                        onToggleChange = { appSettings.setBottomNavIconOnly(it) }
                     )
                 )
             )

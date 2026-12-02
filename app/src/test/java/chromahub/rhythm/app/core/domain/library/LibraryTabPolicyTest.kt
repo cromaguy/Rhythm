@@ -135,4 +135,15 @@ class LibraryTabPolicyTest {
         assertEquals("SONGS", LibraryTabPolicy.resolveTabIdFromRouteArg("unknown"))
         assertEquals("SONGS", LibraryTabPolicy.resolveTabIdFromRouteArg(null))
     }
+
+    @Test
+    fun resolveLandingTabId_honorsPreferredTabWhenVisibleAndFallsBackWhenHidden() {
+        val visible = listOf("SONGS", "LIKED", "ALBUMS", "EXPLORER")
+
+        assertEquals("SONGS", LibraryTabPolicy.resolveLandingTabId("AUTO", visible))
+        assertEquals("SONGS", LibraryTabPolicy.resolveLandingTabId(null, visible))
+        assertEquals("ALBUMS", LibraryTabPolicy.resolveLandingTabId("albums", visible))
+        assertEquals("SONGS", LibraryTabPolicy.resolveLandingTabId("ARTISTS", visible))
+        assertEquals(LibraryTabPolicy.DEFAULT_LANDING_TAB_AUTO, LibraryTabPolicy.sanitizeDefaultLandingTab("bogus"))
+    }
 }

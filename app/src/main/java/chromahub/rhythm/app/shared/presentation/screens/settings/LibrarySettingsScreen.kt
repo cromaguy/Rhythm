@@ -151,8 +151,11 @@ import chromahub.rhythm.app.shared.presentation.components.dialogs.PlaylistOpera
 import chromahub.rhythm.app.shared.presentation.components.dialogs.PlaylistOperationResultDialog
 import chromahub.rhythm.app.shared.presentation.components.dialogs.AppRestartDialog
 import chromahub.rhythm.app.shared.presentation.components.player.PlayerChipOrderBottomSheet
+import chromahub.rhythm.app.features.local.presentation.components.settings.DefaultLibraryTabBottomSheet
 import chromahub.rhythm.app.features.local.presentation.components.settings.HomeSectionOrderBottomSheet
 import chromahub.rhythm.app.features.local.presentation.components.settings.LibraryTabOrderBottomSheet
+import chromahub.rhythm.app.features.local.presentation.components.settings.resolveLibraryTabDisplayInfo
+import chromahub.rhythm.app.core.domain.library.LibraryTabPolicy
 import chromahub.rhythm.app.shared.presentation.components.Material3SettingsGroup
 import chromahub.rhythm.app.shared.presentation.components.Material3SettingsItem
 
@@ -172,6 +175,11 @@ fun LibrarySettingsScreen(onBackClick: () -> Unit) {
 
     val libraryCombineDiscs by appSettings.libraryCombineDiscs.collectAsState()
     val showLibraryBottomBarAlways by appSettings.showLibraryBottomBarAlways.collectAsState()
+    val defaultLibraryTab by appSettings.defaultLibraryTab.collectAsState()
+    val showLibraryFilterChips by appSettings.showLibraryFilterChips.collectAsState()
+    val bottomNavIconOnly by appSettings.bottomNavIconOnly.collectAsState()
+    val songMenuHideDelete by appSettings.songMenuHideDelete.collectAsState()
+    val songMenuHideBlacklist by appSettings.songMenuHideBlacklist.collectAsState()
     val preferSongArtwork by appSettings.preferSongArtwork.collectAsState()
     val losslessArtwork by appSettings.losslessArtwork.collectAsState()
     val albumBottomSheetGradientBlur by appSettings.albumBottomSheetGradientBlur.collectAsState()
@@ -181,7 +189,17 @@ fun LibrarySettingsScreen(onBackClick: () -> Unit) {
     val artistArtworkSource by appSettings.artistArtworkSource.collectAsState()
 
     var showLibraryTabOrderBottomSheet by remember { mutableStateOf(false) }
+    var showDefaultLibraryTabBottomSheet by remember { mutableStateOf(false) }
     var showArtistArtworkSourceBottomSheet by remember { mutableStateOf(false) }
+
+    val defaultLibraryTabSubtitle = remember(defaultLibraryTab, context) {
+        val sanitized = LibraryTabPolicy.sanitizeDefaultLandingTab(defaultLibraryTab)
+        if (sanitized == LibraryTabPolicy.DEFAULT_LANDING_TAB_AUTO) {
+            context.getString(R.string.settings_default_library_tab_auto)
+        } else {
+            resolveLibraryTabDisplayInfo(context, sanitized).first
+        }
+    }
 
     val artistArtworkSourceSubtitle = when (artistArtworkSource) {
         ArtistArtworkSource.PREFER_LOCAL_THEN_API -> stringResource(R.string.settings_artist_artwork_source_prefer_local)
@@ -206,6 +224,12 @@ fun LibrarySettingsScreen(onBackClick: () -> Unit) {
                         onClick = { showLibraryTabOrderBottomSheet = true }
                     ),
                     SettingItem(
+                        MaterialSymbolIcon("tab"),
+                        context.getString(R.string.settings_default_library_tab),
+                        context.getString(R.string.settings_default_library_tab_desc, defaultLibraryTabSubtitle),
+                        onClick = { showDefaultLibraryTabBottomSheet = true }
+                    ),
+                    SettingItem(
                         RhythmIcons.Album,
                         context.getString(R.string.settings_library_combine_discs),
                         context.getString(R.string.settings_library_combine_discs_desc),
@@ -213,11 +237,25 @@ fun LibrarySettingsScreen(onBackClick: () -> Unit) {
                         onToggleChange = { appSettings.setLibraryCombineDiscs(it) }
                     ),
                     SettingItem(
+                        MaterialSymbolIcon("filter_list"),
+                        context.getString(R.string.settings_show_library_filter_chips),
+                        context.getString(R.string.settings_show_library_filter_chips_desc),
+                        toggleState = showLibraryFilterChips,
+                        onToggleChange = { appSettings.setShowLibraryFilterChips(it) }
+                    ),
+                    SettingItem(
                         MaterialSymbolIcon("view_agenda"),
                         context.getString(R.string.settings_show_library_bottom_bar_always),
                         context.getString(R.string.settings_show_library_bottom_bar_always_desc),
                         toggleState = showLibraryBottomBarAlways,
                         onToggleChange = { appSettings.setShowLibraryBottomBarAlways(it) }
+                    ),
+                    SettingItem(
+                        MaterialSymbolIcon("label_off"),
+                        context.getString(R.string.settings_bottom_nav_icon_only),
+                        context.getString(R.string.settings_bottom_nav_icon_only_desc),
+                        toggleState = bottomNavIconOnly,
+                        onToggleChange = { appSettings.setBottomNavIconOnly(it) }
                     )
                 )
             ),
@@ -275,6 +313,25 @@ fun LibrarySettingsScreen(onBackClick: () -> Unit) {
                         onClick = { showArtistArtworkSourceBottomSheet = true }
                     )
                 )
+            ),
+            SettingGroup(
+                title = context.getString(R.string.settings_library_group_song_menu),
+                items = listOf(
+                    SettingItem(
+                        icon = MaterialSymbolIcon("delete_outline"),
+                        title = context.getString(R.string.settings_song_menu_hide_delete),
+                        description = context.getString(R.string.settings_song_menu_hide_delete_desc),
+                        toggleState = songMenuHideDelete,
+                        onToggleChange = { appSettings.setSongMenuHideDelete(it) }
+                    ),
+                    SettingItem(
+                        icon = RhythmIcons.Block,
+                        title = context.getString(R.string.settings_song_menu_hide_blacklist),
+                        description = context.getString(R.string.settings_song_menu_hide_blacklist_desc),
+                        toggleState = songMenuHideBlacklist,
+                        onToggleChange = { appSettings.setSongMenuHideBlacklist(it) }
+                    )
+                )
             )
         )
 
@@ -307,6 +364,13 @@ fun LibrarySettingsScreen(onBackClick: () -> Unit) {
             onDismiss = { showLibraryTabOrderBottomSheet = false },
             appSettings = appSettings,
             haptics = haptics
+        )
+    }
+
+    if (showDefaultLibraryTabBottomSheet) {
+        DefaultLibraryTabBottomSheet(
+            onDismiss = { showDefaultLibraryTabBottomSheet = false },
+            appSettings = appSettings
         )
     }
 

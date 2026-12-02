@@ -2525,4 +2525,17 @@
     <string name="settings_seek_interval">Arama Aralığı</string>
     <string name="settings_seek_interval_desc">Arama düğmeleriyle %1$d saniye ileri veya geri atla</string>
     <string name="settings_seek_interval_option">%1$ds</string>
+    <string name="settings_default_library_tab">Varsayılan Kitaplık Sekmesi</string>
+    <string name="settings_default_library_tab_desc">Kitaplık açıldığında ilk hangi sekmenin açılacağını seçin (%1$s)</string>
+    <string name="settings_default_library_tab_auto">Otomatik (İlk görünür sekme)</string>
+    <string name="settings_default_library_tab_auto_desc">Yapılandırılan sekme sıranızı izler</string>
+    <string name="settings_show_library_filter_chips">Kalite Filtre Çiplerini Göster</string>
+    <string name="settings_show_library_filter_chips_desc">Şarkılar sekmesinin altında biçim ve süre filtre çiplerini göster</string>
+    <string name="settings_bottom_nav_icon_only">Yalnızca Simge Gezinme Çubuğu</string>
+    <string name="settings_bottom_nav_icon_only_desc">Alt gezinme çubuğundaki ve yan çubuktaki metin etiketlerini gizle</string>
+    <string name="settings_library_group_song_menu">Şarkı Seçenekler Menüsü</string>
+    <string name="settings_song_menu_hide_delete">Silme Seçeneğini Gizle</string>
+    <string name="settings_song_menu_hide_delete_desc">3 noktalı şarkı menüsünden Sil eylemini kaldır</string>
+    <string name="settings_song_menu_hide_blacklist">Kara Liste Seçeneğini Gizle</string>
+    <string name="settings_song_menu_hide_blacklist_desc">3 noktalı şarkı menüsünden Kara Listeye Ekle eylemini kaldır</string>
 </resources>

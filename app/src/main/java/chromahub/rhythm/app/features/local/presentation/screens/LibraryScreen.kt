@@ -375,6 +375,7 @@ fun LibraryScreen(
     val tabOrder by appSettings.libraryTabOrder.collectAsState()
     val hiddenTabs by appSettings.hiddenLibraryTabs.collectAsState()
     val showLibraryBottomBarAlways by appSettings.showLibraryBottomBarAlways.collectAsState()
+    val showLibraryFilterChips by appSettings.showLibraryFilterChips.collectAsState()
     val gestureLibrarySwipeTabs by appSettings.gestureLibrarySwipeTabs.collectAsState()
 
     val visibleTabIds = remember(tabOrder, hiddenTabs, isStreamingMode, unifiedLibraryEnabled) {
@@ -536,6 +537,11 @@ fun LibraryScreen(
     LaunchedEffect(Unit) {
         if (selectedCategory == "❤️ Favorites") selectedCategory = "All"
     }
+    LaunchedEffect(showLibraryFilterChips) {
+        if (!showLibraryFilterChips && selectedCategory != "All") {
+            selectedCategory = "All"
+        }
+    }
     val breadcrumbScrollState = rememberLazyListState()
 
     val preparedSongs by rememberOffMain(emptyList<Song>(), songs, sortOrder) {
@@ -563,8 +569,9 @@ fun LibraryScreen(
         )
     }
 
-    val filteredSongs by rememberOffMain(emptyList<Song>(), preparedSongs, selectedCategory, streamingDownloadedSongIds) {
-        filterSongsByCategory(preparedSongs, selectedCategory, streamingDownloadedSongIds)
+    val effectiveCategory = if (showLibraryFilterChips) selectedCategory else "All"
+    val filteredSongs by rememberOffMain(emptyList<Song>(), preparedSongs, effectiveCategory, streamingDownloadedSongIds) {
+        filterSongsByCategory(preparedSongs, effectiveCategory, streamingDownloadedSongIds)
     }
 
     val likedSongs by rememberOffMain(emptyList<Song>(), preparedSongs, favoriteSongs) {
@@ -1561,7 +1568,7 @@ fun LibraryScreen(
                         val currentTabId = visibleTabIds.getOrNull(selectedTabIndex)
                         
                         AnimatedVisibility(
-                            visible = currentTabId == "SONGS" || (currentTabId == "EXPLORER" && explorerPath != null),
+                            visible = (currentTabId == "SONGS" && showLibraryFilterChips) || (currentTabId == "EXPLORER" && explorerPath != null),
                             enter = expandVertically() + fadeIn(),
                             exit = shrinkVertically() + fadeOut()
                         ) {

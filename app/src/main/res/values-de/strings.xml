@@ -2562,4 +2562,17 @@
     <string name="settings_seek_interval">Sprungintervall</string>
     <string name="settings_seek_interval_desc">Mit Suchschaltflächen %1$d Sekunden vor- oder zurückspringen</string>
     <string name="settings_seek_interval_option">%1$ds</string>
+    <string name="settings_default_library_tab">Standard-Bibliothekstab</string>
+    <string name="settings_default_library_tab_desc">Wähle, welcher Tab in der Bibliothek zuerst geöffnet wird (%1$s)</string>
+    <string name="settings_default_library_tab_auto">Automatisch (erster sichtbarer Tab)</string>
+    <string name="settings_default_library_tab_auto_desc">Folge deiner festgelegten Tab-Reihenfolge</string>
+    <string name="settings_show_library_filter_chips">Qualitäts-Filterchips anzeigen</string>
+    <string name="settings_show_library_filter_chips_desc">Format- und Dauer-Filterchips unter dem Tab Titel anzeigen</string>
+    <string name="settings_bottom_nav_icon_only">Nur-Symbol-Navigationsleiste</string>
+    <string name="settings_bottom_nav_icon_only_desc">Textbeschriftungen in der unteren Navigationsleiste ausblenden</string>
+    <string name="settings_library_group_song_menu">Titelmenü (⋮)</string>
+    <string name="settings_song_menu_hide_delete">Löschen ausblenden</string>
+    <string name="settings_song_menu_hide_delete_desc">Entfernt die Löschaktion aus dem 3-Punkte-Menü von Titeln</string>
+    <string name="settings_song_menu_hide_blacklist">Zur Blockliste hinzufügen ausblenden</string>
+    <string name="settings_song_menu_hide_blacklist_desc">Entfernt die Blocklisten-Aktion aus dem 3-Punkte-Menü von Titeln</string>
 </resources>

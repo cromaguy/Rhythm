@@ -235,6 +235,11 @@ class AppSettings private constructor(context: Context) {
         private const val KEY_LOSSLESS_ARTWORK = "lossless_artwork" // Show cover art without downscaling/compression
         private const val KEY_SHOW_LIBRARY_SECTION_HEADERS = "show_library_section_headers"
         private const val KEY_SHOW_LIBRARY_BOTTOM_BAR_ALWAYS = "show_library_bottom_bar_always"
+        private const val KEY_DEFAULT_LIBRARY_TAB = "default_library_tab"
+        private const val KEY_SHOW_LIBRARY_FILTER_CHIPS = "show_library_filter_chips"
+        private const val KEY_BOTTOM_NAV_ICON_ONLY = "bottom_nav_icon_only"
+        private const val KEY_SONG_MENU_HIDE_DELETE = "song_menu_hide_delete"
+        private const val KEY_SONG_MENU_HIDE_BLACKLIST = "song_menu_hide_blacklist"
         
         // Audio Device Settings
         private const val KEY_LAST_AUDIO_DEVICE = "last_audio_device"
@@ -1174,6 +1179,25 @@ class AppSettings private constructor(context: Context) {
     // Show Library Bottom Bar Always
     private val _showLibraryBottomBarAlways = MutableStateFlow(prefs.getBoolean(KEY_SHOW_LIBRARY_BOTTOM_BAR_ALWAYS, false))
     val showLibraryBottomBarAlways: StateFlow<Boolean> = _showLibraryBottomBarAlways.asStateFlow()
+
+    private val _defaultLibraryTab = MutableStateFlow(
+        chromahub.rhythm.app.core.domain.library.LibraryTabPolicy.sanitizeDefaultLandingTab(
+            prefs.getString(KEY_DEFAULT_LIBRARY_TAB, null)
+        )
+    )
+    val defaultLibraryTab: StateFlow<String> = _defaultLibraryTab.asStateFlow()
+
+    private val _showLibraryFilterChips = MutableStateFlow(prefs.getBoolean(KEY_SHOW_LIBRARY_FILTER_CHIPS, true))
+    val showLibraryFilterChips: StateFlow<Boolean> = _showLibraryFilterChips.asStateFlow()
+
+    private val _bottomNavIconOnly = MutableStateFlow(prefs.getBoolean(KEY_BOTTOM_NAV_ICON_ONLY, false))
+    val bottomNavIconOnly: StateFlow<Boolean> = _bottomNavIconOnly.asStateFlow()
+
+    private val _songMenuHideDelete = MutableStateFlow(prefs.getBoolean(KEY_SONG_MENU_HIDE_DELETE, false))
+    val songMenuHideDelete: StateFlow<Boolean> = _songMenuHideDelete.asStateFlow()
+
+    private val _songMenuHideBlacklist = MutableStateFlow(prefs.getBoolean(KEY_SONG_MENU_HIDE_BLACKLIST, false))
+    val songMenuHideBlacklist: StateFlow<Boolean> = _songMenuHideBlacklist.asStateFlow()
     
     // Alphabet Bar Settings
     private val _showAlphabetBar = MutableStateFlow(prefs.getBoolean(KEY_SHOW_ALPHABET_BAR, false))
@@ -2937,6 +2961,32 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
     fun setShowLibraryBottomBarAlways(enable: Boolean) {
         prefs.edit { putBoolean(KEY_SHOW_LIBRARY_BOTTOM_BAR_ALWAYS, enable) }
         _showLibraryBottomBarAlways.value = enable
+    }
+
+    fun setDefaultLibraryTab(tabId: String) {
+        val sanitized = chromahub.rhythm.app.core.domain.library.LibraryTabPolicy.sanitizeDefaultLandingTab(tabId)
+        prefs.edit { putString(KEY_DEFAULT_LIBRARY_TAB, sanitized) }
+        _defaultLibraryTab.value = sanitized
+    }
+
+    fun setShowLibraryFilterChips(enable: Boolean) {
+        prefs.edit { putBoolean(KEY_SHOW_LIBRARY_FILTER_CHIPS, enable) }
+        _showLibraryFilterChips.value = enable
+    }
+
+    fun setBottomNavIconOnly(iconOnly: Boolean) {
+        prefs.edit { putBoolean(KEY_BOTTOM_NAV_ICON_ONLY, iconOnly) }
+        _bottomNavIconOnly.value = iconOnly
+    }
+
+    fun setSongMenuHideDelete(hide: Boolean) {
+        prefs.edit { putBoolean(KEY_SONG_MENU_HIDE_DELETE, hide) }
+        _songMenuHideDelete.value = hide
+    }
+
+    fun setSongMenuHideBlacklist(hide: Boolean) {
+        prefs.edit { putBoolean(KEY_SONG_MENU_HIDE_BLACKLIST, hide) }
+        _songMenuHideBlacklist.value = hide
     }
 
     fun requestFullMediaRescanOnNextLaunch(reason: String = "unspecified") {
@@ -5527,6 +5577,13 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
         _albumBottomSheetGradientBlur.value = prefs.getBoolean(KEY_ALBUM_BOTTOM_SHEET_GRADIENT_BLUR, true)
         _showLibrarySectionHeaders.value = prefs.getBoolean(KEY_SHOW_LIBRARY_SECTION_HEADERS, true)
         _showLibraryBottomBarAlways.value = prefs.getBoolean(KEY_SHOW_LIBRARY_BOTTOM_BAR_ALWAYS, false)
+        _defaultLibraryTab.value = chromahub.rhythm.app.core.domain.library.LibraryTabPolicy.sanitizeDefaultLandingTab(
+            prefs.getString(KEY_DEFAULT_LIBRARY_TAB, null)
+        )
+        _showLibraryFilterChips.value = prefs.getBoolean(KEY_SHOW_LIBRARY_FILTER_CHIPS, true)
+        _bottomNavIconOnly.value = prefs.getBoolean(KEY_BOTTOM_NAV_ICON_ONLY, false)
+        _songMenuHideDelete.value = prefs.getBoolean(KEY_SONG_MENU_HIDE_DELETE, false)
+        _songMenuHideBlacklist.value = prefs.getBoolean(KEY_SONG_MENU_HIDE_BLACKLIST, false)
         
         // Audio Device Settings
         _lastAudioDevice.value = prefs.getString(KEY_LAST_AUDIO_DEVICE, null)

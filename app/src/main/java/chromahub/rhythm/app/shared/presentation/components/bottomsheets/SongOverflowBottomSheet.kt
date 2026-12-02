@@ -41,6 +41,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -110,6 +111,9 @@ fun SongOverflowBottomSheet(
 ) {
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
+    val appSettings = remember(context) { chromahub.rhythm.app.shared.data.model.AppSettings.getInstance(context) }
+    val hideDeleteAction by appSettings.songMenuHideDelete.collectAsState()
+    val hideBlacklistAction by appSettings.songMenuHideBlacklist.collectAsState()
 
     LaunchedEffect(sheetState) {
         sheetState.expand()
@@ -150,11 +154,20 @@ fun SongOverflowBottomSheet(
     val tertiaryIconColor = MaterialTheme.colorScheme.onTertiaryContainer
     val errorIconColor = MaterialTheme.colorScheme.error
 
+    val actionVisibility = remember(isStreamingSong, hideDeleteAction, hideBlacklistAction) {
+        SongOverflowActionPolicy.resolveVisibility(
+            isStreamingSong = isStreamingSong,
+            hideDelete = hideDeleteAction,
+            hideBlacklist = hideBlacklistAction
+        )
+    }
+
     val menuItems = remember(
         song, isFavorite, isDownloaded, isDownloading,
         onPlayNext, onAddToQueue, onToggleFavorite, onAddToPlaylist,
         onGoToAlbum, onGoToArtist, onShowSongInfo, onToggleDownload,
-        onRemoveFromPlaylist, onAddToBlacklist, onDeleteSong, finalOnShare
+        onRemoveFromPlaylist, onAddToBlacklist, onDeleteSong, finalOnShare,
+        actionVisibility
     ) {
         buildList {
             onPlayNext?.let { action ->
@@ -258,7 +271,7 @@ fun SongOverflowBottomSheet(
                 )
             }
             onAddToBlacklist?.let { action ->
-                if (!isStreamingSong) {
+                if (actionVisibility.showBlacklist) {
                     add(
                         SongOverflowItem(
                             title = context.getString(R.string.action_add_to_blacklist),
@@ -270,7 +283,7 @@ fun SongOverflowBottomSheet(
                 }
             }
             onDeleteSong?.let { action ->
-                if (!isStreamingSong) {
+                if (actionVisibility.showDelete) {
                     add(
                         SongOverflowItem(
                             title = context.getString(R.string.action_delete_song),

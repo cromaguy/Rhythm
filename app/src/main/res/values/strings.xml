@@ -3386,4 +3386,17 @@
     <string name="settings_seek_interval">Seek Interval</string>
     <string name="settings_seek_interval_desc">Skip %1$d seconds forward or backward with seek buttons</string>
     <string name="settings_seek_interval_option">%1$ds</string>
+    <string name="settings_default_library_tab">Default Library Tab</string>
+    <string name="settings_default_library_tab_desc">Choose which tab opens first in Library (%1$s)</string>
+    <string name="settings_default_library_tab_auto">Auto (First visible tab)</string>
+    <string name="settings_default_library_tab_auto_desc">Follow your configured tab order</string>
+    <string name="settings_show_library_filter_chips">Show Quality Filter Chips</string>
+    <string name="settings_show_library_filter_chips_desc">Display format and duration filter chips below the Songs tab</string>
+    <string name="settings_bottom_nav_icon_only">Icon-Only Navigation Bar</string>
+    <string name="settings_bottom_nav_icon_only_desc">Hide text labels in the bottom navigation bar and rail</string>
+    <string name="settings_library_group_song_menu">Song Overflow Menu</string>
+    <string name="settings_song_menu_hide_delete">Hide Delete Option</string>
+    <string name="settings_song_menu_hide_delete_desc">Remove the Delete action from the 3-dot song menu</string>
+    <string name="settings_song_menu_hide_blacklist">Hide Blacklist Option</string>
+    <string name="settings_song_menu_hide_blacklist_desc">Remove the Add to Blacklist action from the 3-dot song menu</string>
 </resources>

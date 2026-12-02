@@ -2562,4 +2562,17 @@
     <string name="settings_seek_interval">快轉/快退間隔</string>
     <string name="settings_seek_interval_desc">使用快轉/快退按鈕跳轉 %1$d 秒</string>
     <string name="settings_seek_interval_option">%1$d秒</string>
+    <string name="settings_default_library_tab">預設音樂庫分頁</string>
+    <string name="settings_default_library_tab_desc">選擇開啟音樂庫時預設顯示的分頁（%1$s）</string>
+    <string name="settings_default_library_tab_auto">自動（第一個顯示的分頁）</string>
+    <string name="settings_default_library_tab_auto_desc">依照自訂的分頁順序顯示</string>
+    <string name="settings_show_library_filter_chips">顯示音質篩選標籤</string>
+    <string name="settings_show_library_filter_chips_desc">在「歌曲」分頁下方顯示格式與時長篩選標籤</string>
+    <string name="settings_bottom_nav_icon_only">純圖示導覽列</string>
+    <string name="settings_bottom_nav_icon_only_desc">隱藏底部導覽列與側邊導覽列中的文字標籤</string>
+    <string name="settings_library_group_song_menu">歌曲更多選單</string>
+    <string name="settings_song_menu_hide_delete">隱藏刪除選項</string>
+    <string name="settings_song_menu_hide_delete_desc">從歌曲三點選單中移除「刪除歌曲」操作</string>
+    <string name="settings_song_menu_hide_blacklist">隱藏黑名單選項</string>
+    <string name="settings_song_menu_hide_blacklist_desc">從歌曲三點選單中移除「加入黑名單」操作</string>
 </resources>

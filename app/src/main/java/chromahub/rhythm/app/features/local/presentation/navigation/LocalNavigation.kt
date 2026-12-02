@@ -520,12 +520,15 @@ fun LocalNavigation(
     val unifiedLibraryEnabled by appSettings.unifiedLibraryEnabled.collectAsState()
     val libraryTabOrder by appSettings.libraryTabOrder.collectAsState()
     val hiddenLibraryTabs by appSettings.hiddenLibraryTabs.collectAsState()
+    val defaultLibraryTab by appSettings.defaultLibraryTab.collectAsState()
+    val bottomNavIconOnly by appSettings.bottomNavIconOnly.collectAsState()
 
     val firstVisibleLibraryTab = remember(
         libraryTabOrder,
         hiddenLibraryTabs,
         isStreamingMode,
-        unifiedLibraryEnabled
+        unifiedLibraryEnabled,
+        defaultLibraryTab
     ) {
         val visibleIds = LibraryTabPolicy.resolveVisibleTabIds(
             tabOrder = libraryTabOrder,
@@ -533,7 +536,11 @@ fun LocalNavigation(
             isStreamingMode = isStreamingMode,
             unifiedLibraryEnabled = unifiedLibraryEnabled
         )
-        libraryTabFromId(visibleIds.firstOrNull())
+        val landingTabId = LibraryTabPolicy.resolveLandingTabId(
+            preferredTabId = defaultLibraryTab,
+            visibleTabIds = visibleIds
+        )
+        libraryTabFromId(landingTabId)
     }
     
     // Default landing screen
@@ -865,7 +872,8 @@ fun LocalNavigation(
                         firstVisibleLibraryTab = firstVisibleLibraryTab,
                         context = context,
                         haptic = haptic,
-                        isFloating = floatingNavigationBar
+                        isFloating = floatingNavigationBar,
+                        iconOnly = bottomNavIconOnly
                     )
                 }
             }
@@ -1312,6 +1320,7 @@ private fun LocalNavigationContent(
 
 
     val miniPlayerThemeId by appSettings.miniPlayerThemeId.collectAsState()
+    val bottomNavIconOnly by appSettings.bottomNavIconOnly.collectAsState()
     val respectAlbumOnPlay by appSettings.respectAlbumOnPlay.collectAsState()
 
     Scaffold(
@@ -1665,7 +1674,11 @@ private fun LocalNavigationContent(
 
                                             // Background pill animation with spring
                                             val pillWidth by animateDpAsState(
-                                                targetValue = if (isSelected) navBarDims.selectedPillMinWidthDp.dp else 0.dp,
+                                                targetValue = if (isSelected) {
+                                                    if (bottomNavIconOnly) 56.dp else navBarDims.selectedPillMinWidthDp.dp
+                                                } else {
+                                                    0.dp
+                                                },
                                                 animationSpec = spring(
                                                     dampingRatio = Spring.DampingRatioMediumBouncy,
                                                     stiffness = Spring.StiffnessLow
@@ -1674,7 +1687,7 @@ private fun LocalNavigationContent(
                                             )
 
                                             val itemWeight by animateFloatAsState(
-                                                targetValue = if (isSelected) 1.8f else 1f,
+                                                targetValue = if (isSelected && !bottomNavIconOnly) 1.8f else 1f,
                                                 animationSpec = spring(
                                                     dampingRatio = Spring.DampingRatioMediumBouncy,
                                                     stiffness = Spring.StiffnessLow
@@ -1756,7 +1769,7 @@ private fun LocalNavigationContent(
                                                     }
 
                                                     AnimatedVisibility(
-                                                        visible = isSelected,
+                                                        visible = isSelected && !bottomNavIconOnly,
                                                         enter = fadeIn(
                                                             animationSpec = spring(
                                                                 dampingRatio = Spring.DampingRatioMediumBouncy,
@@ -1960,12 +1973,14 @@ private fun LocalNavigationContent(
                                                 modifier = Modifier.size(24.dp)
                                             )
                                         },
-                                        label = {
-                                            Text(
-                                                text = title,
-                                                maxLines = 1,
-                                                overflow = TextOverflow.Ellipsis
-                                            )
+                                        label = if (bottomNavIconOnly) null else {
+                                            {
+                                                Text(
+                                                    text = title,
+                                                    maxLines = 1,
+                                                    overflow = TextOverflow.Ellipsis
+                                                )
+                                            }
                                         }
                                     )
                                 }
@@ -5068,7 +5083,8 @@ private fun LocalNavigationRail(
     firstVisibleLibraryTab: LibraryTab,
     context: android.content.Context,
     haptic: androidx.compose.ui.hapticfeedback.HapticFeedback,
-    isFloating: Boolean = true
+    isFloating: Boolean = true,
+    iconOnly: Boolean = false
 ) {
     val navigateToTopLevel: (String) -> Unit = { route ->
         navController.navigate(route) {
@@ -5168,7 +5184,8 @@ private fun LocalNavigationRail(
                             item = item,
                             isSelected = isSelected,
                             haptic = haptic,
-                            context = context
+                            context = context,
+                            iconOnly = iconOnly
                         )
                     }
                 }
@@ -5212,7 +5229,8 @@ private fun LocalNavigationRail(
                             item = item,
                             isSelected = isSelected,
                             haptic = haptic,
-                            context = context
+                            context = context,
+                            iconOnly = iconOnly
                         )
                     }
                 }
@@ -5224,7 +5242,8 @@ private fun LocalNavigationRail(
                         item = settingsItem,
                         isSelected = currentRoute == Screen.Settings.route,
                         haptic = haptic,
-                        context = context
+                        context = context,
+                        iconOnly = iconOnly
                     )
                 }
             }
@@ -5251,7 +5270,8 @@ private fun LocalNavigationRailItemWithAnimation(
     item: LocalNavRailItem,
     isSelected: Boolean,
     haptic: androidx.compose.ui.hapticfeedback.HapticFeedback,
-    context: android.content.Context
+    context: android.content.Context,
+    iconOnly: Boolean = false
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
@@ -5341,16 +5361,18 @@ private fun LocalNavigationRailItemWithAnimation(
             )
         }
 
-        Spacer(modifier = Modifier.height(4.dp))
+        if (!iconOnly) {
+            Spacer(modifier = Modifier.height(4.dp))
 
-        Text(
-            text = item.title,
-            style = MaterialTheme.typography.labelSmall,
-            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
-            color = textColor,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
+            Text(
+                text = item.title,
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
+                color = textColor,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
     }
 }
 

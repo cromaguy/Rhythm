@@ -1016,6 +1016,55 @@ fun buildSettingsSearchIndex(context: Context): List<SearchableSettingItem> {
             settingKey = "libraryTabOrder"
         ))
         add(SearchableSettingItem(
+            id = "default_library_tab",
+            title = context.getString(R.string.settings_default_library_tab),
+            description = context.getString(R.string.settings_default_library_tab_desc, context.getString(R.string.settings_default_library_tab_auto)),
+            keywords = listOf("library", "default tab", "landing tab", "startup tab", "albums", "songs", "playlists", "artists"),
+            icon = MaterialSymbolIcon("tab"),
+            route = SettingsRoutes.LIBRARY_SETTINGS,
+            parentScreen = context.getString(R.string.settings_library_settings)
+        ))
+        add(SearchableSettingItem(
+            id = "show_library_filter_chips",
+            title = context.getString(R.string.settings_show_library_filter_chips),
+            description = context.getString(R.string.settings_show_library_filter_chips_desc),
+            keywords = listOf("filter chips", "hi-res", "lossless", "dolby", "category", "hide chips", "library style"),
+            icon = MaterialSymbolIcon("filter_list"),
+            route = SettingsRoutes.LIBRARY_SETTINGS,
+            parentScreen = context.getString(R.string.settings_library_settings),
+            settingKey = "showLibraryFilterChips"
+        ))
+        add(SearchableSettingItem(
+            id = "bottom_nav_icon_only",
+            title = context.getString(R.string.settings_bottom_nav_icon_only),
+            description = context.getString(R.string.settings_bottom_nav_icon_only_desc),
+            keywords = listOf("icon only", "bottom bar", "navigation bar", "hide labels", "compact nav", "floating navigation"),
+            icon = MaterialSymbolIcon("label_off"),
+            route = SettingsRoutes.LIBRARY_SETTINGS,
+            parentScreen = context.getString(R.string.settings_library_settings),
+            settingKey = "bottomNavIconOnly"
+        ))
+        add(SearchableSettingItem(
+            id = "song_menu_hide_delete",
+            title = context.getString(R.string.settings_song_menu_hide_delete),
+            description = context.getString(R.string.settings_song_menu_hide_delete_desc),
+            keywords = listOf("song menu", "3-dot", "overflow", "hide delete", "remove delete"),
+            icon = MaterialSymbolIcon("delete_outline"),
+            route = SettingsRoutes.LIBRARY_SETTINGS,
+            parentScreen = context.getString(R.string.settings_library_settings),
+            settingKey = "songMenuHideDelete"
+        ))
+        add(SearchableSettingItem(
+            id = "song_menu_hide_blacklist",
+            title = context.getString(R.string.settings_song_menu_hide_blacklist),
+            description = context.getString(R.string.settings_song_menu_hide_blacklist_desc),
+            keywords = listOf("song menu", "3-dot", "overflow", "hide blacklist", "block"),
+            icon = RhythmIcons.Block,
+            route = SettingsRoutes.LIBRARY_SETTINGS,
+            parentScreen = context.getString(R.string.settings_library_settings),
+            settingKey = "songMenuHideBlacklist"
+        ))
+        add(SearchableSettingItem(
             id = "library_combine_discs",
             title = context.getString(R.string.settings_library_combine_discs),
             description = context.getString(R.string.settings_library_combine_discs_desc),

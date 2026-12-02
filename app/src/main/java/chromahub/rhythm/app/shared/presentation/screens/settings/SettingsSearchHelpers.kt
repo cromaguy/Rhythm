@@ -80,6 +80,7 @@ object SettingsInlineToggleRegistry {
         "batterySaverDisableMarquee",
         "batterySaverEnableOffload",
         "bluetoothLyricsEnabled",
+        "bottomNavIconOnly",
         "broadcastStatusEnabled",
         "clearQueueOnNewSong",
         "crossfade",
@@ -125,6 +126,7 @@ object SettingsInlineToggleRegistry {
         "resumeOnDeviceReconnect",
         "showKeyboardOnSearchOpen",
         "showLibraryBottomBarAlways",
+        "showLibraryFilterChips",
         "showLyrics",
         "showLyricsBackgroundArtwork",
         "showLyricsRomanization",
@@ -134,6 +136,8 @@ object SettingsInlineToggleRegistry {
         "shuffleModePersistence",
         "shuffleUsesExoplayer",
         "skipSilenceEnabled",
+        "songMenuHideBlacklist",
+        "songMenuHideDelete",
         "status_bar_ticker_enabled",
         "stopPlaybackOnAppClose",
         "stopPlaybackOnZeroVolume",
@@ -188,6 +192,7 @@ object SettingsInlineToggleRegistry {
             "batterySaverDisableMarquee" -> InlineBooleanSettingBinding(key, appSettings.batterySaverDisableMarquee, appSettings::setBatterySaverDisableMarquee)
             "batterySaverEnableOffload" -> InlineBooleanSettingBinding(key, appSettings.batterySaverEnableOffload, appSettings::setBatterySaverEnableOffload)
             "bluetoothLyricsEnabled" -> InlineBooleanSettingBinding(key, appSettings.bluetoothLyricsEnabled, appSettings::setBluetoothLyricsEnabled)
+            "bottomNavIconOnly" -> InlineBooleanSettingBinding(key, appSettings.bottomNavIconOnly, appSettings::setBottomNavIconOnly)
             "broadcastStatusEnabled" -> InlineBooleanSettingBinding(key, appSettings.broadcastStatusEnabled, appSettings::setBroadcastStatusEnabled)
             "clearQueueOnNewSong" -> InlineBooleanSettingBinding(key, appSettings.clearQueueOnNewSong, appSettings::setClearQueueOnNewSong)
             "crossfade" -> InlineBooleanSettingBinding(key, appSettings.crossfade, appSettings::setCrossfade)
@@ -234,6 +239,7 @@ object SettingsInlineToggleRegistry {
             "resumeOnDeviceReconnect" -> InlineBooleanSettingBinding(key, appSettings.resumeOnDeviceReconnect, appSettings::setResumeOnDeviceReconnect)
             "showKeyboardOnSearchOpen" -> InlineBooleanSettingBinding(key, appSettings.showKeyboardOnSearchOpen, appSettings::setShowKeyboardOnSearchOpen)
             "showLibraryBottomBarAlways" -> InlineBooleanSettingBinding(key, appSettings.showLibraryBottomBarAlways, appSettings::setShowLibraryBottomBarAlways)
+            "showLibraryFilterChips" -> InlineBooleanSettingBinding(key, appSettings.showLibraryFilterChips, appSettings::setShowLibraryFilterChips)
             "showLyrics" -> InlineBooleanSettingBinding(key, appSettings.showLyrics, appSettings::setShowLyrics)
             "showLyricsBackgroundArtwork" -> InlineBooleanSettingBinding(key, appSettings.showLyricsBackgroundArtwork, appSettings::setShowLyricsBackgroundArtwork)
             "showLyricsRomanization" -> InlineBooleanSettingBinding(key, appSettings.showLyricsRomanization, appSettings::setShowLyricsRomanization)
@@ -243,6 +249,8 @@ object SettingsInlineToggleRegistry {
             "shuffleModePersistence" -> InlineBooleanSettingBinding(key, appSettings.shuffleModePersistence, appSettings::setShuffleModePersistence)
             "shuffleUsesExoplayer" -> InlineBooleanSettingBinding(key, appSettings.shuffleUsesExoplayer, appSettings::setShuffleUsesExoplayer)
             "skipSilenceEnabled" -> InlineBooleanSettingBinding(key, appSettings.skipSilenceEnabled, appSettings::setSkipSilenceEnabled)
+            "songMenuHideBlacklist" -> InlineBooleanSettingBinding(key, appSettings.songMenuHideBlacklist, appSettings::setSongMenuHideBlacklist)
+            "songMenuHideDelete" -> InlineBooleanSettingBinding(key, appSettings.songMenuHideDelete, appSettings::setSongMenuHideDelete)
             "stopPlaybackOnAppClose" -> InlineBooleanSettingBinding(key, appSettings.stopPlaybackOnAppClose, appSettings::setStopPlaybackOnAppClose)
             "stopPlaybackOnZeroVolume" -> InlineBooleanSettingBinding(key, appSettings.stopPlaybackOnZeroVolume, appSettings::setStopPlaybackOnZeroVolume)
             "trackErrorCheckerEnabled" -> InlineBooleanSettingBinding(key, appSettings.trackErrorCheckerEnabled, appSettings::setTrackErrorCheckerEnabled)

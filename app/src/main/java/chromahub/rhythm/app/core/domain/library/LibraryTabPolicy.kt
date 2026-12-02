@@ -32,6 +32,7 @@ object LibraryTabPolicy {
     )
 
     private val KNOWN_ROUTE_TAB_IDS: Set<String> = DEFAULT_TAB_ORDER.toSet() + "DATES"
+    const val DEFAULT_LANDING_TAB_AUTO: String = "AUTO"
 
     /**
      * Parses and normalizes a persisted comma-separated tab order string, injecting `LIKED` and
@@ -160,6 +161,33 @@ object LibraryTabPolicy {
         } else {
             "SONGS"
         }
+    }
+
+    /**
+     * Sanitizes a saved default landing tab preference (`"AUTO"` or a known Library tab ID).
+     */
+    fun sanitizeDefaultLandingTab(rawTab: String?): String {
+        val candidate = rawTab?.trim()?.uppercase().orEmpty()
+        if (candidate.isBlank() || candidate == DEFAULT_LANDING_TAB_AUTO) {
+            return DEFAULT_LANDING_TAB_AUTO
+        }
+        return if (candidate in KNOWN_ROUTE_TAB_IDS) candidate else DEFAULT_LANDING_TAB_AUTO
+    }
+
+    /**
+     * Resolves the landing Library tab ID from user preference and currently visible tab IDs,
+     * falling back cleanly to the first visible tab when set to [DEFAULT_LANDING_TAB_AUTO] or
+     * when the preferred tab is hidden/unavailable in the active mode.
+     */
+    fun resolveLandingTabId(
+        preferredTabId: String?,
+        visibleTabIds: List<String>
+    ): String {
+        val normalized = sanitizeDefaultLandingTab(preferredTabId)
+        if (normalized != DEFAULT_LANDING_TAB_AUTO && normalized in visibleTabIds) {
+            return normalized
+        }
+        return visibleTabIds.firstOrNull() ?: "SONGS"
     }
 
     private fun insertIfMissingAfter(
