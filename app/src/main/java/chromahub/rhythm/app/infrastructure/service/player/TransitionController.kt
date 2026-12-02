@@ -68,6 +68,7 @@ class TransitionController(
     private var currentState: TransitionState = TransitionState.IDLE
     private var completionListener: TransitionListener? = null
     private var pendingScheduleMediaItem: MediaItem? = null
+    private var lastScheduledQueueSnapshot: QueueTimelinePolicy.QueueStructureSnapshot? = null
 
     fun setTransitionListener(listener: TransitionListener) {
         completionListener = listener
@@ -170,6 +171,15 @@ class TransitionController(
 
         transitionListener = object : Player.Listener {
             override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+                val snapshot = QueueTimelinePolicy.captureQueueStructure(engine.masterPlayer)
+                if (
+                    reason == Player.MEDIA_ITEM_TRANSITION_REASON_PLAYLIST_CHANGED &&
+                    !QueueTimelinePolicy.hasQueueStructureChanged(lastScheduledQueueSnapshot, snapshot)
+                ) {
+                    Log.d(TAG, "Ignoring metadata-only transition for ${mediaItem?.mediaId}")
+                    return
+                }
+                lastScheduledQueueSnapshot = null
                 Log.d(TAG, "onMediaItemTransition: ${mediaItem?.mediaId} (reason=$reason)")
                 engine.setPauseAtEndOfMediaItems(false)
 
@@ -188,10 +198,16 @@ class TransitionController(
 
             override fun onTimelineChanged(timeline: Timeline, reason: Int) {
                 if (reason == Player.TIMELINE_CHANGE_REASON_PLAYLIST_CHANGED) {
+                    val snapshot = QueueTimelinePolicy.captureQueueStructure(engine.masterPlayer)
+                    if (!QueueTimelinePolicy.hasQueueStructureChanged(lastScheduledQueueSnapshot, snapshot)) {
+                        Log.d(TAG, "Metadata-only timeline update; preserving prepared transition.")
+                        return
+                    }
                     if (isInDestructiveState()) {
                         Log.d(TAG, "Timeline changed (reason=$reason). Ignore cancellation since transitioning.")
                         return
                     }
+                    lastScheduledQueueSnapshot = null
                     Log.d(TAG, "Timeline changed (reason=$reason). Cancelling pending transition.")
                     invalidateScheduledTransitions()
                     transitionSchedulerJob?.cancel()
@@ -205,6 +221,7 @@ class TransitionController(
                     Log.d(TAG, "Repeat mode changed. Ignore cancellation since transitioning.")
                     return
                 }
+                lastScheduledQueueSnapshot = null
                 Log.d(TAG, "Repeat mode changed to $repeatMode. Rescheduling transition.")
                 invalidateScheduledTransitions()
                 transitionSchedulerJob?.cancel()
@@ -298,6 +315,7 @@ class TransitionController(
                 Log.d(TAG, "Aborting stale schedule before transition preparation.")
                 return@launch
             }
+            lastScheduledQueueSnapshot = QueueTimelinePolicy.captureQueueStructure(player)
 
             val repeatMode = player.repeatMode
 
@@ -659,6 +677,7 @@ class TransitionController(
     fun cancelPendingTransition() {
         Log.d(TAG, "cancelPendingTransition requested")
         pendingScheduleMediaItem = null
+        lastScheduledQueueSnapshot = null
         invalidateScheduledTransitions()
         transitionSchedulerJob?.cancel()
         transitionCompletionWatchJob?.cancel()
@@ -680,6 +699,7 @@ class TransitionController(
      */
     fun release() {
         Log.d(TAG, "Releasing controller.")
+        lastScheduledQueueSnapshot = null
         invalidateScheduledTransitions()
         transitionSchedulerJob?.cancel()
         transitionCompletionWatchJob?.cancel()

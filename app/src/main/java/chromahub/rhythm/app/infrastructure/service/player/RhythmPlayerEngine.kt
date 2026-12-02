@@ -809,6 +809,7 @@ class RhythmPlayerEngine(
 
             if (::playerA.isInitialized) {
                 playerB.playbackParameters = playerA.playbackParameters
+                playerB.repeatMode = playerA.repeatMode
             }
             playerB.prepare()
             playerB.volume = 0f

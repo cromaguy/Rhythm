@@ -46,6 +46,7 @@ import chromahub.rhythm.app.shared.data.model.Song
 import chromahub.rhythm.app.infrastructure.service.player.RhythmPlayerEngine
 import chromahub.rhythm.app.infrastructure.service.player.TransitionController
 import chromahub.rhythm.app.infrastructure.service.player.PreloadController
+import chromahub.rhythm.app.infrastructure.service.player.QueueTimelinePolicy
 import chromahub.rhythm.app.infrastructure.service.player.replaygain.ReplayGainCache
 import chromahub.rhythm.app.infrastructure.service.player.MissingLocalMediaClassifier
 import chromahub.rhythm.app.infrastructure.service.util.RhythmBitmapLoader
@@ -108,6 +109,7 @@ class MediaPlaybackService : MediaLibraryService(), Player.Listener {
     private var lastWidgetSnapshotKey: String? = null
     private var lastHandledPlayerTransitionMediaId: String? = null
     private var lastHandledControllerTransitionMediaId: String? = null
+    private var lastPreloadedQueueSnapshot: QueueTimelinePolicy.QueueStructureSnapshot? = null
     
     // Debounce custom layout updates to prevent flickering
     private var updateLayoutJob: Job? = null
@@ -518,10 +520,7 @@ class MediaPlaybackService : MediaLibraryService(), Player.Listener {
         const val SHUFFLE_MODE_OFF = "shuffle_off"
         const val FAVORITE_ON = "favorite_on"
         const val FAVORITE_OFF = "favorite_off"
-
-        private const val METADATA_EXTRA_ORIGINAL_TITLE = "chromahub.rhythm.app.extra.original_title"
-        private const val METADATA_EXTRA_ORIGINAL_ARTIST = "chromahub.rhythm.app.extra.original_artist"
-        private const val METADATA_EXTRA_ORIGINAL_ALBUM = "chromahub.rhythm.app.extra.original_album"
+        const val UPDATE_CURRENT_ITEM_METADATA = QueueTimelinePolicy.CMD_UPDATE_CURRENT_ITEM_METADATA
     }
 
     override fun onCreate() {
@@ -1071,6 +1070,16 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
 
             override fun onTimelineChanged(timeline: androidx.media3.common.Timeline, reason: Int) {
                 if (::preloadController.isInitialized) {
+                    val snapshot = QueueTimelinePolicy.captureQueueStructure(player)
+                    val structureChanged = QueueTimelinePolicy.hasQueueStructureChanged(
+                        previous = lastPreloadedQueueSnapshot,
+                        current = snapshot,
+                        requireSameCurrentIndex = false
+                    )
+                    lastPreloadedQueueSnapshot = snapshot
+                    if (reason == Player.TIMELINE_CHANGE_REASON_PLAYLIST_CHANGED && !structureChanged) {
+                        return
+                    }
                     val mediaItems = mutableListOf<MediaItem>()
                     for (i in 0 until player.mediaItemCount) {
                         mediaItems.add(player.getMediaItemAt(i))
@@ -1170,6 +1179,18 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
             }
             
             override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+                val transitionMediaId = mediaItem?.mediaId
+                if (
+                    QueueTimelinePolicy.shouldIgnoreMetadataOnlyTransition(
+                        reason = reason,
+                        currentMediaId = transitionMediaId,
+                        lastHandledMediaId = lastHandledPlayerTransitionMediaId
+                    )
+                ) {
+                    Log.d(TAG, "Ignoring metadata-only player transition for mediaId=$transitionMediaId")
+                    return
+                }
+
                 rhythmGuardInFlightElapsedMs = 0L
                 rhythmGuardTrackedMediaId = mediaItem?.mediaId
                 rhythmGuardLastTickMs = android.os.SystemClock.elapsedRealtime()
@@ -1194,16 +1215,6 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
                         }
                         Log.d(TAG, "Persisted queue index $currentIndex on track transition (reason=$reason)")
                     }
-                }
-                
-                val transitionMediaId = mediaItem?.mediaId
-                if (
-                    reason == Player.MEDIA_ITEM_TRANSITION_REASON_PLAYLIST_CHANGED &&
-                    transitionMediaId != null &&
-                    transitionMediaId == lastHandledPlayerTransitionMediaId
-                ) {
-                    Log.d(TAG, "Ignoring metadata-only player transition for mediaId=$transitionMediaId")
-                    return
                 }
 
                 if (transitionMediaId != null && ::rhythmPlayerEngine.isInitialized) {
@@ -2685,6 +2696,7 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
             }
             availableCommands.add(SessionCommand("UPDATE_ACTIVE_LYRIC", Bundle.EMPTY))
             availableCommands.add(SessionCommand("UPDATE_LYRICS_DATA", Bundle.EMPTY))
+            availableCommands.add(SessionCommand(UPDATE_CURRENT_ITEM_METADATA, Bundle.EMPTY))
             return MediaSession.ConnectionResult.accept(
                 availableCommands.build(),
                 MediaSession.ConnectionResult.DEFAULT_PLAYER_COMMANDS
@@ -2747,6 +2759,38 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
                                         bluetoothLyricsMode = true,
                                         currentLyricLine = lyricLine
                                     )
+                                }
+                            }
+                        }
+                        SessionResult(SessionResult.RESULT_SUCCESS)
+                    }
+
+                    UPDATE_CURRENT_ITEM_METADATA -> {
+                        val payload = QueueTimelinePolicy.MetadataUpdatePayload.fromBundle(args)
+                        if (payload != null && ::player.isInitialized) {
+                            val currentIndex = player.currentMediaItemIndex
+                            if (currentIndex != C.INDEX_UNSET && currentIndex in 0 until player.mediaItemCount) {
+                                val currentItem = player.getMediaItemAt(currentIndex)
+                                if (currentItem.mediaId == payload.expectedMediaId) {
+                                    // Apply metadata edits on the service ExoPlayer instead of MediaController.replaceMediaItem
+                                    // to avoid Media3 MediaControllerImplBase's Repeat-One index-0 masking jump.
+                                    val updatedItem = QueueTimelinePolicy.applyMetadataUpdateToMediaItem(
+                                        currentItem = currentItem,
+                                        payload = payload
+                                    )
+                                    player.replaceMediaItem(currentIndex, updatedItem)
+                                    if (payload.forcePrepare) {
+                                        val targetPos = if (payload.seekPositionMs >= 0L) {
+                                            payload.seekPositionMs
+                                        } else {
+                                            player.currentPosition
+                                        }
+                                        player.seekTo(currentIndex, targetPos)
+                                        player.prepare()
+                                        if (payload.shouldPlay) {
+                                            player.play()
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -2994,16 +3038,18 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
 
     override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
         super.onMediaItemTransition(mediaItem, reason)
-        clearLyricsState()
         val transitionMediaId = mediaItem?.mediaId
         if (
-            reason == Player.MEDIA_ITEM_TRANSITION_REASON_PLAYLIST_CHANGED &&
-            transitionMediaId != null &&
-            transitionMediaId == lastHandledControllerTransitionMediaId
+            QueueTimelinePolicy.shouldIgnoreMetadataOnlyTransition(
+                reason = reason,
+                currentMediaId = transitionMediaId,
+                lastHandledMediaId = lastHandledControllerTransitionMediaId
+            )
         ) {
             Log.d(TAG, "Ignoring metadata-only controller transition for mediaId=$transitionMediaId")
             return
         }
+        clearLyricsState()
 
         Log.d(TAG, "Media item transitioned: ${mediaItem?.mediaMetadata?.title}, reason=$reason")
         
@@ -3041,9 +3087,9 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
     private fun convertMediaItemToSong(mediaItem: MediaItem): Song? {
         return try {
             val extras = mediaItem.mediaMetadata.extras
-            val canonicalTitle = extras?.getString(METADATA_EXTRA_ORIGINAL_TITLE)
-            val canonicalArtist = extras?.getString(METADATA_EXTRA_ORIGINAL_ARTIST)
-            val canonicalAlbum = extras?.getString(METADATA_EXTRA_ORIGINAL_ALBUM)
+            val canonicalTitle = extras?.getString(QueueTimelinePolicy.EXTRA_ORIGINAL_TITLE)
+            val canonicalArtist = extras?.getString(QueueTimelinePolicy.EXTRA_ORIGINAL_ARTIST)
+            val canonicalAlbum = extras?.getString(QueueTimelinePolicy.EXTRA_ORIGINAL_ALBUM)
 
             Song(
                 id = mediaItem.mediaId,

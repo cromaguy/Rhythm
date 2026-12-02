@@ -37,7 +37,9 @@ import androidx.media3.common.Player
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.session.MediaController
+import androidx.media3.session.SessionCommand
 import androidx.media3.session.SessionToken
+import chromahub.rhythm.app.infrastructure.service.player.QueueTimelinePolicy
 import chromahub.rhythm.app.R
 import chromahub.rhythm.app.activities.MainActivity
 import chromahub.rhythm.app.activities.RhythmGuardTimeoutActivity
@@ -184,9 +186,6 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
         private const val OPERATION_NOTIFICATION_AUTO_DISMISS_MS = 6000L
 
         private const val DEFAULT_BLUETOOTH_LYRIC_LINE = "No lyrics"
-        private const val METADATA_EXTRA_ORIGINAL_TITLE = "chromahub.rhythm.app.extra.original_title"
-        private const val METADATA_EXTRA_ORIGINAL_ARTIST = "chromahub.rhythm.app.extra.original_artist"
-        private const val METADATA_EXTRA_ORIGINAL_ALBUM = "chromahub.rhythm.app.extra.original_album"
     }
 
     private val repository = MusicRepository(application)
@@ -1309,25 +1308,15 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
                     // Update media controller metadata if currently playing
                     _currentSong.value?.let { currentSong ->
                         mediaController?.let { controller ->
-                            try {
-                                val currentIndex = controller.currentMediaItemIndex
-                                if (currentIndex != C.INDEX_UNSET &&
-                                    currentIndex in 0 until controller.mediaItemCount
-                                ) {
-                                    val currentItem = controller.getMediaItemAt(currentIndex)
-                                    if (currentItem.mediaId == currentSong.id) {
-                                        val updatedMetadata = currentItem.mediaMetadata.buildUpon()
-                                            .setArtworkUri(currentSong.artworkUri)
-                                            .build()
-                                        val updatedItem = currentItem.buildUpon()
-                                            .setMediaMetadata(updatedMetadata)
-                                            .build()
-                                        controller.replaceMediaItem(currentIndex, updatedItem)
-                                    }
-                                }
-                            } catch (e: Exception) {
-                                Log.w(TAG, "Failed to update current media item artwork on settings change", e)
-                            }
+                            sendCurrentMediaItemMetadataUpdate(
+                                controller = controller,
+                                payload = QueueTimelinePolicy.MetadataUpdatePayload(
+                                    expectedMediaId = currentSong.id,
+                                    artworkUri = currentSong.artworkUri,
+                                    updateArtwork = true
+                                ),
+                                errorLogMessage = "Failed to update current media item artwork on settings change"
+                            )
                         }
 
                         val isFav = _favoriteSongs.value.contains(currentSong.id)
@@ -2988,28 +2977,21 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
             )
 
             mediaController?.let { controller ->
-                try {
-                    val currentIndex = controller.currentMediaItemIndex
-                    if (currentIndex != C.INDEX_UNSET &&
-                        currentIndex in 0 until controller.mediaItemCount
-                    ) {
-                        val currentItem = controller.getMediaItemAt(currentIndex)
-                        if (currentItem.mediaId == updatedSong.id) {
-                            val updatedMetadata = currentItem.mediaMetadata.buildUpon()
-                                .setTitle(updatedSong.title)
-                                .setArtist(updatedSong.artist)
-                                .setAlbumTitle(updatedSong.album)
-                                .setArtworkUri(updatedSong.artworkUri)
-                                .build()
-                            val updatedItem = currentItem.buildUpon()
-                                .setMediaMetadata(updatedMetadata)
-                                .build()
-                            controller.replaceMediaItem(currentIndex, updatedItem)
-                        }
-                    }
-                } catch (e: Exception) {
-                    Log.w(TAG, "Failed to update media item metadata in mediaController", e)
-                }
+                sendCurrentMediaItemMetadataUpdate(
+                    controller = controller,
+                    payload = QueueTimelinePolicy.MetadataUpdatePayload(
+                        expectedMediaId = updatedSong.id,
+                        title = updatedSong.title,
+                        artist = updatedSong.artist,
+                        albumTitle = updatedSong.album,
+                        artworkUri = updatedSong.artworkUri,
+                        updateArtwork = true,
+                        originalTitle = updatedSong.title,
+                        originalArtist = updatedSong.artist,
+                        originalAlbum = updatedSong.album
+                    ),
+                    errorLogMessage = "Failed to update media item metadata in mediaController"
+                )
             }
             
             // Update in any playlists
@@ -4822,6 +4804,35 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
         lastBroadcastLyricLine = lyricLine
     }
 
+    /**
+     * Routes single-item metadata edits through [MediaPlaybackService] instead of
+     * `MediaController.replaceMediaItem` to avoid Media3's Repeat-One index-0 masking jump.
+     */
+    private fun sendCurrentMediaItemMetadataUpdate(
+        controller: MediaController,
+        payload: QueueTimelinePolicy.MetadataUpdatePayload,
+        errorLogMessage: String
+    ): Boolean {
+        return try {
+            val currentIndex = controller.currentMediaItemIndex
+            if (currentIndex == C.INDEX_UNSET || currentIndex !in 0 until controller.mediaItemCount) {
+                return false
+            }
+            val currentItem = controller.getMediaItemAt(currentIndex)
+            if (currentItem.mediaId != payload.expectedMediaId) {
+                return false
+            }
+            controller.sendCustomCommand(
+                SessionCommand(MediaPlaybackService.UPDATE_CURRENT_ITEM_METADATA, Bundle.EMPTY),
+                payload.writeToBundle(Bundle())
+            )
+            true
+        } catch (e: Exception) {
+            Log.w(TAG, errorLogMessage, e)
+            false
+        }
+    }
+
     private fun applyBluetoothLyricsNowPlayingMetadata(
         controller: MediaController,
         song: Song,
@@ -4831,35 +4842,34 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
             return
         }
 
-        try {
-            val currentIndex = controller.currentMediaItemIndex
-            if (currentIndex == C.INDEX_UNSET || currentIndex !in 0 until controller.mediaItemCount) {
-                return
-            }
+        val currentIndex = controller.currentMediaItemIndex
+        if (currentIndex == C.INDEX_UNSET || currentIndex !in 0 until controller.mediaItemCount) {
+            return
+        }
+        val currentItem = controller.getMediaItemAt(currentIndex)
+        if (currentItem.mediaId != song.id) {
+            return
+        }
 
-            val currentItem = controller.getMediaItemAt(currentIndex)
-            if (currentItem.mediaId != song.id) {
-                return
-            }
-
-            val updatedMetadata = currentItem.mediaMetadata
-                .buildUpon()
-                .setTitle(lyricLine?.takeIf { it.isNotBlank() } ?: DEFAULT_BLUETOOTH_LYRIC_LINE)
-                .setArtist(mergeSongTitleAndArtist(song))
-                .setAlbumTitle(song.album)
-                .setArtworkUri(song.artworkUri ?: currentItem.mediaMetadata.artworkUri)
-                .setExtras(buildCanonicalMetadataExtras(song, currentItem.mediaMetadata.extras))
-                .build()
-
-            val updatedItem = currentItem.buildUpon()
-                .setMediaMetadata(updatedMetadata)
-                .build()
-
-            controller.replaceMediaItem(currentIndex, updatedItem)
+        val artworkUri = song.artworkUri ?: currentItem.mediaMetadata.artworkUri
+        val updated = sendCurrentMediaItemMetadataUpdate(
+            controller = controller,
+            payload = QueueTimelinePolicy.MetadataUpdatePayload(
+                expectedMediaId = song.id,
+                title = lyricLine?.takeIf { it.isNotBlank() } ?: DEFAULT_BLUETOOTH_LYRIC_LINE,
+                artist = mergeSongTitleAndArtist(song),
+                albumTitle = song.album,
+                artworkUri = artworkUri,
+                updateArtwork = artworkUri != null,
+                originalTitle = song.title,
+                originalArtist = song.artist,
+                originalAlbum = song.album
+            ),
+            errorLogMessage = "Failed to apply Bluetooth lyrics metadata to current media item"
+        )
+        if (updated) {
             lastAppliedBluetoothLyricSongId = song.id
             lastAppliedBluetoothLyricLine = lyricLine
-        } catch (e: Exception) {
-            Log.w(TAG, "Failed to apply Bluetooth lyrics metadata to current media item", e)
         }
     }
 
@@ -4889,20 +4899,22 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
                 return
             }
 
-            val restoredMetadata = currentMetadata
-                .buildUpon()
-                .setTitle(targetSong.title)
-                .setArtist(targetSong.artist)
-                .setAlbumTitle(targetSong.album)
-                .setArtworkUri(targetSong.artworkUri ?: currentMetadata.artworkUri)
-                .setExtras(buildCanonicalMetadataExtras(targetSong, currentMetadata.extras))
-                .build()
-
-            val restoredItem = currentItem.buildUpon()
-                .setMediaMetadata(restoredMetadata)
-                .build()
-
-            controller.replaceMediaItem(currentIndex, restoredItem)
+            val artworkUri = targetSong.artworkUri ?: currentMetadata.artworkUri
+            sendCurrentMediaItemMetadataUpdate(
+                controller = controller,
+                payload = QueueTimelinePolicy.MetadataUpdatePayload(
+                    expectedMediaId = targetSong.id,
+                    title = targetSong.title,
+                    artist = targetSong.artist,
+                    albumTitle = targetSong.album,
+                    artworkUri = artworkUri,
+                    updateArtwork = artworkUri != null,
+                    originalTitle = targetSong.title,
+                    originalArtist = targetSong.artist,
+                    originalAlbum = targetSong.album
+                ),
+                errorLogMessage = "Failed to restore standard metadata after Bluetooth lyrics"
+            )
         } catch (e: Exception) {
             Log.w(TAG, "Failed to restore standard metadata after Bluetooth lyrics", e)
         } finally {
@@ -4921,9 +4933,9 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
 
     private fun buildCanonicalMetadataExtras(song: Song, existingExtras: Bundle?): Bundle {
         val extras = Bundle(existingExtras ?: Bundle())
-        extras.putString(METADATA_EXTRA_ORIGINAL_TITLE, song.title)
-        extras.putString(METADATA_EXTRA_ORIGINAL_ARTIST, song.artist)
-        extras.putString(METADATA_EXTRA_ORIGINAL_ALBUM, song.album)
+        extras.putString(QueueTimelinePolicy.EXTRA_ORIGINAL_TITLE, song.title)
+        extras.putString(QueueTimelinePolicy.EXTRA_ORIGINAL_ARTIST, song.artist)
+        extras.putString(QueueTimelinePolicy.EXTRA_ORIGINAL_ALBUM, song.album)
         return extras
     }
 
@@ -8475,22 +8487,16 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
         val currentItem = controller.getMediaItemAt(currentIndex)
         val targetPos = if (seekPositionMs >= 0) seekPositionMs else controller.currentPosition
 
-        try {
-            val updatedMetadata = currentItem.mediaMetadata.buildUpon()
-                .setMediaType(currentItem.mediaMetadata.mediaType)
-                .build()
-            val updatedItem = currentItem.buildUpon()
-                .setMediaMetadata(updatedMetadata)
-                .build()
-            controller.replaceMediaItem(currentIndex, updatedItem)
-            controller.seekTo(currentIndex, targetPos)
-            controller.prepare()
-            if (shouldPlay) {
-                controller.play()
-            }
-        } catch (e: Exception) {
-            Log.w(TAG, "Failed to refresh playing media item", e)
-        }
+        sendCurrentMediaItemMetadataUpdate(
+            controller = controller,
+            payload = QueueTimelinePolicy.MetadataUpdatePayload(
+                expectedMediaId = currentItem.mediaId,
+                forcePrepare = true,
+                seekPositionMs = targetPos,
+                shouldPlay = shouldPlay
+            ),
+            errorLogMessage = "Failed to refresh playing media item"
+        )
     }
 
     /**
