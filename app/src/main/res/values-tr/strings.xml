@@ -2516,4 +2516,9 @@
     <string name="rhythm_pulse_tip_album_play">İpucu: Albüm halinde çalmak daha akıcı bir dinleme deneyimi sunar.</string>
     <string name="rhythm_pulse_tip_shuffle">İpucu: Elle değişiklik yapmadan çeşitlilik için karışık çalmayı kullan.</string>
     <string name="rhythm_pulse_tip_queue">İpucu: Daha kolay kontrol için sıranı düzenli tut.</string>
+    <string name="lyrics_settings_word_display_style">Kelime Vurgulama Stili</string>
+    <string name="lyrics_settings_word_display_style_desc">Eşzamanlı kelimelerin oynatma sırasında nasıl vurgulanacağını seçin</string>
+    <string name="lyrics_word_style_sweep">Akış</string>
+    <string name="lyrics_word_style_current">Etkin Kelime</string>
+    <string name="lyrics_word_style_step">Adım</string>
 </resources>

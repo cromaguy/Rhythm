@@ -109,9 +109,7 @@ object RhythmLyricsParser {
                 }
                 
                 if (words.isNotEmpty()) {
-                    val mainText = words.joinToString(separator = "") { word ->
-                        if (word.isPart && word.text.isNotEmpty()) word.text else " ${word.text}"
-                    }.trim()
+                    val mainText = WordByWordLyricsPolicy.formatLineText(words)
                     
                     var translation: String? = null
                     var romanization: String? = null

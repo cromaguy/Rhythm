@@ -2587,4 +2587,9 @@
     <string name="rhythm_pulse_tip_album_play">小贴士：按专辑播放可以带来更连贯的听歌体验。</string>
     <string name="rhythm_pulse_tip_shuffle">小贴士：无需手动切歌，使用随机播放即可享受丰富变化。</string>
     <string name="rhythm_pulse_tip_queue">小贴士：整理好播放队列，让控制更轻松。</string>
+    <string name="lyrics_settings_word_display_style">逐词高亮样式</string>
+    <string name="lyrics_settings_word_display_style_desc">选择播放时逐词歌词的高亮显示方式</string>
+    <string name="lyrics_word_style_sweep">渐变扫过</string>
+    <string name="lyrics_word_style_current">仅当前词</string>
+    <string name="lyrics_word_style_step">逐词切换</string>
 </resources>

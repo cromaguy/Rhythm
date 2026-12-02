@@ -602,6 +602,7 @@ class AppSettings private constructor(context: Context) {
         private const val KEY_PLAYER_LYRICS_TRANSITION = "player_lyrics_transition" // 0=SlideVertical, 1=Fade, 2=Scale, 3=SlideHorizontal
         private const val KEY_PLAYER_LYRICS_TEXT_SIZE = "player_lyrics_text_size" // Float sp multiplier, default 1.0
         private const val KEY_PLAYER_LYRICS_ALIGNMENT = "player_lyrics_alignment" // "CENTER", "START", "END"
+        private const val KEY_LYRICS_WORD_DISPLAY_STYLE = "lyrics_word_display_style"
         private const val KEY_PLAYER_SHOW_ART_BELOW_LYRICS = "player_show_art_below_lyrics" // Boolean
         private const val KEY_PLAYER_SHOW_SEEK_BUTTONS = "player_show_seek_buttons"
         private const val KEY_PLAYER_TEXT_ALIGNMENT = "player_text_alignment" // "START", "CENTER", "END"
@@ -5792,6 +5793,9 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
         _playerGlassIntensity.value = prefs.getFloat(KEY_PLAYER_GLASS_INTENSITY, 1.0f)
         _playerLyricsTextSize.value = prefs.getFloat(KEY_PLAYER_LYRICS_TEXT_SIZE, 1.0f)
         _playerLyricsAlignment.value = prefs.getString(KEY_PLAYER_LYRICS_ALIGNMENT, "CENTER") ?: "CENTER"
+        _lyricsWordDisplayStyle.value = chromahub.rhythm.app.util.WordByWordDisplayStyle.fromKey(
+            prefs.getString(KEY_LYRICS_WORD_DISPLAY_STYLE, null)
+        ).key
         _playerShowArtBelowLyrics.value = prefs.getBoolean(KEY_PLAYER_SHOW_ART_BELOW_LYRICS, true)
         _playerShowSeekButtons.value = prefs.getBoolean(KEY_PLAYER_SHOW_SEEK_BUTTONS, true)
         _playerTextAlignment.value = prefs.getString(KEY_PLAYER_TEXT_ALIGNMENT, "CENTER") ?: "CENTER"
@@ -6325,6 +6329,18 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
     fun setPlayerLyricsAlignment(value: String) {
         _playerLyricsAlignment.value = value
         prefs.edit { putString(KEY_PLAYER_LYRICS_ALIGNMENT, value) }
+    }
+
+    private val _lyricsWordDisplayStyle = MutableStateFlow(
+        chromahub.rhythm.app.util.WordByWordDisplayStyle.fromKey(
+            prefs.getString(KEY_LYRICS_WORD_DISPLAY_STYLE, null)
+        ).key
+    )
+    val lyricsWordDisplayStyle: StateFlow<String> = _lyricsWordDisplayStyle.asStateFlow()
+    fun setLyricsWordDisplayStyle(value: String) {
+        val normalized = chromahub.rhythm.app.util.WordByWordDisplayStyle.fromKey(value).key
+        _lyricsWordDisplayStyle.value = normalized
+        prefs.edit { putString(KEY_LYRICS_WORD_DISPLAY_STYLE, normalized) }
     }
 
     private val _playerShowArtBelowLyrics = MutableStateFlow(prefs.getBoolean(KEY_PLAYER_SHOW_ART_BELOW_LYRICS, true))

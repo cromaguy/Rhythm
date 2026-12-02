@@ -16,20 +16,26 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
+import chromahub.rhythm.app.shared.data.model.AppSettings
 import chromahub.rhythm.app.shared.data.model.LyricsData
 import chromahub.rhythm.app.util.LyricsParser
 import chromahub.rhythm.app.util.RhythmLyricsParser
+import chromahub.rhythm.app.util.WordByWordDisplayStyle
 import chromahub.rhythm.app.util.WordByWordLyricLine
+import chromahub.rhythm.app.util.WordByWordLyricsPolicy
 
 /**
  * A single lyric line that follows playback, for compact surfaces like the external
@@ -55,6 +61,13 @@ fun ActiveLyricLine(
             .orEmpty()
     }
 
+    val context = LocalContext.current
+    val appSettings = remember(context) { AppSettings.getInstance(context) }
+    val wordDisplayStyleRaw by appSettings.lyricsWordDisplayStyle.collectAsState()
+    val wordDisplayStyle = remember(wordDisplayStyleRaw) {
+        WordByWordDisplayStyle.fromKey(wordDisplayStyleRaw)
+    }
+
     if (wordLines.isNotEmpty()) {
         val activeLine = wordLines.lastOrNull { it.lineTimestamp <= playbackTimeMs } ?: return
 
@@ -71,7 +84,8 @@ fun ActiveLyricLine(
                 line = line,
                 playbackTimeMs = playbackTimeMs,
                 activeColor = activeColor,
-                inactiveColor = inactiveColor
+                inactiveColor = inactiveColor,
+                wordDisplayStyle = wordDisplayStyle
             )
         }
     } else if (syncedLines.isNotEmpty()) {
@@ -106,28 +120,36 @@ private fun ActiveWordLineText(
     line: WordByWordLyricLine,
     playbackTimeMs: Long,
     activeColor: Color,
-    inactiveColor: Color
+    inactiveColor: Color,
+    wordDisplayStyle: WordByWordDisplayStyle = WordByWordDisplayStyle.SWEPT_FILL
 ) {
     val upcomingColor = inactiveColor.copy(alpha = 0.55f)
+    val segments = remember(line.words) { WordByWordLyricsPolicy.buildWordRenderSegments(line.words) }
+    val activeWordIdx = remember(line.words, playbackTimeMs) {
+        line.words.indexOfLast { word ->
+            playbackTimeMs >= word.timestamp && playbackTimeMs <= word.endtime
+        }.takeIf { it >= 0 } ?: line.words.indexOfLast { word -> playbackTimeMs >= word.timestamp }
+    }
 
     val text = buildAnnotatedString {
-        line.words.forEachIndexed { index, word ->
-            if (index > 0 && !word.isPart) {
+        segments.forEach { segment ->
+            val word = line.words[segment.index]
+            if (segment.leadingSpace) {
                 append(" ")
             }
 
+            val isPassed = word.endtime <= playbackTimeMs && segment.index < activeWordIdx
+            val isActive = segment.index == activeWordIdx && word.timestamp <= playbackTimeMs
+            val visualState = WordByWordLyricsPolicy.resolveWordVisualState(
+                style = wordDisplayStyle,
+                isCurrentLine = true,
+                isWordActive = isActive,
+                isWordPassed = isPassed,
+                isLineWordTimed = true
+            )
+
             val style = when {
-                word.endtime <= playbackTimeMs -> SpanStyle(
-                    color = activeColor,
-                    fontWeight = FontWeight.Bold
-                )
-
-                word.timestamp > playbackTimeMs -> SpanStyle(
-                    color = upcomingColor,
-                    fontWeight = FontWeight.Medium
-                )
-
-                else -> {
+                visualState.useSweepGradient -> {
                     val duration = (word.endtime - word.timestamp).coerceAtLeast(1L)
                     val progress = ((playbackTimeMs - word.timestamp).toFloat() / duration).coerceIn(0f, 1f)
                     SpanStyle(
@@ -135,6 +157,14 @@ private fun ActiveWordLineText(
                         fontWeight = FontWeight.Bold
                     )
                 }
+                visualState.isHighlighted -> SpanStyle(
+                    color = activeColor,
+                    fontWeight = FontWeight.Bold
+                )
+                else -> SpanStyle(
+                    color = upcomingColor,
+                    fontWeight = FontWeight.Medium
+                )
             }
 
             withStyle(style) { append(word.text) }

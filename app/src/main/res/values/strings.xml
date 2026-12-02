@@ -3377,4 +3377,9 @@
     <string name="rhythm_pulse_tip_album_play">Tip: album play can provide a smoother listening flow.</string>
     <string name="rhythm_pulse_tip_shuffle">Tip: use shuffle when you want variety without manual changes.</string>
     <string name="rhythm_pulse_tip_queue">Tip: keep your queue organized for easier playback control.</string>
+    <string name="lyrics_settings_word_display_style">Word-by-Word Highlight Style</string>
+    <string name="lyrics_settings_word_display_style_desc">Choose how word-by-word lyrics highlight while singing</string>
+    <string name="lyrics_word_style_sweep">Sweep</string>
+    <string name="lyrics_word_style_current">Active Word</string>
+    <string name="lyrics_word_style_step">Step</string>
 </resources>

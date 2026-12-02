@@ -2553,4 +2553,9 @@
     <string name="rhythm_pulse_tip_album_play">Tipp: Die Albumwiedergabe sorgt für einen ruhigeren Hörfluss.</string>
     <string name="rhythm_pulse_tip_shuffle">Tipp: Nutze Zufallswiedergabe für Abwechslung ohne manuelles Wechseln.</string>
     <string name="rhythm_pulse_tip_queue">Tipp: Halte deine Warteschlange geordnet für einfachere Steuerung.</string>
+    <string name="lyrics_settings_word_display_style">Wortweiser Hervorhebungsstil</string>
+    <string name="lyrics_settings_word_display_style_desc">Wähle, wie synchronisierte Wörter beim Abspielen hervorgehoben werden</string>
+    <string name="lyrics_word_style_sweep">Verlauf</string>
+    <string name="lyrics_word_style_current">Aktives Wort</string>
+    <string name="lyrics_word_style_step">Schritt</string>
 </resources>

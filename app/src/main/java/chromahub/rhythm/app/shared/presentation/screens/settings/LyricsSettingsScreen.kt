@@ -102,6 +102,7 @@ import chromahub.rhythm.app.shared.data.repository.StatsTimeRange
 import chromahub.rhythm.app.util.GsonUtils
 import chromahub.rhythm.app.util.HapticUtils
 import chromahub.rhythm.app.util.HapticType
+import chromahub.rhythm.app.util.WordByWordDisplayStyle
 import coil.compose.AsyncImage
 import coil.compose.rememberAsyncImagePainter
 import coil.request.ImageRequest
@@ -230,6 +231,8 @@ fun LyricsSettingsScreen(onBackClick: () -> Unit) {
     val translationAutoWord by appSettings.translationAutoWord.collectAsState()
     val showLyricsTranslation by appSettings.showLyricsTranslation.collectAsState()
     val showLyricsRomanization by appSettings.showLyricsRomanization.collectAsState()
+    val lyricsWordDisplayStyleKey by appSettings.lyricsWordDisplayStyle.collectAsState()
+    val wordDisplayStyles = WordByWordDisplayStyle.entries
 
     CollapsibleHeaderScreen(
         title = context.getString(R.string.lyrics_settings_title),
@@ -617,6 +620,49 @@ fun LyricsSettingsScreen(onBackClick: () -> Unit) {
                                             onItemClick = { index ->
                                                 HapticUtils.performHapticFeedback(context, hapticFeedback, HapticType.LIGHT)
                                                 appSettings.setPlayerLyricsTransition(index)
+                                            },
+                                            modifier = Modifier.fillMaxWidth()
+                                        )
+                                    }
+                                }
+                            )
+                        )
+                        add(
+                            toMaterial3SettingsItem(
+                                context = context,
+                                hapticFeedback = hapticFeedback,
+                                item = SettingItem(
+                                    icon = MaterialSymbolIcon("gradient"),
+                                    title = context.getString(R.string.lyrics_settings_word_display_style),
+                                    description = context.getString(R.string.lyrics_settings_word_display_style_desc)
+                                ),
+                                description = {
+                                    Column(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(top = 8.dp),
+                                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                                    ) {
+                                        Text(
+                                            text = stringResource(R.string.lyrics_settings_word_display_style_desc),
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                        val selectedStyleIndex = wordDisplayStyles.indexOf(
+                                            WordByWordDisplayStyle.fromKey(lyricsWordDisplayStyleKey)
+                                        ).coerceAtLeast(0)
+                                        ExpressiveButtonGroup(
+                                            items = listOf(
+                                                context.getString(R.string.lyrics_word_style_sweep),
+                                                context.getString(R.string.lyrics_word_style_current),
+                                                context.getString(R.string.lyrics_word_style_step)
+                                            ),
+                                            selectedIndex = selectedStyleIndex,
+                                            onItemClick = { index ->
+                                                HapticUtils.performHapticFeedback(context, hapticFeedback, HapticType.LIGHT)
+                                                wordDisplayStyles.getOrNull(index)?.let { style ->
+                                                    appSettings.setLyricsWordDisplayStyle(style.key)
+                                                }
                                             },
                                             modifier = Modifier.fillMaxWidth()
                                         )

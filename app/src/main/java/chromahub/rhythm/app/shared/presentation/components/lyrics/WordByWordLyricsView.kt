@@ -33,7 +33,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import chromahub.rhythm.app.R
 import chromahub.rhythm.app.util.RhythmLyricsParser
+import chromahub.rhythm.app.util.WordByWordDisplayStyle
 import chromahub.rhythm.app.util.WordByWordLyricLine
+import chromahub.rhythm.app.util.WordByWordLyricsPolicy
 import chromahub.rhythm.app.shared.data.model.AppSettings
 import chromahub.rhythm.app.RhythmApplication
 import androidx.compose.foundation.interaction.collectIsDraggedAsState
@@ -215,6 +217,10 @@ fun WordByWordLyricsView(
     val lyricBoldVal by appSettings.lyricBold.collectAsState()
     val lyricNoAnimationVal by appSettings.lyricNoAnimation.collectAsState()
     val tapLyricsToSeek by appSettings.tapLyricsToSeek.collectAsState()
+    val wordDisplayStyleRaw by appSettings.lyricsWordDisplayStyle.collectAsState()
+    val wordDisplayStyle = remember(wordDisplayStyleRaw) {
+        WordByWordDisplayStyle.fromKey(wordDisplayStyleRaw)
+    }
     
     val parsedLyrics = remember(wordByWordLyrics) {
         RhythmLyricsParser.parseWordByWordLyrics(wordByWordLyrics)
@@ -428,6 +434,7 @@ fun WordByWordLyricsView(
                                 onTapLyricsView = onTapLyricsView,
                                 lyricBold = lyricBoldVal,
                                 noAnimation = lyricNoAnimationVal,
+                                wordDisplayStyle = wordDisplayStyle,
                                 textColor = textColor,
                                 activeColor = activeColor,
                                 subtitleColor = subtitleColor
@@ -452,6 +459,7 @@ fun WordByWordLyricsView(
                                     onTapLyricsView = onTapLyricsView,
                                     lyricBold = lyricBoldVal,
                                     noAnimation = lyricNoAnimationVal,
+                                    wordDisplayStyle = wordDisplayStyle,
                                     textColor = textColor,
                                     activeColor = activeColor,
                                     subtitleColor = subtitleColor
@@ -508,6 +516,7 @@ private fun WordByWordLyricLineItem(
     onTapLyricsView: (() -> Unit)?,
     lyricBold: Boolean,
     noAnimation: Boolean,
+    wordDisplayStyle: WordByWordDisplayStyle = WordByWordDisplayStyle.SWEPT_FILL,
     textColor: Color? = null,
     activeColor: Color? = null,
     subtitleColor: Color? = null
@@ -602,40 +611,37 @@ private fun WordByWordLyricLineItem(
     }
 
     var textLayoutResult by remember(line.words) { mutableStateOf<TextLayoutResult?>(null) }
-    val wordRanges = remember(line.words) {
-        val ranges = mutableListOf<IntRange>()
-        var currentPos = 0
-        line.words.forEachIndexed { wordIdx, word ->
-            if (wordIdx > 0 && !word.isPart) {
-                currentPos += 1
-            }
-            val start = currentPos
-            val end = currentPos + word.text.length
-            ranges.add(start..end)
-            currentPos = end
-        }
-        ranges
+    val wordSegments = remember(line.words) {
+        WordByWordLyricsPolicy.buildWordRenderSegments(line.words)
     }
 
     val annotatedText = buildAnnotatedString {
-        line.words.forEachIndexed { wordIndex, word ->
+        wordSegments.forEach { segment ->
+            val wordIndex = segment.index
+            val word = line.words[wordIndex]
             val isWordActive = isCurrentLine && wordIndex == activeWordIndex
             val isWordPassed = isCurrentLine && wordIndex < activeWordIndex
-            val activeGlow = if (!noAnimation) {
+            val visualState = WordByWordLyricsPolicy.resolveWordVisualState(
+                style = wordDisplayStyle,
+                isCurrentLine = isCurrentLine,
+                isWordActive = isWordActive,
+                isWordPassed = isWordPassed,
+                isLineWordTimed = isWordTimed
+            )
+            val activeGlow = if (!noAnimation && visualState.isEmphasized) {
                 Shadow(
                     color = highlightInk.copy(alpha = 0.55f),
                     blurRadius = 14f
                 )
             } else null
 
-            val style = if (isWordActive) {
-                val range = wordRanges.getOrNull(wordIndex)
+            val style = if (visualState.useSweepGradient) {
                 val layout = textLayoutResult
                 val sweepProgress = animatedProgress.value
                 val textLen = layout?.layoutInput?.text?.length ?: 0
-                if (isWordTimed && range != null && layout != null && textLen > 0 && !noAnimation && sweepProgress < 1f) {
-                    val startChar = range.first.coerceIn(0, textLen - 1)
-                    val endChar = (range.last - 1).coerceIn(startChar, textLen - 1)
+                if (layout != null && textLen > 0 && !noAnimation && sweepProgress < 1f) {
+                    val startChar = segment.startCharIndex.coerceIn(0, textLen - 1)
+                    val endChar = (segment.endCharIndex - 1).coerceIn(startChar, textLen - 1)
                     val startRect = layout.getBoundingBox(startChar)
                     val endRect = layout.getBoundingBox(endChar)
                     val sameVisualLine = abs(startRect.top - endRect.top) < 2f
@@ -670,27 +676,28 @@ private fun WordByWordLyricLineItem(
                     )
                 }
             } else {
-                val isHighlighted = isWordPassed || (!isWordTimed && isCurrentLine)
                 SpanStyle(
-                    color = if (isHighlighted) highlightInk else unlitInk,
-                    fontWeight = if (isCurrentLine) {
-                        if (lyricBold) FontWeight.ExtraBold else FontWeight.SemiBold
-                    } else {
-                        if (lyricBold) FontWeight.Bold else FontWeight.Normal
+                    color = if (visualState.isHighlighted) highlightInk else unlitInk,
+                    fontWeight = when {
+                        visualState.isEmphasized -> if (lyricBold) FontWeight.Black else FontWeight.Bold
+                        isCurrentLine -> if (lyricBold) FontWeight.ExtraBold else FontWeight.SemiBold
+                        else -> if (lyricBold) FontWeight.Bold else FontWeight.Normal
                     },
-                    shadow = if (isHighlighted && !noAnimation) {
-                        Shadow(
+                    shadow = when {
+                        visualState.isEmphasized -> activeGlow
+                        visualState.isHighlighted && !noAnimation -> Shadow(
                             color = highlightInk.copy(alpha = 0.25f),
                             blurRadius = 8f
                         )
-                    } else null
+                        else -> null
+                    }
                 )
             }
 
+            if (segment.leadingSpace) {
+                append(" ")
+            }
             withStyle(style) {
-                if (wordIndex > 0 && !word.isPart) {
-                    append(" ")
-                }
                 append(word.text)
             }
         }

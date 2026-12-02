@@ -2553,4 +2553,9 @@
     <string name="rhythm_pulse_tip_album_play">小撇步：以專輯順序播放能帶來更流暢的聆聽體驗。</string>
     <string name="rhythm_pulse_tip_shuffle">小撇步：不需手動切換，開啟隨機播放即可增添變化。</string>
     <string name="rhythm_pulse_tip_queue">小撇步：整理好播放佇列，讓播放控制更順手。</string>
+    <string name="lyrics_settings_word_display_style">逐字突顯樣式</string>
+    <string name="lyrics_settings_word_display_style_desc">選擇播放時逐字歌詞的高亮顯示方式</string>
+    <string name="lyrics_word_style_sweep">漸層掃描</string>
+    <string name="lyrics_word_style_current">僅目前字詞</string>
+    <string name="lyrics_word_style_step">逐字切換</string>
 </resources>
