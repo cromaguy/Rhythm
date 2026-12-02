@@ -2591,4 +2591,6 @@
     <string name="library_manual_scan_started">Musikbibliothek wird gescannt…</string>
     <string name="settings_auto_play_on_launch">Automatische Wiedergabe beim Start</string>
     <string name="settings_auto_play_on_launch_desc">Wiedergabe der Warteschlange beim Öffnen von Rhythm automatisch fortsetzen</string>
+    <string name="settings_infinite_shuffle">Endlose Zufallswiedergabe</string>
+    <string name="settings_infinite_shuffle_desc">Fügt kontinuierlich zufällige Titel aus deiner Bibliothek hinzu, wenn das Ende der Warteschlange erreicht ist</string>
 </resources>

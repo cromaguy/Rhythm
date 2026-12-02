@@ -2625,4 +2625,6 @@
     <string name="library_manual_scan_started">正在扫描音乐库…</string>
     <string name="settings_auto_play_on_launch">启动时自动播放</string>
     <string name="settings_auto_play_on_launch_desc">打开 Rhythm 时自动恢复队列播放</string>
+    <string name="settings_infinite_shuffle">无限随机播放</string>
+    <string name="settings_infinite_shuffle_desc">随机播放到达队列末尾时，持续从音乐库追加随机歌曲</string>
 </resources>

@@ -2554,4 +2554,6 @@
     <string name="library_manual_scan_started">Müzik kitaplığı taranıyor…</string>
     <string name="settings_auto_play_on_launch">Açılışta Otomatik Oynat</string>
     <string name="settings_auto_play_on_launch_desc">Rhythm açıldığında sıra oynatmasını otomatik olarak sürdür</string>
+    <string name="settings_infinite_shuffle">Sonsuz Karıştırma</string>
+    <string name="settings_infinite_shuffle_desc">Karıştırma sıranın sonuna ulaştığında kitaplıktan rastgele şarkılar eklemeye devam et</string>
 </resources>

@@ -2591,4 +2591,6 @@
     <string name="library_manual_scan_started">正在掃描音樂庫…</string>
     <string name="settings_auto_play_on_launch">啟動時自動播放</string>
     <string name="settings_auto_play_on_launch_desc">開啟 Rhythm 時自動繼續播放佇列</string>
+    <string name="settings_infinite_shuffle">無限隨機播放</string>
+    <string name="settings_infinite_shuffle_desc">隨機播放到達佇列結尾時，持續從音樂庫加入隨機歌曲</string>
 </resources>

@@ -3415,4 +3415,6 @@
     <string name="library_manual_scan_started">Scanning music library…</string>
     <string name="settings_auto_play_on_launch">Auto-Play on App Launch</string>
     <string name="settings_auto_play_on_launch_desc">Automatically resume queue playback when Rhythm opens</string>
+    <string name="settings_infinite_shuffle">Infinite Shuffle</string>
+    <string name="settings_infinite_shuffle_desc">Continuously append random songs from your library when shuffle reaches the end of the queue</string>
 </resources>

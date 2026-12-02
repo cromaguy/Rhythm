@@ -67,6 +67,7 @@ fun QueueSettingsScreen(onBackClick: () -> Unit) {
 
     val shuffleUsesExoplayer by appSettings.shuffleUsesExoplayer.collectAsState()
     val keepShuffleOnSelection by appSettings.keepShuffleOnSelection.collectAsState()
+    val infiniteShuffleEnabled by appSettings.infiniteShuffleEnabled.collectAsState()
     val autoAddToQueue by appSettings.autoAddToQueue.collectAsState()
     val respectAlbumOnPlay by appSettings.respectAlbumOnPlay.collectAsState()
     val clearQueueOnNewSong by appSettings.clearQueueOnNewSong.collectAsState()
@@ -156,6 +157,15 @@ fun QueueSettingsScreen(onBackClick: () -> Unit) {
                             context.getString(R.string.settings_keep_shuffle_on_selection_desc),
                             toggleState = keepShuffleOnSelection,
                             onToggleChange = { appSettings.setKeepShuffleOnSelection(it) }
+                        )
+                    )
+                    add(
+                        SettingItem(
+                            RhythmIcons.Shuffle,
+                            context.getString(R.string.settings_infinite_shuffle),
+                            context.getString(R.string.settings_infinite_shuffle_desc),
+                            toggleState = infiniteShuffleEnabled,
+                            onToggleChange = { appSettings.setInfiniteShuffleEnabled(it) }
                         )
                     )
                 }

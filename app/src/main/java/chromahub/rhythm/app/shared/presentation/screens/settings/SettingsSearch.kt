@@ -2290,6 +2290,16 @@ fun buildSettingsSearchIndex(context: Context): List<SearchableSettingItem> {
             settingKey = "shuffleUsesExoplayer"
         ))
         add(SearchableSettingItem(
+            id = "queue_infinite_shuffle",
+            title = context.getString(R.string.settings_infinite_shuffle),
+            description = context.getString(R.string.settings_infinite_shuffle_desc),
+            keywords = listOf("infinite shuffle", "endless shuffle", "random", "autoplay", "queue", "continuous", "shuffle"),
+            icon = RhythmIcons.Shuffle,
+            route = SettingsRoutes.QUEUE,
+            parentScreen = context.getString(R.string.settings_queue_title),
+            settingKey = "infiniteShuffleEnabled"
+        ))
+        add(SearchableSettingItem(
             id = "queue_auto_add",
             title = context.getString(R.string.settings_auto_queue),
             description = context.getString(R.string.settings_auto_queue_desc),

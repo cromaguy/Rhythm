@@ -356,6 +356,8 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
     private var pendingQueueRestore: Pair<List<String>, Int>? = null
     @Volatile
     private var isRestoringQueue: Boolean = false
+    @Volatile
+    private var isExtendingInfiniteShuffle: Boolean = false
     
     // Scan job for cancellation support
     private var scanJob: Job? = null
@@ -4474,10 +4476,15 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
                     _progress.value = 1.0f
                     progressUpdateJob?.cancel()
                     Log.d(TAG, "Playback completed")
-                    
-                    // If repeat mode is off and we're at the end of the queue, stop playback
-                    if (controller.repeatMode == Player.REPEAT_MODE_OFF && 
-                        controller.currentMediaItemIndex == controller.mediaItemCount - 1) {
+
+                    if (controller.repeatMode == Player.REPEAT_MODE_OFF &&
+                        !controller.hasNextMediaItem()
+                    ) {
+                        if (controller.playWhenReady &&
+                            maybeExtendInfiniteShuffle(controller, playIfEnded = true)
+                        ) {
+                            return
+                        }
                         controller.pause()
                         _isPlaying.value = false
                     }
@@ -4585,6 +4592,7 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
                             // Fallback if controller duration not yet available
                             _duration.value = resolvePlaybackDuration(controller)
                         }
+                        maybeExtendInfiniteShuffle(controller, playIfEnded = false)
                     }
                 }
             }
@@ -10003,6 +10011,69 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
             }
         } ?: run {
             Log.w(TAG, "Cannot sync queue - MediaController is null")
+        }
+    }
+
+    /**
+     * Appends another randomized batch of library tracks when infinite shuffle is enabled and
+     * playback reaches the final queue item with repeat disabled.
+     */
+    private fun maybeExtendInfiniteShuffle(
+        controller: MediaController,
+        playIfEnded: Boolean
+    ): Boolean {
+        val shouldExtend = chromahub.rhythm.app.core.domain.playback.InfiniteShufflePolicy.shouldExtendQueue(
+            infiniteShuffleEnabled = appSettings.infiniteShuffleEnabled.value,
+            isShuffleEnabled = _isShuffleEnabled.value,
+            repeatMode = controller.repeatMode,
+            hasNextMediaItem = controller.hasNextMediaItem(),
+            hasMediaItems = controller.mediaItemCount > 0,
+            isRhythmGuardBlocked = isRhythmGuardTimeoutActive(),
+            isAlreadyExtending = isExtendingInfiniteShuffle
+        )
+        if (!shouldExtend) return false
+
+        val currentSongId = controller.currentMediaItem?.mediaId ?: _currentSong.value?.id
+        val nextSongs = chromahub.rhythm.app.core.domain.playback.InfiniteShufflePolicy.selectNextBatch(
+            librarySongs = _songs.value,
+            currentQueueSongs = _currentQueue.value.songs,
+            currentSongId = currentSongId
+        )
+        if (nextSongs.isEmpty()) return false
+        if (playIfEnded && !canStartPlayback("infiniteShuffle.ended")) return false
+
+        isExtendingInfiniteShuffle = true
+        return try {
+            val previousCount = controller.mediaItemCount
+            val mediaItems = nextSongs.map { it.toMediaItem() }
+            controller.addMediaItems(mediaItems)
+            if (playIfEnded) {
+                controller.seekTo(previousCount, 0L)
+                controller.prepare()
+                controller.play()
+            } else if (controller.shuffleModeEnabled) {
+                viewModelScope.launch {
+                    delay(100)
+                    syncQueueWithMediaController()
+                    saveQueueToPersistence()
+                }
+            } else {
+                val updatedSongs = _currentQueue.value.songs + nextSongs
+                val currentIndex = if (controller.currentMediaItemIndex >= 0) {
+                    controller.currentMediaItemIndex
+                } else {
+                    _currentQueue.value.currentIndex
+                }
+                _currentQueue.value = Queue(updatedSongs, currentIndex)
+                saveQueueToPersistence()
+            }
+            Log.d(TAG, "Infinite shuffle appended ${nextSongs.size} songs (playIfEnded=$playIfEnded)")
+            true
+        } catch (e: Exception) {
+            Log.e(TAG, "Error extending infinite shuffle queue", e)
+            false
+        } finally {
+            isExtendingInfiniteShuffle = false
         }
     }
 

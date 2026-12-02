@@ -497,6 +497,7 @@ class AppSettings private constructor(context: Context) {
         private const val KEY_REPEAT_MODE_PERSISTENCE = "repeat_mode_persistence"
         private const val KEY_SHUFFLE_MODE_PERSISTENCE = "shuffle_mode_persistence"
         private const val KEY_KEEP_SHUFFLE_ON_SELECTION = "keep_shuffle_on_selection"
+        private const val KEY_INFINITE_SHUFFLE_ENABLED = "infinite_shuffle_enabled"
         private const val KEY_SAVED_SHUFFLE_STATE = "saved_shuffle_state"
         private const val KEY_SAVED_REPEAT_MODE = "saved_repeat_mode"
         private const val KEY_PLAYBACK_SPEED = "playback_speed"
@@ -1414,6 +1415,9 @@ class AppSettings private constructor(context: Context) {
     
     private val _keepShuffleOnSelection = MutableStateFlow(prefs.getBoolean(KEY_KEEP_SHUFFLE_ON_SELECTION, false))
     val keepShuffleOnSelection: StateFlow<Boolean> = _keepShuffleOnSelection.asStateFlow()
+
+    private val _infiniteShuffleEnabled = MutableStateFlow(prefs.getBoolean(KEY_INFINITE_SHUFFLE_ENABLED, false))
+    val infiniteShuffleEnabled: StateFlow<Boolean> = _infiniteShuffleEnabled.asStateFlow()
     
     private val _savedShuffleState = MutableStateFlow(prefs.getBoolean(KEY_SAVED_SHUFFLE_STATE, false))
     val savedShuffleState: StateFlow<Boolean> = _savedShuffleState.asStateFlow()
@@ -3487,6 +3491,11 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
     fun setKeepShuffleOnSelection(keep: Boolean) {
         prefs.edit { putBoolean(KEY_KEEP_SHUFFLE_ON_SELECTION, keep) }
         _keepShuffleOnSelection.value = keep
+    }
+
+    fun setInfiniteShuffleEnabled(enabled: Boolean) {
+        prefs.edit { putBoolean(KEY_INFINITE_SHUFFLE_ENABLED, enabled) }
+        _infiniteShuffleEnabled.value = enabled
     }
     
     fun setSavedShuffleState(enabled: Boolean) {
@@ -5638,6 +5647,7 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
         _customColorScheme.value = prefs.getString(KEY_CUSTOM_COLOR_SCHEME, "Default") ?: "Default"
         _customFont.value = prefs.getString(KEY_CUSTOM_FONT, "Geom") ?: "Geom"
         _autoPlayOnLaunch.value = prefs.getBoolean(KEY_AUTO_PLAY_ON_LAUNCH, false)
+        _infiniteShuffleEnabled.value = prefs.getBoolean(KEY_INFINITE_SHUFFLE_ENABLED, false)
         
         // Library Settings
         _albumViewType.value = AlbumViewType.valueOf(prefs.getString(KEY_ALBUM_VIEW_TYPE, AlbumViewType.GRID.name) ?: AlbumViewType.GRID.name)

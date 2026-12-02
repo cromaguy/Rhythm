@@ -102,6 +102,7 @@ object SettingsInlineToggleRegistry {
         "homeDiscoverShowGradient",
         "homeDiscoverShowPlayButton",
         "homeDiscoverShowYear",
+        "infiniteShuffleEnabled",
         "keepScreenOnLyrics",
         "keepShuffleOnSelection",
         "libraryCombineDiscs",
@@ -215,6 +216,7 @@ object SettingsInlineToggleRegistry {
             "homeDiscoverShowGradient" -> InlineBooleanSettingBinding(key, appSettings.homeDiscoverShowGradient, appSettings::setHomeDiscoverShowGradient)
             "homeDiscoverShowPlayButton" -> InlineBooleanSettingBinding(key, appSettings.homeDiscoverShowPlayButton, appSettings::setHomeDiscoverShowPlayButton)
             "homeDiscoverShowYear" -> InlineBooleanSettingBinding(key, appSettings.homeDiscoverShowYear, appSettings::setHomeDiscoverShowYear)
+            "infiniteShuffleEnabled" -> InlineBooleanSettingBinding(key, appSettings.infiniteShuffleEnabled, appSettings::setInfiniteShuffleEnabled)
             "keepScreenOnLyrics" -> InlineBooleanSettingBinding(key, appSettings.keepScreenOnLyrics, appSettings::setKeepScreenOnLyrics)
             "keepShuffleOnSelection" -> InlineBooleanSettingBinding(key, appSettings.keepShuffleOnSelection, appSettings::setKeepShuffleOnSelection)
             "libraryCombineDiscs" -> InlineBooleanSettingBinding(key, appSettings.libraryCombineDiscs, appSettings::setLibraryCombineDiscs)
