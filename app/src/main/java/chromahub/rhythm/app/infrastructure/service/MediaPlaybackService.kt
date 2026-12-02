@@ -41,6 +41,9 @@ import androidx.media3.session.SessionCommand
 import androidx.media3.session.SessionError
 import androidx.media3.session.SessionResult
 import chromahub.rhythm.app.activities.MainActivity
+import chromahub.rhythm.app.infrastructure.audio.usb.BitPerfectUsbAudioOutputProvider
+import chromahub.rhythm.app.infrastructure.audio.usb.UsbBitPerfectPolicy
+import chromahub.rhythm.app.infrastructure.audio.usb.UsbMixerCandidate
 import chromahub.rhythm.app.shared.data.model.AppSettings
 import chromahub.rhythm.app.shared.data.model.Song
 import chromahub.rhythm.app.infrastructure.service.player.RhythmPlayerEngine
@@ -409,6 +412,7 @@ class MediaPlaybackService : MediaLibraryService(), Player.Listener {
             val service = serviceRef.get() ?: return
             val audioManager =
                 appContext.getSystemService(Context.AUDIO_SERVICE) as? android.media.AudioManager
+            service.applyUsbExclusiveRoutingPreference()
             service.updatePlaybackQuality()
             service.syncExternalOutputHapticsMute(audioManager)
             service.serviceScope.launch {
@@ -1004,7 +1008,15 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
         rhythmPlayerEngine.initialize()
         serviceScope.launch {
             rhythmPlayerEngine.currentEngineFormat.collect {
+                applyUsbExclusiveRoutingPreference()
                 updatePlaybackQuality()
+            }
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            serviceScope.launch {
+                BitPerfectUsbAudioOutputProvider.activeStatus.collect {
+                    updatePlaybackQuality()
+                }
             }
         }
         applyUsbExclusiveRoutingPreference()
@@ -1338,6 +1350,7 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
                         rhythmPlayerEngine.setSkipSilenceEnabled(appSettings.skipSilenceEnabled.value)
                     }
                 }
+                updatePlaybackQuality()
             }
         }
 
@@ -1915,26 +1928,35 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
 
     /**
      * Requests Android 14+ preferred mixer attributes for USB output when app routing is selected.
-     * This is the platform-side requirement for exclusive/bit-perfect mixer behavior when available.
+     * Coordinates with [BitPerfectUsbAudioOutputProvider] using [UsbBitPerfectPolicy] and never
+     * locks a 48 kHz `firstOrNull()` fallback profile before track format negotiation completes.
      */
     private fun applyUsbExclusiveRoutingPreference() {
         if (!::rhythmPlayerEngine.isInitialized) {
             return
         }
         val audioManager = getSystemService(Context.AUDIO_SERVICE) as AudioManager
-        val usbOutput = audioManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
-            .firstOrNull {
-                it.type == AudioDeviceInfo.TYPE_USB_DEVICE ||
-                    it.type == AudioDeviceInfo.TYPE_USB_HEADSET
-            }
+        val mediaAttributes = android.media.AudioAttributes.Builder()
+            .setUsage(android.media.AudioAttributes.USAGE_MEDIA)
+            .setContentType(android.media.AudioAttributes.CONTENT_TYPE_MUSIC)
+            .build()
+
+        val routedDevices = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            runCatching { audioManager.getAudioDevicesForAttributes(mediaAttributes) }.getOrDefault(emptyList())
+        } else {
+            emptyList()
+        }
+        val allOutputDevices = audioManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS).toList()
+        val usbOutput = UsbBitPerfectPolicy.selectUsbOutputDevice(
+            routedDevices = routedDevices,
+            allOutputDevices = allOutputDevices,
+            deviceTypeOf = { it.type }
+        )
 
         if (appSettings.audioRoutingMode.value != "app") {
+            clearUsbPreferredMixerAttributes(audioManager, mediaAttributes)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-                val mediaAttributes = android.media.AudioAttributes.Builder()
-                    .setUsage(android.media.AudioAttributes.USAGE_MEDIA)
-                    .setContentType(android.media.AudioAttributes.CONTENT_TYPE_MUSIC)
-                    .build()
-                clearUsbPreferredMixerAttributes(audioManager, mediaAttributes)
+                BitPerfectUsbAudioOutputProvider.clearActiveStatus()
             }
             if (::rhythmPlayerEngine.isInitialized) {
                 rhythmPlayerEngine.setPreferredAudioDevice(null)
@@ -1944,6 +1966,9 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
 
         if (usbOutput == null) {
             Log.i(TAG, "App routing enabled but no USB output device is connected")
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                BitPerfectUsbAudioOutputProvider.clearActiveStatus()
+            }
             if (::rhythmPlayerEngine.isInitialized) {
                 rhythmPlayerEngine.setPreferredAudioDevice(null)
             }
@@ -1956,35 +1981,45 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
             return
         }
 
-        val mediaAttributes = android.media.AudioAttributes.Builder()
-            .setUsage(android.media.AudioAttributes.USAGE_MEDIA)
-            .setContentType(android.media.AudioAttributes.CONTENT_TYPE_MUSIC)
-            .build()
+        val currentFormat = rhythmPlayerEngine.currentEngineFormat.value?.format
+            ?: (rhythmPlayerEngine.masterPlayer as? ExoPlayer)?.audioFormat
+        if (currentFormat == null || currentFormat.sampleRate <= 0 || currentFormat.channelCount <= 0 || currentFormat.pcmEncoding == C.ENCODING_INVALID) {
+            // Defer mixer locking until track PCM format is negotiated so we never force 48 kHz early.
+            clearUsbPreferredMixerAttributesOnUsbDevices(audioManager, mediaAttributes, listOf(usbOutput))
+            return
+        }
 
         try {
             val supportedMixerAttributes = audioManager.getSupportedMixerAttributes(usbOutput)
-            val bitPerfectMixers = supportedMixerAttributes.filter {
-                it.mixerBehavior == AudioMixerAttributes.MIXER_BEHAVIOR_BIT_PERFECT
+            val candidates = supportedMixerAttributes.map { mixer ->
+                UsbMixerCandidate(
+                    encoding = mixer.format.encoding,
+                    sampleRateHz = mixer.format.sampleRate,
+                    channelCount = mixer.format.channelCount,
+                    bitPerfect = mixer.mixerBehavior == AudioMixerAttributes.MIXER_BEHAVIOR_BIT_PERFECT
+                )
             }
+            val matchedIndex = UsbBitPerfectPolicy.selectBitPerfectMixerIndex(
+                offered = candidates,
+                sampleRateHz = currentFormat.sampleRate,
+                channelCount = currentFormat.channelCount,
+                pcmEncoding = currentFormat.pcmEncoding
+            )
 
-            if (bitPerfectMixers.isEmpty()) {
-                Log.w(TAG, "USB device does not expose a bit-perfect mixer profile")
+            if (matchedIndex < 0) {
+                clearUsbPreferredMixerAttributesOnUsbDevices(audioManager, mediaAttributes, listOf(usbOutput))
+                Log.i(
+                    TAG,
+                    "No exact bit-perfect USB mixer matches ${currentFormat.sampleRate}Hz/${currentFormat.channelCount}ch/enc=${currentFormat.pcmEncoding}; leaving OS default"
+                )
                 return
             }
 
-            val currentFormat = (rhythmPlayerEngine.masterPlayer as? ExoPlayer)?.audioFormat
-            val bitPerfectMixer = if (currentFormat != null && currentFormat.sampleRate > 0) {
-                bitPerfectMixers.firstOrNull { mixer ->
-                    mixer.format.sampleRate == currentFormat.sampleRate &&
-                        (currentFormat.channelCount <= 2 || mixer.format.channelCount == currentFormat.channelCount)
-                } ?: bitPerfectMixers.firstOrNull()
-            } else {
-                bitPerfectMixers.firstOrNull()
-            }
-
-            if (bitPerfectMixer != null) {
-                audioManager.setPreferredMixerAttributes(mediaAttributes, usbOutput, bitPerfectMixer)
-                Log.i(TAG, "Requested bit-perfect USB mixer attributes for app routing mode: ${bitPerfectMixer.format}")
+            val bitPerfectMixer = supportedMixerAttributes[matchedIndex]
+            val currentPreferred = runCatching { audioManager.getPreferredMixerAttributes(mediaAttributes, usbOutput) }.getOrNull()
+            if (currentPreferred != bitPerfectMixer) {
+                val applied = audioManager.setPreferredMixerAttributes(mediaAttributes, usbOutput, bitPerfectMixer)
+                Log.i(TAG, "Requested bit-perfect USB mixer attributes (${bitPerfectMixer.format}): applied=$applied")
             }
         } catch (e: Exception) {
             Log.w(TAG, "Failed to request USB preferred mixer attributes", e)
@@ -2002,18 +2037,24 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
             return
         }
 
-        audioManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
-            .filter {
-                it.type == AudioDeviceInfo.TYPE_USB_DEVICE ||
-                    it.type == AudioDeviceInfo.TYPE_USB_HEADSET
+        val usbDevices = audioManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
+            .filter { UsbBitPerfectPolicy.isUsbOutputDeviceType(it.type) }
+        clearUsbPreferredMixerAttributesOnUsbDevices(audioManager, mediaAttributes, usbDevices)
+    }
+
+    private fun clearUsbPreferredMixerAttributesOnUsbDevices(
+        audioManager: AudioManager,
+        mediaAttributes: android.media.AudioAttributes,
+        devices: List<AudioDeviceInfo>
+    ) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) return
+        devices.forEach { device ->
+            try {
+                audioManager.clearPreferredMixerAttributes(mediaAttributes, device)
+            } catch (e: Exception) {
+                Log.w(TAG, "Failed to clear preferred mixer attributes for USB device", e)
             }
-            .forEach { device ->
-                try {
-                    audioManager.clearPreferredMixerAttributes(mediaAttributes, device)
-                } catch (e: Exception) {
-                    Log.w(TAG, "Failed to clear preferred mixer attributes for USB device", e)
-                }
-            }
+        }
     }
     
     private fun applyPlayerSettings() {
@@ -3193,9 +3234,7 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
                 (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && (it.type == AudioDeviceInfo.TYPE_BLE_HEADSET || it.type == AudioDeviceInfo.TYPE_BLE_SPEAKER))
             }
             val usbDevice = outputDevices.firstOrNull {
-                it.type == AudioDeviceInfo.TYPE_USB_DEVICE ||
-                it.type == AudioDeviceInfo.TYPE_USB_HEADSET ||
-                it.type == AudioDeviceInfo.TYPE_USB_ACCESSORY
+                UsbBitPerfectPolicy.isUsbOutputDeviceType(it.type)
             }
             val wiredDevice = outputDevices.firstOrNull {
                 it.type == AudioDeviceInfo.TYPE_WIRED_HEADPHONES ||
@@ -3216,14 +3255,32 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
             val isUsb = usbDevice != null
             val isWired = wiredDevice != null && !isBt && !isUsb
 
-            val isBitPerfect = isUsb && (appSettings.audioRoutingMode.value == "app")
+            val usbRoutingRequested = appSettings.audioRoutingMode.value == "app"
+            val usbBitPerfectStatus = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                BitPerfectUsbAudioOutputProvider.activeStatus.value
+            } else {
+                null
+            }
+            val trackRateForVerify = engineFormat?.sampleRate?.takeIf { it > 0 } ?: song?.sampleRate ?: 0
+            val isBitPerfect = UsbBitPerfectPolicy.resolveVerifiedBitPerfectState(
+                sdkInt = Build.VERSION.SDK_INT,
+                bitPerfectRoutingRequested = usbRoutingRequested,
+                isUsbOutput = isUsb,
+                activeUsbSampleRateHz = usbBitPerfectStatus?.sampleRateHz,
+                trackSampleRateHz = trackRateForVerify
+            )
 
             val outputDeviceType: String
             val outputDeviceName: String
             when {
                 isUsb -> {
-                    outputDeviceType = if (isBitPerfect) "USB DAC (Bit-Perfect)" else "USB Audio Device"
-                    val devName = usbDevice.productName?.toString()?.takeIf { it.isNotBlank() }
+                    outputDeviceType = when {
+                        isBitPerfect -> "USB DAC (Bit-Perfect)"
+                        usbRoutingRequested -> "USB Audio Device (Mixer Fallback)"
+                        else -> "USB Audio Device"
+                    }
+                    val devName = usbBitPerfectStatus?.deviceName?.takeIf { it.isNotBlank() }
+                        ?: usbDevice.productName?.toString()?.takeIf { it.isNotBlank() }
                     outputDeviceName = devName ?: "External USB DAC"
                 }
                 isBt -> {
@@ -3253,17 +3310,30 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
             val sourceChannels = (song?.channels ?: 2).takeIf { it > 0 }
                 ?: (engineFormat?.channelCount ?: 2)
 
-            val decodedSampleRate = engineFormat?.sampleRate ?: sourceSampleRate
-            val decodedChannels = engineFormat?.channelCount ?: sourceChannels
+            val decodedSampleRate = usbBitPerfectStatus?.sampleRateHz?.takeIf { isBitPerfect && it > 0 }
+                ?: engineFormat?.sampleRate
+                ?: sourceSampleRate
+            val decodedChannels = usbBitPerfectStatus?.channelCount?.takeIf { isBitPerfect && it > 0 }
+                ?: engineFormat?.channelCount
+                ?: sourceChannels
             val decodedMime = engineFormat?.sampleMimeType.orEmpty()
             val decodedBitrate = if (engineFormat != null && engineFormat.bitrate > 0) engineFormat.bitrate / 1000 else sourceBitrate
-            val decodedBitDepth = when (engineFormat?.pcmEncoding) {
+            val effectiveEncoding = if (isBitPerfect && usbBitPerfectStatus != null) {
+                usbBitPerfectStatus.encoding
+            } else {
+                engineFormat?.pcmEncoding ?: C.ENCODING_INVALID
+            }
+            val decodedBitDepth = when (effectiveEncoding) {
                 C.ENCODING_PCM_24BIT -> 24
                 C.ENCODING_PCM_32BIT -> 32
                 C.ENCODING_PCM_FLOAT -> 32
                 C.ENCODING_PCM_16BIT -> 16
                 else -> if (sourceSampleRate >= 88200 || (sourceCodec.contains("FLAC", ignoreCase = true) && sourceBitrate > 1500)) 24 else 16
             }
+
+            val nativeHalSampleRate = try {
+                (getSystemService(Context.AUDIO_SERVICE) as? AudioManager)?.getProperty(AudioManager.PROPERTY_OUTPUT_SAMPLE_RATE)?.toIntOrNull() ?: 48000
+            } catch (_: Exception) { 48000 }
 
             val currentBtInfo = btInfo
             val btCodec = if (isBt) currentBtInfo?.codec ?: "A2DP" else null
@@ -3277,6 +3347,10 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
                 isBitPerfect -> {
                     isResampled = false
                     resamplingDesc = "Bit-Perfect direct pipeline (Android HAL bypass, no resampling)"
+                }
+                isUsb && usbRoutingRequested && sourceSampleRate > 0 && sourceSampleRate != nativeHalSampleRate -> {
+                    isResampled = true
+                    resamplingDesc = "Resampled to ${PlaybackQualityInfo.formatSampleRate(nativeHalSampleRate)} • Bit-perfect USB mixer unavailable for ${PlaybackQualityInfo.formatSampleRate(sourceSampleRate)}"
                 }
                 isBt && btSampleRate != null && btSampleRate > 0 && sourceSampleRate > 0 -> {
                     if (btSampleRate != sourceSampleRate) {
@@ -3304,14 +3378,18 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
             val resolvedIcon = PlaybackQualityInfo.resolveIconRes(detectedQuality.qualityType, detectedQuality.qualityLabel)
 
             val isPcmFloatSupported = HiFiCapabilityChecker.isSupported()
-            val nativeHalSampleRate = try {
-                (getSystemService(Context.AUDIO_SERVICE) as? AudioManager)?.getProperty(AudioManager.PROPERTY_OUTPUT_SAMPLE_RATE)?.toIntOrNull() ?: 48000
-            } catch (_: Exception) { 48000 }
             val isHardwareDecoder = DeviceCapabilitiesProvider.isLikelyHardwareDecoder(decoderName)
 
             val outputQualityStatus: String = when {
                 isBitPerfect -> {
                     "Bit-Perfect • Direct 1:1 hardware pass-through"
+                }
+                isUsb && usbRoutingRequested -> {
+                    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                        "USB Mixer Fallback • Bit-perfect mixer requires Android 14+"
+                    } else {
+                        "USB Mixer Fallback • DAC/HAL did not advertise matching bit-perfect mixer"
+                    }
                 }
                 isBt -> {
                     val isLossyBt = btCodec in listOf("SBC", "AAC")

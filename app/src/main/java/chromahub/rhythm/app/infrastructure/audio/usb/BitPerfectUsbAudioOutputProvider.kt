@@ -34,12 +34,7 @@ data class BitPerfectUsbStatus(
     val encoding: Int
 )
 
-internal data class MixerFormat(
-    val encoding: Int,
-    val sampleRate: Int,
-    val channelCount: Int,
-    val bitPerfect: Boolean
-)
+internal typealias MixerFormat = UsbMixerCandidate
 
 /**
  * Selects the index in [offered] of the bit-perfect mixer format that carries PCM in
@@ -50,23 +45,12 @@ internal fun selectBitPerfectMixerFormat(
     sampleRate: Int,
     channelCount: Int,
     pipelineEncoding: Int
-): Int {
-    val preference = when (pipelineEncoding) {
-        C.ENCODING_PCM_16BIT -> listOf(C.ENCODING_PCM_16BIT, C.ENCODING_PCM_24BIT, C.ENCODING_PCM_32BIT)
-        C.ENCODING_PCM_24BIT -> listOf(C.ENCODING_PCM_24BIT, C.ENCODING_PCM_32BIT)
-        C.ENCODING_PCM_32BIT -> listOf(C.ENCODING_PCM_32BIT)
-        C.ENCODING_PCM_FLOAT -> listOf(C.ENCODING_PCM_FLOAT, C.ENCODING_PCM_24BIT, C.ENCODING_PCM_32BIT)
-        else -> emptyList()
-    }
-    for (encoding in preference) {
-        val index = offered.indexOfFirst {
-            it.bitPerfect && it.encoding == encoding &&
-                it.sampleRate == sampleRate && it.channelCount == channelCount
-        }
-        if (index >= 0) return index
-    }
-    return -1
-}
+): Int = UsbBitPerfectPolicy.selectBitPerfectMixerIndex(
+    offered = offered,
+    sampleRateHz = sampleRate,
+    channelCount = channelCount,
+    pcmEncoding = pipelineEncoding
+)
 
 /**
  * Negotiates Android 14+ (API 34+) `MIXER_BEHAVIOR_BIT_PERFECT` USB DAC mixer attributes when a
@@ -84,15 +68,17 @@ class BitPerfectUsbAudioOutputProvider(
     companion object {
         private const val TAG = "BitPerfectUsb"
         private const val MAX_PLANS = 8
-        private val USB_TYPES = setOf(
-            AudioDeviceInfo.TYPE_USB_DEVICE,
-            AudioDeviceInfo.TYPE_USB_HEADSET,
-            AudioDeviceInfo.TYPE_USB_ACCESSORY
-        )
         private val mixerLock = Any()
         private var currentOwner: BitPerfectUsbAudioOutputProvider? = null
         private val _activeStatus = MutableStateFlow<BitPerfectUsbStatus?>(null)
         val activeStatus: StateFlow<BitPerfectUsbStatus?> = _activeStatus.asStateFlow()
+
+        internal fun clearActiveStatus() {
+            synchronized(mixerLock) {
+                currentOwner = null
+                _activeStatus.value = null
+            }
+        }
     }
 
     private class Plan(
@@ -108,7 +94,24 @@ class BitPerfectUsbAudioOutputProvider(
     private val plans = HashMap<OutputConfig, Plan>()
     private var appliedMixer: AppliedMixer? = null
 
-    override fun getFormatSupport(formatConfig: FormatConfig) = delegate.getFormatSupport(formatConfig)
+    override fun getFormatSupport(formatConfig: FormatConfig): AudioOutputProvider.FormatSupport {
+        val baseSupport = delegate.getFormatSupport(formatConfig)
+        if (!isEnabled() || baseSupport.supportLevel != AudioOutputProvider.FORMAT_UNSUPPORTED) {
+            return baseSupport
+        }
+        val format = formatConfig.format
+        if (formatConfig.enableOffload || formatConfig.enableTunneling || format.sampleMimeType != MimeTypes.AUDIO_RAW) {
+            return baseSupport
+        }
+        val (_, mixer) = findMatchingBitPerfectMixer(formatConfig, formatConfig.audioAttributes.platformAudioAttributes)
+            ?: return baseSupport
+        val mixerEncoding = mixer.format.encoding
+        return if (mixerEncoding == format.pcmEncoding) {
+            baseSupport
+        } else {
+            delegate.getFormatSupport(formatConfig.withPcmEncoding(mixerEncoding, enableHighRes = true))
+        }
+    }
 
     override fun getOutputConfig(formatConfig: FormatConfig): OutputConfig {
         val config = delegate.getOutputConfig(formatConfig)
@@ -121,28 +124,41 @@ class BitPerfectUsbAudioOutputProvider(
         }
     }
 
+    private fun resolveTargetUsbDevice(
+        formatConfig: FormatConfig,
+        attributes: PlatformAudioAttributes
+    ): AudioDeviceInfo? {
+        val preferredDevice = formatConfig.preferredDevice
+        return if (preferredDevice != null) {
+            preferredDevice.takeIf { UsbBitPerfectPolicy.isUsbOutputDeviceType(it.type) }
+        } else {
+            audioManager?.getAudioDevicesForAttributes(attributes)
+                ?.firstOrNull { UsbBitPerfectPolicy.isUsbOutputDeviceType(it.type) }
+        }
+    }
+
+    private fun findMatchingBitPerfectMixer(
+        formatConfig: FormatConfig,
+        attributes: PlatformAudioAttributes
+    ): Pair<AudioDeviceInfo, AudioMixerAttributes>? {
+        val device = resolveTargetUsbDevice(formatConfig, attributes) ?: return null
+        val offered = runCatching { audioManager?.getSupportedMixerAttributes(device) }.getOrNull() ?: return null
+        val format = formatConfig.format
+        val index = UsbBitPerfectPolicy.selectBitPerfectMixerIndex(
+            offered = offered.map { it.toMixerFormat() },
+            sampleRateHz = format.sampleRate,
+            channelCount = format.channelCount,
+            pcmEncoding = format.pcmEncoding
+        )
+        return if (index >= 0) device to offered[index] else null
+    }
+
     private fun planBitPerfectOutput(formatConfig: FormatConfig, config: OutputConfig): OutputConfig {
         val format = formatConfig.format
         if (config.isOffload || config.isTunneling || format.sampleMimeType != MimeTypes.AUDIO_RAW) return config
 
         val attributes = formatConfig.audioAttributes.platformAudioAttributes
-        val preferredDevice = formatConfig.preferredDevice
-        val device = if (preferredDevice != null) {
-            preferredDevice.takeIf { it.type in USB_TYPES }
-        } else {
-            audioManager?.getAudioDevicesForAttributes(attributes)?.firstOrNull { it.type in USB_TYPES }
-        } ?: return config
-
-        val offered = audioManager?.getSupportedMixerAttributes(device) ?: return config
-        val index = selectBitPerfectMixerFormat(
-            offered = offered.map { it.toMixerFormat() },
-            sampleRate = format.sampleRate,
-            channelCount = format.channelCount,
-            pipelineEncoding = format.pcmEncoding
-        )
-        if (index < 0) return config
-
-        val mixer = offered[index]
+        val (device, mixer) = findMatchingBitPerfectMixer(formatConfig, attributes) ?: return config
         val mixerEncoding = mixer.format.encoding
         if (plans.size >= MAX_PLANS) plans.clear()
         if (mixerEncoding == format.pcmEncoding) {
@@ -151,6 +167,10 @@ class BitPerfectUsbAudioOutputProvider(
         }
 
         val widened = delegate.getOutputConfig(formatConfig.withPcmEncoding(mixerEncoding))
+        if (widened.encoding != mixerEncoding) {
+            Log.w(TAG, "Widened config encoding ${widened.encoding} did not match USB mixer encoding $mixerEncoding; falling back")
+            return config
+        }
         val channelCount = format.channelCount.coerceAtLeast(1)
         val widenedFrameBytes = channelCount * PcmWideningAudioOutput.bytesPerSample(mixerEncoding)
         val sinkFrameBytes = channelCount * PcmWideningAudioOutput.bytesPerSample(format.pcmEncoding)
@@ -235,18 +255,21 @@ class BitPerfectUsbAudioOutputProvider(
         }
     }
 
-    private fun AudioMixerAttributes.toMixerFormat() = MixerFormat(
+    private fun AudioMixerAttributes.toMixerFormat() = UsbMixerCandidate(
         encoding = format.encoding,
-        sampleRate = format.sampleRate,
+        sampleRateHz = format.sampleRate,
         channelCount = format.channelCount,
         bitPerfect = mixerBehavior == AudioMixerAttributes.MIXER_BEHAVIOR_BIT_PERFECT
     )
 
-    private fun FormatConfig.withPcmEncoding(encoding: Int): FormatConfig =
+    private fun FormatConfig.withPcmEncoding(
+        encoding: Int,
+        enableHighRes: Boolean = enableHighResolutionPcmOutput
+    ): FormatConfig =
         FormatConfig.Builder(format.buildUpon().setPcmEncoding(encoding).build())
             .setAudioAttributes(audioAttributes)
             .setPreferredDevice(preferredDevice)
-            .setEnableHighResolutionPcmOutput(enableHighResolutionPcmOutput)
+            .setEnableHighResolutionPcmOutput(enableHighRes)
             .setEnablePlaybackParameters(enablePlaybackParameters)
             .setEnableOffload(false)
             .setAudioSessionId(audioSessionId)

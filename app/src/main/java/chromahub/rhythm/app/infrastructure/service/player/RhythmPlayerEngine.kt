@@ -43,6 +43,8 @@ import chromahub.rhythm.app.infrastructure.audio.haptics.MusicHapticsController
 import chromahub.rhythm.app.infrastructure.audio.haptics.MusicHapticsTapProcessor
 import chromahub.rhythm.app.infrastructure.audio.peq.RhythmParametricEqAudioProcessor
 import chromahub.rhythm.app.infrastructure.audio.usb.BitPerfectUsbAudioOutputProvider
+import chromahub.rhythm.app.infrastructure.audio.usb.PostAmpAudioOutputProvider
+import chromahub.rhythm.app.infrastructure.audio.usb.UsbBitPerfectPolicy
 import chromahub.rhythm.app.infrastructure.service.player.automix.DeckEqAudioProcessor
 import chromahub.rhythm.app.shared.data.model.TransitionSettings
 import chromahub.rhythm.app.infrastructure.service.player.replaygain.ReplayGainAudioProcessor
@@ -389,7 +391,7 @@ class RhythmPlayerEngine(
 
         val initSpeed = appSettings.playbackSpeed.value.coerceIn(0.25f, 3.0f)
         val initPitch = appSettings.playbackPitch.value.coerceIn(0.5f, 2.0f)
-        val initParams = PlaybackParameters(initSpeed, initPitch)
+        val initParams = if (bitPerfectInit) PlaybackParameters.DEFAULT else PlaybackParameters(initSpeed, initPitch)
         playerA.playbackParameters = initParams
         playerB.playbackParameters = initParams
 
@@ -412,6 +414,18 @@ class RhythmPlayerEngine(
             launch { appSettings.virtualizerEnabled.collect { updateTrackSelectionParameters() } }
             launch { appSettings.monoAudioEnabled.collect { updateTrackSelectionParameters() } }
             launch { appSettings.isAudioOffloadActive.collect { updateTrackSelectionParameters() } }
+            launch {
+                appSettings.audioRoutingMode.collect { routingMode ->
+                    val bypass = routingMode == "app"
+                    playerADownmix?.setEnabled(!bypass && appSettings.playbackPrefs.surroundDownmixEnabled.value)
+                    playerBDownmix?.setEnabled(!bypass && appSettings.playbackPrefs.surroundDownmixEnabled.value)
+                    playerASampleRateCap?.setMaxSampleRateHz(if (bypass) 0 else appSettings.playbackPrefs.sampleRateCapHz.value)
+                    playerBSampleRateCap?.setMaxSampleRateHz(if (bypass) 0 else appSettings.playbackPrefs.sampleRateCapHz.value)
+                    setSkipSilenceEnabled(if (bypass) false else appSettings.skipSilenceEnabled.value)
+                    updatePlaybackParameters()
+                    updateTrackSelectionParameters()
+                }
+            }
             launch {
                 appSettings.playbackSpeed.collect {
                     updatePlaybackParameters()
@@ -503,13 +517,15 @@ class RhythmPlayerEngine(
             kotlin.math.abs(appSettings.playbackPitch.value - 1f) > 0.001f
         val isBitPerfectRouting = appSettings.audioRoutingMode.value == "app"
 
-        // Hi-Res Float stays unlocked alongside Double-precision DSP processors (EQ/PEQ/Bass/Spatial/Mono/ViPER);
-        // only SonicAudioProcessor (speed/pitch) or Skip Silence require 16-bit fallback when active.
+        // Preserve high-res PCM in Bit-Perfect routing (DefaultAudioSink truncates 24/32-bit to 16-bit
+        // whenever enableFloatOutput is false) while keeping 16-bit tracks untouched at native 16-bit.
         val requires16BitOnly = appSettings.skipSilenceEnabled.value || isPlaybackRateModified
-        val floatOutputPref = appSettings.audioEngineFloatOutput.value &&
-            HiFiCapabilityChecker.isSupported() &&
-            !isBitPerfectRouting &&
-            !requires16BitOnly
+        val floatOutputPref = UsbBitPerfectPolicy.resolveEffectiveFloatOutputForEngine(
+            floatSettingEnabled = appSettings.audioEngineFloatOutput.value,
+            hiFiSupported = HiFiCapabilityChecker.isSupported(),
+            isBitPerfectRouting = isBitPerfectRouting,
+            requires16BitOnly = requires16BitOnly
+        )
 
         val mediaCodecSelector = MediaCodecSelector { mimeType, requiresSecureDecoder, requiresTunnelingDecoder ->
             val defaultDecoders = MediaCodecSelector.DEFAULT.getDecoderInfos(
@@ -603,45 +619,42 @@ class RhythmPlayerEngine(
                         return silenceSkippingDelegate.skippedFrames
                     }
                 }
-                val baseSink = DefaultAudioSink.Builder(context)
-                    .setEnableFloatOutput(floatOutputPref)
-                    .setEnableAudioOutputPlaybackParameters(true)
-                    .setAudioProcessorChain(processorChain)
-                    .build().apply {
-                        val defaultOutputProvider = androidx.media3.exoplayer.audio.AudioTrackAudioOutputProvider.Builder(context).build()
-                        val usbProvider = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-                            BitPerfectUsbAudioOutputProvider(context, delegate = defaultOutputProvider) {
-                                appSettings.audioRoutingMode.value == "app"
-                            }
-                        } else {
-                            null
-                        }
-                        val delegateProvider = usbProvider ?: defaultOutputProvider
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                            setAudioOutputProvider(
-                                chromahub.rhythm.app.infrastructure.audio.usb.PostAmpAudioOutputProvider(
-                                    delegate = delegateProvider,
-                                    context = context,
-                                    replayGainProcessorProvider = { getActiveReplayGainProcessor() },
-                                    isBitPerfectActive = {
-                                        Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE &&
-                                            BitPerfectUsbAudioOutputProvider.activeStatus.value != null
-                                    }
-                                )
-                            )
-                        } else if (usbProvider != null) {
-                            setAudioOutputProvider(usbProvider)
-                        }
-                    }
-                val fallbackSink = if (floatOutputPref) {
-                    DefaultAudioSink.Builder(context)
-                        .setEnableFloatOutput(false)
+                fun createConfiguredSink(floatEnabled: Boolean): DefaultAudioSink {
+                    return DefaultAudioSink.Builder(context)
+                        .setEnableFloatOutput(floatEnabled)
                         .setEnableAudioOutputPlaybackParameters(true)
                         .setAudioProcessorChain(processorChain)
-                        .build()
-                } else {
-                    null
+                        .build().apply {
+                            val defaultOutputProvider =
+                                androidx.media3.exoplayer.audio.AudioTrackAudioOutputProvider.Builder(context).build()
+                            val usbProvider = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                                BitPerfectUsbAudioOutputProvider(context, delegate = defaultOutputProvider) {
+                                    appSettings.audioRoutingMode.value == "app"
+                                }
+                            } else {
+                                null
+                            }
+                            val delegateProvider = usbProvider ?: defaultOutputProvider
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                                setAudioOutputProvider(
+                                    PostAmpAudioOutputProvider(
+                                        delegate = delegateProvider,
+                                        context = context,
+                                        replayGainProcessorProvider = { getActiveReplayGainProcessor() },
+                                        isBitPerfectActive = {
+                                            appSettings.audioRoutingMode.value == "app" ||
+                                                (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE &&
+                                                    BitPerfectUsbAudioOutputProvider.activeStatus.value != null)
+                                        }
+                                    )
+                                )
+                            } else if (usbProvider != null) {
+                                setAudioOutputProvider(usbProvider)
+                            }
+                        }
                 }
+                val baseSink = createConfiguredSink(floatOutputPref)
+                val fallbackSink = if (floatOutputPref) createConfiguredSink(false) else null
 
                 return RhythmAudioSinkCoordinator(
                     primarySink = baseSink,
@@ -709,7 +722,7 @@ class RhythmPlayerEngine(
                 setAudioAttributes(audioAttributes, handleAudioFocus)
                 setHandleAudioBecomingNoisy(true)
                 setWakeMode(C.WAKE_MODE_LOCAL)
-                setSkipSilenceEnabled(appSettings.skipSilenceEnabled.value)
+                setSkipSilenceEnabled(if (isBitPerfectRouting) false else appSettings.skipSilenceEnabled.value)
                 setSeekParameters(SeekParameters.EXACT)
                 playWhenReady = false
                 preferredAudioDevice?.let { dev ->
@@ -1258,8 +1271,10 @@ class RhythmPlayerEngine(
         val offloadFailedOnBuild = try {
             appSettings.prefs.getString(PREF_OFFLOAD_FAILED_FINGERPRINT, null) == Build.FINGERPRINT
         } catch (_: Exception) { false }
+        val isBitPerfectRouting = appSettings.audioRoutingMode.value == "app"
 
-        val isOffloadSupported = !isOffloadDisabledByFailure &&
+        val isOffloadSupported = !isBitPerfectRouting &&
+            !isOffloadDisabledByFailure &&
             !offloadFailedOnBuild &&
             appSettings.isAudioOffloadActive.value &&
             (!isCrossfadeEnabled && !isEqualizerEnabled && !isReplayGainEnabled &&
@@ -1287,16 +1302,21 @@ class RhythmPlayerEngine(
     fun updatePlaybackParameters() {
         if (!::playerA.isInitialized || !::playerB.isInitialized) return
         val appSettings = AppSettings.getInstance(appContext)
-        val speed = appSettings.playbackSpeed.value.coerceIn(0.25f, 3.0f)
-        val pitch = appSettings.playbackPitch.value.coerceIn(0.5f, 2.0f)
-        val params = PlaybackParameters(speed, pitch)
+        val isBitPerfectRouting = appSettings.audioRoutingMode.value == "app"
+        val params = if (isBitPerfectRouting) {
+            PlaybackParameters.DEFAULT
+        } else {
+            val speed = appSettings.playbackSpeed.value.coerceIn(0.25f, 3.0f)
+            val pitch = appSettings.playbackPitch.value.coerceIn(0.5f, 2.0f)
+            PlaybackParameters(speed, pitch)
+        }
         if (playerA.playbackParameters != params) {
             playerA.playbackParameters = params
-            Log.d(TAG, "Applied playback parameters on playerA: speed=$speed, pitch=$pitch")
+            Log.d(TAG, "Applied playback parameters on playerA: speed=${params.speed}, pitch=${params.pitch}")
         }
         if (playerB.playbackParameters != params) {
             playerB.playbackParameters = params
-            Log.d(TAG, "Applied playback parameters on playerB: speed=$speed, pitch=$pitch")
+            Log.d(TAG, "Applied playback parameters on playerB: speed=${params.speed}, pitch=${params.pitch}")
         }
     }
 

@@ -351,7 +351,7 @@ fun PlaybackQualityBottomSheet(
                             outputBitDepth = quality.decodedBitDepth,
                             outputDeviceName = quality.outputDeviceName,
                             isUsbDevice = isUsb,
-                            bitPerfectMixerActive = quality.isBitPerfect || (isUsb && bitPerfectRouting),
+                            bitPerfectMixerActive = quality.isBitPerfect,
                             bitPerfectRequested = bitPerfectRouting,
                             hasActiveEq = equalizerEnabled,
                             hasActiveViper = viperConfig.masterEnabled,
