@@ -24,6 +24,19 @@ data class DecadeShare(
     val share: Float
 )
 
+data class RecapArtist(
+    val name: String,
+    val playCount: Int
+)
+
+data class RecapAlbum(
+    val name: String,
+    val artist: String,
+    val artworkUri: String?,
+    val playCount: Int,
+    val listenedMs: Long
+)
+
 data class ListeningRecap(
     val year: Int,
     val isYearComplete: Boolean,
@@ -42,6 +55,8 @@ data class ListeningRecap(
     val topArtist: String?,
     val topArtistPlayCount: Int,
     val topSongs: List<PlaybackStatsRepository.SongPlaybackSummary>,
+    val topArtists: List<RecapArtist>,
+    val topAlbums: List<RecapAlbum>,
     val topDecade: DecadeShare?
 ) {
     val averageDailyMs: Long
@@ -62,6 +77,14 @@ object ListeningRecapMath {
         val endMillis: Long,
         val isYearComplete: Boolean,
         val daysInRange: Int
+    )
+
+    private data class AlbumAggregate(
+        val name: String,
+        val artist: String,
+        var artworkUri: String?,
+        var listenedMs: Long = 0L,
+        var plays: Int = 0
     )
 
     fun recapYearBounds(year: Int, zoneId: ZoneId, nowMillis: Long): RecapBounds? {
@@ -162,6 +185,7 @@ object ListeningRecapMath {
         val byYear = HashMap<Int, Long>()
         val byArtistCount = HashMap<String, Int>()
         val albums = HashSet<String>()
+        val albumAggregates = HashMap<String, AlbumAggregate>()
         val songAggregates = HashMap<String, Pair<Long, Int>>()
 
         var totalMs = 0L
@@ -180,7 +204,26 @@ object ListeningRecapMath {
                 byYear[yearTag] = (byYear[yearTag] ?: 0L) + ev.durationMs
             }
             if (artist.isNotBlank()) byArtistCount[artist] = (byArtistCount[artist] ?: 0) + 1
-            if (album.isNotBlank()) albums.add("$artist|$album")
+            if (album.isNotBlank()) {
+                albums.add("$artist|$album")
+                val key = "$artist\u0000$album"
+                val aggregate = albumAggregates[key]
+                if (aggregate == null) {
+                    albumAggregates[key] = AlbumAggregate(
+                        name = album,
+                        artist = artist,
+                        artworkUri = catalogSong?.artworkUri?.toString(),
+                        listenedMs = ev.durationMs,
+                        plays = 1
+                    )
+                } else {
+                    aggregate.listenedMs += ev.durationMs
+                    aggregate.plays += 1
+                    if (aggregate.artworkUri == null) {
+                        aggregate.artworkUri = catalogSong?.artworkUri?.toString()
+                    }
+                }
+            }
 
             val prev = songAggregates[ev.songId] ?: (0L to 0)
             songAggregates[ev.songId] = (prev.first + ev.durationMs) to (prev.second + 1)
@@ -208,6 +251,24 @@ object ListeningRecapMath {
                 )
             }
 
+        val topArtists = byArtistCount.entries
+            .sortedByDescending { it.value }
+            .take(5)
+            .map { (name, plays) -> RecapArtist(name = name, playCount = plays) }
+
+        val topAlbums = albumAggregates.values
+            .sortedByDescending { it.listenedMs }
+            .take(5)
+            .map { album ->
+                RecapAlbum(
+                    name = album.name,
+                    artist = album.artist,
+                    artworkUri = album.artworkUri,
+                    playCount = album.plays,
+                    listenedMs = album.listenedMs
+                )
+            }
+
         return ListeningRecap(
             year = year,
             isYearComplete = bounds.isYearComplete,
@@ -226,6 +287,8 @@ object ListeningRecapMath {
             topArtist = topArtistEntry?.key,
             topArtistPlayCount = topArtistEntry?.value ?: 0,
             topSongs = topSongs,
+            topArtists = topArtists,
+            topAlbums = topAlbums,
             topDecade = dominantDecade(byYear, totalMs)
         )
     }

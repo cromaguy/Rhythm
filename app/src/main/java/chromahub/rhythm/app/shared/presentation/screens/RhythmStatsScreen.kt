@@ -218,10 +218,6 @@ private fun StatsPageContent(
         }.getOrNull()
     }
 
-    val fidelityBreakdown = remember(songs) {
-        chromahub.rhythm.app.features.local.domain.library.LibraryAudioStats.computeBreakdown(songs)
-    }
-
     Box(modifier = Modifier.fillMaxSize()) {
         AnimatedContent(
             targetState = isLoading,
@@ -279,9 +275,8 @@ private fun StatsPageContent(
                                 onSaveTopSongsAsPlaylist = onSaveTopSongsAsPlaylist
                             )
 
-                            DiscoveryAndFidelityToolsCard(
+                            DiscoveryToolsCard(
                                 recapAvailable = activeRecap != null,
-                                breakdown = fidelityBreakdown,
                                 onOpenRecap = { showRecapDialog = true },
                                 onOpenDuplicates = { showDuplicatesSheet = true }
                             )
@@ -313,9 +308,8 @@ private fun StatsPageContent(
                             useHoursFormat = useHoursFormat
                         )
 
-                        DiscoveryAndFidelityToolsCard(
+                        DiscoveryToolsCard(
                             recapAvailable = activeRecap != null,
-                            breakdown = fidelityBreakdown,
                             onOpenRecap = { showRecapDialog = true },
                             onOpenDuplicates = { showDuplicatesSheet = true }
                         )
@@ -331,7 +325,11 @@ private fun StatsPageContent(
         activeRecap?.let { recap ->
             chromahub.rhythm.app.shared.presentation.components.dialogs.ListeningRecapDialog(
                 recap = recap,
-                onDismiss = { showRecapDialog = false }
+                onDismiss = { showRecapDialog = false },
+                artistArtworkUri = recap.topArtist?.let { topArtist ->
+                    artists.firstOrNull { it.name.equals(topArtist, ignoreCase = true) }
+                        ?.artworkUri?.toString()
+                }
             )
         }
     }
@@ -347,18 +345,11 @@ private fun StatsPageContent(
 }
 
 @Composable
-private fun DiscoveryAndFidelityToolsCard(
+private fun DiscoveryToolsCard(
     recapAvailable: Boolean,
-    breakdown: chromahub.rhythm.app.features.local.domain.library.LibraryAudioStats.Breakdown,
     onOpenRecap: () -> Unit,
     onOpenDuplicates: () -> Unit
 ) {
-    val codecSummary = if (breakdown.topCodecs.isEmpty()) {
-        "No audio tracks scanned"
-    } else {
-        breakdown.topCodecs.joinToString(" • ") { "${it.first}: ${it.second}" }
-    }
-
     val items = buildList {
         if (recapAvailable) {
             add(
@@ -374,38 +365,6 @@ private fun DiscoveryAndFidelityToolsCard(
         }
         add(
             Material3SettingsItem(
-                icon = MaterialSymbolIcon("graphic_eq"),
-                palette = SettingsPalettes.SkyBlue,
-                title = { Text(stringResource(R.string.stats_library_fidelity)) },
-                description = {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        FidelityMixBar(
-                            losslessPercent = breakdown.losslessPercent,
-                            hiResPercent = breakdown.hiResPercent
-                        )
-                        Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                            FidelityLegend(
-                                color = MaterialTheme.colorScheme.primary,
-                                label = "Lossless ${breakdown.losslessPercent.toInt()}%"
-                            )
-                            FidelityLegend(
-                                color = MaterialTheme.colorScheme.tertiary,
-                                label = "Hi-Res ${breakdown.hiResPercent.toInt()}%"
-                            )
-                        }
-                        Text(
-                            text = codecSummary,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                }
-            )
-        )
-        add(
-            Material3SettingsItem(
                 icon = MaterialSymbolIcon("content_copy"),
                 palette = SettingsPalettes.Amber,
                 title = { Text(stringResource(R.string.stats_find_duplicates)) },
@@ -419,61 +378,6 @@ private fun DiscoveryAndFidelityToolsCard(
         items = items,
         containerColor = MaterialTheme.colorScheme.surfaceContainer
     )
-}
-
-@Composable
-private fun FidelityMixBar(
-    losslessPercent: Float,
-    hiResPercent: Float
-) {
-    val lossless = (losslessPercent / 100f).coerceIn(0f, 1f)
-    val hiRes = (hiResPercent / 100f).coerceIn(0f, lossless)
-    val losslessOnly = (lossless - hiRes).coerceAtLeast(0f)
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(10.dp)
-            .clip(CircleShape)
-            .background(MaterialTheme.colorScheme.surfaceContainerHighest)
-    ) {
-        if (losslessOnly > 0f) {
-            Box(
-                modifier = Modifier
-                    .weight(losslessOnly)
-                    .fillMaxHeight()
-                    .background(MaterialTheme.colorScheme.primary)
-            )
-        }
-        if (hiRes > 0f) {
-            Box(
-                modifier = Modifier
-                    .weight(hiRes)
-                    .fillMaxHeight()
-                    .background(MaterialTheme.colorScheme.tertiary)
-            )
-        }
-    }
-}
-
-@Composable
-private fun FidelityLegend(color: Color, label: String) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp)
-    ) {
-        Box(
-            modifier = Modifier
-                .size(8.dp)
-                .clip(CircleShape)
-                .background(color)
-        )
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-    }
 }
 
 // ---------------------------------------------------------------------------

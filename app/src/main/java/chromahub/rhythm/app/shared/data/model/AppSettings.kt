@@ -1194,7 +1194,7 @@ class AppSettings private constructor(context: Context) {
     )
     val materialHiddenTopActions: StateFlow<Set<String>> = _materialHiddenTopActions.asStateFlow()
 
-    private val _materialMoveControlsUp = MutableStateFlow(prefs.getBoolean(KEY_MATERIAL_MOVE_CONTROLS_UP, true))
+    private val _materialMoveControlsUp = MutableStateFlow(prefs.getBoolean(KEY_MATERIAL_MOVE_CONTROLS_UP, false))
     val materialMoveControlsUp: StateFlow<Boolean> = _materialMoveControlsUp.asStateFlow()
 
     private val _materialAutoHideLyricsControls = MutableStateFlow(
@@ -6046,7 +6046,7 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
             rawHidden = prefs.getString(KEY_MATERIAL_HIDDEN_TOP_ACTIONS, null),
             rawOrder = prefs.getString(KEY_MATERIAL_TOP_ACTIONS, null)
         )
-        _materialMoveControlsUp.value = prefs.getBoolean(KEY_MATERIAL_MOVE_CONTROLS_UP, true)
+        _materialMoveControlsUp.value = prefs.getBoolean(KEY_MATERIAL_MOVE_CONTROLS_UP, false)
         _materialAutoHideLyricsControls.value = prefs.getBoolean(
             KEY_MATERIAL_AUTO_HIDE_LYRICS_CONTROLS,
             true

@@ -212,6 +212,9 @@ object ExpressiveShapeProvider {
     /**
      * Get a Compose Shape from a shape ID
      */
+    fun getPolygonById(shapeId: String): RoundedPolygon? =
+        chromahub.rhythm.app.shared.presentation.components.common.getShapeById(shapeId)
+
     fun getShapeById(shapeId: String, fallback: Shape = CircleShape): Shape {
         val roundedPolygon = chromahub.rhythm.app.shared.presentation.components.common.getShapeById(shapeId)
         return roundedPolygon?.toComposeShape() ?: fallback

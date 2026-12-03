@@ -414,7 +414,7 @@ object LyricsShareCardRenderer {
         bottom: Float
     ): Float {
         val logoSize = 104f
-        val gap = 16f
+        val gap = 6f
         val wordPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             color = swatch.textArgb
             alpha = 150

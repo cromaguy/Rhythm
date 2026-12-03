@@ -3099,8 +3099,8 @@
     <string name="share_lyrics_card_title">Share Lyrics Card</string>
     <string name="share_lyrics_card_selection">Select 1 to 4 lines (%1$d/4)</string>
     <string name="recap_biggest_listening_day">Your biggest listening day</string>
-    <string name="stats_recap">Rhythm Recap</string>
-    <string name="stats_recap_desc">Interactive story of your year in music</string>
+    <string name="stats_recap">Rhythm Replay</string>
+    <string name="stats_recap_desc">Your year in music, one story at a time</string>
     <string name="stats_library_fidelity">Library Fidelity</string>
     <string name="stats_find_duplicates">Find Duplicate Tracks</string>
     <string name="stats_find_duplicates_desc">Compare codecs and clean up lower-quality duplicates</string>
