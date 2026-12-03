@@ -136,8 +136,10 @@ class CloudOfflineRepository(private val context: Context) {
     }
 
     suspend fun remove(songId: String) {
-        runCatching {
+        try {
             WorkManager.getInstance(appContext).cancelUniqueWork(uniqueWorkName(songId))
+        } catch (e: Exception) {
+            Log.w("CloudOfflineRepo", "Failed to cancel unique work for $songId", e)
         }
         dao.deleteById(songId)
     }

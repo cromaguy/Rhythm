@@ -164,7 +164,11 @@ data class BtCodecInfo(
 
             fun close() {
                 a2dp?.let { proxy ->
-                    runCatching { adapter.closeProfileProxy(BluetoothProfile.A2DP, proxy) }
+                    try {
+                        adapter.closeProfileProxy(BluetoothProfile.A2DP, proxy)
+                    } catch (e: Exception) {
+                        Log.d(TAG, "Failed to close A2DP profile proxy", e)
+                    }
                 }
                 a2dp = null
                 callback = null
@@ -177,7 +181,11 @@ data class BtCodecInfo(
                 }
                 val currentCallback = callback
                 if (currentCallback == null) {
-                    runCatching { adapter.closeProfileProxy(BluetoothProfile.A2DP, proxy) }
+                    try {
+                        adapter.closeProfileProxy(BluetoothProfile.A2DP, proxy)
+                    } catch (e: Exception) {
+                        Log.d(TAG, "Failed to close orphaned A2DP profile proxy", e)
+                    }
                     return
                 }
                 a2dp = proxy as BluetoothA2dp

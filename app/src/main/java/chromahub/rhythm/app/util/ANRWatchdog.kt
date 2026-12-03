@@ -72,8 +72,10 @@ class ANRWatchdog(
                     // Get the main thread's stack trace
                     val mainThread = Looper.getMainLooper().thread
                     val stackTrace = mainThread.stackTrace
-                    onStallDetected?.let { callback ->
-                        runCatching { callback(blockedTime, stackTrace) }
+                    try {
+                        onStallDetected?.invoke(blockedTime, stackTrace)
+                    } catch (t: Throwable) {
+                        Log.w(TAG, "onStallDetected callback failed", t)
                     }
                     
                     Log.e(TAG, "📍 Main thread (UI thread) stack trace:")

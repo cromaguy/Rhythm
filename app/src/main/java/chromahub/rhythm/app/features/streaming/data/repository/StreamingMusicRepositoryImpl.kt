@@ -165,8 +165,12 @@ class StreamingMusicRepositoryImpl(
         // Started here, once the fields the load uses are initialized.
         initialCatalogLoad = BackgroundLoad(repositoryScope) { loadCatalogCacheForActiveService() }
         repositoryScope.launch {
-            runCatching {
+            try {
                 CloudOfflineRepository.getInstance(context).syncCompletedIndex(downloadedSongsFlow.value)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w("StreamingMusicRepo", "Failed to sync completed offline index", e)
             }
             initialCatalogLoad.await()
             // The current service was just loaded; reload only when it changes.
@@ -1287,7 +1291,13 @@ class StreamingMusicRepositoryImpl(
             true
         } catch (e: Exception) {
             Log.e("StreamingMusicRepo", "Error downloading song $songId", e)
-            runCatching { CloudOfflineRepository.getInstance(context).markFailed(songId, e.message) }
+            try {
+                CloudOfflineRepository.getInstance(context).markFailed(songId, e.message)
+            } catch (ce: CancellationException) {
+                throw ce
+            } catch (markError: Exception) {
+                Log.w("StreamingMusicRepo", "Failed to persist offline failure status for $songId", markError)
+            }
             downloadedFile?.let { if (it.exists()) it.delete() }
             false
         }

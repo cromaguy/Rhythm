@@ -169,12 +169,14 @@ class StatusBroadcaster(private val context: Context) {
         val pm = runCatching { context.packageManager }.getOrNull() ?: return emptyList()
         val candidates = ArrayList<String>()
 
-        runCatching {
+        try {
             @Suppress("DEPRECATION")
             val resolved = pm.queryBroadcastReceivers(Intent(action), 0)
             resolved.forEach { info ->
                 info.activityInfo?.packageName?.let { candidates.add(it) }
             }
+        } catch (e: Exception) {
+            Log.d(TAG, "Unable to query broadcast receivers for $action", e)
         }
 
         for (knownPkg in KNOWN_COMPATIBLE_RECEIVER_PACKAGES) {

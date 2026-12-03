@@ -599,7 +599,7 @@ fun DeviceConfigurationBottomSheet(
         LaunchedEffect(Unit) {
             importSheetState.show()
         }
-        val dismissImport = {
+        fun dismissImport() {
             scope.launch {
                 importSheetState.hide()
                 showImportDialog = false
@@ -823,7 +823,7 @@ fun DeviceConfigurationBottomSheet(
         LaunchedEffect(Unit) {
             exportSheetState.show()
         }
-        val dismissExport = {
+        fun dismissExport() {
             scope.launch {
                 exportSheetState.hide()
                 showExportDialog = false

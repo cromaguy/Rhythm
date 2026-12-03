@@ -1382,10 +1382,12 @@ class RhythmPlayerEngine(
             error.errorCode == androidx.media3.common.PlaybackException.ERROR_CODE_AUDIO_TRACK_OFFLOAD_WRITE_FAILED
         if (!isOffloadRelated) return false
         isOffloadDisabledByFailure = true
-        runCatching {
+        try {
             AppSettings.getInstance(appContext).prefs.edit()
                 .putString(PREF_OFFLOAD_FAILED_FINGERPRINT, Build.FINGERPRINT)
                 .apply()
+        } catch (e: Exception) {
+            Log.w(TAG, "Failed to persist audio offload fallback fingerprint", e)
         }
         Log.w(TAG, "Audio offload failed (${error.errorCodeName}); falling back to standard PCM path")
         updateTrackSelectionParameters()

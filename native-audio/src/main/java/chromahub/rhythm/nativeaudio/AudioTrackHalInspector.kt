@@ -10,6 +10,7 @@ import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioManager
 import android.os.Build
+import android.util.Log
 
 data class HalAudioCapabilities(
     val nativeLibraryLoaded: Boolean,
@@ -39,7 +40,7 @@ object AudioTrackHalInspector {
         var directBitStream = false
         var directOffload = false
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            runCatching {
+            try {
                 val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
                 if (audioManager != null) {
                     val format = AudioFormat.Builder()
@@ -55,6 +56,8 @@ object AudioTrackHalInspector {
                     directBitStream = (support and AudioManager.DIRECT_PLAYBACK_BITSTREAM_SUPPORTED) != 0
                     directOffload = (support and AudioManager.DIRECT_PLAYBACK_OFFLOAD_SUPPORTED) != 0
                 }
+            } catch (e: Exception) {
+                Log.w("AudioTrackHalInspector", "Failed to inspect direct playback support", e)
             }
         }
 

@@ -266,11 +266,13 @@ fun LabsSettingsScreen(
         contract = ActivityResultContracts.OpenDocumentTree()
     ) { treeUri ->
         if (treeUri != null) {
-            runCatching {
+            try {
                 context.contentResolver.takePersistableUriPermission(
                     treeUri,
                     Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
                 )
+            } catch (e: Exception) {
+                Log.w("ExperimentalFeatures", "Failed to persist URI permission for $treeUri", e)
             }
             appSettings.setPlaylistSyncUri(treeUri.toString())
             chromahub.rhythm.app.infrastructure.worker.M3uSyncWorker.enqueue(context)

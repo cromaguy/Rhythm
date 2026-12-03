@@ -7764,6 +7764,7 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
                 
                 result.fold(
                     onSuccess = { file ->
+                        Log.d(TAG, "Successfully exported playlist: ${playlist.name}")
                         val message = "Playlist '${playlist.name}' exported to ${file.absolutePath}"
                         onResult(Result.success(message))
                         showOperationResultNotification(
@@ -7772,9 +7773,9 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
                             content = context.getString(R.string.notification_playlist_export_complete),
                             isError = false
                         )
-                        Log.d(TAG, "Successfully exported playlist: ${playlist.name}")
                     },
                     onFailure = { exception ->
+                        Log.e(TAG, "Failed to export playlist: ${playlist.name}", exception)
                         onResult(Result.failure(exception))
                         showOperationResultNotification(
                             notificationId = PLAYLIST_EXPORT_NOTIFICATION_ID,
@@ -7783,7 +7784,6 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
                             isError = true,
                             autoDismissMs = 8000L
                         )
-                        Log.e(TAG, "Failed to export playlist: ${playlist.name}", exception)
                     }
                 )
             } catch (e: Exception) {
@@ -8024,7 +8024,9 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
                         )
                         
                         // Recommend app restart for imported playlists to ensure proper UI update
-                        onRestartRequired?.invoke()
+                        if (onRestartRequired != null) {
+                            onRestartRequired()
+                        }
                     },
                     onFailure = { exception ->
                         Log.e(TAG, "Failed to import playlist from $uri", exception)
@@ -8076,7 +8078,9 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
                                 content = message,
                                 isError = false
                             )
-                            onRestartRequired?.invoke()
+                            if (onRestartRequired != null) {
+                                onRestartRequired()
+                            }
                         },
                         onFailure = { exception ->
                             Log.e(TAG, "Failed batch import from Rhythm backup", exception)

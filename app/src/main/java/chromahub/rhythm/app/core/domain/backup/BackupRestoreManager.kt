@@ -26,6 +26,7 @@ import chromahub.rhythm.app.shared.data.model.Playlist
 import chromahub.rhythm.app.shared.data.model.Song
 import chromahub.rhythm.app.util.GsonUtils
 import com.google.gson.reflect.TypeToken
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -110,13 +111,13 @@ class BackupRestoreManager(
                 backupData["custom_artist_images"] = encodeImageDirectory(File(context.filesDir, "artist_images"))
                 backupData["custom_playlist_images"] = encodeImageDirectory(File(context.filesDir, "playlist_images"))
 
-                runCatching {
+                runOptionalBackupStep("back up audio bookmarks") {
                     val bookmarks = database.audioBookmarkDao().getAllBookmarks()
                     if (bookmarks.isNotEmpty()) {
                         backupData["audio_bookmarks_data"] = GsonUtils.gson.toJson(bookmarks)
                     }
                 }
-                runCatching {
+                runOptionalBackupStep("back up transition rules") {
                     val rules = database.transitionRuleDao().getAllRules()
                     if (rules.isNotEmpty()) {
                         backupData["transition_rules_data"] = GsonUtils.gson.toJson(rules)
@@ -146,13 +147,13 @@ class BackupRestoreManager(
                 Log.e(TAG, "Error backing up playback_history.json", e)
             }
 
-            runCatching {
+            runOptionalBackupStep("back up song engagements") {
                 val engagements = database.listeningStatsDao().getAllEngagements()
                 if (engagements.isNotEmpty()) {
                     backupData["song_engagements_data"] = GsonUtils.gson.toJson(engagements)
                 }
             }
-            runCatching {
+            runOptionalBackupStep("back up listening spans") {
                 val spans = database.listeningStatsDao()
                     .getSpansInRange(0L, Long.MAX_VALUE)
                     .take(MAX_SPAN_BACKUP_ROWS)
@@ -212,9 +213,11 @@ class BackupRestoreManager(
         return@withContext applyPlainBackupJson(decryptedJson, sections).also { succeeded ->
             if (!succeeded && snapshotTaken) {
                 Log.w(TAG, "Restore failed mid-flight; rolling back to pre-restore safety snapshot")
-                runCatching {
+                runOptionalBackupStep("roll back pre-restore safety snapshot") {
                     val snapshot = rollbackSnapshotFile().readText()
-                    applyPlainBackupJson(snapshot, BackupRestoreSections())
+                    if (!applyPlainBackupJson(snapshot, BackupRestoreSections())) {
+                        Log.w(TAG, "Safety snapshot rollback did not complete cleanly")
+                    }
                 }
             }
         }
@@ -456,6 +459,16 @@ class BackupRestoreManager(
         discNumber = 1,
         path = null
     )
+
+    private suspend inline fun runOptionalBackupStep(description: String, block: () -> Unit) {
+        try {
+            block()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(TAG, "Failed to $description", e)
+        }
+    }
 
     private fun Song.toEntity(): SongEntity = SongEntity(
         id = id,

@@ -21,6 +21,7 @@ import chromahub.rhythm.app.shared.data.model.AppSettings
 import chromahub.rhythm.app.shared.data.model.Curve
 import chromahub.rhythm.app.shared.data.model.TransitionMode
 import chromahub.rhythm.app.shared.data.model.TransitionSettings
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -540,7 +541,7 @@ class TransitionController(
         var ruleBpmSync = appSettings.playbackPrefs.autoMixBpmSyncEnabled.value
 
         if (ctx != null) {
-            runCatching {
+            try {
                 val rule = RhythmDatabase.getInstance(ctx).transitionRuleDao().resolveBestRule(
                     fromSongId = outgoingItem.mediaId,
                     toSongId = incomingItem.mediaId,
@@ -553,6 +554,10 @@ class TransitionController(
                     curveOut = runCatching { Curve.valueOf(rule.curveOut) }.getOrDefault(Curve.EQUAL_POWER)
                     ruleBpmSync = rule.bpmSync
                 }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG, "Failed to resolve transition rule for ${outgoingItem.mediaId} -> ${incomingItem.mediaId}", e)
             }
         }
 

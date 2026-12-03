@@ -258,10 +258,17 @@ object PlaylistSerializer {
         val factory = DocumentBuilderFactory.newInstance().apply {
             isNamespaceAware = false
             setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true)
-            runCatching { setFeature("http://apache.org/xml/features/disallow-doctype-decl", true) }
-            runCatching { setFeature("http://xml.org/sax/features/external-general-entities", false) }
-            runCatching { setFeature("http://xml.org/sax/features/external-parameter-entities", false) }
-            runCatching { setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false) }
+            listOf(
+                "http://apache.org/xml/features/disallow-doctype-decl" to true,
+                "http://xml.org/sax/features/external-general-entities" to false,
+                "http://xml.org/sax/features/external-parameter-entities" to false,
+                "http://apache.org/xml/features/nonvalidating/load-external-dtd" to false
+            ).forEach { (feature, enabled) ->
+                try {
+                    setFeature(feature, enabled)
+                } catch (_: Exception) {
+                }
+            }
             isXIncludeAware = false
             isExpandEntityReferences = false
         }

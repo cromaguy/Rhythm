@@ -87,6 +87,10 @@ class StatusBarLyricController(
         if (lastEmittedLine == null) return
         lastEmittedLine = null
         lastEmitTimeMs = 0L
-        runCatching { notificationManager?.cancel(NOTIFICATION_ID) }
+        try {
+            notificationManager?.cancel(NOTIFICATION_ID)
+        } catch (e: Exception) {
+            Log.v(TAG, "Unable to cancel OEM status-bar lyric ticker", e)
+        }
     }
 }

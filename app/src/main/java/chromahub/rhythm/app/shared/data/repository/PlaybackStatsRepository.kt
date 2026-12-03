@@ -6,6 +6,7 @@
 package chromahub.rhythm.app.shared.data.repository
 
 import android.content.Context
+import android.util.Log
 import com.google.gson.Gson
 import com.google.gson.JsonElement
 import com.google.gson.reflect.TypeToken
@@ -784,7 +785,7 @@ class PlaybackStatsRepository internal constructor(
         }
         _statsSummary.value = null
         ioScope.launch {
-            runCatching {
+            try {
                 if (historyFile.exists()) {
                     historyFile.delete()
                 }
@@ -792,6 +793,8 @@ class PlaybackStatsRepository internal constructor(
                 if (tempFile.exists()) {
                     tempFile.delete()
                 }
+            } catch (e: Exception) {
+                Log.w("PlaybackStatsRepository", "Failed to clear playback history files", e)
             }
         }
     }
@@ -857,8 +860,8 @@ class PlaybackStatsRepository internal constructor(
     }
     
     private fun writeEventsToDiskAtomic(events: List<PlaybackEvent>) {
-        runCatching {
-            val parent = historyFile.parentFile ?: return@runCatching
+        try {
+            val parent = historyFile.parentFile ?: return
             if (!parent.exists()) {
                 parent.mkdirs()
             }
@@ -868,6 +871,8 @@ class PlaybackStatsRepository internal constructor(
                 tempFile.copyTo(historyFile, overwrite = true)
                 tempFile.delete()
             }
+        } catch (e: Exception) {
+            Log.w("PlaybackStatsRepository", "Failed to persist playback history events", e)
         }
     }
     

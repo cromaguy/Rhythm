@@ -20,6 +20,7 @@ import chromahub.rhythm.app.shared.data.model.ScanPhase
 import chromahub.rhythm.app.shared.data.model.ScanProgress
 import chromahub.rhythm.app.shared.data.model.Song
 import chromahub.rhythm.app.util.AudioFormatDetector
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -464,7 +465,7 @@ class MediaScanEngine(
             _scanProgress.value = ScanProgress(scannedSongs.size, scannedSongs.size, ScanPhase.Complete, totalDuration)
 
             if (scannedSongs.isNotEmpty()) {
-                runCatching {
+                try {
                     val lyricsDir = File(context.filesDir, "lyrics")
                     val activePairs = scannedSongs.map { it.artist to it.title }
                     val pruned = chromahub.rhythm.app.util.OrphanedLyricsCleaner
@@ -472,6 +473,10 @@ class MediaScanEngine(
                     if (pruned > 0) {
                         Log.d(TAG, "Pruned $pruned orphaned lyric cache files")
                     }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Log.w(TAG, "Failed to prune orphaned lyric cache files", e)
                 }
             }
 

@@ -185,8 +185,10 @@ private class DiscordRichPresenceClient(
         mutex.withLock {
             val conn = rpcConnection
             if (conn != null && runCatching { conn.asBinder().isBinderAlive }.getOrDefault(false)) {
-                runCatching {
+                try {
                     conn.sendFrame(DiscordPresencePayloadBuilder.buildClearActivityFrame(Process.myPid()))
+                } catch (e: Exception) {
+                    Log.d(TAG, "Failed to send Discord RPC clear frame", e)
                 }
             }
             disconnectLocked()
@@ -225,15 +227,15 @@ private class DiscordRichPresenceClient(
                     context.bindService(Intent(RPC_ACTION).setComponent(component), sc, Context.BIND_AUTO_CREATE)
                 }.getOrDefault(false)
                 if (!ok) {
-                    runCatching { context.unbindService(sc) }
+                    unbindSafely(sc)
                     finish(null)
                 }
-                cont.invokeOnCancellation { runCatching { context.unbindService(sc) } }
+                cont.invokeOnCancellation { unbindSafely(sc) }
             }
         } ?: return null
 
         val service = IDiscordRpcService.Stub.asInterface(bound.first) ?: run {
-            runCatching { context.unbindService(bound.second) }
+            unbindSafely(bound.second)
             return null
         }
 
@@ -245,7 +247,7 @@ private class DiscordRichPresenceClient(
         }
         val conn = runCatching { service.connect(applicationId, "1", callback) }.getOrNull()
         if (conn == null) {
-            runCatching { context.unbindService(bound.second) }
+            unbindSafely(bound.second)
             return null
         }
         serviceConnection = bound.second
@@ -253,17 +255,29 @@ private class DiscordRichPresenceClient(
         return conn
     }
 
+    private fun unbindSafely(sc: ServiceConnection) {
+        try {
+            context.unbindService(sc)
+        } catch (e: Exception) {
+            Log.d(TAG, "Failed to unbind Discord RPC service", e)
+        }
+    }
+
     private fun disconnectLocked() {
-        runCatching { rpcConnection?.disconnect() }
+        try {
+            rpcConnection?.disconnect()
+        } catch (e: Exception) {
+            Log.d(TAG, "Failed to disconnect Discord RPC", e)
+        }
         rpcConnection = null
-        serviceConnection?.let { sc -> runCatching { context.unbindService(sc) } }
+        serviceConnection?.let(::unbindSafely)
         serviceConnection = null
     }
 
     private fun findRpcComponent(): ComponentName? {
         val pm = context.packageManager
         for (pkg in DISCORD_PACKAGES) {
-            runCatching {
+            try {
                 val services = if (Build.VERSION.SDK_INT >= 33) {
                     pm.getPackageInfo(pkg, PackageManager.PackageInfoFlags.of(PackageManager.GET_SERVICES.toLong())).services
                 } else {
@@ -272,6 +286,8 @@ private class DiscordRichPresenceClient(
                 }
                 services?.firstOrNull { it.exported && it.name.contains("rpc", ignoreCase = true) }
                     ?.let { return ComponentName(pkg, it.name) }
+            } catch (e: Exception) {
+                Log.d(TAG, "Discord package $pkg unavailable via GET_SERVICES", e)
             }
             val intent = Intent(RPC_ACTION).setPackage(pkg)
             val resolved = if (Build.VERSION.SDK_INT >= 33) {

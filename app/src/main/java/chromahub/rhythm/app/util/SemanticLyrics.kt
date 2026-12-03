@@ -31,11 +31,7 @@ import kotlin.math.min
 private const val TAG = "SemanticLyrics"
 
 inline fun <reified T> MutableList<T>.forEachSupport(skipFirst: Int = 0, operator: (T) -> Unit) {
-    val li = listIterator()
-    var skip = skipFirst
-    while (skip-- > 0) {
-        if (li.hasNext()) li.next()
-    }
+    val li = listIterator(skipFirst.coerceIn(0, size))
     while (li.hasNext()) {
         operator(li.next())
     }

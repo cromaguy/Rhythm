@@ -219,7 +219,11 @@ class BitPerfectUsbAudioOutputProvider(
                 val mgr = audioManager ?: return false
                 val previous = appliedMixer
                 if (previous != null && previous.device.id != plan.device.id && currentOwner === this) {
-                    runCatching { mgr.clearPreferredMixerAttributes(previous.attributes, previous.device) }
+                    try {
+                        mgr.clearPreferredMixerAttributes(previous.attributes, previous.device)
+                    } catch (e: Exception) {
+                        Log.w(TAG, "Failed to clear previous USB mixer attributes", e)
+                    }
                     appliedMixer = null
                 }
                 val current = mgr.getPreferredMixerAttributes(plan.attributes, plan.device)
@@ -251,7 +255,11 @@ class BitPerfectUsbAudioOutputProvider(
             if (currentOwner !== this) return
             currentOwner = null
             _activeStatus.value = null
-            runCatching { audioManager?.clearPreferredMixerAttributes(applied.attributes, applied.device) }
+            try {
+                audioManager?.clearPreferredMixerAttributes(applied.attributes, applied.device)
+            } catch (e: Exception) {
+                Log.w(TAG, "Failed to clear preferred USB mixer attributes", e)
+            }
         }
     }
 

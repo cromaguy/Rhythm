@@ -112,7 +112,11 @@ class PostAmpAudioOutputProvider(
 
         if (boostDb <= 0.05f || isBitPerfectActive()) {
             if (dpe != null && dpeSessionId == sessionId) {
-                runCatching { dpe?.enabled = false }
+                try {
+                    dpe?.enabled = false
+                } catch (t: Throwable) {
+                    Log.w(TAG, "Failed to disable DynamicsProcessing on session $sessionId", t)
+                }
             }
             return
         }
@@ -159,7 +163,11 @@ class PostAmpAudioOutputProvider(
     }
 
     private fun releaseDpe() {
-        runCatching { dpe?.release() }
+        try {
+            dpe?.release()
+        } catch (t: Throwable) {
+            Log.w(TAG, "Failed to release DynamicsProcessing", t)
+        }
         dpe = null
         dpeSessionId = C.AUDIO_SESSION_ID_UNSET
     }

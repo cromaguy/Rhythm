@@ -46,6 +46,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -350,7 +351,12 @@ fun Material3SettingsGroup(
                 if (isSearchHighlighted) {
                     LaunchedEffect(activeHighlightKey, activeHighlightTitle) {
                         delay(150L)
-                        runCatching { bringIntoViewRequester.bringIntoView() }
+                        try {
+                            bringIntoViewRequester.bringIntoView()
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (_: Exception) {
+                        }
                         delay(2200L)
                         SettingHighlightController.clear()
                     }

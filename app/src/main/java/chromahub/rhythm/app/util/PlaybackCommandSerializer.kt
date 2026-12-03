@@ -27,7 +27,7 @@ class PlaybackCommandSerializer(
      * Execute a command with serialization.
      * Commands are executed in the order they are submitted.
      */
-    fun <T> executeCommand(block: suspend () -> T): Job {
+    fun executeCommand(block: suspend () -> Unit): Job {
         return scope.launch {
             mutex.withLock {
                 block()

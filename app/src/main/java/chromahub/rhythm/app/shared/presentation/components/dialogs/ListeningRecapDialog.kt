@@ -225,9 +225,7 @@ fun ListeningRecapDialog(
     val useDarkSystemIcons = foreground.luminance() > 0.5f
     LaunchedEffect(Unit) {
         val window = (view.parent as? DialogWindowProvider)?.window ?: return@LaunchedEffect
-        window.statusBarColor = AndroidColor.TRANSPARENT
-        window.navigationBarColor = AndroidColor.TRANSPARENT
-        WindowCompat.setDecorFitsSystemWindows(window, false)
+        WindowCompat.enableEdgeToEdge(window)
         WindowCompat.getInsetsController(window, view).apply {
             isAppearanceLightStatusBars = useDarkSystemIcons
             isAppearanceLightNavigationBars = useDarkSystemIcons
