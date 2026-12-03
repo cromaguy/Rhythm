@@ -24,6 +24,7 @@ glance = "1.2.0"
 animation = "1.13.0"
 animationGraphics = "1.13.0"
 navigationCompose = "2.10.2"
+navigationEvent = "1.2.0"
 accompanistPermissions = "0.37.3"
 fragmentKtx = "1.9.1"
 mediaRouter = "1.9.0"
@@ -83,6 +84,8 @@ androidx-glance-material3 = { group = "androidx.glance", name = "glance-material
 androidx-compose-animation = { group = "androidx.compose.animation", name = "animation", version.ref = "animation" }
 androidx-compose-animation-graphics = { group = "androidx.compose.animation", name = "animation-graphics", version.ref = "animationGraphics" }
 androidx-navigation-compose = { group = "androidx.navigation", name = "navigation-compose", version.ref = "navigationCompose" }
+androidx-navigationevent = { group = "androidx.navigationevent", name = "navigationevent", version.ref = "navigationEvent" }
+androidx-navigationevent-compose = { group = "androidx.navigationevent", name = "navigationevent-compose", version.ref = "navigationEvent" }
 com-google-accompanist-accompanist-permissions = { group = "com.google.accompanist", name = "accompanist-permissions", version.ref = "accompanistPermissions" }
 androidx-fragment-ktx = { group = "androidx.fragment", name = "fragment-ktx", version.ref = "fragmentKtx" }
 androidx-documentfile = { group = "androidx.documentfile", name = "documentfile", version.ref = "documentfile" }

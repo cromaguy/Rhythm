@@ -566,7 +566,7 @@ fun RowScope.RhythmDetailActionButton(
                         text = text,
                         style = textStyle.copy(fontWeight = fontWeight),
                         gradientEdgeColor = gradientEdgeColor,
-                        textAlign = TextAlign.Start,
+                        textAlign = TextAlign.Center,
                         respectGlobalSetting = respectMarqueeGlobalSetting
                     )
                 } else {

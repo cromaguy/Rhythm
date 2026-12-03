@@ -233,10 +233,7 @@ fun LabsSettingsScreen(
     val musicHapticsEnabled by playbackPrefs.musicHapticsEnabled.collectAsState()
     val musicHapticsIntensity by playbackPrefs.musicHapticsIntensity.collectAsState()
     val autoMixBpmSync by playbackPrefs.autoMixBpmSyncEnabled.collectAsState()
-    val isolatePreview by appSettings.externalPlayerIsolatePreview.collectAsState()
     val unifiedLibraryEnabled by appSettings.unifiedLibraryEnabled.collectAsState()
-    val playerAmbientBackdropEnabled by appSettings.playerAmbientBackdropEnabled.collectAsState()
-    val agslFluidBackdropEnabled by uiPrefs.agslFluidBackdropEnabled.collectAsState()
     val statusBarTickerEnabled by uiPrefs.statusBarTickerEnabled.collectAsState()
     val stallMonitorEnabled by appSettings.mainThreadStallMonitorEnabled.collectAsState()
     val playlistSyncUri by appSettings.playlistSyncUri.collectAsState()
@@ -417,19 +414,6 @@ fun LabsSettingsScreen(
                     title = stringResource(R.string.exp_section_player_display),
                     items = listOf(
                         SettingItem(
-                            icon = MaterialSymbolIcon("water_drop"),
-                            title = stringResource(R.string.exp_beat_backdrop),
-                            description = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                                stringResource(R.string.exp_backdrop_desc)
-                            } else {
-                                stringResource(R.string.exp_backdrop_requires_13)
-                            },
-                            toggleState = agslFluidBackdropEnabled,
-                            onToggleChange = { uiPrefs.setAgslFluidBackdropEnabled(it) },
-                            enabled = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && playerAmbientBackdropEnabled,
-                            settingKey = "agsl_fluid_backdrop_enabled"
-                        ),
-                        SettingItem(
                             icon = MaterialSymbolIcon("subtitles"),
                             title = stringResource(R.string.exp_status_lyrics),
                             description = stringResource(R.string.exp_status_lyrics_desc),
@@ -443,14 +427,6 @@ fun LabsSettingsScreen(
                             description = context.getString(R.string.exp_force_player_compact_mode_desc),
                             toggleState = forcePlayerCompactMode,
                             onToggleChange = { appSettings.setForcePlayerCompactMode(it) }
-                        ),
-                        SettingItem(
-                            icon = MaterialSymbolIcon("queue_music"),
-                            title = context.getString(R.string.external_player_isolate_preview),
-                            description = context.getString(R.string.external_player_isolate_preview_desc),
-                            toggleState = isolatePreview,
-                            onToggleChange = { appSettings.setExternalPlayerIsolatePreview(it) },
-                            settingKey = "external_player_isolate_preview"
                         )
                     )
                 )

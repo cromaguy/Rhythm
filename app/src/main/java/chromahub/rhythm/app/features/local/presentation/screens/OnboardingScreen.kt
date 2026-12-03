@@ -8153,8 +8153,6 @@ private fun PlayerThemeSettingsSection(
     // Full player settings
     val playerThemeId by appSettings.playerThemeId.collectAsState()
     val playerIsExpressive = playerThemeId != "MATERIAL"
-    val showGradientOverlay by appSettings.playerShowGradientOverlay.collectAsState()
-    val showSongInfo by appSettings.playerShowSongInfoOnArtwork.collectAsState()
     val showQualityBadges by appSettings.playerShowAudioQualityBadges.collectAsState()
     val showSeekButtons by appSettings.playerShowSeekButtons.collectAsState()
     val playerTextAlignment by appSettings.playerTextAlignment.collectAsState()
@@ -8212,24 +8210,6 @@ private fun PlayerThemeSettingsSection(
         TourSectionTitle(context.getString(R.string.settings_display_options))
         Material3SettingsGroup(
             items = listOf(
-                tourToggleItem(
-                    icon = MaterialSymbolIcon("gradient"),
-                    title = context.getString(R.string.settings_artwork_overlay),
-                    description = if (playerIsExpressive) context.getString(R.string.lyrics_settings_not_supported_expressive) else context.getString(R.string.settings_artwork_overlay_desc),
-                    checked = showGradientOverlay,
-                    context = context,
-                    enabled = !playerIsExpressive,
-                    onCheckedChange = { appSettings.setPlayerShowGradientOverlay(it) }
-                ),
-                tourToggleItem(
-                    icon = RhythmIcons.Info,
-                    title = context.getString(R.string.settings_song_info_artwork),
-                    description = if (playerIsExpressive) context.getString(R.string.lyrics_settings_not_supported_expressive) else context.getString(R.string.settings_song_info_artwork_desc),
-                    checked = showSongInfo,
-                    context = context,
-                    enabled = !playerIsExpressive,
-                    onCheckedChange = { appSettings.setPlayerShowSongInfoOnArtwork(it) }
-                ),
                 tourToggleItem(
                     icon = MaterialSymbolIcon("high_quality"),
                     title = context.getString(R.string.settings_audio_quality_badges),

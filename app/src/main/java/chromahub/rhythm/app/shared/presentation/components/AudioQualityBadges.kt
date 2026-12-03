@@ -212,16 +212,12 @@ fun AudioQualityIcon(
         }
     }
 
-    // Auto-hide timer: starts only when quality has been detected for the current song,
-    // so the fade-in is not wasted while detection is still running.
-    var autoHideVisible by remember(song.id) { mutableStateOf(false) }
-    LaunchedEffect(song.id, audioQuality != null, revealTrigger) {
-        if (autoHideAfterMs > 0L && audioQuality != null) {
-            autoHideVisible = true
-            delay(autoHideAfterMs)
-            autoHideVisible = false
-        }
-    }
+    val autoHideVisible = rememberAutoHideQualityVisible(
+        songId = song.id,
+        hasQuality = audioQuality != null,
+        autoHideAfterMs = autoHideAfterMs,
+        revealTrigger = revealTrigger
+    )
 
     audioQuality?.let { quality ->
         val shouldShowIcon = quality.isLossless || quality.isDolby || quality.isDTS || quality.isHiRes ||
@@ -274,11 +270,33 @@ fun AudioQualityIcon(
 }
 
 @Composable
+private fun rememberAutoHideQualityVisible(
+    songId: String,
+    hasQuality: Boolean,
+    autoHideAfterMs: Long,
+    revealTrigger: Int
+): Boolean {
+    if (autoHideAfterMs <= 0L) return true
+    var visible by remember(songId) { mutableStateOf(false) }
+    LaunchedEffect(songId, hasQuality, autoHideAfterMs, revealTrigger) {
+        if (hasQuality) {
+            visible = true
+            delay(autoHideAfterMs)
+            visible = false
+        }
+    }
+    return visible
+}
+
+@Composable
 fun AudioQualityBadges(
     song: Song,
     modifier: Modifier = Modifier,
     playbackQuality: PlaybackQualityInfo? = null,
-    onClick: (() -> Unit)? = null
+    onClick: (() -> Unit)? = null,
+    autoHideAfterMs: Long = 0L,
+    revealTrigger: Int = 0,
+    topSpacing: Dp = 0.dp
 ) {
     val context = LocalContext.current
 
@@ -347,17 +365,34 @@ fun AudioQualityBadges(
         }
     }
 
+    val autoHideVisible = rememberAutoHideQualityVisible(
+        songId = song.id,
+        hasQuality = audioQuality != null,
+        autoHideAfterMs = autoHideAfterMs,
+        revealTrigger = revealTrigger
+    )
+
     audioQuality?.let { quality ->
         // Only show badges for meaningful quality indicators
         val shouldShowBadges = quality.isLossless || quality.isDolby || quality.isDTS || quality.isHiRes ||
                               quality.qualityType != AudioQualityDetector.QualityType.UNKNOWN
 
         if (shouldShowBadges) {
-            Row(
-                modifier = modifier.padding(horizontal = 4.dp),
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically
+            AnimatedVisibility(
+                visible = autoHideAfterMs <= 0L || autoHideVisible,
+                enter = fadeIn(animationSpec = tween(400)) + expandVertically(animationSpec = tween(320)),
+                exit = fadeOut(animationSpec = tween(500)) + shrinkVertically(animationSpec = tween(320)),
+                modifier = modifier
             ) {
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    if (topSpacing > 0.dp) {
+                        Spacer(modifier = Modifier.height(topSpacing))
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
                 when (quality.qualityType) {
                     AudioQualityDetector.QualityType.DSD_HIGH_RES -> {
                         QualityBadge(
@@ -478,6 +513,8 @@ fun AudioQualityBadges(
                     }
 
                     AudioQualityDetector.QualityType.UNKNOWN -> {}
+                    }
+                }
                 }
             }
         }

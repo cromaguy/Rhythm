@@ -110,79 +110,99 @@ fun RhythmSortMenuContent(
         }
         
         Spacer(modifier = Modifier.height(2.dp))
-        
-        // 2. Sorting Option Cards grouped into a card stack
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(4.dp)
-        ) {
-            options.forEachIndexed { index, option ->
-                val isSelected = selectedKey == option.key
-                val itemShape = when {
-                    options.size == 1 -> RoundedCornerShape(24.dp)
-                    index == 0 -> RoundedCornerShape(
-                        topStart = 24.dp, topEnd = 24.dp,
-                        bottomStart = 6.dp, bottomEnd = 6.dp
-                    )
-                    index == options.size - 1 -> RoundedCornerShape(
-                        topStart = 6.dp, topEnd = 6.dp,
-                        bottomStart = 24.dp, bottomEnd = 24.dp
-                    )
-                    else -> RoundedCornerShape(6.dp)
-                }
 
-                Surface(
-                    onClick = { onKeySelected(option.key) },
-                    shape = itemShape,
-                    color = if (isSelected) {
-                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.85f)
-                    } else {
-                        MaterialTheme.colorScheme.surfaceContainerLow
-                    },
-                    contentColor = if (isSelected) {
-                        MaterialTheme.colorScheme.onPrimaryContainer
-                    } else {
-                        MaterialTheme.colorScheme.onSurface
-                    },
-                    border = if (!isSelected) {
-                        BorderStroke(0.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
-                    } else null,
-                    modifier = Modifier.fillMaxWidth()
+        // 2. Sorting Option Cards grouped into a card stack
+        RhythmSortOptionList(
+            selectedKey = selectedKey,
+            options = options,
+            onKeySelected = onKeySelected
+        )
+    }
+}
+
+/**
+ * Grouped card stack of selectable options used by Rhythm dropdown menus.
+ *
+ * Keeps every menu (sort, view scale, etc.) on the same Rhythm shape rhythm:
+ * rounded top/bottom edges with tight inner corners between the stacked cards.
+ */
+@Composable
+fun RhythmSortOptionList(
+    selectedKey: String,
+    options: List<RhythmSortOption>,
+    onKeySelected: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        options.forEachIndexed { index, option ->
+            val isSelected = selectedKey == option.key
+            val itemShape = when {
+                options.size == 1 -> RoundedCornerShape(24.dp)
+                index == 0 -> RoundedCornerShape(
+                    topStart = 24.dp, topEnd = 24.dp,
+                    bottomStart = 6.dp, bottomEnd = 6.dp
+                )
+                index == options.size - 1 -> RoundedCornerShape(
+                    topStart = 6.dp, topEnd = 6.dp,
+                    bottomStart = 24.dp, bottomEnd = 24.dp
+                )
+                else -> RoundedCornerShape(6.dp)
+            }
+
+            Surface(
+                onClick = { onKeySelected(option.key) },
+                shape = itemShape,
+                color = if (isSelected) {
+                    MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.85f)
+                } else {
+                    MaterialTheme.colorScheme.surfaceContainerLow
+                },
+                contentColor = if (isSelected) {
+                    MaterialTheme.colorScheme.onPrimaryContainer
+                } else {
+                    MaterialTheme.colorScheme.onSurface
+                },
+                border = if (!isSelected) {
+                    BorderStroke(0.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
+                } else null,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 18.dp, vertical = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 18.dp, vertical = 14.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        if (option.icon != null) {
-                            Icon(
-                                imageVector = option.icon,
-                                contentDescription = null,
-                                modifier = Modifier.size(20.dp),
-                                tint = if (isSelected) {
-                                    MaterialTheme.colorScheme.primary
-                                } else {
-                                    MaterialTheme.colorScheme.onSurfaceVariant
-                                }
-                            )
-                            Spacer(modifier = Modifier.width(14.dp))
-                        }
-                        
-                        Text(
-                            text = option.label,
-                            style = MaterialTheme.typography.bodyLarge,
-                            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
-                            modifier = Modifier.weight(1f)
+                    if (option.icon != null) {
+                        Icon(
+                            imageVector = option.icon,
+                            contentDescription = null,
+                            modifier = Modifier.size(20.dp),
+                            tint = if (isSelected) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            }
                         )
-                        
-                        RadioButton(
-                            selected = isSelected,
-                            onClick = null, // handled by row surface click
-                            colors = RadioButtonDefaults.colors(
-                                selectedColor = MaterialTheme.colorScheme.primary,
-                                unselectedColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
-                            )
-                        )
+                        Spacer(modifier = Modifier.width(14.dp))
                     }
+
+                    Text(
+                        text = option.label,
+                        style = MaterialTheme.typography.bodyLarge,
+                        fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
+                        modifier = Modifier.weight(1f)
+                    )
+
+                    RadioButton(
+                        selected = isSelected,
+                        onClick = null, // handled by row surface click
+                        colors = RadioButtonDefaults.colors(
+                            selectedColor = MaterialTheme.colorScheme.primary,
+                            unselectedColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+                        )
+                    )
                 }
             }
         }

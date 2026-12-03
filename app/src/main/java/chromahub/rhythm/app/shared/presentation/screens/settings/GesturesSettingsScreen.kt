@@ -174,6 +174,7 @@ fun GesturesSettingsScreen(onBackClick: () -> Unit) {
 
     // Player Gestures
     val gesturePlayerSwipeDismiss by appSettings.gesturePlayerSwipeDismiss.collectAsState()
+    val gesturePlayerSwipeUpQueue by appSettings.gesturePlayerSwipeUpQueue.collectAsState()
     val gesturePlayerSwipeTracks by appSettings.gesturePlayerSwipeTracks.collectAsState()
     val gestureArtworkDoubleTap by appSettings.gestureArtworkDoubleTap.collectAsState()
     val gestureArtworkSingleTap by appSettings.gestureArtworkSingleTap.collectAsState()
@@ -221,6 +222,16 @@ fun GesturesSettingsScreen(onBackClick: () -> Unit) {
                         onToggleChange = {
                             HapticUtils.performHapticFeedback(context, haptic, HapticType.LIGHT)
                             appSettings.setGesturePlayerSwipeDismiss(it)
+                        }
+                    ),
+                    SettingItem(
+                        icon = MaterialSymbolIcon("swipe_up", filled = true),
+                        title = context.getString(R.string.settings_swipe_up_queue),
+                        description = context.getString(R.string.settings_swipe_up_queue_desc),
+                        toggleState = gesturePlayerSwipeUpQueue,
+                        onToggleChange = {
+                            HapticUtils.performHapticFeedback(context, haptic, HapticType.LIGHT)
+                            appSettings.setGesturePlayerSwipeUpQueue(it)
                         }
                     ),
                     SettingItem(

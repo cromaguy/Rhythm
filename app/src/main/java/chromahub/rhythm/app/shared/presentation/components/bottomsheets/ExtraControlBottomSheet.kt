@@ -134,6 +134,14 @@ fun ExtraControlBottomSheet(
     onSongInfo: () -> Unit,
     onShareFile: () -> Unit = {},
     onBookmarks: (() -> Unit)? = null,
+    onToggleFavorite: (() -> Unit)? = null,
+    isFavorite: Boolean = false,
+    onToggleShuffle: (() -> Unit)? = null,
+    shuffleEnabled: Boolean = false,
+    onToggleRepeat: (() -> Unit)? = null,
+    repeatMode: Int = 0,
+    onToggleLyrics: (() -> Unit)? = null,
+    lyricsVisible: Boolean = false,
     haptic: HapticFeedback,
     isExtraSmallWidth: Boolean = false,
     isCompactWidth: Boolean = false
@@ -155,6 +163,62 @@ fun ExtraControlBottomSheet(
     val onTertiary = MaterialTheme.colorScheme.onTertiaryContainer
 
     val actions = buildList {
+        onToggleFavorite?.let { toggleFavorite ->
+            add(ControlAction(
+                icon = if (isFavorite) MaterialSymbolIcon("thumb_up", filled = true) else MaterialSymbolIcon("thumb_up"),
+                label = context.getString(R.string.action_like),
+                description = if (isFavorite) context.getString(R.string.status_enabled) else context.getString(R.string.status_disabled),
+                containerColor = if (isFavorite) tertiary else secondary,
+                iconColor = if (isFavorite) onTertiary else onSecondary,
+                onClick = {
+                    HapticUtils.performHapticFeedback(context, haptic, HapticType.HEAVY)
+                    dismissAndDo { toggleFavorite() }
+                }
+            ))
+        }
+
+        onToggleShuffle?.let { toggleShuffle ->
+            add(ControlAction(
+                icon = RhythmIcons.Shuffle,
+                label = context.getString(R.string.action_shuffle),
+                description = if (shuffleEnabled) context.getString(R.string.status_enabled) else context.getString(R.string.status_disabled),
+                containerColor = if (shuffleEnabled) tertiary else secondary,
+                iconColor = if (shuffleEnabled) onTertiary else onSecondary,
+                onClick = {
+                    HapticUtils.performHapticFeedback(context, haptic, HapticType.HEAVY)
+                    dismissAndDo { toggleShuffle() }
+                }
+            ))
+        }
+
+        onToggleRepeat?.let { toggleRepeat ->
+            add(ControlAction(
+                icon = if (repeatMode == 2) RhythmIcons.RepeatOne else RhythmIcons.Repeat,
+                label = context.getString(R.string.player_chip_repeat),
+                description = if (repeatMode == 0) context.getString(R.string.status_disabled) else context.getString(R.string.status_enabled),
+                containerColor = if (repeatMode != 0) tertiary else secondary,
+                iconColor = if (repeatMode != 0) onTertiary else onSecondary,
+                onClick = {
+                    HapticUtils.performHapticFeedback(context, haptic, HapticType.HEAVY)
+                    dismissAndDo { toggleRepeat() }
+                }
+            ))
+        }
+
+        onToggleLyrics?.let { toggleLyrics ->
+            add(ControlAction(
+                icon = RhythmIcons.Player.Lyrics,
+                label = context.getString(R.string.player_chip_lyrics),
+                description = if (lyricsVisible) context.getString(R.string.status_enabled) else context.getString(R.string.status_disabled),
+                containerColor = if (lyricsVisible) tertiary else secondary,
+                iconColor = if (lyricsVisible) onTertiary else onSecondary,
+                onClick = {
+                    HapticUtils.performHapticFeedback(context, haptic, HapticType.HEAVY)
+                    dismissAndDo { toggleLyrics() }
+                }
+            ))
+        }
+
         add(ControlAction(
             icon = RhythmIcons.AddToPlaylist,
             label = context.getString(R.string.bottomsheet_add_to_playlist),

@@ -23,6 +23,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
@@ -38,6 +40,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import chromahub.rhythm.app.shared.presentation.components.icons.MaterialSymbolIcon
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -46,6 +50,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import chromahub.rhythm.app.R
 import chromahub.rhythm.app.shared.data.model.Song
+import chromahub.rhythm.app.shared.presentation.components.bottomsheets.groupedBottomSheetItemShape
 import chromahub.rhythm.app.util.HapticUtils
 import chromahub.rhythm.app.util.HapticType
 import androidx.compose.ui.res.pluralStringResource
@@ -167,17 +172,78 @@ fun CreatePlaylistDialog(
     )
 }
 
+private data class QueueDialogOption(
+    val title: String,
+    val description: String,
+    val icon: MaterialSymbolIcon,
+    val iconTint: Color,
+    val onClick: () -> Unit
+)
+
 @Composable
-fun QueueActionDialog(
-    song: Song,
-    queueSize: Int,
-    onDismiss: () -> Unit,
-    onClearAndPlay: () -> Unit,
-    onAddToQueue: () -> Unit
+private fun QueueDialogOptionsGroup(
+    options: List<QueueDialogOption>
 ) {
     val context = LocalContext.current
     val haptics = LocalHapticFeedback.current
-    
+
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        options.forEachIndexed { index, option ->
+            Card(
+                onClick = {
+                    HapticUtils.performHapticFeedback(context, haptics, HapticType.LIGHT)
+                    option.onClick()
+                },
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+                ),
+                shape = groupedBottomSheetItemShape(index, options.size),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = option.icon,
+                        contentDescription = null,
+                        tint = option.iconTint,
+                        modifier = Modifier.size(24.dp)
+                    )
+                    Spacer(modifier = Modifier.width(14.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = option.title,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Spacer(modifier = Modifier.height(2.dp))
+                        Text(
+                            text = option.description,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun QueueOptionsAlertDialog(
+    title: String,
+    subtitle: String,
+    detailText: String?,
+    options: List<QueueDialogOption>,
+    onDismiss: () -> Unit
+) {
+    val context = LocalContext.current
+    val haptics = LocalHapticFeedback.current
+
     AlertDialog(
         onDismissRequest = onDismiss,
         icon = {
@@ -190,7 +256,7 @@ fun QueueActionDialog(
         },
         title = {
             Text(
-                text = stringResource(R.string.playlist_queue_not_empty),
+                text = title,
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold
             )
@@ -198,106 +264,20 @@ fun QueueActionDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(
-                    text = pluralStringResource(R.plurals.dialog_songs_in_queue, queueSize, queueSize),
+                    text = subtitle,
                     style = MaterialTheme.typography.bodyMedium
                 )
-                Text(
-                    text = context.getString(R.string.dialog_play_song_how, song.title),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                
+                if (!detailText.isNullOrBlank()) {
+                    Text(
+                        text = detailText,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+
                 Spacer(modifier = Modifier.height(4.dp))
-                
-                // Option 1: Clear & Play
-                Surface(
-                    onClick = {
-                        HapticUtils.performHapticFeedback(context, haptics, HapticType.LIGHT)
-                        onClearAndPlay()
-                    },
-                    shape = RoundedCornerShape(16.dp),
-                    color = MaterialTheme.colorScheme.primaryContainer,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Row(
-                        modifier = Modifier.padding(16.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Surface(
-                            shape = CircleShape,
-                            color = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(40.dp)
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(
-                                    imageVector = RhythmIcons.Playlist,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onPrimary,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            }
-                        }
-                        Spacer(modifier = Modifier.width(16.dp))
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = context.getString(R.string.dialog_clear_and_play),
-                                style = MaterialTheme.typography.bodyLarge,
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer
-                            )
-                            Text(
-                                text = context.getString(R.string.dialog_clear_and_play_desc),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f)
-                            )
-                        }
-                    }
-                }
-                
-                // Option 2: Add to Queue
-                Surface(
-                    onClick = {
-                        HapticUtils.performHapticFeedback(context, haptics, HapticType.LIGHT)
-                        onAddToQueue()
-                    },
-                    shape = RoundedCornerShape(16.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Row(
-                        modifier = Modifier.padding(16.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Surface(
-                            shape = CircleShape,
-                            color = MaterialTheme.colorScheme.secondary,
-                            modifier = Modifier.size(40.dp)
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(
-                                    imageVector = RhythmIcons.AddToPlaylist,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onSecondary,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            }
-                        }
-                        Spacer(modifier = Modifier.width(16.dp))
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = context.getString(R.string.dialog_add_to_queue),
-                                style = MaterialTheme.typography.bodyLarge,
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            Text(
-                                text = context.getString(R.string.dialog_add_to_queue_desc),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
-                            )
-                        }
-                    }
-                }
+
+                QueueDialogOptionsGroup(options = options)
             }
         },
         confirmButton = {},
@@ -317,9 +297,42 @@ fun QueueActionDialog(
                 Text(stringResource(R.string.ui_cancel))
             }
         },
-        shape = RoundedCornerShape(24.dp)
+        shape = RoundedCornerShape(24.dp),
+        containerColor = MaterialTheme.colorScheme.surfaceContainer
     )
-} 
+}
+
+@Composable
+fun QueueActionDialog(
+    song: Song,
+    queueSize: Int,
+    onDismiss: () -> Unit,
+    onClearAndPlay: () -> Unit,
+    onAddToQueue: () -> Unit
+) {
+    QueueOptionsAlertDialog(
+        title = stringResource(R.string.playlist_queue_not_empty),
+        subtitle = pluralStringResource(R.plurals.dialog_songs_in_queue, queueSize, queueSize),
+        detailText = stringResource(R.string.dialog_play_song_how, song.title),
+        options = listOf(
+            QueueDialogOption(
+                title = stringResource(R.string.dialog_clear_and_play),
+                description = stringResource(R.string.dialog_clear_and_play_desc),
+                icon = RhythmIcons.Playlist,
+                iconTint = MaterialTheme.colorScheme.primary,
+                onClick = onClearAndPlay
+            ),
+            QueueDialogOption(
+                title = stringResource(R.string.dialog_add_to_queue),
+                description = stringResource(R.string.dialog_add_to_queue_desc),
+                icon = RhythmIcons.AddToPlaylist,
+                iconTint = MaterialTheme.colorScheme.secondary,
+                onClick = onAddToQueue
+            )
+        ),
+        onDismiss = onDismiss
+    )
+}
 
 @Composable
 fun QueueListActionDialog(
@@ -331,197 +344,40 @@ fun QueueListActionDialog(
     onPlayNext: () -> Unit,
     onAddToEnd: () -> Unit
 ) {
-    val context = LocalContext.current
-    val haptics = LocalHapticFeedback.current
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        icon = {
-            Icon(
-                imageVector = RhythmIcons.Playlist,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(28.dp)
+    QueueOptionsAlertDialog(
+        title = stringResource(R.string.list_queue_action_dialog_title),
+        subtitle = pluralStringResource(
+            R.plurals.list_queue_action_dialog_body,
+            queueSize,
+            queueSize,
+            incomingCount
+        ),
+        detailText = sourceLabel?.takeIf { it.isNotBlank() }?.let { label ->
+            stringResource(R.string.list_queue_action_source, label)
+        },
+        options = listOf(
+            QueueDialogOption(
+                title = stringResource(R.string.list_queue_action_replace_title),
+                description = stringResource(R.string.list_queue_action_replace_desc),
+                icon = RhythmIcons.Playlist,
+                iconTint = MaterialTheme.colorScheme.primary,
+                onClick = onReplaceQueue
+            ),
+            QueueDialogOption(
+                title = stringResource(R.string.list_queue_action_play_next_title),
+                description = stringResource(R.string.list_queue_action_play_next_desc),
+                icon = RhythmIcons.Play,
+                iconTint = MaterialTheme.colorScheme.secondary,
+                onClick = onPlayNext
+            ),
+            QueueDialogOption(
+                title = stringResource(R.string.list_queue_action_add_end_title),
+                description = stringResource(R.string.list_queue_action_add_end_desc),
+                icon = RhythmIcons.AddToPlaylist,
+                iconTint = MaterialTheme.colorScheme.tertiary,
+                onClick = onAddToEnd
             )
-        },
-        title = {
-            Text(
-                text = context.getString(R.string.list_queue_action_dialog_title),
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold
-            )
-        },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(
-                    text = pluralStringResource(
-                        R.plurals.list_queue_action_dialog_body,
-                        queueSize,
-                        queueSize,
-                        incomingCount
-                    ),
-                    style = MaterialTheme.typography.bodyMedium
-                )
-                if (!sourceLabel.isNullOrBlank()) {
-                    Text(
-                        text = context.getString(R.string.list_queue_action_source, sourceLabel),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(4.dp))
-
-                Surface(
-                    onClick = {
-                        HapticUtils.performHapticFeedback(context, haptics, HapticType.LIGHT)
-                        onReplaceQueue()
-                    },
-                    shape = RoundedCornerShape(16.dp),
-                    color = MaterialTheme.colorScheme.primaryContainer,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Row(
-                        modifier = Modifier.padding(16.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Surface(
-                            shape = CircleShape,
-                            color = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(40.dp)
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(
-                                    imageVector = RhythmIcons.Playlist,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onPrimary,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            }
-                        }
-                        Spacer(modifier = Modifier.width(16.dp))
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = context.getString(R.string.list_queue_action_replace_title),
-                                style = MaterialTheme.typography.bodyLarge,
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer
-                            )
-                            Text(
-                                text = context.getString(R.string.list_queue_action_replace_desc),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.75f)
-                            )
-                        }
-                    }
-                }
-
-                Surface(
-                    onClick = {
-                        HapticUtils.performHapticFeedback(context, haptics, HapticType.LIGHT)
-                        onPlayNext()
-                    },
-                    shape = RoundedCornerShape(16.dp),
-                    color = MaterialTheme.colorScheme.secondaryContainer,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Row(
-                        modifier = Modifier.padding(16.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Surface(
-                            shape = CircleShape,
-                            color = MaterialTheme.colorScheme.secondary,
-                            modifier = Modifier.size(40.dp)
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(
-                                    imageVector = RhythmIcons.Play,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onSecondary,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            }
-                        }
-                        Spacer(modifier = Modifier.width(16.dp))
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = context.getString(R.string.list_queue_action_play_next_title),
-                                style = MaterialTheme.typography.bodyLarge,
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.onSecondaryContainer
-                            )
-                            Text(
-                                text = context.getString(R.string.list_queue_action_play_next_desc),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.75f)
-                            )
-                        }
-                    }
-                }
-
-                Surface(
-                    onClick = {
-                        HapticUtils.performHapticFeedback(context, haptics, HapticType.LIGHT)
-                        onAddToEnd()
-                    },
-                    shape = RoundedCornerShape(16.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Row(
-                        modifier = Modifier.padding(16.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Surface(
-                            shape = CircleShape,
-                            color = MaterialTheme.colorScheme.tertiary,
-                            modifier = Modifier.size(40.dp)
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(
-                                    imageVector = RhythmIcons.AddToPlaylist,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onTertiary,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            }
-                        }
-                        Spacer(modifier = Modifier.width(16.dp))
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = context.getString(R.string.list_queue_action_add_end_title),
-                                style = MaterialTheme.typography.bodyLarge,
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            Text(
-                                text = context.getString(R.string.list_queue_action_add_end_desc),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f)
-                            )
-                        }
-                    }
-                }
-            }
-        },
-        confirmButton = {},
-        dismissButton = {
-            OutlinedButton(
-                onClick = {
-                    HapticUtils.performHapticFeedback(context, haptics, HapticType.LIGHT)
-                    onDismiss()
-                }
-            ) {
-                Icon(
-                    imageVector = RhythmIcons.Close,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(context.getString(R.string.ui_cancel))
-            }
-        },
-        shape = RoundedCornerShape(24.dp)
+        ),
+        onDismiss = onDismiss
     )
 }

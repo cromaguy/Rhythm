@@ -37,6 +37,8 @@ enum class LibraryGridScale(val columns: Int) {
             }
         }
 
+        fun fromKey(key: String): LibraryGridScale? = entries.firstOrNull { it.name == key }
+
         fun symbolName(scale: LibraryGridScale): String = when (scale) {
             LIST -> "view_list"
             ONE_BY_ONE -> "crop_square"

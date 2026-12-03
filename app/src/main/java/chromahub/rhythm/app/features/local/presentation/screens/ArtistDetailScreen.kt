@@ -1322,9 +1322,7 @@ private fun ArtistAlbumsSection(
                                 fontWeight = FontWeight.Medium
                             )
                             Icon(
-                                imageVector = chromahub.rhythm.app.shared.presentation.components.icons.MaterialSymbolIcon(
-                                    if (newestFirst) "arrow_downward" else "arrow_upward"
-                                ),
+                                imageVector = if (newestFirst) RhythmIcons.ArrowDownward else RhythmIcons.ArrowUpward,
                                 contentDescription = null,
                                 modifier = Modifier.size(14.dp),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant

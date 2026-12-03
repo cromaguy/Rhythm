@@ -290,6 +290,12 @@ dependencies {
     
     // Navigation
     implementation(libs.androidx.navigation.compose)
+
+    // Predictive back: Compose 1.13 routes popup/sheet back handling through navigationevent.
+    // 1.1.x throws "This input is not added to any dispatcher" when a popup is dismissed
+    // mid predictive-back gesture; the disconnected-input fix landed in 1.2.0.
+    implementation(libs.androidx.navigationevent)
+    implementation(libs.androidx.navigationevent.compose)
     
     // Permissions
     implementation(libs.com.google.accompanist.accompanist.permissions)

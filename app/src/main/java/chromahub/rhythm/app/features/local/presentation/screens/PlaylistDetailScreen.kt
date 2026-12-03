@@ -234,7 +234,7 @@ fun PlaylistDetailScreen(
     downloadedSongIds: Set<String> = emptySet(),
     onPlayNext: (Song) -> Unit = {},
     onAddToQueue: (Song) -> Unit = {},
-    onAddToPlaylist: (Song) -> Unit = {},
+    onAddToPlaylist: ((Song) -> Unit)? = null,
     onToggleFavorite: (Song) -> Unit = {},
     onGoToAlbum: (Song) -> Unit = {},
     onGoToArtist: (Song) -> Unit = {},
@@ -623,9 +623,11 @@ fun PlaylistDetailScreen(
             onToggleFavorite = {
                 onToggleFavorite(targetSong)
             },
-            onAddToPlaylist = {
-                onAddToPlaylist(targetSong)
-                showSongOptionsSheet = false
+            onAddToPlaylist = onAddToPlaylist?.let { addToPlaylist ->
+                {
+                    addToPlaylist(targetSong)
+                    showSongOptionsSheet = false
+                }
             },
             onGoToAlbum = {
                 onGoToAlbum(targetSong)

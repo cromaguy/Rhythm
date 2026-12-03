@@ -90,11 +90,14 @@ object SettingsInlineToggleRegistry {
         "darkMode",
         "double_precision_peq_enabled",
         "enableAlbumEditing",
+        "expressiveQualityBadgeAlwaysVisible",
         "expressiveShapesEnabled",
         "external_player_isolate_preview",
         "floatingNavigationBar",
         "forcePlayerCompactMode",
         "gaplessPlayback",
+        "gesturePlayerSwipeDismiss",
+        "gesturePlayerSwipeUpQueue",
         "hapticFeedback",
         "hidePlayedQueueSongs",
         "homeDiscoverShowAlbumName",
@@ -112,14 +115,16 @@ object SettingsInlineToggleRegistry {
         "lyricsApiFallbackRetry",
         "main_thread_stall_watchdog",
         "manualLibraryScanOnly",
+        "materialAutoHideLyricsControls",
+        "materialAmbientBackdropEnabled",
+        "materialMoveControlsUp",
         "monoAudioEnabled",
         "music_haptics_enabled",
         "playerAmbientBackdropEnabled",
         "playerAmbientInfiniteZoom",
+        "playerArtworkColorIgnoreTheme",
         "playerProgressThumbRotate",
         "playerShowArtBelowLyrics",
-        "playerShowGradientOverlay",
-        "playerShowSongInfoOnArtwork",
         "preferSongArtwork",
         "queuePersistenceEnabled",
         "repeatModePersistence",
@@ -204,11 +209,14 @@ object SettingsInlineToggleRegistry {
             "crossfadeRepeatOne" -> InlineBooleanSettingBinding(key, appSettings.crossfadeRepeatOne, appSettings::setCrossfadeRepeatOne)
             "darkMode" -> InlineBooleanSettingBinding(key, appSettings.darkMode, appSettings::setDarkMode)
             "enableAlbumEditing" -> InlineBooleanSettingBinding(key, appSettings.enableAlbumEditing, appSettings::setEnableAlbumEditing)
+            "expressiveQualityBadgeAlwaysVisible" -> InlineBooleanSettingBinding(key, appSettings.expressiveQualityBadgeAlwaysVisible, appSettings::setExpressiveQualityBadgeAlwaysVisible)
             "expressiveShapesEnabled" -> InlineBooleanSettingBinding(key, appSettings.expressiveShapesEnabled, appSettings::setExpressiveShapesEnabled)
             "external_player_isolate_preview" -> InlineBooleanSettingBinding(key, appSettings.externalPlayerIsolatePreview, appSettings::setExternalPlayerIsolatePreview)
             "floatingNavigationBar" -> InlineBooleanSettingBinding(key, appSettings.floatingNavigationBar, appSettings::setFloatingNavigationBar)
             "forcePlayerCompactMode" -> InlineBooleanSettingBinding(key, appSettings.forcePlayerCompactMode, appSettings::setForcePlayerCompactMode)
             "gaplessPlayback" -> InlineBooleanSettingBinding(key, appSettings.gaplessPlayback, appSettings::setGaplessPlayback)
+            "gesturePlayerSwipeDismiss" -> InlineBooleanSettingBinding(key, appSettings.gesturePlayerSwipeDismiss, appSettings::setGesturePlayerSwipeDismiss)
+            "gesturePlayerSwipeUpQueue" -> InlineBooleanSettingBinding(key, appSettings.gesturePlayerSwipeUpQueue, appSettings::setGesturePlayerSwipeUpQueue)
             "hapticFeedback" -> InlineBooleanSettingBinding(key, appSettings.hapticFeedbackEnabled, appSettings::setHapticFeedbackEnabled)
             "hidePlayedQueueSongs" -> InlineBooleanSettingBinding(key, appSettings.hidePlayedQueueSongs, appSettings::setHidePlayedQueueSongs)
             "homeDiscoverShowAlbumName" -> InlineBooleanSettingBinding(key, appSettings.homeDiscoverShowAlbumName, appSettings::setHomeDiscoverShowAlbumName)
@@ -229,13 +237,15 @@ object SettingsInlineToggleRegistry {
                 chromahub.rhythm.app.RhythmApplication.instance.setStallMonitorEnabled(enabled)
             }
             "manualLibraryScanOnly" -> InlineBooleanSettingBinding(key, appSettings.manualLibraryScanOnly, appSettings::setManualLibraryScanOnly)
+            "materialAutoHideLyricsControls" -> InlineBooleanSettingBinding(key, appSettings.materialAutoHideLyricsControls, appSettings::setMaterialAutoHideLyricsControls)
+            "materialAmbientBackdropEnabled" -> InlineBooleanSettingBinding(key, appSettings.materialAmbientBackdropEnabled, appSettings::setMaterialAmbientBackdropEnabled)
+            "materialMoveControlsUp" -> InlineBooleanSettingBinding(key, appSettings.materialMoveControlsUp, appSettings::setMaterialMoveControlsUp)
             "monoAudioEnabled" -> InlineBooleanSettingBinding(key, appSettings.monoAudioEnabled, appSettings::setMonoAudioEnabled)
             "playerAmbientBackdropEnabled" -> InlineBooleanSettingBinding(key, appSettings.playerAmbientBackdropEnabled, appSettings::setPlayerAmbientBackdropEnabled)
             "playerAmbientInfiniteZoom" -> InlineBooleanSettingBinding(key, appSettings.playerAmbientInfiniteZoom, appSettings::setPlayerAmbientInfiniteZoom)
+            "playerArtworkColorIgnoreTheme" -> InlineBooleanSettingBinding(key, appSettings.playerArtworkColorIgnoreTheme, appSettings::setPlayerArtworkColorIgnoreTheme)
             "playerProgressThumbRotate" -> InlineBooleanSettingBinding(key, appSettings.playerProgressThumbRotate, appSettings::setPlayerProgressThumbRotate)
             "playerShowArtBelowLyrics" -> InlineBooleanSettingBinding(key, appSettings.playerShowArtBelowLyrics, appSettings::setPlayerShowArtBelowLyrics)
-            "playerShowGradientOverlay" -> InlineBooleanSettingBinding(key, appSettings.playerShowGradientOverlay, appSettings::setPlayerShowGradientOverlay)
-            "playerShowSongInfoOnArtwork" -> InlineBooleanSettingBinding(key, appSettings.playerShowSongInfoOnArtwork, appSettings::setPlayerShowSongInfoOnArtwork)
             "preferSongArtwork" -> InlineBooleanSettingBinding(key, appSettings.preferSongArtwork, appSettings::setPreferSongArtwork)
             "queuePersistenceEnabled" -> InlineBooleanSettingBinding(key, appSettings.queuePersistenceEnabled, appSettings::setQueuePersistenceEnabled)
             "repeatModePersistence" -> InlineBooleanSettingBinding(key, appSettings.repeatModePersistence, appSettings::setRepeatModePersistence)

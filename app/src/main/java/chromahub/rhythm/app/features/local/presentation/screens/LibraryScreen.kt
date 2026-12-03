@@ -119,6 +119,7 @@ import chromahub.rhythm.app.shared.presentation.components.common.RhythmSortMenu
 import chromahub.rhythm.app.shared.presentation.components.common.RhythmSortMenuShape
 import chromahub.rhythm.app.shared.presentation.components.common.RhythmSongMenuContent
 import chromahub.rhythm.app.shared.presentation.components.common.RhythmSortOption
+import chromahub.rhythm.app.shared.presentation.components.common.RhythmSortOptionList
 import chromahub.rhythm.app.shared.presentation.components.common.HeaderAction
 import chromahub.rhythm.app.shared.presentation.components.common.HeaderActionGroup
 import chromahub.rhythm.app.shared.presentation.components.common.ExpressiveScrollBar
@@ -1149,7 +1150,8 @@ fun LibraryScreen(
                                     content = {
                                         val sortIcon = when (sortOrder) {
                                             MusicViewModel.SortOrder.TITLE_ASC, MusicViewModel.SortOrder.TITLE_DESC -> RhythmIcons.SortByAlpha
-                                            MusicViewModel.SortOrder.ARTIST_ASC, MusicViewModel.SortOrder.ARTIST_DESC, MusicViewModel.SortOrder.ARTIST_YEAR_ASC, MusicViewModel.SortOrder.ARTIST_YEAR_DESC -> RhythmIcons.ArtistFilled
+                                            MusicViewModel.SortOrder.ARTIST_ASC, MusicViewModel.SortOrder.ARTIST_DESC -> RhythmIcons.ArtistFilled
+                                            MusicViewModel.SortOrder.ARTIST_YEAR_ASC, MusicViewModel.SortOrder.ARTIST_YEAR_DESC -> MaterialSymbolIcon("perm_contact_calendar", filled = true)
                                             MusicViewModel.SortOrder.ALBUM_ASC, MusicViewModel.SortOrder.ALBUM_DESC -> RhythmIcons.AlbumFilled
                                             MusicViewModel.SortOrder.YEAR_ASC, MusicViewModel.SortOrder.YEAR_DESC -> MaterialSymbolIcon("calendar_month", filled = true)
                                             MusicViewModel.SortOrder.DATE_ADDED_ASC, MusicViewModel.SortOrder.DATE_ADDED_DESC -> RhythmIcons.DateRange
@@ -1309,9 +1311,9 @@ fun LibraryScreen(
                                 val sortOptions = listOf(
                                     RhythmSortOption("TITLE", context.getString(R.string.library_sort_title), RhythmIcons.SortByAlpha),
                                     RhythmSortOption("ARTIST", context.getString(R.string.library_sort_artist), RhythmIcons.ArtistFilled),
-                                    RhythmSortOption("ARTIST_YEAR", context.getString(R.string.library_sort_artist_year), MaterialSymbolIcon("sort", filled = true)),
                                     RhythmSortOption("ALBUM", context.getString(R.string.library_sort_album), RhythmIcons.AlbumFilled),
                                     RhythmSortOption("YEAR", context.getString(R.string.metadata_year), RhythmIcons.CalendarMonth),
+                                    RhythmSortOption("ARTIST_YEAR", context.getString(R.string.library_sort_artist_year), MaterialSymbolIcon("perm_contact_calendar", filled = true)),
                                     RhythmSortOption("DATE_ADDED", context.getString(R.string.library_sort_date_added), RhythmIcons.DateRange),
                                     RhythmSortOption("DATE_MODIFIED", context.getString(R.string.library_sort_date_modified), MaterialSymbolIcon("edit_calendar", filled = true))
                                 ).filter { option ->
@@ -1462,43 +1464,30 @@ fun LibraryScreen(
                                 shadowElevation = RhythmSortMenuElevation,
                                 modifier = Modifier
                                     .widthIn(min = 210.dp)
-                                    .padding(4.dp)
+                                    .padding(8.dp)
                             ) {
-                                val options = listOf(
+                                val scaleOptions = listOf(
                                     LibraryGridScale.LIST to R.string.library_view_list,
                                     LibraryGridScale.ONE_BY_ONE to R.string.library_view_grid_1x1,
                                     LibraryGridScale.TWO_BY_TWO to R.string.library_view_grid_2x2,
                                     LibraryGridScale.THREE_BY_THREE to R.string.library_view_grid_3x3
-                                )
-                                options.forEach { (scale, labelRes) ->
-                                    val isSelected = currentScale == scale
-                                    DropdownMenuItem(
-                                        text = {
-                                            Text(
-                                                text = context.getString(labelRes),
-                                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                                color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
-                                            )
-                                        },
-                                        leadingIcon = {
-                                            Icon(
-                                                imageVector = MaterialSymbolIcon(LibraryGridScale.symbolName(scale), filled = isSelected),
-                                                contentDescription = null,
-                                                tint = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                                                modifier = Modifier.size(20.dp)
-                                            )
-                                        },
-                                        trailingIcon = if (isSelected) {
-                                            {
-                                                Icon(
-                                                    imageVector = RhythmIcons.Check,
-                                                    contentDescription = null,
-                                                    tint = MaterialTheme.colorScheme.primary,
-                                                    modifier = Modifier.size(18.dp)
-                                                )
-                                            }
-                                        } else null,
-                                        onClick = {
+                                ).map { (scale, labelRes) ->
+                                    RhythmSortOption(
+                                        key = scale.name,
+                                        label = context.getString(labelRes),
+                                        icon = MaterialSymbolIcon(
+                                            LibraryGridScale.symbolName(scale),
+                                            filled = true
+                                        )
+                                    )
+                                }
+
+                                RhythmSortOptionList(
+                                    selectedKey = currentScale.name,
+                                    options = scaleOptions,
+                                    modifier = Modifier.padding(4.dp),
+                                    onKeySelected = { key ->
+                                        LibraryGridScale.fromKey(key)?.let { scale ->
                                             HapticUtils.performHapticFeedback(context, haptics, HapticType.HEAVY)
                                             showViewScaleMenu = false
                                             when (currentTabId) {
@@ -1528,8 +1517,8 @@ fun LibraryScreen(
                                                 }
                                             }
                                         }
-                                    )
-                                }
+                                    }
+                                )
                             }
                         }
                     }

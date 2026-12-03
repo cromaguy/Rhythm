@@ -66,7 +66,7 @@ import chromahub.rhythm.app.util.HapticType
 import chromahub.rhythm.app.util.HapticUtils
 import kotlinx.coroutines.launch
 
-private fun groupedButtonItemShape(index: Int, totalCount: Int): RoundedCornerShape {
+internal fun groupedPlayerButtonItemShape(index: Int, totalCount: Int): RoundedCornerShape {
     return when {
         totalCount <= 1 -> RoundedCornerShape(24.dp)
         index == 0 -> RoundedCornerShape(
@@ -85,10 +85,82 @@ private fun groupedButtonItemShape(index: Int, totalCount: Int): RoundedCornerSh
     }
 }
 
-private data class ButtonDescriptor(
+internal data class PlayerButtonDescriptor(
     val title: String,
     val icon: MaterialSymbolIcon
 )
+
+internal fun resolvePlayerButtonDescriptor(
+    context: android.content.Context,
+    buttonId: String
+): PlayerButtonDescriptor {
+    return when (buttonId) {
+        "LYRICS" -> PlayerButtonDescriptor(
+            title = context.getString(R.string.player_chip_lyrics),
+            icon = RhythmIcons.Player.Lyrics
+        )
+        "FAVORITE" -> PlayerButtonDescriptor(
+            title = context.getString(R.string.expressiveplayerscreen_favorite),
+            icon = MaterialSymbolIcon("thumb_up", filled = true)
+        )
+        "DEVICE" -> PlayerButtonDescriptor(
+            title = context.getString(R.string.expressiveplayerscreen_device),
+            icon = RhythmIcons.SpeakerFilled
+        )
+        "QUEUE" -> PlayerButtonDescriptor(
+            title = context.getString(R.string.bottomsheet_queue),
+            icon = RhythmIcons.Queue
+        )
+        "MORE" -> PlayerButtonDescriptor(
+            title = context.getString(R.string.libraryscreen_more_actions),
+            icon = RhythmIcons.More
+        )
+        "SHUFFLE" -> PlayerButtonDescriptor(
+            title = context.getString(R.string.action_shuffle),
+            icon = RhythmIcons.Player.Shuffle
+        )
+        "REPEAT" -> PlayerButtonDescriptor(
+            title = context.getString(R.string.player_chip_repeat),
+            icon = RhythmIcons.Player.Repeat
+        )
+        "EQUALIZER" -> PlayerButtonDescriptor(
+            title = context.getString(R.string.equalizer),
+            icon = MaterialSymbolIcon("graphic_eq", filled = true)
+        )
+        "SPEED" -> PlayerButtonDescriptor(
+            title = context.getString(R.string.player_chip_speed),
+            icon = MaterialSymbolIcon("tune", filled = true)
+        )
+        "SLEEP_TIMER" -> PlayerButtonDescriptor(
+            title = context.getString(R.string.sleep_timer),
+            icon = RhythmIcons.AccessTime
+        )
+        "ADD_TO_PLAYLIST" -> PlayerButtonDescriptor(
+            title = context.getString(R.string.bottomsheet_add_to_playlist),
+            icon = RhythmIcons.AddToPlaylist
+        )
+        "ALBUM" -> PlayerButtonDescriptor(
+            title = context.getString(R.string.player_chip_album),
+            icon = RhythmIcons.Music.Album
+        )
+        "ARTIST" -> PlayerButtonDescriptor(
+            title = context.getString(R.string.player_chip_artist),
+            icon = RhythmIcons.Music.Artist
+        )
+        "SONG_INFO" -> PlayerButtonDescriptor(
+            title = context.getString(R.string.action_song_info),
+            icon = RhythmIcons.Info
+        )
+        "SHARE" -> PlayerButtonDescriptor(
+            title = context.getString(R.string.extrasheet_share_file),
+            icon = RhythmIcons.Share
+        )
+        else -> PlayerButtonDescriptor(
+            title = buttonId,
+            icon = RhythmIcons.Edit
+        )
+    }
+}
 
 @Composable
 fun ExpressiveBottomButtonsOrderBottomSheet(
@@ -181,75 +253,6 @@ fun ExpressiveBottomButtonsOrderBottomSheet(
         enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)
     )
     val scope = rememberCoroutineScope()
-
-    fun getButtonDescriptor(buttonId: String): ButtonDescriptor {
-        return when (buttonId) {
-            "LYRICS" -> ButtonDescriptor(
-                title = context.getString(R.string.player_chip_lyrics),
-                icon = RhythmIcons.Player.Lyrics
-            )
-            "FAVORITE" -> ButtonDescriptor(
-                title = context.getString(R.string.expressiveplayerscreen_favorite),
-                icon = MaterialSymbolIcon("thumb_up", filled = true)
-            )
-            "DEVICE" -> ButtonDescriptor(
-                title = context.getString(R.string.expressiveplayerscreen_device),
-                icon = RhythmIcons.SpeakerFilled
-            )
-            "QUEUE" -> ButtonDescriptor(
-                title = context.getString(R.string.bottomsheet_queue),
-                icon = RhythmIcons.Queue
-            )
-            "MORE" -> ButtonDescriptor(
-                title = context.getString(R.string.libraryscreen_more_actions),
-                icon = RhythmIcons.More
-            )
-            "SHUFFLE" -> ButtonDescriptor(
-                title = context.getString(R.string.action_shuffle),
-                icon = RhythmIcons.Player.Shuffle
-            )
-            "REPEAT" -> ButtonDescriptor(
-                title = context.getString(R.string.player_chip_repeat),
-                icon = RhythmIcons.Player.Repeat
-            )
-            "EQUALIZER" -> ButtonDescriptor(
-                title = context.getString(R.string.equalizer),
-                icon = MaterialSymbolIcon("graphic_eq", filled = true)
-            )
-            "SPEED" -> ButtonDescriptor(
-                title = context.getString(R.string.player_chip_speed),
-                icon = MaterialSymbolIcon("tune", filled = true)
-            )
-            "SLEEP_TIMER" -> ButtonDescriptor(
-                title = context.getString(R.string.sleep_timer),
-                icon = RhythmIcons.AccessTime
-            )
-            "ADD_TO_PLAYLIST" -> ButtonDescriptor(
-                title = context.getString(R.string.bottomsheet_add_to_playlist),
-                icon = RhythmIcons.AddToPlaylist
-            )
-            "ALBUM" -> ButtonDescriptor(
-                title = context.getString(R.string.player_chip_album),
-                icon = RhythmIcons.Music.Album
-            )
-            "ARTIST" -> ButtonDescriptor(
-                title = context.getString(R.string.player_chip_artist),
-                icon = RhythmIcons.Music.Artist
-            )
-            "SONG_INFO" -> ButtonDescriptor(
-                title = context.getString(R.string.action_song_info),
-                icon = RhythmIcons.Info
-            )
-            "SHARE" -> ButtonDescriptor(
-                title = context.getString(R.string.extrasheet_share_file),
-                icon = RhythmIcons.Share
-            )
-            else -> ButtonDescriptor(
-                title = buttonId,
-                icon = RhythmIcons.Edit
-            )
-        }
-    }
 
     val lazyListState = rememberLazyListState()
     val isNormalMode = selectedModeIndex == 0
@@ -344,7 +347,7 @@ fun ExpressiveBottomButtonsOrderBottomSheet(
                     },
                     itemKey = { "${selectedModeIndex}_$it" }
                 ) { buttonId, isDragging, index ->
-                    val descriptor = getButtonDescriptor(buttonId)
+                    val descriptor = resolvePlayerButtonDescriptor(context, buttonId)
                     val isHidden = activeHiddenSet.contains(buttonId)
                     val visibleButtonsCount = activeList.count { !activeHiddenSet.contains(it) }
 
@@ -358,7 +361,7 @@ fun ExpressiveBottomButtonsOrderBottomSheet(
                             else
                                 MaterialTheme.colorScheme.surfaceContainerHigh
                         ),
-                        shape = groupedButtonItemShape(index, activeList.size)
+                        shape = groupedPlayerButtonItemShape(index, activeList.size)
                     ) {
                         Row(
                             modifier = Modifier

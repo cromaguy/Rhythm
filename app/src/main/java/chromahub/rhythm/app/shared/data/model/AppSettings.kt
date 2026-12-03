@@ -225,6 +225,11 @@ class AppSettings private constructor(context: Context) {
         private const val KEY_PLAYER_CHIP_ORDER = "player_chip_order"
         private const val KEY_HIDDEN_LIBRARY_TABS = "hidden_library_tabs"
         private const val KEY_HIDDEN_PLAYER_CHIPS = "hidden_player_chips"
+        private const val KEY_MATERIAL_TOP_ACTIONS = "material_player_top_actions"
+        private const val KEY_MATERIAL_HIDDEN_TOP_ACTIONS = "material_player_hidden_top_actions"
+        private const val KEY_MATERIAL_MOVE_CONTROLS_UP = "material_move_controls_up"
+        private const val KEY_MATERIAL_AUTO_HIDE_LYRICS_CONTROLS = "material_auto_hide_lyrics_controls"
+        private const val KEY_MATERIAL_AMBIENT_BACKDROP_ENABLED = "material_ambient_backdrop_enabled"
         private const val KEY_EXPRESSIVE_BOTTOM_BUTTONS_NORMAL = "expressive_bottom_buttons_normal"
         private const val KEY_EXPRESSIVE_HIDDEN_BOTTOM_BUTTONS_NORMAL = "expressive_hidden_bottom_buttons_normal"
         private const val KEY_EXPRESSIVE_BOTTOM_BUTTONS_MERGE = "expressive_bottom_buttons_merge"
@@ -609,6 +614,7 @@ class AppSettings private constructor(context: Context) {
         private const val KEY_PLAYER_AMBIENT_BACKDROP_INTENSITY = "player_ambient_backdrop_intensity" // Float 0.0-1.0, controls container transparency
         private const val KEY_PLAYER_AMBIENT_INFINITE_ZOOM = "player_ambient_infinite_zoom" // Boolean, continuous slow zoom on ambient backdrop
         private const val KEY_PLAYER_ACCENT_BACKGROUND_ENABLED = "player_accent_background_enabled" // Use accent color as player bg (normal mode)
+        private const val KEY_PLAYER_ARTWORK_COLOR_IGNORE_THEME = "player_artwork_color_ignore_theme" // Use artwork color irrespective of dark/light theme
         private const val KEY_PLAYER_MERGE_CONTROLS_TO_BOTTOM = "player_merge_controls_to_bottom" // Merge lyrics/favorite into centered bottom icon controls
         private const val KEY_PLAYER_GLASS_INTENSITY = "player_glass_intensity" // Float 0.0-2.0, glass effect opacity multiplier
         private const val KEY_PLAYER_LYRICS_TRANSITION = "player_lyrics_transition" // 0=SlideVertical, 1=Fade, 2=Scale, 3=SlideHorizontal
@@ -643,6 +649,7 @@ class AppSettings private constructor(context: Context) {
         
         // Gesture Settings
         private const val KEY_GESTURE_PLAYER_SWIPE_DISMISS = "gesture_player_swipe_dismiss" // Swipe down to dismiss full player
+        private const val KEY_GESTURE_PLAYER_SWIPE_UP_QUEUE = "gesture_player_swipe_up_queue" // Swipe up to open queue in full player
         private const val KEY_GESTURE_PLAYER_SWIPE_TRACKS = "gesture_player_swipe_tracks" // Swipe left/right to change tracks in full player
         private const val KEY_GESTURE_ARTWORK_DOUBLE_TAP = "gesture_artwork_double_tap" // Double tap on artwork to play/pause
         private const val KEY_GESTURE_ARTWORK_SINGLE_TAP = "gesture_artwork_single_tap" // Tap artwork to toggle lyrics
@@ -951,7 +958,7 @@ class AppSettings private constructor(context: Context) {
     val customFontFamily: StateFlow<String> = _customFontFamily.asStateFlow()
     
     // Player Theme Settings
-    private val _playerThemeId = MutableStateFlow(prefs.getString(KEY_PLAYER_THEME_ID, "EXPRESSIVE") ?: "EXPRESSIVE")
+    private val _playerThemeId = MutableStateFlow(prefs.getString(KEY_PLAYER_THEME_ID, "MATERIAL") ?: "MATERIAL")
     val playerThemeId: StateFlow<String> = _playerThemeId.asStateFlow()
     
     private val _miniPlayerThemeId = MutableStateFlow(prefs.getString(KEY_MINI_PLAYER_THEME_ID, "EXPRESSIVE") ?: "EXPRESSIVE")
@@ -1166,6 +1173,39 @@ class AppSettings private constructor(context: Context) {
             ?: emptySet()
     )
     val expressiveHiddenBottomButtonsMerge: StateFlow<Set<String>> = _expressiveHiddenBottomButtonsMerge.asStateFlow()
+
+    val defaultMaterialTopActions =
+        chromahub.rhythm.app.shared.presentation.screens.player.MaterialPlayerControlsPolicy.DEFAULT_CENTER_ACTIONS
+    val allMaterialTopActions =
+        chromahub.rhythm.app.shared.presentation.screens.player.MaterialPlayerControlsPolicy.ALL_CUSTOMIZABLE_CENTER_ACTIONS
+
+    private val _materialTopActions = MutableStateFlow(
+        chromahub.rhythm.app.shared.presentation.screens.player.MaterialPlayerControlsPolicy.sanitizeCenterOrder(
+            prefs.getString(KEY_MATERIAL_TOP_ACTIONS, null)
+        )
+    )
+    val materialTopActions: StateFlow<List<String>> = _materialTopActions.asStateFlow()
+
+    private val _materialHiddenTopActions = MutableStateFlow(
+        chromahub.rhythm.app.shared.presentation.screens.player.MaterialPlayerControlsPolicy.resolveInitialHiddenCenterActions(
+            rawHidden = prefs.getString(KEY_MATERIAL_HIDDEN_TOP_ACTIONS, null),
+            rawOrder = prefs.getString(KEY_MATERIAL_TOP_ACTIONS, null)
+        )
+    )
+    val materialHiddenTopActions: StateFlow<Set<String>> = _materialHiddenTopActions.asStateFlow()
+
+    private val _materialMoveControlsUp = MutableStateFlow(prefs.getBoolean(KEY_MATERIAL_MOVE_CONTROLS_UP, true))
+    val materialMoveControlsUp: StateFlow<Boolean> = _materialMoveControlsUp.asStateFlow()
+
+    private val _materialAutoHideLyricsControls = MutableStateFlow(
+        prefs.getBoolean(KEY_MATERIAL_AUTO_HIDE_LYRICS_CONTROLS, true)
+    )
+    val materialAutoHideLyricsControls: StateFlow<Boolean> = _materialAutoHideLyricsControls.asStateFlow()
+
+    private val _materialAmbientBackdropEnabled = MutableStateFlow(
+        prefs.getBoolean(KEY_MATERIAL_AMBIENT_BACKDROP_ENABLED, true)
+    )
+    val materialAmbientBackdropEnabled: StateFlow<Boolean> = _materialAmbientBackdropEnabled.asStateFlow()
     
     // Lyrically Sources Order
     val defaultLyricallySources = listOf(
@@ -2922,6 +2962,52 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
         val hiddenString = sanitizedHiddenChips.joinToString(",")
         prefs.edit { putString(KEY_HIDDEN_PLAYER_CHIPS, hiddenString) }
         _hiddenPlayerChips.value = sanitizedHiddenChips
+    }
+
+    fun setMaterialTopActions(order: List<String>) {
+        val sanitized =
+            chromahub.rhythm.app.shared.presentation.screens.player.MaterialPlayerControlsPolicy.sanitizeCenterOrderList(
+                order
+            )
+        prefs.edit { putString(KEY_MATERIAL_TOP_ACTIONS, sanitized.joinToString(",")) }
+        _materialTopActions.value = sanitized
+    }
+
+    fun setMaterialHiddenTopActions(hidden: Set<String>) {
+        val sanitized = hidden
+            .map { it.trim() }
+            .filter { it in allMaterialTopActions }
+            .toSet()
+        prefs.edit { putString(KEY_MATERIAL_HIDDEN_TOP_ACTIONS, sanitized.joinToString(",")) }
+        _materialHiddenTopActions.value = sanitized
+    }
+
+    fun resetMaterialTopActions() {
+        val defaultsOrder =
+            chromahub.rhythm.app.shared.presentation.screens.player.MaterialPlayerControlsPolicy.sanitizeCenterOrder(null)
+        val defaultsHidden =
+            chromahub.rhythm.app.shared.presentation.screens.player.MaterialPlayerControlsPolicy.DEFAULT_HIDDEN_CENTER_ACTIONS
+        prefs.edit {
+            remove(KEY_MATERIAL_TOP_ACTIONS)
+            remove(KEY_MATERIAL_HIDDEN_TOP_ACTIONS)
+        }
+        _materialTopActions.value = defaultsOrder
+        _materialHiddenTopActions.value = defaultsHidden
+    }
+
+    fun setMaterialMoveControlsUp(moveUp: Boolean) {
+        prefs.edit { putBoolean(KEY_MATERIAL_MOVE_CONTROLS_UP, moveUp) }
+        _materialMoveControlsUp.value = moveUp
+    }
+
+    fun setMaterialAutoHideLyricsControls(enabled: Boolean) {
+        prefs.edit { putBoolean(KEY_MATERIAL_AUTO_HIDE_LYRICS_CONTROLS, enabled) }
+        _materialAutoHideLyricsControls.value = enabled
+    }
+
+    fun setMaterialAmbientBackdropEnabled(enabled: Boolean) {
+        prefs.edit { putBoolean(KEY_MATERIAL_AMBIENT_BACKDROP_ENABLED, enabled) }
+        _materialAmbientBackdropEnabled.value = enabled
     }
 
     fun setExpressiveBottomButtonsNormal(order: List<String>) {
@@ -5930,27 +6016,47 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
         _widgetStatsGem.value = prefs.getInt(KEY_WIDGET_STATS_GEM, 0)
         
         // Player Screen Customization Settings
+        _playerThemeId.value = prefs.getString(KEY_PLAYER_THEME_ID, "MATERIAL") ?: "MATERIAL"
         _playerShowGradientOverlay.value = prefs.getBoolean(KEY_PLAYER_SHOW_GRADIENT_OVERLAY, true)
         _playerArtOverlayType.value = prefs.getInt(KEY_PLAYER_ART_OVERLAY_TYPE, 0)
         _playerArtOverlayIntensity.value = prefs.getFloat(KEY_PLAYER_ART_OVERLAY_INTENSITY, 1.0f)
         _playerLyricsOverlayType.value = prefs.getInt(KEY_PLAYER_LYRICS_OVERLAY_TYPE, 0)
         _playerLyricsOverlayIntensity.value = prefs.getFloat(KEY_PLAYER_LYRICS_OVERLAY_INTENSITY, 0.1f)
         _playerLyricsTransition.value = prefs.getInt(KEY_PLAYER_LYRICS_TRANSITION, 2) // 2 = Scale
-        val legacyAccentChosen = prefs.getBoolean(KEY_PLAYER_ACCENT_BACKGROUND_ENABLED, false)
-        _playerAmbientBackdropEnabled.value = prefs.getBoolean(KEY_PLAYER_AMBIENT_BACKDROP_ENABLED, !legacyAccentChosen)
+        val ambientEnabled = prefs.getBoolean(KEY_PLAYER_AMBIENT_BACKDROP_ENABLED, false)
+        _playerAmbientBackdropEnabled.value = ambientEnabled
         _playerAmbientBackdropIntensity.value = prefs.getFloat(KEY_PLAYER_AMBIENT_BACKDROP_INTENSITY, 0.6f)
         _playerAmbientInfiniteZoom.value = prefs.getBoolean(KEY_PLAYER_AMBIENT_INFINITE_ZOOM, true)
-        _playerAccentBackgroundEnabled.value = prefs.getBoolean(KEY_PLAYER_ACCENT_BACKGROUND_ENABLED, false)
+        _playerAccentBackgroundEnabled.value = prefs.getBoolean(KEY_PLAYER_ACCENT_BACKGROUND_ENABLED, !ambientEnabled)
+        _playerArtworkColorIgnoreTheme.value = prefs.getBoolean(KEY_PLAYER_ARTWORK_COLOR_IGNORE_THEME, true)
         // Normalize legacy state: ambient and accent cannot both be on — ambient wins.
         if (_playerAmbientBackdropEnabled.value && _playerAccentBackgroundEnabled.value) {
             _playerAccentBackgroundEnabled.value = false
             prefs.edit { putBoolean(KEY_PLAYER_ACCENT_BACKGROUND_ENABLED, false) }
         }
         if (!_playerAmbientBackdropEnabled.value && !_playerAccentBackgroundEnabled.value) {
-            _playerAmbientBackdropEnabled.value = true
-            prefs.edit { putBoolean(KEY_PLAYER_AMBIENT_BACKDROP_ENABLED, true) }
+            _playerAccentBackgroundEnabled.value = true
+            prefs.edit { putBoolean(KEY_PLAYER_ACCENT_BACKGROUND_ENABLED, true) }
         }
         _playerMergeControlsToBottom.value = prefs.getBoolean(KEY_PLAYER_MERGE_CONTROLS_TO_BOTTOM, true)
+        _materialTopActions.value = chromahub.rhythm.app.shared.presentation.screens.player.MaterialPlayerControlsPolicy.sanitizeCenterOrder(
+            prefs.getString(KEY_MATERIAL_TOP_ACTIONS, null)
+        )
+        _materialHiddenTopActions.value = chromahub.rhythm.app.shared.presentation.screens.player.MaterialPlayerControlsPolicy.resolveInitialHiddenCenterActions(
+            rawHidden = prefs.getString(KEY_MATERIAL_HIDDEN_TOP_ACTIONS, null),
+            rawOrder = prefs.getString(KEY_MATERIAL_TOP_ACTIONS, null)
+        )
+        _materialMoveControlsUp.value = prefs.getBoolean(KEY_MATERIAL_MOVE_CONTROLS_UP, true)
+        _materialAutoHideLyricsControls.value = prefs.getBoolean(
+            KEY_MATERIAL_AUTO_HIDE_LYRICS_CONTROLS,
+            true
+        )
+        _materialAmbientBackdropEnabled.value = prefs.getBoolean(
+            KEY_MATERIAL_AMBIENT_BACKDROP_ENABLED,
+            true
+        )
+        _gesturePlayerSwipeDismiss.value = prefs.getBoolean(KEY_GESTURE_PLAYER_SWIPE_DISMISS, true)
+        _gesturePlayerSwipeUpQueue.value = prefs.getBoolean(KEY_GESTURE_PLAYER_SWIPE_UP_QUEUE, true)
         _playerGlassIntensity.value = prefs.getFloat(KEY_PLAYER_GLASS_INTENSITY, 1.0f)
         _playerLyricsTextSize.value = prefs.getFloat(KEY_PLAYER_LYRICS_TEXT_SIZE, 1.0f)
         _playerLyricsAlignment.value = prefs.getString(KEY_PLAYER_LYRICS_ALIGNMENT, "CENTER") ?: "CENTER"
@@ -5958,7 +6064,7 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
             prefs.getString(KEY_LYRICS_WORD_DISPLAY_STYLE, null)
         ).key
         _playerShowArtBelowLyrics.value = prefs.getBoolean(KEY_PLAYER_SHOW_ART_BELOW_LYRICS, true)
-        _playerShowSeekButtons.value = prefs.getBoolean(KEY_PLAYER_SHOW_SEEK_BUTTONS, true)
+        _playerShowSeekButtons.value = prefs.getBoolean(KEY_PLAYER_SHOW_SEEK_BUTTONS, false)
         _playerSeekIntervalSeconds.value = chromahub.rhythm.app.shared.presentation.screens.player.SeekIntervalPolicy.sanitizeIntervalSeconds(
             prefs.getInt(KEY_PLAYER_SEEK_INTERVAL_SECONDS, chromahub.rhythm.app.shared.presentation.screens.player.SeekIntervalPolicy.DEFAULT_INTERVAL_SECONDS)
         )
@@ -6392,7 +6498,7 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
         prefs.edit { putBoolean(KEY_PLAYER_SHOW_GRADIENT_OVERLAY, value) }
     }
 
-    private val _playerAmbientBackdropEnabled = MutableStateFlow(prefs.getBoolean(KEY_PLAYER_AMBIENT_BACKDROP_ENABLED, true))
+    private val _playerAmbientBackdropEnabled = MutableStateFlow(prefs.getBoolean(KEY_PLAYER_AMBIENT_BACKDROP_ENABLED, false))
     val playerAmbientBackdropEnabled: StateFlow<Boolean> = _playerAmbientBackdropEnabled.asStateFlow()
     fun setPlayerAmbientBackdropEnabled(enabled: Boolean) {
         val disableAccent = enabled && _playerAccentBackgroundEnabled.value
@@ -6405,7 +6511,9 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
         if (disableAccent) _playerAccentBackgroundEnabled.value = false
     }
 
-    private val _playerAccentBackgroundEnabled = MutableStateFlow(prefs.getBoolean(KEY_PLAYER_ACCENT_BACKGROUND_ENABLED, false))
+    private val _playerAccentBackgroundEnabled = MutableStateFlow(
+        prefs.getBoolean(KEY_PLAYER_ACCENT_BACKGROUND_ENABLED, !_playerAmbientBackdropEnabled.value)
+    )
     val playerAccentBackgroundEnabled: StateFlow<Boolean> = _playerAccentBackgroundEnabled.asStateFlow()
     fun setPlayerAccentBackgroundEnabled(enabled: Boolean) {
         val disableAmbient = enabled && _playerAmbientBackdropEnabled.value
@@ -6416,6 +6524,13 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
         _playerAccentBackgroundEnabled.value = enabled
         // Ambient and accent backgrounds are mutually exclusive — enabling one disables the other.
         if (disableAmbient) _playerAmbientBackdropEnabled.value = false
+    }
+
+    private val _playerArtworkColorIgnoreTheme = MutableStateFlow(prefs.getBoolean(KEY_PLAYER_ARTWORK_COLOR_IGNORE_THEME, true))
+    val playerArtworkColorIgnoreTheme: StateFlow<Boolean> = _playerArtworkColorIgnoreTheme.asStateFlow()
+    fun setPlayerArtworkColorIgnoreTheme(enabled: Boolean) {
+        prefs.edit { putBoolean(KEY_PLAYER_ARTWORK_COLOR_IGNORE_THEME, enabled) }
+        _playerArtworkColorIgnoreTheme.value = enabled
     }
 
     private val _playerMergeControlsToBottom = MutableStateFlow(prefs.getBoolean(KEY_PLAYER_MERGE_CONTROLS_TO_BOTTOM, true))
@@ -6514,7 +6629,7 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
         prefs.edit { putBoolean(KEY_PLAYER_SHOW_ART_BELOW_LYRICS, value) }
     }
     
-    private val _playerShowSeekButtons = MutableStateFlow(prefs.getBoolean(KEY_PLAYER_SHOW_SEEK_BUTTONS, true))
+    private val _playerShowSeekButtons = MutableStateFlow(prefs.getBoolean(KEY_PLAYER_SHOW_SEEK_BUTTONS, false))
     val playerShowSeekButtons: StateFlow<Boolean> = _playerShowSeekButtons.asStateFlow()
     fun setPlayerShowSeekButtons(value: Boolean) {
         _playerShowSeekButtons.value = value
@@ -6824,6 +6939,13 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
     fun setGesturePlayerSwipeDismiss(value: Boolean) {
         _gesturePlayerSwipeDismiss.value = value
         prefs.edit { putBoolean(KEY_GESTURE_PLAYER_SWIPE_DISMISS, value) }
+    }
+
+    private val _gesturePlayerSwipeUpQueue = MutableStateFlow(prefs.getBoolean(KEY_GESTURE_PLAYER_SWIPE_UP_QUEUE, true))
+    val gesturePlayerSwipeUpQueue: StateFlow<Boolean> = _gesturePlayerSwipeUpQueue.asStateFlow()
+    fun setGesturePlayerSwipeUpQueue(value: Boolean) {
+        _gesturePlayerSwipeUpQueue.value = value
+        prefs.edit { putBoolean(KEY_GESTURE_PLAYER_SWIPE_UP_QUEUE, value) }
     }
     
     private val _gesturePlayerSwipeTracks = MutableStateFlow(prefs.getBoolean(KEY_GESTURE_PLAYER_SWIPE_TRACKS, true))

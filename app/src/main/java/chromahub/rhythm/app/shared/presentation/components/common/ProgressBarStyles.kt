@@ -311,6 +311,34 @@ private fun thumbContainerHeight(trackHeight: Dp, effectiveThumbSize: Dp): Dp =
     max(trackHeight.coerceAtLeast(24.dp), effectiveThumbSize * 2f)
 
 /**
+ * Height [StyledProgressBar] reserves for a given configuration.
+ *
+ * Exposed so callers that temporarily replace the bar with a loading indicator can
+ * reserve exactly the same slot, keeping surrounding rows from jumping between states.
+ */
+fun styledProgressBarContainerHeight(
+    style: ProgressStyle,
+    height: Dp,
+    showThumb: Boolean,
+    thumbStyle: ThumbStyle,
+    thumbSize: Dp = 12.dp,
+    hasSeekGesture: Boolean = true
+): Dp {
+    val hasThumb = showThumb && thumbStyle != ThumbStyle.NONE
+    val effectiveThumbSize = if (hasThumb) thumbSize * thumbStyle.sizeScale else 0.dp
+    return when {
+        hasThumb -> thumbContainerHeight(height, effectiveThumbSize)
+        style == ProgressStyle.WAVY -> height.coerceAtLeast(18.dp)
+        style == ProgressStyle.DOTS -> height.coerceAtLeast(20.dp)
+        style == ProgressStyle.THICK -> height.coerceAtLeast(10.dp)
+        style == ProgressStyle.ROUNDED -> height.coerceAtLeast(6.dp)
+        style == ProgressStyle.SEGMENTED -> height.coerceAtLeast(6.dp)
+        hasSeekGesture -> height.coerceAtLeast(24.dp)
+        else -> height
+    }
+}
+
+/**
  * Resolves the x position of the thumb centre along the track, clamped to the
  * bar bounds so scaled/morphing thumbs are never clipped at 0% or 100%.
  */
@@ -437,16 +465,14 @@ fun StyledProgressBar(
     val hasThumb = showThumb && thumbStyle != ThumbStyle.NONE
     val delegatesToWaveSlider = style == ProgressStyle.WAVY && hasThumb
     val displayProgress = if (onSeek != null) renderedNormalizedProgress.floatValue else progress
-    val containerHeight = when {
-        hasThumb -> thumbContainerHeight(height, effectiveThumbSize)
-        style == ProgressStyle.WAVY -> height.coerceAtLeast(18.dp)
-        style == ProgressStyle.DOTS -> height.coerceAtLeast(20.dp)
-        style == ProgressStyle.THICK -> height.coerceAtLeast(10.dp)
-        style == ProgressStyle.ROUNDED -> height.coerceAtLeast(6.dp)
-        style == ProgressStyle.SEGMENTED -> height.coerceAtLeast(6.dp)
-        onSeek != null -> height.coerceAtLeast(24.dp)
-        else -> height
-    }
+    val containerHeight = styledProgressBarContainerHeight(
+        style = style,
+        height = height,
+        showThumb = showThumb,
+        thumbStyle = thumbStyle,
+        thumbSize = thumbSize,
+        hasSeekGesture = onSeek != null
+    )
 
     // Do not attach an outer pointer handler when delegating to WaveSlider, which owns its own gesture box.
     val gestureModifier = if (onSeek != null && enabled && !delegatesToWaveSlider) {

@@ -106,7 +106,8 @@ fun AutoScrollingText(
         )
 
         val content = @Composable {
-            val fillModifier = if (constraints.hasBoundedWidth) Modifier.fillMaxWidth() else Modifier
+            // Only stretch to full width when overflowing (for marquee) or when the caller explicitly passed a fixed width.
+            val fillModifier = if (constraints.hasFixedWidth || isOverflowing) Modifier.fillMaxWidth() else Modifier
             if (isOverflowing) {
                 val fadeAnimationDuration = 500
                 var isScrolling by remember(text, initialDelayMillis) { mutableStateOf(false) }

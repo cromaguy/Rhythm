@@ -11,7 +11,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.result.IntentSenderRequest
 import androidx.media3.common.Player
 import androidx.core.view.WindowCompat
-import androidx.core.graphics.get
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.EaseInOut
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -137,6 +136,7 @@ import chromahub.rhythm.app.shared.presentation.components.common.M3PlaceholderT
 import chromahub.rhythm.app.shared.presentation.components.common.PlaybackBufferingLoader
 import chromahub.rhythm.app.shared.presentation.components.common.ProgressStyle
 import chromahub.rhythm.app.shared.presentation.components.common.StyledProgressBar
+import chromahub.rhythm.app.shared.presentation.components.common.styledProgressBarContainerHeight
 import chromahub.rhythm.app.shared.presentation.components.common.ThumbStyle
 import chromahub.rhythm.app.shared.presentation.components.common.WaveSlider
 import chromahub.rhythm.app.shared.presentation.components.common.rememberExpressiveShapeFor
@@ -335,6 +335,7 @@ fun ExpressivePlayerScreen(
     val playerAmbientInfiniteZoom by appSettings.playerAmbientInfiniteZoom.collectAsState()
     val agslFluidBackdropEnabled by appSettings.uiPrefs.agslFluidBackdropEnabled.collectAsState()
     val playerAccentBackgroundEnabled by appSettings.playerAccentBackgroundEnabled.collectAsState()
+    val playerArtworkColorIgnoreTheme by appSettings.playerArtworkColorIgnoreTheme.collectAsState()
     val playerMergeControlsToBottom by appSettings.playerMergeControlsToBottom.collectAsState()
     val playerShowSeekButtons by appSettings.playerShowSeekButtons.collectAsState()
     val playerSeekIntervalSeconds by appSettings.playerSeekIntervalSeconds.collectAsState()
@@ -544,62 +545,27 @@ fun ExpressivePlayerScreen(
     val monoVariant = monoFg.copy(alpha = 0.72f)
     val useAccentBackground = !isBackdropEnabled && playerAccentBackgroundEnabled
     val currentArtworkUri = song?.artworkUri
-    val accentArtScheme = produceState<Pair<Color, Color>?>(
-        initialValue = currentArtworkUri?.let { uri -> accentSchemeCache["${uri}_${isDarkTheme}_${themeIntensity}"] },
+    val accentArtTokens by produceState<chromahub.rhythm.app.shared.presentation.components.player.PlayerArtworkThemeTokens?>(
+        initialValue = null,
         currentArtworkUri,
         useAccentBackground,
         isDarkTheme,
+        playerArtworkColorIgnoreTheme,
         themeIntensity
     ) {
-        if (!useAccentBackground || currentArtworkUri == null) return@produceState
-        val cacheKey = "${currentArtworkUri}_${isDarkTheme}_${themeIntensity}"
-        accentSchemeCache[cacheKey]?.let { cached ->
-            value = cached
+        if (!playerArtworkColorIgnoreTheme || !useAccentBackground || currentArtworkUri == null) {
+            value = null
             return@produceState
         }
-        val scheme = withContext(Dispatchers.IO) {
-            try {
-                val bitmap = loadArtworkBitmap(context, currentArtworkUri, 128)
-                val extracted = if (bitmap != null) {
-                    ColorExtractor.extractColorsFromBitmap(bitmap)
-                } else null
-                val seedArgb = extracted?.seedColor?.takeIf { it != 0 }
-                    ?: if (isDarkTheme) extracted?.darkPrimary else extracted?.primary
-                if (seedArgb == null) null
-                else {
-                    val sourceHct = Hct.fromInt(seedArgb)
-                    val isMonochrome = extracted?.isMonochrome == true ||
-                        sourceHct.chroma <= 8.0 ||
-                        ColorExtractor.isArgbNearGrayscale(seedArgb)
-
-                    if (isMonochrome) {
-                        val bg = if (isDarkTheme) Color(0xFF1E1E1E) else Color(0xFFE5E5E5)
-                        val fg = if (isDarkTheme) Color.White else Color.Black
-                        bg to fg
-                    } else {
-                        val schemeType = if (sourceHct.chroma > 18.0) "VIBRANT" else "TONAL_SPOT"
-                        val (contrastLevel, chromaMultiplier) = chromahub.rhythm.app.ui.theme.resolveIntensity(themeIntensity)
-                        val dynamicScheme = ColorExtractor.createDynamicScheme(
-                            sourceHct,
-                            schemeType,
-                            isDarkTheme,
-                            contrastLevel = contrastLevel,
-                            chromaMultiplier = chromaMultiplier
-                        )
-                        dynamicScheme.primary to dynamicScheme.onPrimary
-                    }
-                }
-            } catch (e: Exception) {
-                null
-            }
-        }
-        if (scheme != null) {
-            accentSchemeCache[cacheKey] = scheme
-            value = scheme
-        }
+        value = chromahub.rhythm.app.shared.presentation.components.player.PlayerArtworkColorPolicy.resolveArtworkThemeTokens(
+            context = context,
+            artworkUri = currentArtworkUri,
+            chosenDarkTheme = isDarkTheme,
+            themeIntensity = themeIntensity
+        )
     }
-    val accentBg = accentArtScheme.value?.first ?: MaterialTheme.colorScheme.primary
-    val accentFg = accentArtScheme.value?.second ?: MaterialTheme.colorScheme.onPrimary
+    val accentBg = accentArtTokens?.accentBg ?: MaterialTheme.colorScheme.primary
+    val accentFg = accentArtTokens?.accentFg ?: MaterialTheme.colorScheme.onPrimary
     val accentGlass = accentFg.copy(alpha = 0.22f)
     val accentGlassStrong = accentFg.copy(alpha = 0.34f)
     val lyricsTextAlign = when (playerLyricsAlignment) {
@@ -665,22 +631,12 @@ fun ExpressivePlayerScreen(
         val artworkUri = currentTrack?.artworkUri ?: return@produceState
         if (!isBackdropEnabled) return@produceState
         value = withContext(Dispatchers.IO) {
-            try {
+            runCatching {
                 val bitmap = loadArtworkBitmap(context, artworkUri, 48)
-                if (bitmap != null) {
-                    var r = 0L; var g = 0L; var b = 0L
-                    val count = bitmap.width * bitmap.height
-                    for (x in 0 until bitmap.width) {
-                        for (y in 0 until bitmap.height) {
-                            val p = bitmap[x, y]
-                            r += android.graphics.Color.red(p)
-                            g += android.graphics.Color.green(p)
-                            b += android.graphics.Color.blue(p)
-                        }
-                    }
-                    Color(r.toFloat() / count / 255f, g.toFloat() / count / 255f, b.toFloat() / count / 255f)
-                } else null
-            } catch (_: Exception) { null }
+                    ?: return@runCatching null
+                chromahub.rhythm.app.shared.presentation.components.player.PlayerArtworkColorPolicy
+                    .computeAverageColor(bitmap).first
+            }.getOrNull()
         }
     }
     val defaultSongColor = remember(currentTrack?.title, currentTrack?.artist) {
@@ -690,10 +646,13 @@ fun ExpressivePlayerScreen(
             Color(android.graphics.Color.HSVToColor(floatArrayOf(hue, 0.70f, 0.60f)))
         } else null
     }
-    val artColor = artworkColor.value ?: defaultSongColor
-    // Ambient contrast handling: the blurred backdrop follows the artwork, so a bright artwork needs
-    // dark text/light frosted containers and a dark artwork needs the opposite.
-    val isLightArtwork = (artColor?.luminance() ?: 0f) > 0.6f
+    val artColor = if (playerArtworkColorIgnoreTheme) {
+        artworkColor.value ?: defaultSongColor
+    } else {
+        MaterialTheme.colorScheme.primary
+    }
+    val isLightArtwork = chromahub.rhythm.app.shared.presentation.components.player.PlayerArtworkColorPolicy
+        .resolveAmbientLightArtwork(chosenDarkTheme = isDarkTheme)
     val ambientTextColor = if (isLightArtwork) Color.Black else Color.White
 
     val isPlayerActive by remember(swipeToDismissEnabled, expansionFractionProvider) {
@@ -1430,7 +1389,7 @@ fun ExpressivePlayerScreen(
                 }
 
                 val lyricsView = @Composable { modifier: Modifier ->
-                    RhythmPlayerLyricsPanel(
+                    chromahub.rhythm.app.shared.presentation.components.lyrics.RhythmPlayerLyricsPanel(
                         lyrics = lyrics,
                         isLoadingLyrics = isLoadingLyrics,
                         onlineOnlyLyrics = onlineOnlyLyrics,
@@ -1440,7 +1399,6 @@ fun ExpressivePlayerScreen(
                         textSizeMultiplier = playerLyricsTextSize,
                         onRetryLyrics = onRetryLyrics,
                         onShowLyricsEditor = onShowLyricsEditor,
-                        onPickLyricsFile = onPickLyricsFile,
                         showTranslation = showLyricsTranslation,
                         showRomanization = showLyricsRomanization,
                         textAlignment = lyricsTextAlign,
@@ -1679,22 +1637,43 @@ fun ExpressivePlayerScreen(
                                                 })
                                         }
                                         val canSeek = totalTimeMs > 0L
+                                        val progressStyle = try { ProgressStyle.valueOf(playerProgressStyle) } catch (e: IllegalArgumentException) { ProgressStyle.NORMAL }
+                                        val progressThumbStyle = ThumbStyle.fromStorage(playerProgressThumbStyle)
+                                        val progressTrackHeight = when (progressStyle) {
+                                            ProgressStyle.THIN -> 2.dp
+                                            ProgressStyle.THICK -> 12.dp
+                                            else -> 8.dp
+                                        }
+                                        val progressSlotHeight = styledProgressBarContainerHeight(
+                                            style = progressStyle,
+                                            height = progressTrackHeight,
+                                            showThumb = progressThumbStyle != ThumbStyle.NONE,
+                                            thumbStyle = progressThumbStyle,
+                                            thumbSize = 18.dp
+                                        )
                                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
                                             if (showBuffering) {
-                                                M3LinearLoader(modifier = Modifier.fillMaxWidth().height(8.dp), color = primaryColor, trackColor = onSurfaceColor.copy(alpha = 0.18f))
+                                                Box(
+                                                    modifier = Modifier.fillMaxWidth().height(progressSlotHeight),
+                                                    contentAlignment = Alignment.Center
+                                                ) {
+                                                    M3LinearLoader(
+                                                        modifier = Modifier.fillMaxWidth().height(progressTrackHeight),
+                                                        color = primaryColor,
+                                                        trackColor = onSurfaceColor.copy(alpha = 0.18f)
+                                                    )
+                                                }
                                             } else {
-                                                val ps = try { ProgressStyle.valueOf(playerProgressStyle) } catch (e: IllegalArgumentException) { ProgressStyle.NORMAL }
-                                                val ts = ThumbStyle.fromStorage(playerProgressThumbStyle)
                                                 StyledProgressBar(
                                                     progress = if (isScrubbing && enhancedSeekingEnabled) scrubProgress else progressValue,
-                                                    style = ps,
+                                                    style = progressStyle,
                                                     modifier = Modifier.fillMaxWidth(),
                                                     progressColor = primaryColor,
                                                     trackColor = onSurfaceColor.copy(alpha = 0.2f),
-                                                    height = when (ps) { ProgressStyle.THIN -> 2.dp; ProgressStyle.THICK -> 12.dp; else -> 8.dp },
+                                                    height = progressTrackHeight,
                                                     isPlaying = isPlaying,
-                                                    showThumb = ts != ThumbStyle.NONE,
-                                                    thumbStyle = ts,
+                                                    showThumb = progressThumbStyle != ThumbStyle.NONE,
+                                                    thumbStyle = progressThumbStyle,
                                                     thumbSize = 18.dp,
                                                     rotateThumbWhenPlaying = playerProgressThumbRotate,
                                                     waveAmplitudeWhenPlaying = 3.dp,
@@ -1710,7 +1689,7 @@ fun ExpressivePlayerScreen(
                                                 verticalAlignment = Alignment.CenterVertically
                                             ) {
                                                 Text(currentTimeStr, style = MaterialTheme.typography.labelMedium, color = onSurfaceVariantColor)
-                                                if (playerShowSeekButtons && canSeek) {
+                                                if (playerShowSeekButtons) {
                                                     val intervalSec = SeekIntervalPolicy.sanitizeIntervalSeconds(playerSeekIntervalSeconds)
                                                     val quickSeekTint = when {
                                                         needsDarkSurfaces -> ambientControlContent
@@ -1740,7 +1719,8 @@ fun ExpressivePlayerScreen(
                                                                 modifier = Modifier
                                                                     .clip(RoundedCornerShape(50))
                                                                     .background(quickSeekContainer)
-                                                                    .clickable {
+                                                                    .alpha(if (canSeek) 1f else 0.5f)
+                                                                    .clickable(enabled = canSeek) {
                                                                         HapticUtils.performHapticFeedback(context, haptic, HapticType.LIGHT)
                                                                         val targetFraction = if (isForward) {
                                                                             SeekIntervalPolicy.computeSeekForwardFraction(
@@ -2763,175 +2743,6 @@ fun ExpressivePlayerScreen(
             haptic = haptic
         )
     }
-}
-
-@Composable
-private fun RhythmPlayerLyricsPanel(
-    lyrics: LyricsData?,
-    isLoadingLyrics: Boolean,
-    onlineOnlyLyrics: Boolean,
-    currentTimeMs: Long,
-    onLyricsSeek: ((Long) -> Unit)?,
-    textSizeMultiplier: Float,
-    onRetryLyrics: () -> Unit,
-    onShowLyricsEditor: () -> Unit,
-    onPickLyricsFile: () -> Unit,
-    showTranslation: Boolean,
-    showRomanization: Boolean,
-    textAlignment: TextAlign,
-    modifier: Modifier = Modifier,
-    onTapLyricsView: (() -> Unit)? = null,
-    onNavigateToLyricsSettings: (() -> Unit)? = null,
-    textColor: Color = MaterialTheme.colorScheme.onSurface,
-    subtitleColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
-    activeColor: Color = MaterialTheme.colorScheme.primary,
-    buttonContainerColor: Color? = null,
-    buttonContentColor: Color? = null
-) {
-    val context = LocalContext.current
-    val haptic = LocalHapticFeedback.current
-    val hasLyrics = lyrics?.hasLyrics() == true && lyrics.isErrorMessage().not()
-
-    Box(
-        modifier = modifier
-            .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-            .drawWithContent {
-                drawContent()
-                drawRect(
-                    brush = Brush.verticalGradient(
-                        0f to Color.Transparent,
-                        0.10f to Color.Black,
-                        0.90f to Color.Black,
-                        1f to Color.Transparent
-                    ),
-                    blendMode = BlendMode.DstIn
-                )
-            },
-        contentAlignment = Alignment.Center
-    ) {
-        when {
-            isLoadingLyrics -> {
-                Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth().padding(vertical = 32.dp)) {
-                    M3CircularLoader(modifier = Modifier.size(48.dp), color = activeColor, trackColor = activeColor.copy(alpha = 0.15f), strokeWidth = 4f)
-                    Spacer(Modifier.height(16.dp))
-                    Text(context.getString(R.string.player_loading_lyrics), style = MaterialTheme.typography.bodyMedium, color = textColor.copy(alpha = 0.7f), textAlign = TextAlign.Center)
-                }
-            }
-            !hasLyrics -> {
-                val message = if (onlineOnlyLyrics) stringResource(R.string.lyrics_currently_no_lyrics) else stringResource(R.string.lyrics_no_lyrics)
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Icon(RhythmIcons.MusicNote, null, Modifier.size(48.dp), tint = textColor.copy(alpha = 0.8f))
-                    Spacer(Modifier.height(16.dp))
-                    Text(message, style = MaterialTheme.typography.bodyLarge, color = textColor.copy(alpha = 0.8f), textAlign = textAlignment)
-                    if (!isLoadingLyrics) {
-                        Spacer(Modifier.height(16.dp))
-                        RhythmGroupedButton(
-                            size = RhythmButtonSize.Small
-                        ) {
-                            RhythmButtonWeighted(
-                                onClick = { HapticUtils.performHapticFeedback(context, haptic, HapticType.MEDIUM); onRetryLyrics() },
-                                weight = 1f,
-                                isFirst = true,
-                                isLast = false,
-                                icon = RhythmIcons.Refresh,
-                                text = stringResource(R.string.updates_retry),
-                                containerColor = buttonContainerColor,
-                                contentColor = buttonContentColor
-                            )
-                            RhythmButtonWeighted(
-                                onClick = { HapticUtils.performHapticFeedback(context, haptic, HapticType.MEDIUM); onShowLyricsEditor() },
-                                weight = 1f,
-                                isFirst = false,
-                                isLast = false,
-                                icon = RhythmIcons.Player.Lyrics,
-                                text = stringResource(R.string.lyrics_editor_short),
-                                containerColor = buttonContainerColor,
-                                contentColor = buttonContentColor
-                            )
-                            RhythmButtonWeighted(
-                                onClick = { HapticUtils.performHapticFeedback(context, haptic, HapticType.MEDIUM); onNavigateToLyricsSettings?.invoke() },
-                                weight = 1f,
-                                isFirst = false,
-                                isLast = true,
-                                icon = MaterialSymbolIcon("settings", filled = true),
-                                text = stringResource(R.string.lyrics_settings_short),
-                                containerColor = buttonContainerColor,
-                                contentColor = buttonContentColor
-                            )
-                        }
-                    }
-                }
-            }
-            else -> {
-                val localAppSettings = remember { chromahub.rhythm.app.shared.data.model.AppSettings.getInstance(context) }
-                val translationAutoWord by localAppSettings.translationAutoWord.collectAsState()
-                val wordByWordLyrics = remember(lyrics, translationAutoWord) {
-                    lyrics.getWordByWordLyricsOrNull() ?: run {
-                        if (translationAutoWord && lyrics.syncedLyrics != null) try {
-                            val o = LrcUtils.LrcParserOptions(true, true, null, true)
-                            val p = LrcUtils.parseLyrics(lyrics.syncedLyrics, null, o, LrcUtils.LyricFormat.LRC)
-                            if (p is SemanticLyrics.SyncedLyrics) LrcUtils.convertSemanticLyricsToWordByWord(p) else null
-                        } catch (e: Exception) { null } else null
-                    }
-                }
-
-                if (wordByWordLyrics != null) {
-                    WordByWordLyricsView(wordByWordLyrics, currentTimeMs, Modifier.fillMaxSize(), onSeek = onLyricsSeek,
-                        onTapLyricsView = onTapLyricsView, lyricsSource = lyrics.source, textSizeMultiplier = textSizeMultiplier,
-                        textAlignment = textAlignment, showTranslation = showTranslation, showRomanization = showRomanization,
-                        textColor = textColor, activeColor = activeColor, subtitleColor = subtitleColor)
-                } else {
-                    val lyricsText = remember(lyrics) { lyrics.getBestLyrics() ?: "" }
-                    val filteredText = remember(lyricsText, showTranslation, showRomanization) { filterPlainLyricsByPreference(lyricsText, showTranslation, showRomanization) }
-                    val likelySynced = remember(lyricsText) { Regex("\\[\\d{1,3}:\\d{2}(?:[.:]\\d{0,3})?]").containsMatchIn(lyricsText) }
-                    val parsedLyrics by produceState<List<chromahub.rhythm.app.util.LyricLine>?>(if (likelySynced) null else emptyList(), lyricsText, likelySynced) {
-                        value = if (likelySynced) null else emptyList()
-                        value = if (!likelySynced) emptyList() else withContext(Dispatchers.Default) { chromahub.rhythm.app.util.LyricsParser.parseLyrics(lyricsText) }
-                    }
-                    if (parsedLyrics == null) {
-                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            M3CircularLoader(modifier = Modifier.size(28.dp), color = activeColor, trackColor = activeColor.copy(alpha = 0.2f), strokeWidth = 2f)
-                        }
-                    } else if (parsedLyrics?.isNotEmpty() == true) {
-                        SyncedLyricsView(lyricsText, currentTimeMs, Modifier.fillMaxSize(), parsedLyricsInput = parsedLyrics,
-                            onSeek = onLyricsSeek, onTapLyricsView = onTapLyricsView, showTranslation = showTranslation,
-                            showRomanization = showRomanization, lyricsSource = lyrics.source, textSizeMultiplier = textSizeMultiplier, textAlignment = textAlignment,
-                            textColor = textColor, activeColor = activeColor, subtitleColor = subtitleColor)
-                    } else {
-                        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
-                            horizontalAlignment = when (textAlignment) { TextAlign.Start -> Alignment.Start; TextAlign.End -> Alignment.End; else -> Alignment.CenterHorizontally }) {
-                            Text(filteredText, style = MaterialTheme.typography.bodyLarge.copy(fontSize = MaterialTheme.typography.bodyLarge.fontSize * textSizeMultiplier,
-                                lineHeight = MaterialTheme.typography.bodyLarge.lineHeight * 1.6f * textSizeMultiplier, fontWeight = FontWeight.Medium, letterSpacing = 0.5.sp),
-                                color = textColor, textAlign = textAlignment, modifier = Modifier.fillMaxWidth())
-                            if (!lyrics.source.isNullOrBlank()) {
-                                Spacer(Modifier.height(24.dp))
-                                Text(stringResource(R.string.lyrics_source_attribution, lyrics.source), style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Normal, letterSpacing = 0.5.sp),
-                                    color = subtitleColor.copy(alpha = 0.6f), textAlign = textAlignment, modifier = Modifier.fillMaxWidth().padding(bottom = 32.dp))
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-private fun filterPlainLyricsByPreference(rawLyrics: String, showTranslation: Boolean, showRomanization: Boolean): String {
-    if (rawLyrics.isBlank() || (showTranslation && showRomanization)) return rawLyrics
-    val filteredLines = mutableListOf<String>()
-    var prevNonLatin = false
-    rawLyrics.lineSequence().forEach { line ->
-        val t = line.trim()
-        if (t.isEmpty()) { filteredLines += line; return@forEach }
-        val isBracketTrans = t.startsWith("(") && t.endsWith(")") && t.length > 2
-        val isBracketRoman = t.startsWith("[") && t.endsWith("]") && t.length > 2
-        val hasLetters = t.any { it.isLetter() }
-        val isLatin = chromahub.rhythm.app.util.LyricsParser.isLatinBased(t)
-        if ((!showTranslation && isBracketTrans) || (!showRomanization && (isBracketRoman || (hasLetters && isLatin && prevNonLatin)))) return@forEach
-        filteredLines += line
-        if (!isBracketTrans && !isBracketRoman) prevNonLatin = chromahub.rhythm.app.util.LyricsParser.hasNonLatinScript(t)
-    }
-    return filteredLines.joinToString("\n")
 }
 
 private val ExpressiveTopBarHeight = 64.dp

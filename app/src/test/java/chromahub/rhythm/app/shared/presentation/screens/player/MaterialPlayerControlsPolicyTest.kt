@@ -1,0 +1,101 @@
+/*
+ * SPDX-FileCopyrightText: 2024-2026 Anjishnu Nandi <https://github.com/cromaguy>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+package chromahub.rhythm.app.shared.presentation.screens.player
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class MaterialPlayerControlsPolicyTest {
+
+    @Test
+    fun resolveBarActionIds_defaultsToLyricsDeviceQueueAndMore() {
+        val order = MaterialPlayerControlsPolicy.sanitizeCenterOrder(null)
+        val hidden = MaterialPlayerControlsPolicy.resolveInitialHiddenCenterActions(
+            rawHidden = null,
+            rawOrder = null
+        )
+
+        assertEquals(
+            listOf("LYRICS", "DEVICE", "QUEUE", "MORE"),
+            MaterialPlayerControlsPolicy.resolveBarActionIds(order, hidden)
+        )
+    }
+
+    @Test
+    fun resolveBarActionIds_locksLyricsLeftAndMoreRightAndCapsCenterAtTwo() {
+        val order = MaterialPlayerControlsPolicy.sanitizeCenterOrderList(
+            listOf("MORE", "SPEED", "LYRICS", "SHUFFLE", "DEVICE", "QUEUE")
+        )
+        assertFalse(order.contains("LYRICS"))
+        assertFalse(order.contains("MORE"))
+
+        val bar = MaterialPlayerControlsPolicy.resolveBarActionIds(
+            order = order,
+            hidden = setOf("DEVICE", "QUEUE")
+        )
+        assertEquals("LYRICS", bar.first())
+        assertEquals("MORE", bar.last())
+        assertEquals(listOf("LYRICS", "SPEED", "SHUFFLE", "MORE"), bar)
+    }
+
+    @Test
+    fun legacyTopOrderMigration_preservesCustomDeviceQueueSwap() {
+        val order = MaterialPlayerControlsPolicy.sanitizeCenterOrder("QUEUE,DEVICE,MORE")
+        val hidden = MaterialPlayerControlsPolicy.resolveInitialHiddenCenterActions(
+            rawHidden = null,
+            rawOrder = "QUEUE,DEVICE,MORE"
+        )
+
+        assertEquals(
+            listOf("LYRICS", "QUEUE", "DEVICE", "MORE"),
+            MaterialPlayerControlsPolicy.resolveBarActionIds(order, hidden)
+        )
+        assertTrue(hidden.contains("FAVORITE"))
+        assertFalse(hidden.contains("QUEUE"))
+        assertFalse(hidden.contains("DEVICE"))
+    }
+
+    @Test
+    fun resolveQueueNavigationDirection_handlesForwardBackwardWrapAndExplicit() {
+        assertEquals(
+            1,
+            MaterialPlayerControlsPolicy.resolveQueueNavigationDirection(
+                currentPosition = 3,
+                previousPosition = 2,
+                queueTotal = 8
+            )
+        )
+        assertEquals(
+            -1,
+            MaterialPlayerControlsPolicy.resolveQueueNavigationDirection(
+                currentPosition = 1,
+                previousPosition = 2,
+                queueTotal = 8
+            )
+        )
+        // Wrapping past the end of the queue (track 8 -> track 1) moves forward (+1).
+        assertEquals(
+            1,
+            MaterialPlayerControlsPolicy.resolveQueueNavigationDirection(
+                currentPosition = 1,
+                previousPosition = 8,
+                queueTotal = 8
+            )
+        )
+        // Explicit previous button/swipe keeps backward (-1) direction even on 2-track queues.
+        assertEquals(
+            -1,
+            MaterialPlayerControlsPolicy.resolveQueueNavigationDirection(
+                currentPosition = 1,
+                previousPosition = 2,
+                queueTotal = 2,
+                explicitDirection = -1
+            )
+        )
+    }
+}
