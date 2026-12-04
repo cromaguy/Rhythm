@@ -690,9 +690,6 @@
     <string name="licenses_apache">Licenças de código aberto</string>
     <string name="licenses_attribution">Este aplicativo está licenciado sob GPL-3.0. As bibliotecas são licenciadas sob Apache 2.0 ou licenças compatíveis</string>
     <!-- Components: Player Chip Order -->
-    <string name="player_chip_order_title">Pedido de fichas de jogador</string>
-    <string name="player_chip_order_desc">Personalizar fichas de jogador</string>
-    <string name="player_chip_order_saved">Ordem e visibilidade das fichas dos jogadores salvas</string>
     <!-- Components: Library Tab Order -->
     <string name="library_tab_order_title">Ordem das guias da biblioteca</string>
     <string name="library_tab_order_desc">Reordene e alterne a visibilidade</string>
@@ -1238,7 +1235,6 @@
     <string name="player_chip_album">Álbum</string>
     <string name="player_chip_artist">Artista</string>
     <string name="player_chip_one_visible">Pelo menos um chip deve estar visível</string>
-    <string name="player_chip_order_reset">Redefinir para ordem e visibilidade padrão</string>
     <!-- AutoEQ & Device Configuration -->
     <string name="autoeq_manage">Gerenciar AutoEQ</string>
     <string name="autoeq_configure_desc">Configure seus dispositivos de áudio com perfis AutoEQ otimizados para a melhor experiência auditiva.</string>
@@ -1701,8 +1697,6 @@
     <string name="settings_theme_import_font">Importar fonte personalizada</string>
     <string name="settings_theme_import_font_desc">Importe seu próprio arquivo de fonte (.ttf, .otf)</string>
     <!-- Player Customization Search Strings -->
-    <string name="settings_player_chip_order">Pedido e visibilidade dos chips</string>
-    <string name="settings_player_chip_order_desc">Personalize e reordene as fichas de ação do jogador</string>
     <string name="settings_lyrics_show_translation">Mostrar tradução</string>
     <string name="settings_lyrics_show_translation_desc">Exibir letras traduzidas quando disponíveis</string>
     <string name="settings_lyrics_show_romanization">Mostrar romanização</string>

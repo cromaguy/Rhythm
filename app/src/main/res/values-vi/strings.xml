@@ -668,9 +668,6 @@
     <string name="licenses_apache">Giấy phép nguồn mở</string>
     <string name="licenses_attribution">Ứng dụng này được cấp phép theo GPL-3.0. Thư viện được cấp phép theo giấy phép Apache 2.0 hoặc tương thích</string>
     <!-- Components: Player Chip Order -->
-    <string name="player_chip_order_title">Thứ tự chip người chơi</string>
-    <string name="player_chip_order_desc">Tùy chỉnh chip người chơi</string>
-    <string name="player_chip_order_saved">Đã lưu thứ tự chip người chơi và khả năng hiển thị</string>
     <!-- Components: Library Tab Order -->
     <string name="library_tab_order_title">Thứ tự tab thư viện</string>
     <string name="library_tab_order_desc">Sắp xếp lại và chuyển đổi chế độ hiển thị</string>
@@ -1214,7 +1211,6 @@
     <string name="player_chip_album">Anbum</string>
     <string name="player_chip_artist">Nghệ sĩ</string>
     <string name="player_chip_one_visible">Phải nhìn thấy ít nhất một con chip</string>
-    <string name="player_chip_order_reset">Đặt lại về thứ tự mặc định và khả năng hiển thị</string>
     <!-- AutoEQ & Device Configuration -->
     <string name="autoeq_manage">Quản lý AutoEQ</string>
     <string name="autoeq_configure_desc">Định cấu hình thiết bị âm thanh của bạn với cấu hình AutoEQ được tối ưu hóa để có trải nghiệm nghe tốt nhất.</string>
@@ -1671,8 +1667,6 @@
     <string name="settings_theme_import_font">Nhập phông chữ tùy chỉnh</string>
     <string name="settings_theme_import_font_desc">Nhập tệp phông chữ của riêng bạn (.ttf, .otf)</string>
     <!-- Player Customization Search Strings -->
-    <string name="settings_player_chip_order">Thứ tự chip &amp; Khả năng hiển thị</string>
-    <string name="settings_player_chip_order_desc">Tùy chỉnh và sắp xếp lại chip hành động của người chơi</string>
     <string name="settings_lyrics_show_translation">Hiển thị bản dịch</string>
     <string name="settings_lyrics_show_translation_desc">Hiển thị lời bài hát đã dịch khi có sẵn</string>
     <string name="settings_lyrics_show_romanization">Hiển thị La Mã hóa</string>

@@ -668,9 +668,6 @@
     <string name="licenses_apache">ใบอนุญาตโอเพ่นซอร์ส</string>
     <string name="licenses_attribution">แอพนี้ได้รับอนุญาตภายใต้ GPL-3.0 ไลบรารีได้รับอนุญาตภายใต้ Apache 2.0 หรือใบอนุญาตที่เข้ากันได้</string>
     <!-- Components: Player Chip Order -->
-    <string name="player_chip_order_title">ลำดับชิปผู้เล่น</string>
-    <string name="player_chip_order_desc">ปรับแต่งชิปผู้เล่น</string>
-    <string name="player_chip_order_saved">บันทึกลำดับชิปของผู้เล่นและการมองเห็นแล้ว</string>
     <!-- Components: Library Tab Order -->
     <string name="library_tab_order_title">ลำดับแท็บห้องสมุด</string>
     <string name="library_tab_order_desc">จัดลำดับใหม่และสลับการมองเห็น</string>
@@ -1214,7 +1211,6 @@
     <string name="player_chip_album">อัลบั้ม</string>
     <string name="player_chip_artist">ศิลปิน</string>
     <string name="player_chip_one_visible">ต้องมองเห็นชิปอย่างน้อยหนึ่งตัว</string>
-    <string name="player_chip_order_reset">รีเซ็ตเป็นลำดับเริ่มต้นและการมองเห็น</string>
     <!-- AutoEQ & Device Configuration -->
     <string name="autoeq_manage">จัดการ AutoEQ</string>
     <string name="autoeq_configure_desc">กำหนดค่าอุปกรณ์เสียงของคุณด้วยโปรไฟล์ AutoEQ ที่ปรับให้เหมาะสมเพื่อประสบการณ์การฟังที่ดีที่สุด</string>
@@ -1671,8 +1667,6 @@
     <string name="settings_theme_import_font">นำเข้าแบบอักษรที่กำหนดเอง</string>
     <string name="settings_theme_import_font_desc">นำเข้าไฟล์ฟอนต์ของคุณเอง (.ttf, .otf)</string>
     <!-- Player Customization Search Strings -->
-    <string name="settings_player_chip_order">ลำดับชิปและการมองเห็น</string>
-    <string name="settings_player_chip_order_desc">ปรับแต่งและจัดลำดับชิปแอคชั่นของผู้เล่นใหม่</string>
     <string name="settings_lyrics_show_translation">แสดงคำแปล</string>
     <string name="settings_lyrics_show_translation_desc">แสดงเนื้อเพลงที่แปลเมื่อมี</string>
     <string name="settings_lyrics_show_romanization">แสดงสุริยวรมัน</string>

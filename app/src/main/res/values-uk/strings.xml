@@ -701,9 +701,6 @@
     <string name="licenses_apache">Ліцензії з відкритим кодом</string>
     <string name="licenses_attribution">Ця програма ліцензована згідно з GPL-3.0. Бібліотеки мають ліцензії Apache 2.0 або сумісні ліцензії</string>
     <!-- Components: Player Chip Order -->
-    <string name="player_chip_order_title">Порядок фішок гравця</string>
-    <string name="player_chip_order_desc">Налаштуйте фішки гравців</string>
-    <string name="player_chip_order_saved">Порядок фішок гравця та видимість збережено</string>
     <!-- Components: Library Tab Order -->
     <string name="library_tab_order_title">Порядок вкладок бібліотеки</string>
     <string name="library_tab_order_desc">Зміна порядку та перемикання видимості</string>
@@ -1250,7 +1247,6 @@
     <string name="player_chip_album">Альбом</string>
     <string name="player_chip_artist">Художник</string>
     <string name="player_chip_one_visible">Принаймні одна фішка має бути видимою</string>
-    <string name="player_chip_order_reset">Відновити порядок і видимість за замовчуванням</string>
     <!-- AutoEQ & Device Configuration -->
     <string name="autoeq_manage">Керування автоеквалайзером</string>
     <string name="autoeq_configure_desc">Налаштуйте свої аудіопристрої за допомогою оптимізованих профілів AutoEQ для найкращого прослуховування.</string>
@@ -1716,8 +1712,6 @@
     <string name="settings_theme_import_font">Імпорт спеціального шрифту</string>
     <string name="settings_theme_import_font_desc">Імпортуйте власний файл шрифту (.ttf, .otf)</string>
     <!-- Player Customization Search Strings -->
-    <string name="settings_player_chip_order">Порядок і видимість мікросхем</string>
-    <string name="settings_player_chip_order_desc">Налаштуйте та змініть порядок фішок дій гравця</string>
     <string name="settings_lyrics_show_translation">Показати переклад</string>
     <string name="settings_lyrics_show_translation_desc">Відображати перекладені тексти пісень, якщо вони є</string>
     <string name="settings_lyrics_show_romanization">Показати романізацію</string>

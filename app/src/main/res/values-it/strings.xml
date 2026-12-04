@@ -690,9 +690,6 @@
     <string name="licenses_apache">Licenze Open Source</string>
     <string name="licenses_attribution">Questa app è concessa in licenza con GPL-3.0. Le librerie sono concesse in licenza con Apache 2.0 o licenze compatibili</string>
     <!-- Components: Player Chip Order -->
-    <string name="player_chip_order_title">Ordine dei gettoni del giocatore</string>
-    <string name="player_chip_order_desc">Personalizza le fiches dei giocatori</string>
-    <string name="player_chip_order_saved">Ordine dei chip dei giocatori e visibilità salvati</string>
     <!-- Components: Library Tab Order -->
     <string name="library_tab_order_title">Ordine delle schede della Libreria</string>
     <string name="library_tab_order_desc">Riordina e attiva la visibilità</string>
@@ -1238,7 +1235,6 @@
     <string name="player_chip_album">Album</string>
     <string name="player_chip_artist">Artista</string>
     <string name="player_chip_one_visible">Almeno un chip deve essere visibile</string>
-    <string name="player_chip_order_reset">Ripristina l\'ordine e la visibilità predefiniti</string>
     <!-- AutoEQ & Device Configuration -->
     <string name="autoeq_manage">Gestisci l\'equalizzazione automatica</string>
     <string name="autoeq_configure_desc">Configura i tuoi dispositivi audio con profili AutoEQ ottimizzati per la migliore esperienza di ascolto.</string>
@@ -1701,8 +1697,6 @@
     <string name="settings_theme_import_font">Importa carattere personalizzato</string>
     <string name="settings_theme_import_font_desc">Importa il tuo file di caratteri (.ttf, .otf)</string>
     <!-- Player Customization Search Strings -->
-    <string name="settings_player_chip_order">Ordine e visibilità dei chip</string>
-    <string name="settings_player_chip_order_desc">Personalizza e riordina i chip azione del giocatore</string>
     <string name="settings_lyrics_show_translation">Mostra traduzione</string>
     <string name="settings_lyrics_show_translation_desc">Visualizza i testi tradotti quando disponibili</string>
     <string name="settings_lyrics_show_romanization">Mostra romanizzazione</string>

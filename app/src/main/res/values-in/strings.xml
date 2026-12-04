@@ -668,9 +668,6 @@
     <string name="licenses_apache">Lisensi Sumber Terbuka</string>
     <string name="licenses_attribution">Aplikasi ini dilisensikan berdasarkan GPL. Library dilisensikan berdasarkan Apache atau lisensi yang kompatibel</string>
     <!-- Components: Player Chip Order -->
-    <string name="player_chip_order_title">Urutan Chip Pemain</string>
-    <string name="player_chip_order_desc">Sesuaikan chip pemain</string>
-    <string name="player_chip_order_saved">Urutan chip pemain dan visibilitas disimpan</string>
     <!-- Components: Library Tab Order -->
     <string name="library_tab_order_title">Urutan Tab Perpustakaan</string>
     <string name="library_tab_order_desc">Susun ulang dan alihkan visibilitas</string>
@@ -1214,7 +1211,6 @@
     <string name="player_chip_album">Albumnya</string>
     <string name="player_chip_artist">Artis</string>
     <string name="player_chip_one_visible">Setidaknya satu chip harus terlihat</string>
-    <string name="player_chip_order_reset">Atur ulang ke urutan dan visibilitas default</string>
     <!-- AutoEQ & Device Configuration -->
     <string name="autoeq_manage">Kelola AutoEQ</string>
     <string name="autoeq_configure_desc">Konfigurasikan perangkat audio Anda dengan profil AutoEQ yang dioptimalkan untuk pengalaman mendengarkan terbaik.</string>
@@ -1671,8 +1667,6 @@
     <string name="settings_theme_import_font">Impor Font Kustom</string>
     <string name="settings_theme_import_font_desc">Impor file font Anda sendiri (.ttf, .otf)</string>
     <!-- Player Customization Search Strings -->
-    <string name="settings_player_chip_order">Urutan &amp; Visibilitas Chip</string>
-    <string name="settings_player_chip_order_desc">Sesuaikan dan susun ulang chip aksi pemain</string>
     <string name="settings_lyrics_show_translation">Tampilkan Terjemahan</string>
     <string name="settings_lyrics_show_translation_desc">Tampilkan lirik yang diterjemahkan bila tersedia</string>
     <string name="settings_lyrics_show_romanization">Tampilkan Romanisasi</string>

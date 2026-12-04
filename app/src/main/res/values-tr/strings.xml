@@ -679,9 +679,6 @@
     <string name="licenses_apache">Açık Kaynak Lisansları</string>
     <string name="licenses_attribution">Bu uygulama GPL-3.0 kapsamında lisanslıdır. Kitaplıklar Apache 2.0 veya uyumlu lisanslar kapsamında lisanslanmıştır</string>
     <!-- Components: Player Chip Order -->
-    <string name="player_chip_order_title">Oyuncu Çipi Sırası</string>
-    <string name="player_chip_order_desc">Oyuncu çiplerini özelleştirin</string>
-    <string name="player_chip_order_saved">Oyuncu çipi sırası ve görünürlük kaydedildi</string>
     <!-- Components: Library Tab Order -->
     <string name="library_tab_order_title">Kitaplık Sekmesi Sırası</string>
     <string name="library_tab_order_desc">Görünürlüğü yeniden sıralayın ve değiştirin</string>
@@ -1226,7 +1223,6 @@
     <string name="player_chip_album">Albüm</string>
     <string name="player_chip_artist">Sanatçı</string>
     <string name="player_chip_one_visible">En az bir çip görünür olmalıdır</string>
-    <string name="player_chip_order_reset">Varsayılan sıraya ve görünürlüğe sıfırla</string>
     <!-- AutoEQ & Device Configuration -->
     <string name="autoeq_manage">AutoEQ\'yu yönet</string>
     <string name="autoeq_configure_desc">En iyi dinleme deneyimi için ses cihazlarınızı optimize edilmiş AutoEQ profilleriyle yapılandırın.</string>
@@ -1686,8 +1682,6 @@
     <string name="settings_theme_import_font">Özel Yazı Tipini İçe Aktar</string>
     <string name="settings_theme_import_font_desc">Kendi yazı tipi dosyanızı (.ttf, .otf) içe aktarın</string>
     <!-- Player Customization Search Strings -->
-    <string name="settings_player_chip_order">Çip Siparişi ve Görünürlük</string>
-    <string name="settings_player_chip_order_desc">Oyuncu aksiyon çiplerini özelleştirin ve yeniden sıralayın</string>
     <string name="settings_lyrics_show_translation">Çeviriyi Göster</string>
     <string name="settings_lyrics_show_translation_desc">Mevcut olduğunda çevrilmiş şarkı sözlerini görüntüle</string>
     <string name="settings_lyrics_show_romanization">Romanizasyonu göster</string>

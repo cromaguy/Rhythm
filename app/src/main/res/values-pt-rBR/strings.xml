@@ -690,9 +690,6 @@
     <string name="licenses_apache">Licenças de código aberto</string>
     <string name="licenses_attribution">Este app é licenciado sob a GPL. As bibliotecas são licenciadas sob a Apache ou licenças compatíveis</string>
     <!-- Components: Player Chip Order -->
-    <string name="player_chip_order_title">Ordem dos cards do player</string>
-    <string name="player_chip_order_desc">Personalize os cards do player</string>
-    <string name="player_chip_order_saved">Ordem e visibilidade dos cards do player salvas</string>
     <!-- Components: Library Tab Order -->
     <string name="library_tab_order_title">Ordem das abas da biblioteca</string>
     <string name="library_tab_order_desc">Reordene e ative/desative a visibilidade</string>
@@ -1238,7 +1235,6 @@
     <string name="player_chip_album">Álbum</string>
     <string name="player_chip_artist">Artista</string>
     <string name="player_chip_one_visible">Pelo menos um card deve estar visível</string>
-    <string name="player_chip_order_reset">Redefinir para ordem e visibilidade padrão</string>
     <!-- AutoEQ & Device Configuration -->
     <string name="autoeq_manage">Gerenciar AutoEQ</string>
     <string name="autoeq_configure_desc">Configure seus dispositivos de áudio com perfis AutoEQ otimizados para a melhor experiência de escuta.</string>
@@ -1701,8 +1697,6 @@
     <string name="settings_theme_import_font">Importar fonte personalizada</string>
     <string name="settings_theme_import_font_desc">Importe seu próprio arquivo de fonte (.ttf, .otf)</string>
     <!-- Player Customization Search Strings -->
-    <string name="settings_player_chip_order">Ordem e visibilidade dos cards</string>
-    <string name="settings_player_chip_order_desc">Personalize e reordene os cards do player</string>
     <string name="settings_lyrics_show_translation">Mostrar tradução</string>
     <string name="settings_lyrics_show_translation_desc">Exibe letras traduzidas quando disponíveis</string>
     <string name="settings_lyrics_show_romanization">Mostrar romanização</string>

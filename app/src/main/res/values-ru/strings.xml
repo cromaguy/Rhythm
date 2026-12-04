@@ -701,9 +701,6 @@
     <string name="licenses_apache">Лицензии с открытым исходным кодом</string>
     <string name="licenses_attribution">Это приложение доступно под лицензией GPL-3.0. Библиотеки лицензируются по Apache 2.0 или совместимым лицензиям</string>
     <!-- Components: Player Chip Order -->
-    <string name="player_chip_order_title">Порядок чипсов плеера</string>
-    <string name="player_chip_order_desc">Настройка чипсов плеера</string>
-    <string name="player_chip_order_saved">Порядок чипсов плеера и видимость сохранены</string>
     <!-- Components: Library Tab Order -->
     <string name="library_tab_order_title">Порядок вкладок библиотеки</string>
     <string name="library_tab_order_desc">Изменение порядка и переключение видимости</string>
@@ -1250,7 +1247,6 @@
     <string name="player_chip_album">Альбом</string>
     <string name="player_chip_artist">Исполнитель</string>
     <string name="player_chip_one_visible">Должен быть виден хотя бы один чипс</string>
-    <string name="player_chip_order_reset">Сброс к порядку и видимости по умолчанию</string>
     <!-- AutoEQ & Device Configuration -->
     <string name="autoeq_manage">Управление автоматическим эквалайзером</string>
     <string name="autoeq_configure_desc">Настройте свои аудиоустройства с помощью оптимизированных профилей AutoEQ для получения наилучших впечатлений от прослушивания.</string>
@@ -1716,8 +1712,6 @@
     <string name="settings_theme_import_font">Импортировать собственный шрифт</string>
     <string name="settings_theme_import_font_desc">Импортируйте собственный файл шрифта (.ttf, .otf)</string>
     <!-- Player Customization Search Strings -->
-    <string name="settings_player_chip_order">Порядок и видимость чипов</string>
-    <string name="settings_player_chip_order_desc">Настройте и измените порядок чипсов действий плеера</string>
     <string name="settings_lyrics_show_translation">Показать перевод</string>
     <string name="settings_lyrics_show_translation_desc">Отобразить переведенные тексты песен, если они доступны</string>
     <string name="settings_lyrics_show_romanization">Показать романизацию</string>

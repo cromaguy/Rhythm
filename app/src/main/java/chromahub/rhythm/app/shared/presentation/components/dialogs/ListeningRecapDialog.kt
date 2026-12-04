@@ -7,6 +7,7 @@
 
 package chromahub.rhythm.app.shared.presentation.components.dialogs
 
+import android.annotation.SuppressLint
 import android.graphics.Color as AndroidColor
 import android.content.Intent
 import androidx.compose.animation.AnimatedVisibility
@@ -571,6 +572,7 @@ private fun ReplayIntroPage(
         }
     }
 }
+@SuppressLint("RestrictedApi")
 private fun randomExpressiveAccent(seed: Long): Color {
     val random = Random(seed)
     val scheme = SchemeExpressive(

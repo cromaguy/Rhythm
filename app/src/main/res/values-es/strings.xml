@@ -690,9 +690,6 @@
     <string name="licenses_apache">Licencias de código abierto</string>
     <string name="licenses_attribution">Esta aplicación tiene licencia GPL-3.0. Las bibliotecas tienen licencia Apache 2.0 o licencias compatibles</string>
     <!-- Components: Player Chip Order -->
-    <string name="player_chip_order_title">Orden de fichas del reproductor</string>
-    <string name="player_chip_order_desc">Personalizar fichas del reproductor</string>
-    <string name="player_chip_order_saved">Se guardó el orden y visibilidad de las fichas del reproductor</string>
     <!-- Components: Library Tab Order -->
     <string name="library_tab_order_title">Orden de pestañas de la biblioteca</string>
     <string name="library_tab_order_desc">Reordenar y alternar visibilidad</string>
@@ -1238,7 +1235,6 @@
     <string name="player_chip_album">Álbum</string>
     <string name="player_chip_artist">Artista</string>
     <string name="player_chip_one_visible">Al menos un chip debe ser visible</string>
-    <string name="player_chip_order_reset">Restablecer el orden y la visibilidad predeterminados</string>
     <!-- AutoEQ & Device Configuration -->
     <string name="autoeq_manage">Administrar AutoEQ</string>
     <string name="autoeq_configure_desc">Configure sus dispositivos de audio con perfiles AutoEQ optimizados para obtener la mejor experiencia auditiva.</string>
@@ -1701,8 +1697,6 @@
     <string name="settings_theme_import_font">Importar fuente personalizada</string>
     <string name="settings_theme_import_font_desc">Importe su propio archivo de fuente (.ttf, .otf)</string>
     <!-- Player Customization Search Strings -->
-    <string name="settings_player_chip_order">Orden y visibilidad de los chips</string>
-    <string name="settings_player_chip_order_desc">Personaliza y reordena las fichas de acción del reproductor</string>
     <string name="settings_lyrics_show_translation">Mostrar traducción</string>
     <string name="settings_lyrics_show_translation_desc">Mostrar letras traducidas cuando estén disponibles</string>
     <string name="settings_lyrics_show_romanization">Mostrar romanización</string>

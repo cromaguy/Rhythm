@@ -679,9 +679,6 @@
     <string name="licenses_apache">ওপেন সোর্স লাইসেন্স</string>
     <string name="licenses_attribution">এই অ্যাপটি GPL-3.0 এর অধীনে লাইসেন্সকৃত। লাইব্রেরিগুলি Apache 2.0 বা সামঞ্জস্যপূর্ণ লাইসেন্সের অধীনে লাইসেন্সপ্রাপ্ত</string>
     <!-- Components: Player Chip Order -->
-    <string name="player_chip_order_title">প্লেয়ার চিপ অর্ডার</string>
-    <string name="player_chip_order_desc">প্লেয়ার চিপগুলি কাস্টমাইজ করুন</string>
-    <string name="player_chip_order_saved">প্লেয়ার চিপ অর্ডার এবং দৃশ্যমানতা সংরক্ষিত</string>
     <!-- Components: Library Tab Order -->
     <string name="library_tab_order_title">লাইব্রেরি ট্যাব অর্ডার</string>
     <string name="library_tab_order_desc">পুনরায় সাজান এবং দৃশ্যমানতা টগল করুন</string>
@@ -1226,7 +1223,6 @@
     <string name="player_chip_album">অ্যালবাম</string>
     <string name="player_chip_artist">শিল্পী</string>
     <string name="player_chip_one_visible">অন্তত একটি চিপ দৃশ্যমান হতে হবে</string>
-    <string name="player_chip_order_reset">ডিফল্ট অর্ডার এবং দৃশ্যমানতায় রিসেট করুন</string>
     <!-- AutoEQ & Device Configuration -->
     <string name="autoeq_manage">AutoEQ পরিচালনা করুন</string>
     <string name="autoeq_configure_desc">সেরা শোনার অভিজ্ঞতার জন্য অপ্টিমাইজ করা AutoEQ প্রোফাইলের সাথে আপনার অডিও ডিভাইসগুলি কনফিগার করুন।</string>
@@ -1686,8 +1682,6 @@
     <string name="settings_theme_import_font">কাস্টম ফন্ট আমদানি করুন</string>
     <string name="settings_theme_import_font_desc">আপনার নিজস্ব ফন্ট ফাইল (.ttf, .otf) আমদানি করুন</string>
     <!-- Player Customization Search Strings -->
-    <string name="settings_player_chip_order">চিপ অর্ডার এবং দৃশ্যমানতা</string>
-    <string name="settings_player_chip_order_desc">প্লেয়ার অ্যাকশন চিপগুলি কাস্টমাইজ করুন এবং পুনরায় সাজান</string>
     <string name="settings_lyrics_show_translation">অনুবাদ দেখান</string>
     <string name="settings_lyrics_show_translation_desc">অনুদিত লিরিক্স যখন উপলব্ধ হয় তখন প্রদর্শন করুন</string>
     <string name="settings_lyrics_show_romanization">রোমানাইজেশন দেখান</string>

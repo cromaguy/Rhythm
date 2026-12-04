@@ -679,9 +679,6 @@
     <string name="licenses_apache">Licenser för öppen källkod</string>
     <string name="licenses_attribution">Denna app är licensierad under GPL-3.0. Bibliotek är licensierade under Apache 2.0 eller kompatibla licenser</string>
     <!-- Components: Player Chip Order -->
-    <string name="player_chip_order_title">Spelarchipsordning</string>
-    <string name="player_chip_order_desc">Anpassa spelarmarker</string>
-    <string name="player_chip_order_saved">Spelarmarkernas ordning och synlighet sparad</string>
     <!-- Components: Library Tab Order -->
     <string name="library_tab_order_title">Bibliotekets flikordning</string>
     <string name="library_tab_order_desc">Ändra ordning och växla synlighet</string>
@@ -1226,7 +1223,6 @@
     <string name="player_chip_album">Album</string>
     <string name="player_chip_artist">Konstnär</string>
     <string name="player_chip_one_visible">Minst ett chip måste vara synligt</string>
-    <string name="player_chip_order_reset">Återställ till standardordning och synlighet</string>
     <!-- AutoEQ & Device Configuration -->
     <string name="autoeq_manage">Hantera AutoEQ</string>
     <string name="autoeq_configure_desc">Konfigurera dina ljudenheter med optimerade AutoEQ-profiler för den bästa lyssningsupplevelsen.</string>
@@ -1686,8 +1682,6 @@
     <string name="settings_theme_import_font">Importera anpassat teckensnitt</string>
     <string name="settings_theme_import_font_desc">Importera din egen typsnittsfil (.ttf, .otf)</string>
     <!-- Player Customization Search Strings -->
-    <string name="settings_player_chip_order">Chipordning och synlighet</string>
-    <string name="settings_player_chip_order_desc">Anpassa och ordna om spelarens actionmarker</string>
     <string name="settings_lyrics_show_translation">Visa översättning</string>
     <string name="settings_lyrics_show_translation_desc">Visa översatta texter när de är tillgängliga</string>
     <string name="settings_lyrics_show_romanization">Visa romanisering</string>

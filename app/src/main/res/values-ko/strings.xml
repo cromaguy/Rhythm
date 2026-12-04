@@ -668,9 +668,6 @@
     <string name="licenses_apache">오픈 소스 라이선스</string>
     <string name="licenses_attribution">이 앱은 GPL-3.0에 따라 라이선스가 부여됩니다. 라이브러리는 Apache 2.0 또는 호환 라이센스에 따라 라이센스가 부여됩니다.</string>
     <!-- Components: Player Chip Order -->
-    <string name="player_chip_order_title">플레이어 칩 순서</string>
-    <string name="player_chip_order_desc">플레이어 칩 맞춤 설정</string>
-    <string name="player_chip_order_saved">플레이어 칩 순서 및 가시성이 저장되었습니다.</string>
     <!-- Components: Library Tab Order -->
     <string name="library_tab_order_title">라이브러리 탭 순서</string>
     <string name="library_tab_order_desc">가시성 재정렬 및 전환</string>
@@ -1214,7 +1211,6 @@
     <string name="player_chip_album">앨범</string>
     <string name="player_chip_artist">아티스트</string>
     <string name="player_chip_one_visible">하나 이상의 칩이 표시되어야 합니다.</string>
-    <string name="player_chip_order_reset">기본 순서 및 가시성으로 재설정</string>
     <!-- AutoEQ & Device Configuration -->
     <string name="autoeq_manage">AutoEQ 관리</string>
     <string name="autoeq_configure_desc">최고의 청취 경험을 위해 최적화된 AutoEQ 프로필로 오디오 장치를 구성하십시오.</string>
@@ -1671,8 +1667,6 @@
     <string name="settings_theme_import_font">사용자 정의 글꼴 가져오기</string>
     <string name="settings_theme_import_font_desc">나만의 글꼴 파일(.ttf, .otf) 가져오기</string>
     <!-- Player Customization Search Strings -->
-    <string name="settings_player_chip_order">칩 순서 및 가시성</string>
-    <string name="settings_player_chip_order_desc">플레이어 액션 칩 사용자 정의 및 재정렬</string>
     <string name="settings_lyrics_show_translation">번역 표시</string>
     <string name="settings_lyrics_show_translation_desc">가능한 경우 번역된 가사 표시</string>
     <string name="settings_lyrics_show_romanization">로마자 표시</string>

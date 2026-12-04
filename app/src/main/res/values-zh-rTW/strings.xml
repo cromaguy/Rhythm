@@ -668,9 +668,6 @@
     <string name="licenses_apache">開源許可證</string>
     <string name="licenses_attribution">此應用程式根據 GPL-3.0 獲得許可。庫根據 Apache 2.0 或相容許可證獲得許可</string>
     <!-- Components: Player Chip Order -->
-    <string name="player_chip_order_title">播放器的動作標籤順序</string>
-    <string name="player_chip_order_desc">自訂播放器的動作選項</string>
-    <string name="player_chip_order_saved">自訂播放器選項已儲存</string>
     <!-- Components: Library Tab Order -->
     <string name="library_tab_order_title">音樂庫分頁標籤順序</string>
     <string name="library_tab_order_desc">重新排序並切換可見性</string>
@@ -1214,7 +1211,6 @@
     <string name="player_chip_album">專輯</string>
     <string name="player_chip_artist">藝人</string>
     <string name="player_chip_one_visible">至少有一個晶片必須可見</string>
-    <string name="player_chip_order_reset">重設為預設順序和可見性</string>
     <!-- AutoEQ & Device Configuration -->
     <string name="autoeq_manage">管理 AutoEQ</string>
     <string name="autoeq_configure_desc">使用最佳化 AutoEQ 設定檔設定您的音訊裝置來提昇聽感體驗。</string>
@@ -1671,8 +1667,6 @@
     <string name="settings_theme_import_font">匯入自訂字體</string>
     <string name="settings_theme_import_font_desc">匯入自己的字型檔（.ttf、.otf）</string>
     <!-- Player Customization Search Strings -->
-    <string name="settings_player_chip_order">晶片順序與可見性</string>
-    <string name="settings_player_chip_order_desc">自訂和重新排序播放器動作選項</string>
     <string name="settings_lyrics_show_translation">顯示翻譯</string>
     <string name="settings_lyrics_show_translation_desc">顯示可用的翻譯歌詞</string>
     <string name="settings_lyrics_show_romanization">顯示羅馬化</string>

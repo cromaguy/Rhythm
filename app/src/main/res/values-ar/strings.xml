@@ -723,9 +723,6 @@
     <string name="licenses_apache">تراخيص مفتوحة المصدر</string>
     <string name="licenses_attribution">هذا التطبيق مرخص بموجب GPL-3.0. المكتبات مرخصة بموجب Apache 2.0 أو التراخيص المتوافقة</string>
     <!-- Components: Player Chip Order -->
-    <string name="player_chip_order_title">ترتيب شريحة اللاعب</string>
-    <string name="player_chip_order_desc">تخصيص رقائق اللاعب</string>
-    <string name="player_chip_order_saved">تم حفظ ترتيب شرائح اللاعب وإمكانية رؤيته</string>
     <!-- Components: Library Tab Order -->
     <string name="library_tab_order_title">ترتيب علامة تبويب المكتبة</string>
     <string name="library_tab_order_desc">إعادة ترتيب وتبديل الرؤية</string>
@@ -1274,7 +1271,6 @@
     <string name="player_chip_album">الألبوم</string>
     <string name="player_chip_artist">فنان</string>
     <string name="player_chip_one_visible">يجب أن تكون شريحة واحدة على الأقل مرئية</string>
-    <string name="player_chip_order_reset">إعادة التعيين إلى الترتيب الافتراضي والرؤية</string>
     <!-- AutoEQ & Device Configuration -->
     <string name="autoeq_manage">إدارة AutoEQ</string>
     <string name="autoeq_configure_desc">قم بتكوين أجهزتك الصوتية باستخدام ملفات تعريف AutoEQ المحسنة للحصول على أفضل تجربة استماع.</string>
@@ -1746,8 +1742,6 @@
     <string name="settings_theme_import_font">استيراد الخط المخصص</string>
     <string name="settings_theme_import_font_desc">استيراد ملف الخط الخاص بك (.ttf، .otf)</string>
     <!-- Player Customization Search Strings -->
-    <string name="settings_player_chip_order">ترتيب الرقائق وإمكانية رؤيتها</string>
-    <string name="settings_player_chip_order_desc">تخصيص وإعادة ترتيب رقائق عمل اللاعب</string>
     <string name="settings_lyrics_show_translation">عرض الترجمة</string>
     <string name="settings_lyrics_show_translation_desc">عرض كلمات الأغاني المترجمة عندما تكون متاحة</string>
     <string name="settings_lyrics_show_romanization">عرض الكتابة بالحروف اللاتينية</string>

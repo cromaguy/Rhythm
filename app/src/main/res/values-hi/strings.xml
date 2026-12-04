@@ -679,9 +679,6 @@
     <string name="licenses_apache">ओपन सोर्स लाइसेंस</string>
     <string name="licenses_attribution">यह ऐप जीपीएल-3.0 के तहत लाइसेंस प्राप्त है। पुस्तकालयों को Apache 2.0 या संगत लाइसेंस के तहत लाइसेंस प्राप्त है</string>
     <!-- Components: Player Chip Order -->
-    <string name="player_chip_order_title">प्लेयर चिप ऑर्डर</string>
-    <string name="player_chip_order_desc">प्लेयर चिप्स को अनुकूलित करें</string>
-    <string name="player_chip_order_saved">प्लेयर चिप ऑर्डर और दृश्यता सहेजी गई</string>
     <!-- Components: Library Tab Order -->
     <string name="library_tab_order_title">लाइब्रेरी टैब ऑर्डर</string>
     <string name="library_tab_order_desc">दृश्यता को पुन: व्यवस्थित करें और टॉगल करें</string>
@@ -1226,7 +1223,6 @@
     <string name="player_chip_album">एल्बम</string>
     <string name="player_chip_artist">कलाकार</string>
     <string name="player_chip_one_visible">कम से कम एक चिप अवश्य दिखनी चाहिए</string>
-    <string name="player_chip_order_reset">डिफ़ॉल्ट क्रम और दृश्यता पर रीसेट करें</string>
     <!-- AutoEQ & Device Configuration -->
     <string name="autoeq_manage">ऑटोईक्यू प्रबंधित करें</string>
     <string name="autoeq_configure_desc">सर्वोत्तम सुनने के अनुभव के लिए अपने ऑडियो उपकरणों को अनुकूलित ऑटोईक्यू प्रोफाइल के साथ कॉन्फ़िगर करें।</string>
@@ -1686,8 +1682,6 @@
     <string name="settings_theme_import_font">कस्टम फ़ॉन्ट आयात करें</string>
     <string name="settings_theme_import_font_desc">अपनी स्वयं की फ़ॉन्ट फ़ाइल आयात करें (.ttf, .otf)</string>
     <!-- Player Customization Search Strings -->
-    <string name="settings_player_chip_order">चिप ऑर्डर और दृश्यता</string>
-    <string name="settings_player_chip_order_desc">प्लेयर एक्शन चिप्स को अनुकूलित और पुन: व्यवस्थित करें</string>
     <string name="settings_lyrics_show_translation">अनुवाद दिखाएँ</string>
     <string name="settings_lyrics_show_translation_desc">उपलब्ध होने पर अनुवादित गीत प्रदर्शित करें</string>
     <string name="settings_lyrics_show_romanization">रोमनीकरण दिखाएँ</string>

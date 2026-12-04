@@ -701,9 +701,6 @@
     <string name="licenses_apache">Licencje Open Source</string>
     <string name="licenses_attribution">Ta aplikacja jest objęta licencją GPL-3.0. Biblioteki są objęte licencją Apache 2.0 lub licencjami zgodnymi</string>
     <!-- Components: Player Chip Order -->
-    <string name="player_chip_order_title">Kolejność żetonów gracza</string>
-    <string name="player_chip_order_desc">Dostosuj żetony gracza</string>
-    <string name="player_chip_order_saved">Zapisano kolejność żetonów gracza i widoczność</string>
     <!-- Components: Library Tab Order -->
     <string name="library_tab_order_title">Kolejność zakładek Biblioteki</string>
     <string name="library_tab_order_desc">Zmiana kolejności i przełączanie widoczności</string>
@@ -1250,7 +1247,6 @@
     <string name="player_chip_album">Albumu</string>
     <string name="player_chip_artist">Artysta</string>
     <string name="player_chip_one_visible">Przynajmniej jeden chip musi być widoczny</string>
-    <string name="player_chip_order_reset">Reset do domyślnej kolejności i widoczności</string>
     <!-- AutoEQ & Device Configuration -->
     <string name="autoeq_manage">Zarządzaj AutoEQ</string>
     <string name="autoeq_configure_desc">Skonfiguruj swoje urządzenia audio ze zoptymalizowanymi profilami AutoEQ, aby uzyskać najlepsze wrażenia słuchowe.</string>
@@ -1716,8 +1712,6 @@
     <string name="settings_theme_import_font">Importuj niestandardową czcionkę</string>
     <string name="settings_theme_import_font_desc">Importuj własny plik czcionki (.ttf, .otf)</string>
     <!-- Player Customization Search Strings -->
-    <string name="settings_player_chip_order">Kolejność i widoczność chipów</string>
-    <string name="settings_player_chip_order_desc">Dostosuj i zmień kolejność żetonów akcji gracza</string>
     <string name="settings_lyrics_show_translation">Pokaż tłumaczenie</string>
     <string name="settings_lyrics_show_translation_desc">Wyświetlaj przetłumaczone teksty, jeśli są dostępne</string>
     <string name="settings_lyrics_show_romanization">Pokaż romanizację</string>

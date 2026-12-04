@@ -690,9 +690,6 @@
     <string name="licenses_apache">Licences Open Source</string>
     <string name="licenses_attribution">Cette application est sous licence GPL-3.0. Les bibliothèques sont sous licence Apache 2.0 ou sous licences compatibles</string>
     <!-- Components: Player Chip Order -->
-    <string name="player_chip_order_title">Ordre des jetons du joueur</string>
-    <string name="player_chip_order_desc">Personnalisez les jetons des joueurs</string>
-    <string name="player_chip_order_saved">Ordre des jetons du joueur et visibilité enregistrées</string>
     <!-- Components: Library Tab Order -->
     <string name="library_tab_order_title">Ordre des onglets de la bibliothèque</string>
     <string name="library_tab_order_desc">Réorganiser et basculer la visibilité</string>
@@ -1238,7 +1235,6 @@
     <string name="player_chip_album">Albums</string>
     <string name="player_chip_artist">Artiste</string>
     <string name="player_chip_one_visible">Au moins une puce doit être visible</string>
-    <string name="player_chip_order_reset">Réinitialiser l\'ordre et la visibilité par défaut</string>
     <!-- AutoEQ & Device Configuration -->
     <string name="autoeq_manage">Gérer l\'AutoEQ</string>
     <string name="autoeq_configure_desc">Configurez vos appareils audio avec des profils AutoEQ optimisés pour la meilleure expérience d\'écoute.</string>
@@ -1701,8 +1697,6 @@
     <string name="settings_theme_import_font">Importer une police personnalisée</string>
     <string name="settings_theme_import_font_desc">Importez votre propre fichier de police (.ttf, .otf)</string>
     <!-- Player Customization Search Strings -->
-    <string name="settings_player_chip_order">Ordre des jetons et visibilité</string>
-    <string name="settings_player_chip_order_desc">Personnalisez et réorganisez les jetons d\'action des joueurs</string>
     <string name="settings_lyrics_show_translation">Afficher la traduction</string>
     <string name="settings_lyrics_show_translation_desc">Afficher les paroles traduites lorsqu\'elles sont disponibles</string>
     <string name="settings_lyrics_show_romanization">Afficher la romanisation</string>

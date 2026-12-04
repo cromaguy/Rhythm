@@ -679,9 +679,6 @@
     <string name="licenses_apache">திறந்த மூல உரிமங்கள்</string>
     <string name="licenses_attribution">இந்தப் பயன்பாடு GPL-3.0 இன் கீழ் உரிமம் பெற்றது. Apache 2.0 அல்லது இணக்கமான உரிமங்களின் கீழ் நூலகங்கள் உரிமம் பெற்றவை</string>
     <!-- Components: Player Chip Order -->
-    <string name="player_chip_order_title">பிளேயர் சிப் ஆர்டர்</string>
-    <string name="player_chip_order_desc">பிளேயர் சில்லுகளைத் தனிப்பயனாக்கு</string>
-    <string name="player_chip_order_saved">பிளேயர் சிப் ஆர்டர் மற்றும் தெரிவுநிலை சேமிக்கப்பட்டது</string>
     <!-- Components: Library Tab Order -->
     <string name="library_tab_order_title">லைப்ரரி டேப் ஆர்டர்</string>
     <string name="library_tab_order_desc">தெரிவுநிலையை மறுவரிசைப்படுத்துதல் மற்றும் மாற்றுதல்</string>
@@ -1226,7 +1223,6 @@
     <string name="player_chip_album">ஆல்பம்</string>
     <string name="player_chip_artist">கலைஞர்</string>
     <string name="player_chip_one_visible">குறைந்தபட்சம் ஒரு சிப் தெரியும்</string>
-    <string name="player_chip_order_reset">இயல்புநிலை வரிசை மற்றும் தெரிவுநிலைக்கு மீட்டமைக்கவும்</string>
     <!-- AutoEQ & Device Configuration -->
     <string name="autoeq_manage">AutoEQ ஐ நிர்வகிக்கவும்</string>
     <string name="autoeq_configure_desc">சிறந்த கேட்கும் அனுபவத்திற்காக உங்கள் ஆடியோ சாதனங்களை மேம்படுத்தப்பட்ட AutoEQ சுயவிவரங்களுடன் உள்ளமைக்கவும்.</string>
@@ -1686,8 +1682,6 @@
     <string name="settings_theme_import_font">தனிப்பயன் எழுத்துருவை இறக்குமதி செய்யவும்</string>
     <string name="settings_theme_import_font_desc">உங்கள் சொந்த எழுத்துரு கோப்பை (.ttf, .otf) இறக்குமதி செய்யவும்</string>
     <!-- Player Customization Search Strings -->
-    <string name="settings_player_chip_order">சிப் ஆர்டர் &amp; தெரிவுநிலை</string>
-    <string name="settings_player_chip_order_desc">பிளேயர் அதிரடி சில்லுகளைத் தனிப்பயனாக்கவும் மறுவரிசைப்படுத்தவும்</string>
     <string name="settings_lyrics_show_translation">மொழிபெயர்ப்பைக் காட்டு</string>
     <string name="settings_lyrics_show_translation_desc">மொழிபெயர்க்கப்பட்ட பாடல் வரிகள் கிடைக்கும்போது காட்சிப்படுத்தவும்</string>
     <string name="settings_lyrics_show_romanization">ரோமானியமயமாக்கலைக் காட்டு</string>

@@ -679,9 +679,6 @@
     <string name="licenses_apache">Open Source-licenties</string>
     <string name="licenses_attribution">Deze app heeft een licentie onder GPL-3.0. Bibliotheken zijn gelicentieerd onder Apache 2.0 of compatibele licenties</string>
     <!-- Components: Player Chip Order -->
-    <string name="player_chip_order_title">Spelerchipvolgorde</string>
-    <string name="player_chip_order_desc">Spelerchips aanpassen</string>
-    <string name="player_chip_order_saved">Spelerchipvolgorde en zichtbaarheid opgeslagen</string>
     <!-- Components: Library Tab Order -->
     <string name="library_tab_order_title">Volgorde van bibliotheektabbladen</string>
     <string name="library_tab_order_desc">Herschik en schakel de zichtbaarheid in</string>
@@ -1226,7 +1223,6 @@
     <string name="player_chip_album">Album</string>
     <string name="player_chip_artist">Artiest</string>
     <string name="player_chip_one_visible">Er moet minimaal één chip zichtbaar zijn</string>
-    <string name="player_chip_order_reset">Terugzetten naar standaardvolgorde en zichtbaarheid</string>
     <!-- AutoEQ & Device Configuration -->
     <string name="autoeq_manage">Beheer AutoEQ</string>
     <string name="autoeq_configure_desc">Configureer uw audioapparaten met geoptimaliseerde AutoEQ-profielen voor de beste luisterervaring.</string>
@@ -1686,8 +1682,6 @@
     <string name="settings_theme_import_font">Aangepast lettertype importeren</string>
     <string name="settings_theme_import_font_desc">Importeer uw eigen lettertypebestand (.ttf, .otf)</string>
     <!-- Player Customization Search Strings -->
-    <string name="settings_player_chip_order">Chipvolgorde en zichtbaarheid</string>
-    <string name="settings_player_chip_order_desc">Pas de actiefiches van spelers aan en herschik ze</string>
     <string name="settings_lyrics_show_translation">Vertaling tonen</string>
     <string name="settings_lyrics_show_translation_desc">Geef vertaalde songteksten weer, indien beschikbaar</string>
     <string name="settings_lyrics_show_romanization">Toon romanisering</string>
