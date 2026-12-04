@@ -97,6 +97,7 @@ import chromahub.rhythm.app.shared.presentation.components.bottomsheets.shareSon
 import chromahub.rhythm.app.shared.presentation.components.common.CollapsibleHeaderScreen
 import chromahub.rhythm.app.shared.presentation.components.common.ExpressiveFilledIconButton
 import chromahub.rhythm.app.shared.presentation.components.common.ExpressiveShapes
+import chromahub.rhythm.app.shared.presentation.components.common.rememberExpressiveShape
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.ActivityResult
 import androidx.compose.runtime.Composable
@@ -1037,6 +1038,7 @@ private fun LocalNavigationContent(
     val isStreamingMode = appMode == "STREAMING"
     val unifiedLibraryEnabled by appSettings.unifiedLibraryEnabled.collectAsState()
     val floatingNavigationBar by appSettings.floatingNavigationBar.collectAsState()
+    val floatingNavSearchLeft by appSettings.floatingNavSearchLeft.collectAsState()
     val streamingSessions by streamingMusicViewModel.serviceSessions.collectAsState()
     val streamingLikedSongs by streamingMusicViewModel.likedSongs.collectAsState()
     val streamingSavedPlaylists by streamingMusicViewModel.savedPlaylists.collectAsState()
@@ -1615,6 +1617,11 @@ private fun LocalNavigationContent(
                                     windowHeightDp = windowScreenHeightDp(),
                                     fontScale = LocalDensity.current.fontScale
                                 )
+                                if (floatingNavSearchLeft) {
+                                    FloatingNavSearchButton(context, haptic, navController, navBarDims.heightDp.dp)
+                                    Spacer(modifier = Modifier.width(12.dp))
+                                }
+
                                 // Expressive Navigation bar Surface with pill shape
                                 Surface(
                                     color = MaterialTheme.colorScheme.surfaceContainer,
@@ -1686,15 +1693,6 @@ private fun LocalNavigationContent(
                                                 label = "pillWidth_$title"
                                             )
 
-                                            val itemWeight by animateFloatAsState(
-                                                targetValue = if (isSelected && !bottomNavIconOnly) 1.8f else 1f,
-                                                animationSpec = spring(
-                                                    dampingRatio = Spring.DampingRatioMediumBouncy,
-                                                    stiffness = Spring.StiffnessLow
-                                                ),
-                                                label = "weight_$title"
-                                            )
-
                                             val iconColor by animateColorAsState(
                                                 targetValue = if (isSelected)
                                                     MaterialTheme.colorScheme.onPrimaryContainer
@@ -1708,7 +1706,7 @@ private fun LocalNavigationContent(
 
                                             Box(
                                                 modifier = Modifier
-                                                    .weight(itemWeight)
+                                                    .weight(1f)
                                                     .fillMaxHeight()
                                                     .clickable {
                                                         HapticUtils.performHapticFeedback(
@@ -1810,53 +1808,9 @@ private fun LocalNavigationContent(
                                     }
                                 }
 
-                                Spacer(modifier = Modifier.width(12.dp)) // Gap between nav bar and search icon
-
-                                // Expressive Search Icon Button with bouncy animation
-                                val searchInteractionSource = remember { MutableInteractionSource() }
-                                val isSearchPressed by searchInteractionSource.collectIsPressedAsState()
-                                val searchScale by animateFloatAsState(
-                                    targetValue = if (isSearchPressed) 0.88f else 1f,
-                                    animationSpec = spring(
-                                        dampingRatio = Spring.DampingRatioMediumBouncy,
-                                        stiffness = Spring.StiffnessMedium
-                                    ),
-                                    label = "search_scale"
-                                )
-                                
-                                FilledIconButton(
-                                    onClick = {
-                                        HapticUtils.performHapticFeedback(
-                                            context,
-                                            haptic,
-                                            HapticType.HEAVY
-                                        )
-                                        navController.navigate(Screen.Search.route) {
-                                            popUpTo(navController.graph.findStartDestination().id) {
-                                                saveState = true
-                                            }
-                                            launchSingleTop = true
-                                            restoreState = true
-                                        }
-                                    },
-                                    colors = IconButtonDefaults.filledIconButtonColors(
-                                        containerColor = MaterialTheme.colorScheme.primary,
-                                        contentColor = MaterialTheme.colorScheme.onPrimary
-                                    ),
-                                    shape = ExpressiveShapes.Full,
-                                    interactionSource = searchInteractionSource,
-                                    modifier = Modifier
-                                        .size(navBarDims.heightDp.dp)
-                                        .graphicsLayer {
-                                            scaleX = searchScale
-                                            scaleY = searchScale
-                                        }
-                                ) {
-                                    Icon(
-                                        imageVector = RhythmIcons.Search,
-                                        contentDescription = stringResource(R.string.cd_search),
-                                        modifier = Modifier.size(25.dp)
-                                    )
+                                if (!floatingNavSearchLeft) {
+                                    Spacer(modifier = Modifier.width(12.dp))
+                                    FloatingNavSearchButton(context, haptic, navController, navBarDims.heightDp.dp)
                                 }
                             }
                         }
@@ -5399,3 +5353,53 @@ fun androidx.compose.animation.AnimatedVisibilityScope.SlideUpCornerWrapper(
     }
 }
 
+
+@Composable
+private fun FloatingNavSearchButton(
+    context: android.content.Context,
+    haptic: androidx.compose.ui.hapticfeedback.HapticFeedback,
+    navController: androidx.navigation.NavHostController,
+    height: androidx.compose.ui.unit.Dp
+) {
+    val searchInteractionSource = remember { MutableInteractionSource() }
+    val isSearchPressed by searchInteractionSource.collectIsPressedAsState()
+    val searchScale by animateFloatAsState(
+        targetValue = if (isSearchPressed) 0.88f else 1f,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioMediumBouncy,
+            stiffness = Spring.StiffnessMedium
+        ),
+        label = "search_scale"
+    )
+
+    FilledIconButton(
+        onClick = {
+            HapticUtils.performHapticFeedback(context, haptic, HapticType.HEAVY)
+            navController.navigate(Screen.Search.route) {
+                popUpTo(navController.graph.findStartDestination().id) {
+                    saveState = true
+                }
+                launchSingleTop = true
+                restoreState = true
+            }
+        },
+        colors = IconButtonDefaults.filledIconButtonColors(
+            containerColor = MaterialTheme.colorScheme.primary,
+            contentColor = MaterialTheme.colorScheme.onPrimary
+        ),
+        shape = rememberExpressiveShape("COOKIE_9"),
+        interactionSource = searchInteractionSource,
+        modifier = Modifier
+            .size(height)
+            .graphicsLayer {
+                scaleX = searchScale
+                scaleY = searchScale
+            }
+    ) {
+        Icon(
+            imageVector = RhythmIcons.Search,
+            contentDescription = stringResource(R.string.cd_search),
+            modifier = Modifier.size(25.dp)
+        )
+    }
+}

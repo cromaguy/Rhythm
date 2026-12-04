@@ -6,7 +6,6 @@
 @file:OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 package chromahub.rhythm.app.shared.presentation.components.player
 
-import android.widget.Toast
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -18,7 +17,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
@@ -27,12 +25,11 @@ import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetState
-import androidx.compose.material3.SheetValue
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -102,6 +99,10 @@ internal fun resolvePlayerButtonDescriptor(
         "FAVORITE" -> PlayerButtonDescriptor(
             title = context.getString(R.string.expressiveplayerscreen_favorite),
             icon = MaterialSymbolIcon("thumb_up", filled = true)
+        )
+        "BOOKMARK" -> PlayerButtonDescriptor(
+            title = context.getString(R.string.audio_bookmarks_title),
+            icon = MaterialSymbolIcon("bookmark", filled = true)
         )
         "DEVICE" -> PlayerButtonDescriptor(
             title = context.getString(R.string.expressiveplayerscreen_device),
@@ -177,75 +178,34 @@ fun ExpressiveBottomButtonsOrderBottomSheet(
 
     var selectedModeIndex by remember { mutableIntStateOf(initialModeIndex.coerceIn(0, 1)) }
 
-    val editableNormalBottomButtons = remember {
-        appSettings.allExpressiveBottomButtons.filterNot { it in AppSettings.fixedBottomButtonsNormal }
+    val normalEditableIds = remember {
+        appSettings.allExpressiveBottomButtons
+            .filterNot { it in AppSettings.fixedBottomButtonsNormal }
+            .filterNot { it == "MORE" }
     }
-    val editableMergeBottomButtons = appSettings.allExpressiveBottomButtons
+    val mergeIds = appSettings.allExpressiveBottomButtons
 
-    val fullNormalList = remember(normalOrder) {
-        val list = normalOrder.filter { it in editableNormalBottomButtons }.toMutableList()
-        appSettings.defaultExpressiveBottomButtonsNormal.forEachIndexed { defaultIndex, button ->
-            if (!list.contains(button)) {
-                list.add(defaultIndex.coerceAtMost(list.size), button)
-            }
-        }
-        editableNormalBottomButtons.forEach { btn ->
-            if (!list.contains(btn)) list.add(btn)
-        }
-        if (!list.contains("MORE")) {
-            list.add("MORE")
-        }
-        list
-    }
-    val fullMergeList = remember(mergeOrder) {
-        val list = mergeOrder.toMutableList()
-        appSettings.defaultExpressiveBottomButtonsMerge.forEachIndexed { defaultIndex, button ->
-            if (!list.contains(button)) {
-                list.add(defaultIndex.coerceAtMost(list.size), button)
-            }
-        }
-        editableMergeBottomButtons.forEach { btn ->
-            if (!list.contains(btn)) list.add(btn)
-        }
-        list
+    fun buildNormalEditable(order: List<String>, hidden: Set<String>): List<String> {
+        val ordered = order.filter { it in normalEditableIds }.distinct()
+        val visible = ordered.filterNot { hidden.contains(it) }
+        val result = (visible + ordered.filterNot { visible.contains(it) }).toMutableList()
+        normalEditableIds.forEach { if (!result.contains(it)) result.add(it) }
+        return result
     }
 
-    var reorderableNormalList by remember { mutableStateOf(fullNormalList) }
-    var hiddenNormalSet by remember {
-        val initiallyHidden = hiddenNormal.filter { it in editableNormalBottomButtons && it != "MORE" }.toMutableSet()
-        val activeNormalButtons = normalOrder.toSet() + appSettings.defaultExpressiveBottomButtonsNormal.toSet()
-        editableNormalBottomButtons.forEach { btn ->
-            if (!activeNormalButtons.contains(btn)) {
-                initiallyHidden.add(btn)
-            }
-        }
-        initiallyHidden.remove("MORE")
-
-        val visiblePins = fullNormalList.filter { it != "MORE" && !initiallyHidden.contains(it) }
-        if (visiblePins.size > AppSettings.MAX_EXPRESSIVE_BOTTOM_PINS_NORMAL) {
-            visiblePins.drop(AppSettings.MAX_EXPRESSIVE_BOTTOM_PINS_NORMAL).forEach {
-                initiallyHidden.add(it)
-            }
-        }
-        mutableStateOf(initiallyHidden.toSet())
+    fun buildMergeEditable(order: List<String>, hidden: Set<String>): List<String> {
+        val ordered = order.filter { it in mergeIds }.distinct()
+        val visible = ordered.filterNot { hidden.contains(it) }
+        val result = (visible + ordered.filterNot { visible.contains(it) }).toMutableList()
+        mergeIds.forEach { if (!result.contains(it)) result.add(it) }
+        return result
     }
 
-    var reorderableMergeList by remember { mutableStateOf(fullMergeList) }
-    var hiddenMergeSet by remember {
-        val initiallyHidden = hiddenMerge.toMutableSet()
-        val activeMergeButtons = mergeOrder.toSet() + appSettings.defaultExpressiveBottomButtonsMerge.toSet()
-        editableMergeBottomButtons.forEach { btn ->
-            if (!activeMergeButtons.contains(btn)) {
-                initiallyHidden.add(btn)
-            }
-        }
-        val visibleButtons = fullMergeList.filterNot { initiallyHidden.contains(it) }
-        if (visibleButtons.size > AppSettings.MAX_EXPRESSIVE_BOTTOM_BUTTONS_MERGE) {
-            visibleButtons.drop(AppSettings.MAX_EXPRESSIVE_BOTTOM_BUTTONS_MERGE).forEach {
-                initiallyHidden.add(it)
-            }
-        }
-        mutableStateOf(initiallyHidden.toSet())
+    var normalEditable by remember(normalOrder, hiddenNormal) {
+        mutableStateOf(buildNormalEditable(normalOrder, hiddenNormal))
+    }
+    var mergeEditable by remember(mergeOrder, hiddenMerge) {
+        mutableStateOf(buildMergeEditable(mergeOrder, hiddenMerge))
     }
 
     val sheetState = rememberBottomSheetState(
@@ -253,11 +213,26 @@ fun ExpressiveBottomButtonsOrderBottomSheet(
         enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)
     )
     val scope = rememberCoroutineScope()
-
     val lazyListState = rememberLazyListState()
+
     val isNormalMode = selectedModeIndex == 0
-    val activeList = if (isNormalMode) reorderableNormalList else reorderableMergeList
-    val activeHiddenSet = if (isNormalMode) hiddenNormalSet else hiddenMergeSet
+    val displayList = if (isNormalMode) {
+        listOf("LYRICS", "FAVORITE") + normalEditable + "MORE"
+    } else {
+        mergeEditable
+    }
+    val lockedIndices: Set<Int> = if (isNormalMode) {
+        setOf(0, 1, displayList.lastIndex)
+    } else {
+        emptySet()
+    }
+    val maxVisible = if (isNormalMode) {
+        AppSettings.MAX_EXPRESSIVE_BOTTOM_PINS_NORMAL
+    } else {
+        AppSettings.MAX_EXPRESSIVE_BOTTOM_BUTTONS_MERGE
+    }
+    val editableList = if (isNormalMode) normalEditable else mergeEditable
+    val visibleCount = editableList.take(maxVisible).size
 
     RhythmAdaptiveModalSheet(
         adaptiveType = SheetAdaptiveType.AUTO_DIALOG,
@@ -278,18 +253,12 @@ fun ExpressiveBottomButtonsOrderBottomSheet(
             subtitle = context.getString(R.string.expressive_bottom_buttons_desc),
             visible = true,
             trailingContent = {
-                val currentPinnedCount = if (isNormalMode) {
-                    activeList.count { it != "MORE" && !activeHiddenSet.contains(it) }
-                } else {
-                    activeList.count { !activeHiddenSet.contains(it) }
-                }
-                val maxAllowed = if (isNormalMode) AppSettings.MAX_EXPRESSIVE_BOTTOM_PINS_NORMAL else AppSettings.MAX_EXPRESSIVE_BOTTOM_BUTTONS_MERGE
                 Surface(
                     shape = RoundedCornerShape(12.dp),
                     color = MaterialTheme.colorScheme.secondaryContainer
                 ) {
                     Text(
-                        text = "$currentPinnedCount / $maxAllowed",
+                        text = "$visibleCount / $maxVisible",
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSecondaryContainer,
@@ -300,7 +269,6 @@ fun ExpressiveBottomButtonsOrderBottomSheet(
         )
 
         Column(modifier = Modifier.fillMaxWidth()) {
-            // Mode Switcher Tabs
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -322,7 +290,6 @@ fun ExpressiveBottomButtonsOrderBottomSheet(
 
             Spacer(modifier = Modifier.height(4.dp))
 
-            // Reorderable list inside AdaptiveSheetScrollContainer
             AdaptiveSheetScrollContainer(
                 lazyListState = lazyListState,
                 modifier = Modifier
@@ -330,38 +297,48 @@ fun ExpressiveBottomButtonsOrderBottomSheet(
                     .weight(1f)
             ) { endPadding ->
                 DragDropLazyColumn(
-                    items = activeList,
+                    items = displayList,
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(start = 24.dp, end = 24.dp + endPadding),
                     lazyListState = lazyListState,
                     onMove = { fromIndex, toIndex ->
-                        val newList = activeList.toMutableList()
-                        val item = newList.removeAt(fromIndex)
-                        newList.add(toIndex, item)
-                        if (isNormalMode) {
-                            reorderableNormalList = newList
-                        } else {
-                            reorderableMergeList = newList
+                        if (fromIndex !in lockedIndices) {
+                            val safeTo = toIndex.coerceIn(0, displayList.lastIndex)
+                            if (safeTo !in lockedIndices && safeTo != fromIndex) {
+                                val updated = displayList.toMutableList()
+                                val moved = updated.removeAt(fromIndex)
+                                updated.add(safeTo, moved)
+                                if (isNormalMode) {
+                                    normalEditable = updated.subList(2, updated.lastIndex).toList()
+                                } else {
+                                    mergeEditable = updated
+                                }
+                            }
                         }
                     },
                     itemKey = { "${selectedModeIndex}_$it" }
                 ) { buttonId, isDragging, index ->
                     val descriptor = resolvePlayerButtonDescriptor(context, buttonId)
-                    val isHidden = activeHiddenSet.contains(buttonId)
-                    val visibleButtonsCount = activeList.count { !activeHiddenSet.contains(it) }
+                    val isLocked = index in lockedIndices
+                    val isVisible = isLocked || if (isNormalMode) {
+                        (index - 2) < maxVisible
+                    } else {
+                        index < maxVisible
+                    }
 
                     Card(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(vertical = 4.dp),
                         colors = CardDefaults.cardColors(
-                            containerColor = if (isDragging)
+                            containerColor = if (isDragging) {
                                 MaterialTheme.colorScheme.secondaryContainer
-                            else
+                            } else {
                                 MaterialTheme.colorScheme.surfaceContainerHigh
+                            }
                         ),
-                        shape = groupedPlayerButtonItemShape(index, activeList.size)
+                        shape = groupedPlayerButtonItemShape(index, displayList.size)
                     ) {
                         Row(
                             modifier = Modifier
@@ -377,10 +354,11 @@ fun ExpressiveBottomButtonsOrderBottomSheet(
                             ) {
                                 Surface(
                                     shape = CircleShape,
-                                    color = if (isHidden)
+                                    color = if (isVisible && !isLocked) {
+                                        MaterialTheme.colorScheme.primaryContainer
+                                    } else {
                                         MaterialTheme.colorScheme.surfaceContainerHighest
-                                    else
-                                        MaterialTheme.colorScheme.primaryContainer,
+                                    },
                                     modifier = Modifier.size(36.dp)
                                 ) {
                                     Box(contentAlignment = Alignment.Center) {
@@ -388,10 +366,11 @@ fun ExpressiveBottomButtonsOrderBottomSheet(
                                             text = "${index + 1}",
                                             style = MaterialTheme.typography.labelLarge,
                                             fontWeight = FontWeight.Bold,
-                                            color = if (isHidden)
-                                                MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
-                                            else
+                                            color = if (isVisible && !isLocked) {
                                                 MaterialTheme.colorScheme.onPrimaryContainer
+                                            } else {
+                                                MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+                                            }
                                         )
                                     }
                                 }
@@ -399,119 +378,68 @@ fun ExpressiveBottomButtonsOrderBottomSheet(
                                 Icon(
                                     imageVector = descriptor.icon,
                                     contentDescription = null,
-                                    tint = if (isHidden)
+                                    tint = if (isVisible) {
+                                        MaterialTheme.colorScheme.onSurfaceVariant
+                                    } else {
                                         MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
-                                    else
-                                        MaterialTheme.colorScheme.onSurfaceVariant,
+                                    },
                                     modifier = Modifier.size(24.dp)
                                 )
 
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        text = descriptor.title,
-                                        style = MaterialTheme.typography.titleMedium,
-                                        fontWeight = FontWeight.Medium,
-                                        color = if (isHidden)
-                                            MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
-                                        else
-                                            MaterialTheme.colorScheme.onSurface,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                }
+                                Text(
+                                    text = descriptor.title,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Medium,
+                                    color = if (isVisible) {
+                                        MaterialTheme.colorScheme.onSurface
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
+                                    },
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f)
+                                )
                             }
 
                             Row(
                                 horizontalArrangement = Arrangement.spacedBy(4.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                IconButton(
-                                    onClick = {
-                                        if (isNormalMode && buttonId == "MORE") {
-                                            HapticUtils.performHapticFeedback(context, haptics, HapticType.HEAVY)
-                                            Toast.makeText(
-                                                context,
-                                                R.string.expressive_bottom_buttons_more_required,
-                                                Toast.LENGTH_SHORT
-                                            ).show()
-                                            return@IconButton
-                                        }
-                                        if (!isHidden && visibleButtonsCount <= 1) {
-                                            HapticUtils.performHapticFeedback(context, haptics, HapticType.HEAVY)
-                                            Toast.makeText(
-                                                context,
-                                                R.string.expressive_bottom_buttons_at_least_one,
-                                                Toast.LENGTH_SHORT
-                                            ).show()
-                                            return@IconButton
-                                        }
-                                        if (isHidden) {
-                                            if (isNormalMode) {
-                                                val currentPinsCount = activeList.count { it != "MORE" && !activeHiddenSet.contains(it) }
-                                                if (currentPinsCount >= AppSettings.MAX_EXPRESSIVE_BOTTOM_PINS_NORMAL) {
-                                                    HapticUtils.performHapticFeedback(context, haptics, HapticType.HEAVY)
-                                                    Toast.makeText(
-                                                        context,
-                                                        context.getString(R.string.expressive_bottom_buttons_max_limit, AppSettings.MAX_EXPRESSIVE_BOTTOM_PINS_NORMAL),
-                                                        Toast.LENGTH_SHORT
-                                                    ).show()
-                                                    return@IconButton
-                                                }
-                                            } else {
-                                                if (visibleButtonsCount >= AppSettings.MAX_EXPRESSIVE_BOTTOM_BUTTONS_MERGE) {
-                                                    HapticUtils.performHapticFeedback(context, haptics, HapticType.HEAVY)
-                                                    Toast.makeText(
-                                                        context,
-                                                        context.getString(R.string.expressive_bottom_buttons_max_limit, AppSettings.MAX_EXPRESSIVE_BOTTOM_BUTTONS_MERGE),
-                                                        Toast.LENGTH_SHORT
-                                                    ).show()
-                                                    return@IconButton
-                                                }
-                                            }
-                                        }
-                                        HapticUtils.performHapticFeedback(context, haptics, HapticType.LIGHT)
-                                        if (isNormalMode) {
-                                            hiddenNormalSet = if (isHidden) {
-                                                hiddenNormalSet - buttonId
-                                            } else {
-                                                hiddenNormalSet + buttonId
-                                            }
-                                        } else {
-                                            hiddenMergeSet = if (isHidden) {
-                                                hiddenMergeSet - buttonId
-                                            } else {
-                                                hiddenMergeSet + buttonId
-                                            }
-                                        }
+                                Icon(
+                                    imageVector = if (isLocked) {
+                                        MaterialSymbolIcon("lock", filled = true)
+                                    } else if (isVisible) {
+                                        RhythmIcons.Visibility
+                                    } else {
+                                        RhythmIcons.VisibilityOff
                                     },
-                                    modifier = Modifier.size(40.dp)
-                                ) {
+                                    contentDescription = if (isLocked) null else stringResource(R.string.drag_to_reorder),
+                                    tint = if (isLocked) {
+                                        MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                                    } else if (isVisible) {
+                                        MaterialTheme.colorScheme.primary
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+                                    },
+                                    modifier = Modifier.size(20.dp)
+                                )
+
+                                if (!isLocked) {
                                     Icon(
-                                        imageVector = if (!isHidden) RhythmIcons.Pushpin else RhythmIcons.PinOutline,
-                                        contentDescription = if (!isHidden) "Unpin button" else "Pin button",
-                                        tint = if (!isHidden)
-                                            MaterialTheme.colorScheme.primary
-                                        else
-                                            MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
-                                        modifier = Modifier.size(20.dp)
+                                        imageVector = RhythmIcons.DragHandle,
+                                        contentDescription = stringResource(R.string.drag_to_reorder),
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                                        modifier = Modifier
+                                            .size(24.dp)
+                                            .padding(horizontal = 4.dp)
                                     )
                                 }
-
-                                Icon(
-                                    imageVector = RhythmIcons.DragHandle,
-                                    contentDescription = stringResource(R.string.drag_to_reorder),
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
-                                    modifier = Modifier
-                                        .size(24.dp)
-                                        .padding(horizontal = 4.dp)
-                                 )
                             }
                         }
                     }
                 }
             }
 
-            // Sticky Footer with Reset and Save buttons
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 color = MaterialTheme.colorScheme.surfaceContainer,
@@ -523,26 +451,22 @@ fun ExpressiveBottomButtonsOrderBottomSheet(
                         .padding(horizontal = 24.dp, vertical = 16.dp),
                     size = RhythmButtonSize.Large
                 ) {
-                    // Reset button (resets currently selected mode)
                     RhythmButtonWeighted(
                         onClick = {
                             HapticUtils.performHapticFeedback(context, haptics, HapticType.HEAVY)
                             if (isNormalMode) {
                                 appSettings.resetExpressiveBottomButtonsNormal()
-                                val defaultNormal = appSettings.defaultExpressiveBottomButtonsNormal
-                                val full = defaultNormal.toMutableList()
-                                editableNormalBottomButtons.forEach { if (!full.contains(it)) full.add(it) }
-                                reorderableNormalList = full
-                                hiddenNormalSet = editableNormalBottomButtons.filter { !defaultNormal.contains(it) }.toSet()
+                                normalEditable = buildNormalEditable(
+                                    appSettings.defaultExpressiveBottomButtonsNormal + normalEditableIds,
+                                    emptySet()
+                                )
                             } else {
                                 appSettings.resetExpressiveBottomButtonsMerge()
-                                val defaultMerge = appSettings.defaultExpressiveBottomButtonsMerge
-                                val full = defaultMerge.toMutableList()
-                                editableMergeBottomButtons.forEach { if (!full.contains(it)) full.add(it) }
-                                reorderableMergeList = full
-                                hiddenMergeSet = editableMergeBottomButtons.filter { !defaultMerge.contains(it) }.toSet()
+                                mergeEditable = buildMergeEditable(
+                                    appSettings.defaultExpressiveBottomButtonsMerge + mergeIds,
+                                    emptySet()
+                                )
                             }
-                            Toast.makeText(context, R.string.expressive_bottom_buttons_reset, Toast.LENGTH_SHORT).show()
                         },
                         weight = 1f,
                         isFirst = true,
@@ -553,11 +477,18 @@ fun ExpressiveBottomButtonsOrderBottomSheet(
                     RhythmButtonWeighted(
                         onClick = {
                             HapticUtils.performHapticFeedback(context, haptics, HapticType.HEAVY)
-                            appSettings.setExpressiveBottomButtonsNormal(reorderableNormalList)
-                            appSettings.setExpressiveHiddenBottomButtonsNormal(hiddenNormalSet)
-                            appSettings.setExpressiveBottomButtonsMerge(reorderableMergeList)
-                            appSettings.setExpressiveHiddenBottomButtonsMerge(hiddenMergeSet)
-                            Toast.makeText(context, R.string.expressive_bottom_buttons_saved, Toast.LENGTH_SHORT).show()
+                            appSettings.setExpressiveBottomButtonsNormal(normalEditable)
+                            appSettings.setExpressiveHiddenBottomButtonsNormal(
+                                normalEditable
+                                    .drop(AppSettings.MAX_EXPRESSIVE_BOTTOM_PINS_NORMAL)
+                                    .toSet()
+                            )
+                            appSettings.setExpressiveBottomButtonsMerge(mergeEditable)
+                            appSettings.setExpressiveHiddenBottomButtonsMerge(
+                                mergeEditable
+                                    .drop(AppSettings.MAX_EXPRESSIVE_BOTTOM_BUTTONS_MERGE)
+                                    .toSet()
+                            )
                             scope.launch {
                                 sheetState.hide()
                             }.invokeOnCompletion {

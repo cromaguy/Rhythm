@@ -94,6 +94,7 @@ object SettingsInlineToggleRegistry {
         "expressiveShapesEnabled",
         "external_player_isolate_preview",
         "floatingNavigationBar",
+        "floatingNavSearchLeft",
         "forcePlayerCompactMode",
         "gaplessPlayback",
         "gesturePlayerSwipeDismiss",
@@ -213,6 +214,7 @@ object SettingsInlineToggleRegistry {
             "expressiveShapesEnabled" -> InlineBooleanSettingBinding(key, appSettings.expressiveShapesEnabled, appSettings::setExpressiveShapesEnabled)
             "external_player_isolate_preview" -> InlineBooleanSettingBinding(key, appSettings.externalPlayerIsolatePreview, appSettings::setExternalPlayerIsolatePreview)
             "floatingNavigationBar" -> InlineBooleanSettingBinding(key, appSettings.floatingNavigationBar, appSettings::setFloatingNavigationBar)
+            "floatingNavSearchLeft" -> InlineBooleanSettingBinding(key, appSettings.floatingNavSearchLeft, appSettings::setFloatingNavSearchLeft)
             "forcePlayerCompactMode" -> InlineBooleanSettingBinding(key, appSettings.forcePlayerCompactMode, appSettings::setForcePlayerCompactMode)
             "gaplessPlayback" -> InlineBooleanSettingBinding(key, appSettings.gaplessPlayback, appSettings::setGaplessPlayback)
             "gesturePlayerSwipeDismiss" -> InlineBooleanSettingBinding(key, appSettings.gesturePlayerSwipeDismiss, appSettings::setGesturePlayerSwipeDismiss)

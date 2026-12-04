@@ -185,6 +185,7 @@ class AppSettings private constructor(context: Context) {
         private const val KEY_DARK_MODE = "dark_mode"
         private const val KEY_AMOLED_THEME = "amoled_theme"
         private const val KEY_FLOATING_NAVIGATION_BAR = "floating_navigation_bar"
+        private const val KEY_FLOATING_NAV_SEARCH_LEFT = "floating_nav_search_left"
         private const val KEY_USE_DYNAMIC_COLORS = "use_dynamic_colors"
         private const val KEY_CUSTOM_COLOR_SCHEME = "custom_color_scheme"
         private const val KEY_CUSTOM_FONT = "custom_font"
@@ -222,9 +223,7 @@ class AppSettings private constructor(context: Context) {
         private const val KEY_ARTIST_COLLABORATION_MODE = "artist_collaboration_mode"
         private const val KEY_LIBRARY_TAB_ORDER = "library_tab_order"
         private const val KEY_LIBRARY_COMBINE_DISCS = "library_combine_discs"
-        private const val KEY_PLAYER_CHIP_ORDER = "player_chip_order"
         private const val KEY_HIDDEN_LIBRARY_TABS = "hidden_library_tabs"
-        private const val KEY_HIDDEN_PLAYER_CHIPS = "hidden_player_chips"
         private const val KEY_MATERIAL_TOP_ACTIONS = "material_player_top_actions"
         private const val KEY_MATERIAL_HIDDEN_TOP_ACTIONS = "material_player_hidden_top_actions"
         private const val KEY_MATERIAL_MOVE_CONTROLS_UP = "material_move_controls_up"
@@ -915,6 +914,9 @@ class AppSettings private constructor(context: Context) {
 
     private val _floatingNavigationBar = MutableStateFlow(prefs.getBoolean(KEY_FLOATING_NAVIGATION_BAR, true))
     val floatingNavigationBar: StateFlow<Boolean> = _floatingNavigationBar.asStateFlow()
+
+    private val _floatingNavSearchLeft = MutableStateFlow(prefs.getBoolean(KEY_FLOATING_NAV_SEARCH_LEFT, false))
+    val floatingNavSearchLeft: StateFlow<Boolean> = _floatingNavSearchLeft.asStateFlow()
     
     private val _useDynamicColors = MutableStateFlow(prefs.getBoolean(KEY_USE_DYNAMIC_COLORS, true))
     val useDynamicColors: StateFlow<Boolean> = _useDynamicColors.asStateFlow()
@@ -1056,26 +1058,6 @@ class AppSettings private constructor(context: Context) {
     private val _libraryCombineDiscs = MutableStateFlow(prefs.getBoolean(KEY_LIBRARY_COMBINE_DISCS, false))
     val libraryCombineDiscs: StateFlow<Boolean> = _libraryCombineDiscs.asStateFlow()
     
-    // Player Chip Order (Add to Playlist and Edit chips are not reorderable - they stay fixed)
-    private val defaultChipOrder = listOf("FAVORITE", "SPEED", "EQUALIZER", "SLEEP_TIMER", "LYRICS", "ALBUM", "ARTIST", "SHARE")
-    private val _playerChipOrder = MutableStateFlow(
-        prefs.getString(KEY_PLAYER_CHIP_ORDER, null)
-            ?.split(",")
-            ?.filter { it.isNotBlank() }
-            ?.map { if (it == "PITCH" || it == "SPEED_PITCH") "SPEED" else it }
-            ?.distinct()
-            ?.filter { it in defaultChipOrder }
-            ?.takeIf { it.isNotEmpty() }
-            ?.let { existingChips ->
-                var updated = existingChips
-                if (!updated.contains("SHARE")) {
-                    updated = updated + "SHARE"
-                }
-                updated
-            }
-            ?: defaultChipOrder
-    )
-    val playerChipOrder: StateFlow<List<String>> = _playerChipOrder.asStateFlow()
     
     // Default Landing Screen
     private val _defaultScreen = MutableStateFlow(prefs.getString(KEY_DEFAULT_SCREEN, "home") ?: "home")
@@ -1090,15 +1072,6 @@ class AppSettings private constructor(context: Context) {
     )
     val hiddenLibraryTabs: StateFlow<Set<String>> = _hiddenLibraryTabs.asStateFlow()
     
-    // Hidden Player Chips
-    private val _hiddenPlayerChips = MutableStateFlow(
-        prefs.getString(KEY_HIDDEN_PLAYER_CHIPS, null)
-            ?.split(",")
-            ?.filter { it.isNotBlank() }
-            ?.toSet()
-            ?: emptySet()
-    )
-    val hiddenPlayerChips: StateFlow<Set<String>> = _hiddenPlayerChips.asStateFlow()
 
     // Expressive Player Bottom Buttons
     val defaultExpressiveBottomButtonsNormal = listOf("DEVICE", "QUEUE", "MORE")
@@ -1106,7 +1079,7 @@ class AppSettings private constructor(context: Context) {
     val allExpressiveBottomButtons = listOf(
         "LYRICS", "FAVORITE", "DEVICE", "QUEUE", "MORE",
         "SHUFFLE", "REPEAT", "EQUALIZER", "SPEED", "SLEEP_TIMER",
-        "ADD_TO_PLAYLIST", "ALBUM", "ARTIST", "SONG_INFO", "SHARE"
+        "BOOKMARK", "ADD_TO_PLAYLIST", "ALBUM", "ARTIST", "SONG_INFO", "SHARE"
     )
 
     val allExpressiveBottomButtonsNormal = allExpressiveBottomButtons.filterNot { it in fixedBottomButtonsNormal }
@@ -2735,6 +2708,11 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
         prefs.edit { putBoolean(KEY_FLOATING_NAVIGATION_BAR, enabled) }
         _floatingNavigationBar.value = enabled
     }
+
+    fun setFloatingNavSearchLeft(left: Boolean) {
+        prefs.edit { putBoolean(KEY_FLOATING_NAV_SEARCH_LEFT, left) }
+        _floatingNavSearchLeft.value = left
+    }
     
     // Artist Separator Settings Methods
     fun setArtistSeparatorEnabled(enabled: Boolean) {
@@ -2933,17 +2911,7 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
         _libraryCombineDiscs.value = enabled
     }
     
-    fun setPlayerChipOrder(chipOrder: List<String>) {
-        val sanitizedOrder = chipOrder.filter { it in defaultChipOrder }
-        val orderString = sanitizedOrder.joinToString(",")
-        prefs.edit { putString(KEY_PLAYER_CHIP_ORDER, orderString) }
-        _playerChipOrder.value = sanitizedOrder
-    }
     
-    fun resetPlayerChipOrder() {
-        prefs.edit { remove(KEY_PLAYER_CHIP_ORDER) }
-        _playerChipOrder.value = defaultChipOrder
-    }
     
     fun setDefaultScreen(screen: String) {
         prefs.edit { putString(KEY_DEFAULT_SCREEN, screen) }
@@ -2957,12 +2925,6 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
         _hiddenLibraryTabs.value = sanitizedHidden
     }
     
-    fun setHiddenPlayerChips(hiddenChips: Set<String>) {
-        val sanitizedHiddenChips = hiddenChips.filter { it in defaultChipOrder }.toSet()
-        val hiddenString = sanitizedHiddenChips.joinToString(",")
-        prefs.edit { putString(KEY_HIDDEN_PLAYER_CHIPS, hiddenString) }
-        _hiddenPlayerChips.value = sanitizedHiddenChips
-    }
 
     fun setMaterialTopActions(order: List<String>) {
         val sanitized =
@@ -5729,6 +5691,7 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
         _darkMode.value = prefs.getBoolean(KEY_DARK_MODE, true)
         _amoledTheme.value = prefs.getBoolean(KEY_AMOLED_THEME, false)
         _floatingNavigationBar.value = prefs.getBoolean(KEY_FLOATING_NAVIGATION_BAR, true)
+        _floatingNavSearchLeft.value = prefs.getBoolean(KEY_FLOATING_NAV_SEARCH_LEFT, false)
         _useDynamicColors.value = prefs.getBoolean(KEY_USE_DYNAMIC_COLORS, false)
         _customColorScheme.value = prefs.getString(KEY_CUSTOM_COLOR_SCHEME, "Default") ?: "Default"
         _customFont.value = prefs.getString(KEY_CUSTOM_FONT, "Geom") ?: "Geom"

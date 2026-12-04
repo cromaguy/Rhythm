@@ -276,6 +276,7 @@ fun PlayerScreen(
         var showQueueSheet by remember { mutableStateOf(false) }
         var showSongInfoSheet by remember { mutableStateOf(false) }
         var showMoreSheet by remember { mutableStateOf(false) }
+        var expressiveVisibleBottomActions by remember { mutableStateOf<Set<String>>(emptySet()) }
         var showExpressiveBottomButtonsSheet by remember { mutableStateOf(false) }
         var showDeviceOutputSheet by remember { mutableStateOf(false) }
         var showAddToPlaylistSheetInternal by remember { mutableStateOf(false) }
@@ -296,7 +297,6 @@ fun PlayerScreen(
         val sleepTimerActive by musicViewModel.sleepTimerActive.collectAsState()
         val sleepTimerRemainingSeconds by musicViewModel.sleepTimerRemainingSeconds.collectAsState()
         val equalizerEnabled by musicViewModel.equalizerEnabled.collectAsState()
-        val hiddenChips by appSettings.hiddenPlayerChips.collectAsState()
         val syncSpeedAndPitch by appSettings.syncSpeedAndPitch.collectAsState()
         val playerMergeControlsToBottom by appSettings.playerMergeControlsToBottom.collectAsState()
         val artistSeparatorEnabled by appSettings.artistSeparatorEnabled.collectAsState()
@@ -523,6 +523,8 @@ fun PlayerScreen(
             onAddToPlaylist = { showAddToPlaylistSheetInternal = true },
             onShareFile = openShareSheet,
             onEditBottomButtons = { showExpressiveBottomButtonsSheet = true },
+            onShowBookmarks = { showBookmarksSheet = true },
+            onVisibleBottomButtonsChange = { expressiveVisibleBottomActions = it },
             onBack = onBack,
             location = location,
             appSettings = appSettings,
@@ -685,7 +687,7 @@ fun PlayerScreen(
             ExtraControlBottomSheet(
                 onDismiss = { showMoreSheet = false },
                 sheetState = moreSheetState,
-                hiddenChips = hiddenChips,
+                visibleChips = expressiveVisibleBottomActions,
                 equalizerEnabled = equalizerEnabled,
                 sleepTimerActive = sleepTimerActive,
                 sleepTimerRemainingSeconds = sleepTimerRemainingSeconds,

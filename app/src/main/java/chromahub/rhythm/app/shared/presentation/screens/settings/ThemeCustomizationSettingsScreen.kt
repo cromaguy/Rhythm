@@ -154,7 +154,6 @@ import chromahub.rhythm.app.shared.presentation.components.common.rememberExpres
 import chromahub.rhythm.app.shared.presentation.components.dialogs.PlaylistOperationProgressDialog
 import chromahub.rhythm.app.shared.presentation.components.dialogs.PlaylistOperationResultDialog
 import chromahub.rhythm.app.shared.presentation.components.dialogs.AppRestartDialog
-import chromahub.rhythm.app.shared.presentation.components.player.PlayerChipOrderBottomSheet
 import chromahub.rhythm.app.features.local.presentation.components.settings.HomeSectionOrderBottomSheet
 import chromahub.rhythm.app.features.local.presentation.components.settings.LibraryTabOrderBottomSheet
 import chromahub.rhythm.app.shared.presentation.components.Material3SettingsGroup
@@ -242,6 +241,7 @@ fun ThemeCustomizationSettingsScreen(onBackClick: () -> Unit) {
     val themeIntensity by appSettings.themeIntensity.collectAsState()
     val floatingNavigationBar by appSettings.floatingNavigationBar.collectAsState()
     val bottomNavIconOnly by appSettings.bottomNavIconOnly.collectAsState()
+    val floatingNavSearchLeft by appSettings.floatingNavSearchLeft.collectAsState()
 
     // Font states
     val fontSource by appSettings.fontSource.collectAsState()
@@ -572,6 +572,14 @@ fun ThemeCustomizationSettingsScreen(onBackClick: () -> Unit) {
                         context.getString(R.string.settings_bottom_nav_icon_only_desc),
                         toggleState = bottomNavIconOnly,
                         onToggleChange = { appSettings.setBottomNavIconOnly(it) }
+                    ),
+                    SettingItem(
+                        MaterialSymbolIcon("dock_to_right"),
+                        context.getString(R.string.settings_floating_nav_search_left),
+                        context.getString(R.string.settings_floating_nav_search_left_desc),
+                        toggleState = floatingNavSearchLeft,
+                        onToggleChange = { appSettings.setFloatingNavSearchLeft(it) },
+                        enabled = floatingNavigationBar
                     )
                 )
             )

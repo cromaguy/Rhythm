@@ -6,18 +6,14 @@
 @file:OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 package chromahub.rhythm.app.shared.presentation.components.player
 
-import android.widget.Toast
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
@@ -26,7 +22,6 @@ import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Surface
@@ -74,10 +69,19 @@ fun MaterialControlsOrderBottomSheet(
     val centerOrder by appSettings.materialTopActions.collectAsState()
     val hiddenCenter by appSettings.materialHiddenTopActions.collectAsState()
 
-    var reorderableList by remember(centerOrder) {
-        mutableStateOf(MaterialPlayerControlsPolicy.sanitizeCenterOrderList(centerOrder))
+    fun buildEditableOrder(order: List<String>, hidden: Set<String>): List<String> {
+        val sanitized = MaterialPlayerControlsPolicy.sanitizeCenterOrderList(order)
+        val visible = MaterialPlayerControlsPolicy.resolveVisibleCenterActions(order, hidden)
+        val result = (visible + sanitized.filterNot { visible.contains(it) }).toMutableList()
+        MaterialPlayerControlsPolicy.ALL_CUSTOMIZABLE_CENTER_ACTIONS.forEach { action ->
+            if (!result.contains(action)) result.add(action)
+        }
+        return result
     }
-    var hiddenSet by remember(hiddenCenter) { mutableStateOf(hiddenCenter) }
+
+    var editableOrder by remember(centerOrder, hiddenCenter) {
+        mutableStateOf(buildEditableOrder(centerOrder, hiddenCenter))
+    }
 
     val sheetState = rememberBottomSheetState(
         initialValue = SheetValue.Hidden,
@@ -86,7 +90,14 @@ fun MaterialControlsOrderBottomSheet(
     val scope = rememberCoroutineScope()
     val lazyListState = rememberLazyListState()
 
-    val visibleCenterCount = reorderableList.count { !hiddenSet.contains(it) }
+    val fullList = listOf(MaterialPlayerControlsPolicy.FIXED_LEFT_ACTION) +
+        editableOrder +
+        MaterialPlayerControlsPolicy.FIXED_RIGHT_ACTION
+    val lockedLeftIndex = 0
+    val lockedRightIndex = fullList.lastIndex
+    val visibleCenterCount = editableOrder
+        .take(MaterialPlayerControlsPolicy.MAX_CENTER_ACTIONS)
+        .size
 
     RhythmAdaptiveModalSheet(
         adaptiveType = SheetAdaptiveType.AUTO_DIALOG,
@@ -121,15 +132,6 @@ fun MaterialControlsOrderBottomSheet(
         )
 
         Column(modifier = Modifier.fillMaxWidth()) {
-            LockedBarAnchorRow(
-                descriptor = resolvePlayerButtonDescriptor(
-                    context = context,
-                    buttonId = MaterialPlayerControlsPolicy.FIXED_LEFT_ACTION
-                ),
-                lockLabel = stringResource(R.string.material_controls_left_locked),
-                modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp)
-            )
-
             AdaptiveSheetScrollContainer(
                 lazyListState = lazyListState,
                 modifier = Modifier
@@ -137,166 +139,41 @@ fun MaterialControlsOrderBottomSheet(
                     .weight(1f)
             ) { endPadding ->
                 DragDropLazyColumn(
-                    items = reorderableList,
+                    items = fullList,
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(start = 24.dp, end = 24.dp + endPadding),
                     lazyListState = lazyListState,
                     onMove = { fromIndex, toIndex ->
-                        val updated = reorderableList.toMutableList()
-                        val moved = updated.removeAt(fromIndex)
-                        updated.add(toIndex, moved)
-                        reorderableList = updated
+                        if (fromIndex > lockedLeftIndex && fromIndex < lockedRightIndex) {
+                            val safeTo = toIndex.coerceIn(lockedLeftIndex + 1, lockedRightIndex - 1)
+                            if (safeTo != fromIndex) {
+                                val updated = fullList.toMutableList()
+                                val moved = updated.removeAt(fromIndex)
+                                updated.add(safeTo, moved)
+                                editableOrder = updated.subList(
+                                    lockedLeftIndex + 1,
+                                    lockedRightIndex
+                                ).toList()
+                            }
+                        }
                     },
                     itemKey = { it }
                 ) { buttonId, isDragging, index ->
                     val descriptor = resolvePlayerButtonDescriptor(context, buttonId)
-                    val isHidden = hiddenSet.contains(buttonId)
+                    val isLocked = index == lockedLeftIndex || index == lockedRightIndex
+                    val isVisible = isLocked || (index - lockedLeftIndex) <= MaterialPlayerControlsPolicy.MAX_CENTER_ACTIONS
 
-                    Card(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 4.dp),
-                        colors = CardDefaults.cardColors(
-                            containerColor = if (isDragging) {
-                                MaterialTheme.colorScheme.secondaryContainer
-                            } else {
-                                MaterialTheme.colorScheme.surfaceContainerHigh
-                            }
-                        ),
-                        shape = groupedPlayerButtonItemShape(index, reorderableList.size)
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(14.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(14.dp),
-                                modifier = Modifier.weight(1f)
-                            ) {
-                                Surface(
-                                    shape = CircleShape,
-                                    color = if (isHidden) {
-                                        MaterialTheme.colorScheme.surfaceContainerHighest
-                                    } else {
-                                        MaterialTheme.colorScheme.primaryContainer
-                                    },
-                                    modifier = Modifier.size(36.dp)
-                                ) {
-                                    Box(contentAlignment = Alignment.Center) {
-                                        Text(
-                                            text = "${index + 1}",
-                                            style = MaterialTheme.typography.labelLarge,
-                                            fontWeight = FontWeight.Bold,
-                                            color = if (isHidden) {
-                                                MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
-                                            } else {
-                                                MaterialTheme.colorScheme.onPrimaryContainer
-                                            }
-                                        )
-                                    }
-                                }
-
-                                Icon(
-                                    imageVector = descriptor.icon,
-                                    contentDescription = null,
-                                    tint = if (isHidden) {
-                                        MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
-                                    } else {
-                                        MaterialTheme.colorScheme.onSurfaceVariant
-                                    },
-                                    modifier = Modifier.size(24.dp)
-                                )
-
-                                Text(
-                                    text = descriptor.title,
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Medium,
-                                    color = if (isHidden) {
-                                        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
-                                    } else {
-                                        MaterialTheme.colorScheme.onSurface
-                                    },
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                    modifier = Modifier.weight(1f)
-                                )
-                            }
-
-                            Row(
-                                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                IconButton(
-                                    onClick = {
-                                        if (!isHidden && visibleCenterCount <= 1) {
-                                            HapticUtils.performHapticFeedback(context, haptics, HapticType.HEAVY)
-                                            Toast.makeText(
-                                                context,
-                                                R.string.expressive_bottom_buttons_at_least_one,
-                                                Toast.LENGTH_SHORT
-                                            ).show()
-                                            return@IconButton
-                                        }
-                                        if (isHidden && visibleCenterCount >= MaterialPlayerControlsPolicy.MAX_CENTER_ACTIONS) {
-                                            HapticUtils.performHapticFeedback(context, haptics, HapticType.HEAVY)
-                                            Toast.makeText(
-                                                context,
-                                                context.getString(
-                                                    R.string.expressive_bottom_buttons_max_limit,
-                                                    MaterialPlayerControlsPolicy.MAX_CENTER_ACTIONS
-                                                ),
-                                                Toast.LENGTH_SHORT
-                                            ).show()
-                                            return@IconButton
-                                        }
-                                        HapticUtils.performHapticFeedback(context, haptics, HapticType.LIGHT)
-                                        hiddenSet = if (isHidden) {
-                                            hiddenSet - buttonId
-                                        } else {
-                                            hiddenSet + buttonId
-                                        }
-                                    },
-                                    modifier = Modifier.size(40.dp)
-                                ) {
-                                    Icon(
-                                        imageVector = if (!isHidden) RhythmIcons.Pushpin else RhythmIcons.PinOutline,
-                                        contentDescription = null,
-                                        tint = if (!isHidden) {
-                                            MaterialTheme.colorScheme.primary
-                                        } else {
-                                            MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
-                                        },
-                                        modifier = Modifier.size(20.dp)
-                                    )
-                                }
-
-                                Icon(
-                                    imageVector = RhythmIcons.DragHandle,
-                                    contentDescription = stringResource(R.string.drag_to_reorder),
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
-                                    modifier = Modifier
-                                        .size(24.dp)
-                                        .padding(horizontal = 4.dp)
-                                )
-                            }
-                        }
-                    }
+                    ControlOrderRow(
+                        descriptor = descriptor,
+                        index = index,
+                        totalCount = fullList.size,
+                        isDragging = isDragging,
+                        isLocked = isLocked,
+                        isVisible = isVisible
+                    )
                 }
             }
-
-            LockedBarAnchorRow(
-                descriptor = resolvePlayerButtonDescriptor(
-                    context = context,
-                    buttonId = MaterialPlayerControlsPolicy.FIXED_RIGHT_ACTION
-                ),
-                lockLabel = stringResource(R.string.material_controls_right_locked),
-                modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp)
-            )
 
             Surface(
                 modifier = Modifier.fillMaxWidth(),
@@ -313,9 +190,10 @@ fun MaterialControlsOrderBottomSheet(
                         onClick = {
                             HapticUtils.performHapticFeedback(context, haptics, HapticType.HEAVY)
                             appSettings.resetMaterialTopActions()
-                            reorderableList = MaterialPlayerControlsPolicy.sanitizeCenterOrder(null)
-                            hiddenSet = MaterialPlayerControlsPolicy.DEFAULT_HIDDEN_CENTER_ACTIONS
-                            Toast.makeText(context, R.string.material_controls_reset, Toast.LENGTH_SHORT).show()
+                            editableOrder = buildEditableOrder(
+                                MaterialPlayerControlsPolicy.sanitizeCenterOrder(null),
+                                MaterialPlayerControlsPolicy.DEFAULT_HIDDEN_CENTER_ACTIONS
+                            )
                         },
                         weight = 1f,
                         isFirst = true,
@@ -326,9 +204,12 @@ fun MaterialControlsOrderBottomSheet(
                     RhythmButtonWeighted(
                         onClick = {
                             HapticUtils.performHapticFeedback(context, haptics, HapticType.HEAVY)
-                            appSettings.setMaterialTopActions(reorderableList)
-                            appSettings.setMaterialHiddenTopActions(hiddenSet)
-                            Toast.makeText(context, R.string.material_controls_saved, Toast.LENGTH_SHORT).show()
+                            appSettings.setMaterialTopActions(editableOrder)
+                            appSettings.setMaterialHiddenTopActions(
+                                editableOrder
+                                    .drop(MaterialPlayerControlsPolicy.MAX_CENTER_ACTIONS)
+                                    .toSet()
+                            )
                             scope.launch {
                                 sheetState.hide()
                             }.invokeOnCompletion {
@@ -349,41 +230,122 @@ fun MaterialControlsOrderBottomSheet(
 }
 
 @Composable
-private fun LockedBarAnchorRow(
+private fun ControlOrderRow(
     descriptor: PlayerButtonDescriptor,
-    lockLabel: String,
-    modifier: Modifier = Modifier
+    index: Int,
+    totalCount: Int,
+    isDragging: Boolean,
+    isLocked: Boolean,
+    isVisible: Boolean
 ) {
-    Surface(
-        shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.65f),
-        modifier = modifier.fillMaxWidth()
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 4.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = if (isDragging) {
+                MaterialTheme.colorScheme.secondaryContainer
+            } else {
+                MaterialTheme.colorScheme.surfaceContainerHigh
+            }
+        ),
+        shape = groupedPlayerButtonItemShape(index, totalCount)
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically
+                .padding(14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Icon(
-                imageVector = descriptor.icon,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-                modifier = Modifier.size(20.dp)
-            )
-            Spacer(modifier = Modifier.width(12.dp))
-            Text(
-                text = descriptor.title,
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.Medium,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
                 modifier = Modifier.weight(1f)
-            )
-            Text(
-                text = lockLabel,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
-            )
+            ) {
+                Surface(
+                    shape = CircleShape,
+                    color = if (isVisible && !isLocked) {
+                        MaterialTheme.colorScheme.primaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.surfaceContainerHighest
+                    },
+                    modifier = Modifier.size(36.dp)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Text(
+                            text = "${index + 1}",
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = if (isVisible && !isLocked) {
+                                MaterialTheme.colorScheme.onPrimaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+                            }
+                        )
+                    }
+                }
+
+                Icon(
+                    imageVector = descriptor.icon,
+                    contentDescription = null,
+                    tint = if (isVisible) {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+                    },
+                    modifier = Modifier.size(24.dp)
+                )
+
+                Text(
+                    text = descriptor.title,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Medium,
+                    color = if (isVisible) {
+                        MaterialTheme.colorScheme.onSurface
+                    } else {
+                        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
+                    },
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
+                )
+            }
+
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(
+                    imageVector = if (isLocked) {
+                        MaterialSymbolIcon("lock", filled = true)
+                    } else if (isVisible) {
+                        RhythmIcons.Visibility
+                    } else {
+                        RhythmIcons.VisibilityOff
+                    },
+                    contentDescription = if (isLocked) null else stringResource(R.string.drag_to_reorder),
+                    tint = if (isLocked) {
+                        MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                    } else if (isVisible) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+                    },
+                    modifier = Modifier.size(20.dp)
+                )
+
+                if (!isLocked) {
+                    Icon(
+                        imageVector = RhythmIcons.DragHandle,
+                        contentDescription = stringResource(R.string.drag_to_reorder),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                        modifier = Modifier
+                            .size(24.dp)
+                            .padding(horizontal = 4.dp)
+                    )
+                }
+            }
         }
     }
 }

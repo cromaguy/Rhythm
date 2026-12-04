@@ -117,7 +117,7 @@ private fun getGridItemShape(index: Int, totalItems: Int): RoundedCornerShape {
 fun ExtraControlBottomSheet(
     onDismiss: () -> Unit,
     sheetState: SheetState,
-    hiddenChips: Set<String>,
+    visibleChips: Set<String> = emptySet(),
     equalizerEnabled: Boolean,
     sleepTimerActive: Boolean,
     sleepTimerRemainingSeconds: Long,
@@ -167,7 +167,7 @@ fun ExtraControlBottomSheet(
             add(ControlAction(
                 icon = if (isFavorite) MaterialSymbolIcon("thumb_up", filled = true) else MaterialSymbolIcon("thumb_up"),
                 label = context.getString(R.string.action_like),
-                description = if (isFavorite) context.getString(R.string.status_enabled) else context.getString(R.string.status_disabled),
+                description = null,
                 containerColor = if (isFavorite) tertiary else secondary,
                 iconColor = if (isFavorite) onTertiary else onSecondary,
                 onClick = {
@@ -177,7 +177,7 @@ fun ExtraControlBottomSheet(
             ))
         }
 
-        onToggleShuffle?.let { toggleShuffle ->
+        onToggleShuffle?.takeIf { "SHUFFLE" !in visibleChips }?.let { toggleShuffle ->
             add(ControlAction(
                 icon = RhythmIcons.Shuffle,
                 label = context.getString(R.string.action_shuffle),
@@ -191,7 +191,7 @@ fun ExtraControlBottomSheet(
             ))
         }
 
-        onToggleRepeat?.let { toggleRepeat ->
+        onToggleRepeat?.takeIf { "REPEAT" !in visibleChips }?.let { toggleRepeat ->
             add(ControlAction(
                 icon = if (repeatMode == 2) RhythmIcons.RepeatOne else RhythmIcons.Repeat,
                 label = context.getString(R.string.player_chip_repeat),
@@ -205,11 +205,11 @@ fun ExtraControlBottomSheet(
             ))
         }
 
-        onToggleLyrics?.let { toggleLyrics ->
+        onToggleLyrics?.takeIf { "LYRICS" !in visibleChips }?.let { toggleLyrics ->
             add(ControlAction(
-                icon = RhythmIcons.Player.Lyrics,
+                icon = MaterialSymbolIcon("lyrics", filled = lyricsVisible),
                 label = context.getString(R.string.player_chip_lyrics),
-                description = if (lyricsVisible) context.getString(R.string.status_enabled) else context.getString(R.string.status_disabled),
+                description = null,
                 containerColor = if (lyricsVisible) tertiary else secondary,
                 iconColor = if (lyricsVisible) onTertiary else onSecondary,
                 onClick = {
@@ -219,7 +219,7 @@ fun ExtraControlBottomSheet(
             ))
         }
 
-        add(ControlAction(
+        if ("ADD_TO_PLAYLIST" !in visibleChips) add(ControlAction(
             icon = RhythmIcons.AddToPlaylist,
             label = context.getString(R.string.bottomsheet_add_to_playlist),
             description = null,
@@ -231,7 +231,7 @@ fun ExtraControlBottomSheet(
             }
         ))
 
-        if ("SPEED" !in hiddenChips || "PITCH" !in hiddenChips) {
+        if ("SPEED" !in visibleChips || "PITCH" !in visibleChips) {
             add(ControlAction(
                 icon = MaterialSymbolIcon("speed", filled = true),
                 label = context.getString(R.string.player_speed_and_pitch),
@@ -245,7 +245,7 @@ fun ExtraControlBottomSheet(
             ))
         }
 
-        if ("EQUALIZER" !in hiddenChips) {
+        if ("EQUALIZER" !in visibleChips) {
             add(ControlAction(
                 icon = RhythmIcons.Equalizer,
                 label = context.getString(R.string.equalizer),
@@ -259,7 +259,7 @@ fun ExtraControlBottomSheet(
             ))
         }
 
-        if ("SLEEP_TIMER" !in hiddenChips) {                val sleepLabel = if (sleepTimerActive) {
+        if ("SLEEP_TIMER" !in visibleChips) {                val sleepLabel = if (sleepTimerActive) {
                 val m = sleepTimerRemainingSeconds / 60
                 val s = sleepTimerRemainingSeconds % 60
                 "${m}:${s.toString().padStart(2, '0')}"
@@ -277,7 +277,7 @@ fun ExtraControlBottomSheet(
             ))
         }
 
-        onBookmarks?.let { openBookmarks ->
+        onBookmarks?.takeIf { "BOOKMARK" !in visibleChips }?.let { openBookmarks ->
             add(ControlAction(
                 icon = MaterialSymbolIcon("bookmark", filled = true),
                 label = stringResource(R.string.extra_control_bookmarks_title),
@@ -291,7 +291,7 @@ fun ExtraControlBottomSheet(
             ))
         }
 
-        if ("LYRICS" !in hiddenChips) {
+        run {
             val hasLyrics = lyrics != null && lyrics.hasLyrics() && !lyrics.isErrorMessage()
             add(ControlAction(
                 icon = if (hasLyrics) RhythmIcons.Edit else MaterialSymbolIcon("lyrics", filled = true),
@@ -306,7 +306,7 @@ fun ExtraControlBottomSheet(
             ))
         }
 
-        if ("ALBUM" !in hiddenChips) {
+        if ("ALBUM" !in visibleChips) {
             add(ControlAction(
                 icon = RhythmIcons.AlbumFilled,
                 label = context.getString(R.string.multiselectionbottomsheet_go_to_album),
@@ -320,7 +320,7 @@ fun ExtraControlBottomSheet(
             ))
         }
 
-        if ("ARTIST" !in hiddenChips) {
+        if ("ARTIST" !in visibleChips) {
             add(ControlAction(
                 icon = RhythmIcons.ArtistFilled,
                 label = context.getString(R.string.multiselectionbottomsheet_go_to_artist),
@@ -334,7 +334,7 @@ fun ExtraControlBottomSheet(
             ))
         }
 
-        add(ControlAction(
+        if ("SONG_INFO" !in visibleChips) add(ControlAction(
             icon = RhythmIcons.Info,
             label = context.getString(R.string.action_song_info),
             description = null,
@@ -346,7 +346,7 @@ fun ExtraControlBottomSheet(
             }
         ))
 
-        add(ControlAction(
+        if ("SHARE" !in visibleChips) add(ControlAction(
             icon = RhythmIcons.Share,
             label = context.getString(R.string.action_share),
             description = null,
@@ -469,9 +469,6 @@ fun ExtraControlBottomSheet(
                                         modifier = Modifier.fillMaxHeight()
                                     )
                                 }
-                            }
-                            if (rowActions.size == 1) {
-                                Spacer(modifier = Modifier.weight(1f))
                             }
                         }
                     }

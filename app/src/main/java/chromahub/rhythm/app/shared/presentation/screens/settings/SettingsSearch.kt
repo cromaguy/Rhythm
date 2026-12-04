@@ -1783,6 +1783,16 @@ fun buildSettingsSearchIndex(context: Context): List<SearchableSettingItem> {
             parentScreen = context.getString(R.string.settings_theme_customization),
             settingKey = "floatingNavigationBar"
         ))
+        add(SearchableSettingItem(
+            id = "theme_search_left",
+            title = context.getString(R.string.settings_floating_nav_search_left),
+            description = context.getString(R.string.settings_floating_nav_search_left_desc),
+            keywords = listOf("search", "left", "right", "navigation", "bottom bar"),
+            icon = MaterialSymbolIcon("dock_to_right"),
+            route = SettingsRoutes.THEME_CUSTOMIZATION,
+            parentScreen = context.getString(R.string.settings_theme_customization),
+            settingKey = "floatingNavSearchLeft"
+        ))
         
         // ======================== PLAYER CUSTOMIZATION SCREEN ========================
         add(SearchableSettingItem(

@@ -27,12 +27,9 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.EaseInOut
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
@@ -109,7 +106,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
@@ -519,7 +515,7 @@ fun MaterialPlayerScreen(
     val queueDirection = remember(song?.id) {
         val prevId = prevTrackIdRef[0]
         val prevPos = prevQueuePosRef[0]
-        val pending = pendingTrackDirectionRef[0]
+        val pending = if (isShuffleEnabled) 0 else pendingTrackDirectionRef[0]
         val resolved = if (song != null && prevId != null && song.id != prevId) {
             MaterialPlayerControlsPolicy.resolveQueueNavigationDirection(
                 currentPosition = queuePosition,
@@ -776,7 +772,7 @@ fun MaterialPlayerScreen(
     Box(modifier = rootBoxModifier) {
         MaterialTheme(colorScheme = effectiveColorScheme) {
             if (materialAmbientBackdropEnabled) {
-                MaterialAmbientBackdrop(
+                chromahub.rhythm.app.shared.presentation.components.player.AmbientBackdrop(
                     artworkUri = song?.artworkUri,
                     accentColor = ambientArtworkColor,
                     intensity = playerAmbientBackdropIntensity,
@@ -1536,10 +1532,12 @@ private fun MaterialPlayerControlAndToolSheets(
         val sleepTimerActive by musicViewModel.sleepTimerActive.collectAsState()
         val sleepTimerRemainingSeconds by musicViewModel.sleepTimerRemainingSeconds.collectAsState()
 
+        val materialChipOrder by appSettings.materialTopActions.collectAsState()
+        val materialChipHidden by appSettings.materialHiddenTopActions.collectAsState()
         ExtraControlBottomSheet(
             onDismiss = { uiState.showCompactChipsSheet = false },
             sheetState = compactChipsSheetState,
-            hiddenChips = emptySet(),
+            visibleChips = MaterialPlayerControlsPolicy.resolveBarActionIds(materialChipOrder, materialChipHidden).toSet(),
             onEditControls = { uiState.showMaterialControlsOrderSheet = true },
             equalizerEnabled = equalizerEnabled,
             sleepTimerActive = sleepTimerActive,
@@ -2212,6 +2210,7 @@ private fun MaterialPlayerActionBar(
                                 "ALBUM" -> actions.openCurrentSongAlbum()
                                 "ARTIST" -> song?.let { actions.openArtistForSong(it) }
                                 "SONG_INFO" -> uiState.showSongInfoSheet = true
+                                "BOOKMARK" -> uiState.showBookmarksSheet = true
                                 "SHARE" -> actions.shareSong()
                             }
                         },
@@ -2514,7 +2513,7 @@ private fun MaterialPlayerArtworkOrLyricsStage(
         "END" -> TextAlign.End
         else -> TextAlign.Center
     }
-    val materialInlineLyricsTextSize = (playerLyricsTextSize * 0.85f).coerceIn(0.5f, 2.0f)
+    val materialInlineLyricsTextSize = playerLyricsTextSize.coerceIn(0.5f, 2.0f)
     val onLyricsPanelTap: (() -> Unit)? = if (allowAutoHideLyricsControls || onTapLyricsView != null || gestureArtworkSingleTap) {
         {
             if (uiState.suppressNextLyricsTap) {
@@ -3269,135 +3268,6 @@ private fun MaterialPlayerChip(
             }
             label()
         }
-    }
-}
-
-/**
- * Ambient artwork backdrop for the Material player.
- *
- * Uses two offset, counter-drifting cover crops beneath a single blur pass (plus an average-colour
- * tint and theme-aware scrim) for a dynamic ambient effect without regressing sheet close speed.
- * Heavy blur is gated via [blurAlpha] and [animateMotion] so collapsing skips RenderEffect work.
- */
-@Composable
-private fun MaterialAmbientBackdrop(
-    artworkUri: Uri?,
-    accentColor: Color?,
-    intensity: Float,
-    baseColor: Color,
-    blurAlpha: Float = 1f,
-    animateMotion: Boolean = false,
-    modifier: Modifier = Modifier
-) {
-    val context = LocalContext.current
-    val clampedIntensity = intensity.coerceIn(0f, 1f)
-    val clampedBlurAlpha = blurAlpha.coerceIn(0f, 1f)
-
-    var phase = 0f
-    if (animateMotion && clampedBlurAlpha > 0.002f) {
-        val infiniteTransition = rememberInfiniteTransition(label = "materialAmbientDrift")
-        val animatedPhase by infiniteTransition.animateFloat(
-            initialValue = 0f,
-            targetValue = (2.0 * kotlin.math.PI).toFloat(),
-            animationSpec = infiniteRepeatable(
-                animation = tween(durationMillis = 16000, easing = LinearEasing),
-                repeatMode = RepeatMode.Restart
-            ),
-            label = "materialAmbientPhase"
-        )
-        phase = animatedPhase
-    }
-
-    val isLightSurface = baseColor.luminance() >= 0.5f
-
-    Box(modifier = modifier.background(baseColor)) {
-        if (artworkUri != null && clampedBlurAlpha > 0.002f) {
-            val request = remember(artworkUri, context) {
-                ImageRequest.Builder(context)
-                    .data(artworkUri)
-                    .size(96, 96)
-                    .crossfade(400)
-                    .build()
-            }
-            val driftX = kotlin.math.cos(phase.toDouble()).toFloat()
-            val driftY = kotlin.math.sin(phase.toDouble()).toFloat()
-            val blurStrength = if (isLightSurface) 0.45f else 1f
-
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .graphicsLayer { alpha = clampedIntensity * clampedBlurAlpha * blurStrength }
-                    .blur(80.dp)
-            ) {
-                AsyncImage(
-                    model = request,
-                    contentDescription = null,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .graphicsLayer {
-                            scaleX = 1.48f
-                            scaleY = 1.48f
-                            translationX = (-size.width * 0.14f) + (driftX * size.width * 0.08f)
-                            translationY = (-size.height * 0.16f) + (driftY * size.height * 0.08f)
-                            rotationZ = -8f + (driftY * 6f)
-                        }
-                )
-                AsyncImage(
-                    model = request,
-                    contentDescription = null,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .graphicsLayer {
-                            scaleX = -1.62f
-                            scaleY = 1.62f
-                            translationX = (size.width * 0.18f) - (driftX * size.width * 0.10f)
-                            translationY = (size.height * 0.20f) - (driftY * size.height * 0.10f)
-                            rotationZ = 164f - (driftY * 7f)
-                            alpha = 0.72f
-                        }
-                )
-            }
-        }
-
-        accentColor?.let { accent ->
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(
-                        Brush.verticalGradient(
-                            colors = listOf(
-                                accent.copy(alpha = (if (isLightSurface) 0.28f else 0.48f) * clampedIntensity),
-                                accent.copy(alpha = (if (isLightSurface) 0.14f else 0.22f) * clampedIntensity),
-                                Color.Transparent
-                            )
-                        )
-                    )
-            )
-        }
-
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(
-                    Brush.verticalGradient(
-                        colors = if (isLightSurface) {
-                            listOf(
-                                baseColor.copy(alpha = 0.72f),
-                                baseColor.copy(alpha = 0.58f),
-                                baseColor.copy(alpha = 0.86f)
-                            )
-                        } else {
-                            listOf(
-                                baseColor.copy(alpha = 0.42f),
-                                baseColor.copy(alpha = 0.28f),
-                                baseColor.copy(alpha = 0.68f)
-                            )
-                        }
-                    )
-                )
-        )
     }
 }
 

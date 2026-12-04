@@ -23,6 +23,7 @@ object MaterialPlayerControlsPolicy {
         "DEVICE",
         "QUEUE",
         "FAVORITE",
+        "BOOKMARK",
         "SHUFFLE",
         "REPEAT",
         "EQUALIZER",

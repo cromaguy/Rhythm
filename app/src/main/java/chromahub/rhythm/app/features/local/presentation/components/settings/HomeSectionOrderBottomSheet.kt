@@ -172,14 +172,13 @@ fun HomeSectionOrderBottomSheet(
                     .padding(horizontal = 24.dp)
             ) {
                 val (discoverName, discoverIcon) = getSectionInfo("DISCOVER")
-                val isDiscoverVisible = visibilityMap["DISCOVER"] ?: true
-                
+
                 Card(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(vertical = 4.dp),
                     colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerHighest
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
                     ),
                     shape = groupedBottomSheetItemShape(0, totalSectionCards)
                 ) {
@@ -198,14 +197,15 @@ fun HomeSectionOrderBottomSheet(
                             // Fixed position indicator
                             Surface(
                                 shape = CircleShape,
-                                color = MaterialTheme.colorScheme.tertiaryContainer,
+                                color = MaterialTheme.colorScheme.surfaceContainerHighest,
                                 modifier = Modifier.size(36.dp)
                             ) {
                                 Box(contentAlignment = Alignment.Center) {
-                                    Icon(
-                                        imageVector = RhythmIcons.Pushpin,
-                                        contentDescription = null,
-                                        modifier = Modifier.size(18.dp)
+                                    Text(
+                                        text = "1",
+                                        style = MaterialTheme.typography.labelLarge,
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
                                     )
                                 }
                             }
@@ -232,23 +232,12 @@ fun HomeSectionOrderBottomSheet(
                             }
                         }
                         
-                        // Visibility toggle only (no reorder buttons)
-                        IconButton(
-                            onClick = {
-                                HapticUtils.performHapticFeedback(context, haptics, HapticType.LIGHT)
-                                visibilityMap = visibilityMap.toMutableMap().apply {
-                                    this["DISCOVER"] = !isDiscoverVisible
-                                }
-                            },
-                            modifier = Modifier.size(40.dp)
-                        ) {
-                            Icon(
-                                imageVector = if (isDiscoverVisible) RhythmIcons.Visibility else RhythmIcons.VisibilityOff,
-                                contentDescription = if (isDiscoverVisible) "Hide carousel" else "Show carousel",
-                                tint = if (isDiscoverVisible) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
-                                modifier = Modifier.size(20.dp)
-                            )
-                        }
+                        Icon(
+                            imageVector = MaterialSymbolIcon("lock", filled = true),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                            modifier = Modifier.size(20.dp)
+                        )
                     }
                 }
             }
