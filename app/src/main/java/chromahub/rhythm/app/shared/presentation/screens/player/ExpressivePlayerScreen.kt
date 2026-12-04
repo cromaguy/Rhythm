@@ -670,7 +670,6 @@ fun ExpressivePlayerScreen(
 
     val ambientAccentScheme = accentArtTokens?.colorScheme ?: MaterialTheme.colorScheme
     val ambientPlayContainer = if (isLightArtwork) ambientAccentScheme.primary else ambientAccentScheme.primaryContainer
-    val ambientPlayContent = if (isLightArtwork) ambientAccentScheme.onPrimary else ambientAccentScheme.onPrimaryContainer
     val ambientGlassBase = if (isLightArtwork) Color.White else Color.Black
     val ambientGlassTint = lerp(
         ambientGlassBase,
@@ -735,15 +734,26 @@ fun ExpressivePlayerScreen(
     // "On" state for toggles; the accent container has to flip with the artwork luminance too.
     val accentActiveContainer = if (isBackdropEnabled) ambientAccentContainer else primaryColor.copy(alpha = 0.35f)
     val accentActiveContent = if (isBackdropEnabled) ambientControlContent else primaryColor
-    val playerControlScheme = when {
-        useAccentBackground -> accentArtTokens?.colorScheme ?: MaterialTheme.colorScheme
-        isBackdropEnabled -> ambientAccentScheme
-        else -> MaterialTheme.colorScheme
+    val playButtonContainerColor = when {
+        isBackdropEnabled -> ambientAccentScheme.primary
+        useAccentBackground -> accentFg
+        else -> MaterialTheme.colorScheme.primary
     }
-    val skipButtonContainerColor = playerControlScheme.secondary
-    val skipButtonContentColor = playerControlScheme.onSecondary
-    val playButtonContainerColor = playerControlScheme.primary
-    val playButtonContentColor = playerControlScheme.onPrimary
+    val playButtonContentColor = when {
+        isBackdropEnabled -> ambientAccentScheme.onPrimary
+        useAccentBackground -> accentBg
+        else -> MaterialTheme.colorScheme.onPrimary
+    }
+    val skipButtonContainerColor = when {
+        isBackdropEnabled -> ambientAccentScheme.secondary
+        useAccentBackground -> accentGlassStrong
+        else -> MaterialTheme.colorScheme.secondaryContainer
+    }
+    val skipButtonContentColor = when {
+        isBackdropEnabled -> ambientAccentScheme.onSecondary
+        useAccentBackground -> accentFg
+        else -> MaterialTheme.colorScheme.onSecondaryContainer
+    }
     val isCompactWidth = windowScreenWidthDp() < 360
     val isCompactHeight = windowScreenHeightDp() < 640
     val isTablet = windowScreenWidthDp() >= 600
