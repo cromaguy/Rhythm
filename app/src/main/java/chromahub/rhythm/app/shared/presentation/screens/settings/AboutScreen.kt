@@ -552,6 +552,7 @@ fun AboutScreen(
                             title = stringResource(R.string.about_replay_tour),
                             description = stringResource(R.string.about_replay_tour_desc),
                             onClick = {
+                                appSettings.resetOnboardingTourState()
                                 appSettings.setOnboardingCompleted(false)
                             }
                         )

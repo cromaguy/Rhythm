@@ -6,6 +6,8 @@
 package chromahub.rhythm.app.shared.presentation.components
 
 import android.Manifest
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
@@ -44,6 +46,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -55,9 +58,20 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import chromahub.rhythm.app.shared.data.model.AppSettings
 import chromahub.rhythm.app.shared.presentation.components.common.InitializationLoader
+import chromahub.rhythm.app.features.local.presentation.screens.onboarding.ArtistTagEvidence
+import chromahub.rhythm.app.features.local.presentation.screens.onboarding.ListeningOutput
 import chromahub.rhythm.app.features.local.presentation.screens.onboarding.OnboardingStep
 import chromahub.rhythm.app.features.local.presentation.screens.onboarding.PermissionScreenState
+import chromahub.rhythm.app.features.local.presentation.screens.onboarding.TourAnswers
+import chromahub.rhythm.app.features.local.presentation.screens.onboarding.TourPath
+import chromahub.rhythm.app.features.local.presentation.screens.onboarding.TourPlanBuilder
+import chromahub.rhythm.app.features.local.presentation.screens.onboarding.TourSignals
+import chromahub.rhythm.app.features.local.presentation.screens.onboarding.parseTriState
 import chromahub.rhythm.app.features.local.presentation.screens.OnboardingScreen
+import chromahub.rhythm.app.infrastructure.widget.glance.RhythmCookieWidgetReceiver
+import chromahub.rhythm.app.infrastructure.widget.glance.RhythmLyricsWidgetReceiver
+import chromahub.rhythm.app.infrastructure.widget.glance.RhythmStatsWidgetReceiver
+import chromahub.rhythm.app.infrastructure.widget.glance.RhythmWidgetReceiver
 import chromahub.rhythm.app.shared.presentation.viewmodel.ThemeViewModel
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.isGranted
@@ -95,7 +109,28 @@ fun PermissionHandler(
     val appMode by appSettings.appMode.collectAsState()
     var permissionScreenState by remember { mutableStateOf<PermissionScreenState>(PermissionScreenState.Loading) }
     var permissionRequestLaunched by remember { mutableStateOf(false) } // New state to track if permission request has been launched
-    var continueFullTour by remember { mutableStateOf(false) }
+
+    val storedTourPath by appSettings.onboardingTourPath.collectAsState()
+    val storedProfileOutput by appSettings.onboardingProfileOutput.collectAsState()
+    val storedProfileLyrics by appSettings.onboardingProfileLyrics.collectAsState()
+    val storedProfileWidgets by appSettings.onboardingProfileWidgets.collectAsState()
+    val storedProfileBackup by appSettings.onboardingProfileBackup.collectAsState()
+    val librarySongs by musicViewModel.songs.collectAsState()
+
+    val useSystemVolume by appSettings.useSystemVolume.collectAsState()
+    val stopPlaybackOnZeroVolume by appSettings.stopPlaybackOnZeroVolume.collectAsState()
+    val gaplessPlayback by appSettings.gaplessPlayback.collectAsState()
+    val autoEqProfile by appSettings.autoEQProfile.collectAsState()
+    val colorSource by appSettings.colorSource.collectAsState()
+    val playerSwipeDismiss by appSettings.gesturePlayerSwipeDismiss.collectAsState()
+    val playerSwipeTracks by appSettings.gesturePlayerSwipeTracks.collectAsState()
+    val miniPlayerSwipeGestures by appSettings.miniPlayerSwipeGestures.collectAsState()
+    val artworkDoubleTap by appSettings.gestureArtworkDoubleTap.collectAsState()
+    val hapticFeedbackEnabled by appSettings.hapticFeedbackEnabled.collectAsState()
+    val artistSeparatorEnabled by appSettings.artistSeparatorEnabled.collectAsState()
+    val autoBackupEnabled by appSettings.autoBackupEnabled.collectAsState()
+    val updatesEnabledSetting by appSettings.updatesEnabled.collectAsState()
+    val updateChannel by appSettings.updateChannel.collectAsState()
     // Track whether the tour was programmatically reset so that remember(onboardingCompleted)
     // does not flip currentOnboardingStep back to COMPLETE during mid-tour recompositions.
     var tourWasReset by remember { mutableStateOf(false) }
@@ -141,6 +176,10 @@ fun PermissionHandler(
     // Only request essential permissions that are actually needed
     val essentialPermissions = storagePermissions + bluetoothPermissions + notificationPermissions
     
+    fun hasStoragePermission(): Boolean = storagePermissions.all { permission ->
+        ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED
+    }
+
     // Check if onboarding state is valid - if onboarding is marked complete but permissions are not granted,
     // reset the onboarding state to force a fresh start (except in streaming mode where storage permission isn't required)
     LaunchedEffect(Unit) {
@@ -193,10 +232,83 @@ fun PermissionHandler(
         )
     }
 
+    var widgetsPlaced by remember { mutableIntStateOf(0) }
+    LaunchedEffect(currentOnboardingStep) {
+        widgetsPlaced = runCatching {
+            val manager = AppWidgetManager.getInstance(context)
+            val receivers = listOf(
+                RhythmWidgetReceiver::class.java,
+                RhythmCookieWidgetReceiver::class.java,
+                RhythmStatsWidgetReceiver::class.java,
+                RhythmLyricsWidgetReceiver::class.java
+            )
+            receivers.sumOf { manager.getAppWidgetIds(ComponentName(context, it)).size }
+        }.getOrDefault(0)
+    }
+
+    val tourPath = TourPath.fromStorage(storedTourPath) ?: TourPath.GUIDED
+    val tourAnswers = remember(
+        storedProfileOutput,
+        storedProfileLyrics,
+        storedProfileWidgets,
+        storedProfileBackup
+    ) {
+        TourAnswers(
+            output = ListeningOutput.fromStorage(storedProfileOutput),
+            wantsLyrics = parseTriState(storedProfileLyrics),
+            wantsWidgets = parseTriState(storedProfileWidgets),
+            wantsBackup = parseTriState(storedProfileBackup)
+        )
+    }
+
+    val multipleArtistTracks = remember(librarySongs) {
+        ArtistTagEvidence.countTracksWithMultipleArtists(
+            librarySongs.asSequence().map { it.artist }
+        )
+    }
+
+    // Snapshot the signals once per (path, answers, mode). Settings the user changes *during*
+    // the tour must not make pages disappear under their finger, so those values are read here
+    // but intentionally kept out of the remember keys.
+    val tourSignals = TourSignals(
+        appMode = appMode,
+        permissionsGranted = appMode == TourSignals.STREAMING || hasStoragePermission(),
+        scanCompleted = initialMediaScanCompleted,
+        songCount = librarySongs.size,
+        tracksWithMultipleArtists = multipleArtistTracks,
+        widgetsPlaced = widgetsPlaced,
+        autoEqProfileBlank = autoEqProfile.isBlank(),
+        useSystemVolume = useSystemVolume,
+        gaplessPlayback = gaplessPlayback,
+        stopPlaybackOnZeroVolume = stopPlaybackOnZeroVolume,
+        colorSource = colorSource,
+        playerSwipeDismiss = playerSwipeDismiss,
+        playerSwipeTracks = playerSwipeTracks,
+        miniPlayerSwipeGestures = miniPlayerSwipeGestures,
+        artworkDoubleTap = artworkDoubleTap,
+        hapticFeedbackEnabled = hapticFeedbackEnabled,
+        artistSeparatorEnabled = artistSeparatorEnabled,
+        autoBackupEnabled = autoBackupEnabled,
+        updatesEnabled = updatesEnabledSetting,
+        updateChannel = updateChannel
+    )
+
+    // widgetsPlaced is resolved asynchronously but only affects the tail of the plan, so folding
+    // it into the keys is safe and lets an existing widget surface its settings page.
+    val tourPlan = remember(tourPath, tourAnswers, appMode, widgetsPlaced) {
+        TourPlanBuilder.build(tourPath, tourAnswers, tourSignals)
+    }
+    val tourSteps = remember(tourPlan) { tourPlan.map { it.step } }
+
+    fun persistTourStep(step: OnboardingStep) {
+        appSettings.setOnboardingResumeStep(step.name)
+    }
+
     fun completeOnboardingNow() {
         tourWasReset = false // Clear reset flag before completing so the remember lambda sees false
         appSettings.setOnboardingCompleted(true)
         currentOnboardingStep = OnboardingStep.COMPLETE
+        appSettings.setOnboardingResumeStep("")
         if (!initialMediaScanCompleted && !musicViewModel.isLibraryRefreshing.value && appSettings.appMode.value != "STREAMING") {
             onShowMediaScanLoaderChange(true)
             musicViewModel.refreshLibrary(showMediaScanLoader = false)
@@ -301,6 +413,52 @@ fun PermissionHandler(
         })
     }
 
+    fun advanceTour() {
+        val next = TourPlanBuilder.next(tourPlan, currentOnboardingStep)
+        if (next == null || next == OnboardingStep.COMPLETE) {
+            completeOnboardingNow()
+        } else {
+            currentOnboardingStep = next
+            persistTourStep(next)
+        }
+    }
+
+    fun retreatTour() {
+        val previous = TourPlanBuilder.previous(tourPlan, currentOnboardingStep) ?: return
+        currentOnboardingStep = previous
+        persistTourStep(previous)
+        if (previous == OnboardingStep.PERMISSIONS) {
+            scope.launch {
+                onSetIsLoading(false)
+                evaluatePermissionsAndSetStep()
+            }
+        }
+    }
+
+    // Resume an interrupted tour, but only when a path was explicitly chosen. Without one the
+    // saved step belongs to an abandoned attempt and re-entering at that page would be confusing.
+    var resumeApplied by remember { mutableStateOf(false) }
+    LaunchedEffect(tourPlan, onboardingCompleted) {
+        if (resumeApplied) return@LaunchedEffect
+        resumeApplied = true
+        if (onboardingCompleted) return@LaunchedEffect
+        if (appSettings.onboardingTourPath.value.isBlank()) return@LaunchedEffect
+        val saved = appSettings.onboardingResumeStep.value
+        if (saved.isBlank()) return@LaunchedEffect
+        val step = runCatching { OnboardingStep.valueOf(saved) }.getOrNull() ?: return@LaunchedEffect
+        if (step == OnboardingStep.WELCOME || step == OnboardingStep.COMPLETE) return@LaunchedEffect
+        val resolved = TourPlanBuilder.resolve(tourPlan, step)
+        // Never resume past an ungranted permission gate: without storage access the scan (and
+        // therefore the whole local library) would silently come up empty.
+        val permissionIndex = tourSteps.indexOf(OnboardingStep.PERMISSIONS)
+        val resolvedIndex = tourSteps.indexOf(resolved)
+        currentOnboardingStep = if (permissionIndex >= 0 && resolvedIndex > permissionIndex) {
+            OnboardingStep.PERMISSIONS
+        } else {
+            resolved
+        }
+    }
+
     Box(modifier = Modifier.fillMaxSize()) {
         // Show the main app as soon as onboarding is complete, not initializing
         AnimatedVisibility(
@@ -348,22 +506,10 @@ fun PermissionHandler(
                 streamingViewModel = streamingViewModel,
                 onNextStep = {
                     when (currentOnboardingStep) {
-                        OnboardingStep.WELCOME -> currentOnboardingStep = OnboardingStep.APP_MODE_CHOICE
-                        OnboardingStep.APP_MODE_CHOICE -> {
-                            currentOnboardingStep = if (appSettings.appMode.value == "STREAMING") {
-                                OnboardingStep.STREAMING_SERVICE_CHOICE
-                            } else {
-                                OnboardingStep.PERMISSIONS
-                            }
-                        }
-                        OnboardingStep.STREAMING_SERVICE_CHOICE -> currentOnboardingStep = OnboardingStep.STREAMING_SETUP
-                        OnboardingStep.STREAMING_SETUP -> currentOnboardingStep = OnboardingStep.FULL_TOUR_PROMPT
                         OnboardingStep.PERMISSIONS -> {
                             // Handle based on current permission state
                             when (permissionScreenState) {
-                                PermissionScreenState.PermissionsGranted -> {
-                                    currentOnboardingStep = OnboardingStep.MEDIA_SCAN
-                                }
+                                PermissionScreenState.PermissionsGranted -> advanceTour()
                                 PermissionScreenState.RedirectToSettings -> {
                                     // This is handled by onRequestAgain callback
                                 }
@@ -385,106 +531,17 @@ fun PermissionHandler(
                         OnboardingStep.MEDIA_SCAN -> {
                             musicViewModel.refreshLibrary(showMediaScanLoader = false)
                             onShowMediaScanLoaderChange(true)
-                            currentOnboardingStep = OnboardingStep.FULL_TOUR_PROMPT
+                            advanceTour()
                         }
-                        OnboardingStep.FULL_TOUR_PROMPT -> {
-                            currentOnboardingStep = if (continueFullTour) {
-                                OnboardingStep.RHYTHM_GUARD
-                            } else {
-                                OnboardingStep.SETUP_FINISHED
-                            }
-                        }
-                        OnboardingStep.RHYTHM_GUARD -> currentOnboardingStep = OnboardingStep.AUDIO_PLAYBACK
-                        OnboardingStep.AUDIO_PLAYBACK -> currentOnboardingStep = OnboardingStep.THEMING
-                        OnboardingStep.THEMING -> currentOnboardingStep = OnboardingStep.PLAYER_THEME_CHOICE
-                        OnboardingStep.PLAYER_THEME_CHOICE -> currentOnboardingStep = OnboardingStep.GESTURES
-                        OnboardingStep.GESTURES -> {
-                            currentOnboardingStep = if (appSettings.appMode.value == "STREAMING") {
-                                OnboardingStep.WIDGETS
-                            } else {
-                                OnboardingStep.LIBRARY_SETUP
-                            }
-                        }
-                        OnboardingStep.LIBRARY_SETUP -> currentOnboardingStep = OnboardingStep.WIDGETS
-                        OnboardingStep.WIDGETS -> currentOnboardingStep = OnboardingStep.INTEGRATIONS
-                        OnboardingStep.INTEGRATIONS -> currentOnboardingStep = OnboardingStep.UPDATER
-                        OnboardingStep.UPDATER -> {
-                            currentOnboardingStep = if (appSettings.appMode.value == "STREAMING") {
-                                OnboardingStep.RHYTHM_STATS
-                            } else {
-                                OnboardingStep.BACKUP_RESTORE
-                            }
-                        }
-                        OnboardingStep.NOTIFICATIONS -> currentOnboardingStep = OnboardingStep.RHYTHM_STATS
-                        OnboardingStep.BACKUP_RESTORE -> currentOnboardingStep = OnboardingStep.RHYTHM_STATS
-                        OnboardingStep.RHYTHM_STATS -> currentOnboardingStep = OnboardingStep.SETUP_FINISHED
-                        OnboardingStep.SETUP_FINISHED -> {
-                            completeOnboardingNow()
-                        }
-                        OnboardingStep.COMPLETE -> { /* Should not happen */ }
+                        OnboardingStep.SETUP_FINISHED -> completeOnboardingNow()
+                        else -> advanceTour()
                     }
                 },
                 onPrevStep = {
-                    when (currentOnboardingStep) {
-                        OnboardingStep.APP_MODE_CHOICE -> currentOnboardingStep = OnboardingStep.WELCOME
-                        OnboardingStep.PERMISSIONS -> currentOnboardingStep = OnboardingStep.APP_MODE_CHOICE
-                        OnboardingStep.STREAMING_SERVICE_CHOICE -> currentOnboardingStep = OnboardingStep.APP_MODE_CHOICE
-                        OnboardingStep.STREAMING_SETUP -> currentOnboardingStep = OnboardingStep.STREAMING_SERVICE_CHOICE
-                        OnboardingStep.MEDIA_SCAN -> {
-                            currentOnboardingStep = OnboardingStep.PERMISSIONS
-                            scope.launch {
-                                onSetIsLoading(false)
-                                evaluatePermissionsAndSetStep()
-                            }
-                        }
-                        OnboardingStep.FULL_TOUR_PROMPT -> {
-                            currentOnboardingStep = if (appSettings.appMode.value == "STREAMING") {
-                                OnboardingStep.STREAMING_SETUP
-                            } else {
-                                OnboardingStep.MEDIA_SCAN
-                            }
-                        }
-                        OnboardingStep.RHYTHM_GUARD -> currentOnboardingStep = OnboardingStep.FULL_TOUR_PROMPT
-                        OnboardingStep.AUDIO_PLAYBACK -> currentOnboardingStep = OnboardingStep.RHYTHM_GUARD
-                        OnboardingStep.THEMING -> currentOnboardingStep = OnboardingStep.AUDIO_PLAYBACK
-                        OnboardingStep.PLAYER_THEME_CHOICE -> currentOnboardingStep = OnboardingStep.THEMING
-                        OnboardingStep.GESTURES -> currentOnboardingStep = OnboardingStep.PLAYER_THEME_CHOICE
-                        OnboardingStep.LIBRARY_SETUP -> currentOnboardingStep = OnboardingStep.GESTURES
-                        OnboardingStep.WIDGETS -> {
-                            currentOnboardingStep = if (appSettings.appMode.value == "STREAMING") {
-                                OnboardingStep.GESTURES
-                            } else {
-                                OnboardingStep.LIBRARY_SETUP
-                            }
-                        }
-                        OnboardingStep.INTEGRATIONS -> currentOnboardingStep = OnboardingStep.WIDGETS
-                        OnboardingStep.UPDATER -> currentOnboardingStep = OnboardingStep.INTEGRATIONS
-                        OnboardingStep.BACKUP_RESTORE -> currentOnboardingStep = OnboardingStep.UPDATER
-                        OnboardingStep.NOTIFICATIONS -> currentOnboardingStep = OnboardingStep.UPDATER
-                        OnboardingStep.RHYTHM_STATS -> {
-                            currentOnboardingStep = if (appSettings.appMode.value == "STREAMING") {
-                                OnboardingStep.UPDATER
-                            } else {
-                                OnboardingStep.BACKUP_RESTORE
-                            }
-                        }
-                        OnboardingStep.SETUP_FINISHED -> {
-                            currentOnboardingStep = if (continueFullTour) {
-                                OnboardingStep.RHYTHM_STATS
-                            } else {
-                                OnboardingStep.FULL_TOUR_PROMPT
-                            }
-                        }
-                        else -> { /* Should not happen for WELCOME or COMPLETE */ }
-                    }
+                    retreatTour()
                 },
-                onContinueFullTour = {
-                    continueFullTour = true
-                    currentOnboardingStep = OnboardingStep.RHYTHM_GUARD
-                },
-                onSkipFullTour = {
-                    continueFullTour = false
-                    completeOnboardingNow()
+                onSelectTourPath = { path ->
+                    appSettings.setOnboardingTourPath(path.name)
                 },
                 onRequestAgain = {
                     // This is for "Open App Settings" or re-requesting permissions
@@ -499,6 +556,10 @@ fun PermissionHandler(
                 isParentLoading = isLoading,
                 themeViewModel = themeViewModel,
                 appSettings = appSettings, // Pass appSettings to OnboardingScreen
+                tourPath = tourPath,
+                tourSteps = tourSteps,
+                tourAnswers = tourAnswers,
+                chosenTourPath = TourPath.fromStorage(storedTourPath),
                 onFinish = {
                     completeOnboardingNow()
                 }

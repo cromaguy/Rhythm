@@ -13,7 +13,8 @@ enum class OnboardingStep {
     PERMISSIONS,
     RHYTHM_GUARD, // Core hearing safety setup
     UPDATER, // Core update preferences
-    FULL_TOUR_PROMPT, // Ask user whether to continue full setup tour
+    FULL_TOUR_PROMPT, // Ask how deep the user wants to go (Express / Guided / Complete)
+    PROFILE, // Single personalisation screen (output, lyrics, widgets, backup)
     NOTIFICATIONS, // Legacy step (not shown in onboarding flow)
     BACKUP_RESTORE, // Step for backup and restore setup
     AUDIO_PLAYBACK, // Step for audio and playback settings

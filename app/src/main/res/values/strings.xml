@@ -463,7 +463,7 @@
     <string name="onboarding_android13_desc">On newer Android versions, you\'ll see multiple permission requests. Please grant access to audio files and notifications for the best experience.</string>
     <string name="onboarding_granted">✓ Granted</string>
     <string name="onboarding_backup_title">Protect Your Data</string>
-    <string name="onboarding_backup_desc">Keep your playlists, settings, and preferences safe with automatic backups. Restore everything when switching devices or after reinstalling - never lose your music collection.</string>
+    <string name="onboarding_backup_desc">Keep playlists and settings safe, and restore them after a reinstall.</string>
     <string name="onboarding_auto_backup">Auto-backup</string>
     <string name="onboarding_auto_backup_desc">Automatically backup your settings weekly</string>
     <string name="onboarding_manual_backup_info">You can manually create backups anytime in Settings > Backup &amp; Restore</string>
@@ -471,26 +471,26 @@
     <string name="onboarding_backed_up_1">All settings, playlists, themes, and library customization</string>
     <string name="onboarding_backed_up_2">Restore from files or clipboard with one tap</string>
     <string name="onboarding_audio_title">Audio &amp; Playback Experience</string>
-    <string name="onboarding_audio_desc">Customize your audio experience with haptic feedback, default screen, volume controls, queue behavior, shuffle settings, lyrics display, and equalizer settings.</string>
+    <string name="onboarding_audio_desc">Tune playback and audio to how you listen.</string>
     <string name="onboarding_lyrics_sources">Integrations: External lyrics • Embedded: Metadata lyrics • Local: .lrc files</string>
     <string name="onboarding_additional_features">Additional Audio Features</string>
     <string name="onboarding_equalizer_desc">Equalizer: Fine-tune audio frequencies in Settings > Equalizer</string>
     <string name="onboarding_sleep_timer_desc">Sleep Timer: Auto-stop playback after set time (access from Now Playing screen)</string>
     <string name="onboarding_library_title">Organize Your Music Library</string>
-    <string name="onboarding_library_desc">Customize how your albums, artists, and songs are displayed. Choose your preferred layout, sorting order, and tab arrangement.</string>
+    <string name="onboarding_library_desc">Choose how albums, artists and songs are shown.</string>
     <string name="onboarding_library_how_works">How Library Organization Works</string>
     <string name="onboarding_library_1">Customize tab order in Library for quick access to your favorites</string>
     <string name="onboarding_library_2">Create and manage playlists directly from the Library screen</string>
     <string name="onboarding_theme_title">Make Rhythm Yours</string>
-    <string name="onboarding_theme_desc">Personalize Rhythm\'s appearance to match your style. Pick where colors come from, choose a color scheme, or switch the font.</string>    <string name="onboarding_more_tuner">More Customization in Settings</string>
+    <string name="onboarding_theme_desc">Pick where colours come from and how Rhythm looks.</string>    <string name="onboarding_more_tuner">More Customization in Settings</string>
     <string name="onboarding_tuner_1">Custom color schemes and album art color extraction</string>
     <string name="onboarding_tuner_2">Font customization and typography settings</string>
     <string name="onboarding_rhythm_guard_title">Protect Your Hearing</string>
-    <string name="onboarding_rhythm_guard_desc">Set up Rhythm Guard to keep your listening safer with age-aware defaults and manual protection controls.</string>
+    <string name="onboarding_rhythm_guard_desc">Set safe listening limits with age-aware defaults.</string>
     <string name="onboarding_rhythm_guard_mode_title">Rhythm Guard Mode</string>
     <string name="onboarding_rhythm_guard_age_hint">Age profile helps Rhythm Guard recommend safer listening limits.</string>
-    <string name="onboarding_rhythm_guard_tip_1">Auto mode applies safer defaults with minimal setup.</string>
-    <string name="onboarding_rhythm_guard_tip_3">Manual mode gives you full control over warnings and thresholds.</string>
+    <string name="onboarding_rhythm_guard_tip_1">Automatic applies age-aware limits and volume warnings.</string>
+    <string name="onboarding_rhythm_guard_tip_3">Manual lets you set the volume cap and daily limit yourself.</string>
     <string name="onboarding_full_tour_prompt_title">Continue Full Setup Tour?</string>
     <string name="onboarding_full_tour_prompt_desc">Core setup is done. Continue for advanced customization, or finish now and explore the rest later from Settings.</string>
     <string name="onboarding_full_tour_prompt_tip_1">Full tour includes playback, theme, gesture, and media scan options.</string>
@@ -498,9 +498,75 @@
     <string name="onboarding_continue_full_tour">Continue Full Tour</string>
     <string name="onboarding_finish_now">Finish Setup Now</string>
     <string name="onboarding_step_progress">%1$d of %2$d</string>
+
+    <!-- Adaptive setup paths -->
+    <string name="onboarding_path_title">How much should we set up?</string>
+    <string name="onboarding_path_desc">Pick how much to cover. Guided only asks what is still unset.</string>
+    <string name="onboarding_path_tip_1">Guided only asks about things your current settings left undecided.</string>
+    <string name="onboarding_path_tip_2">Nothing here is permanent. You can replay any topic later.</string>
+    <string name="onboarding_path_express">Express</string>
+    <string name="onboarding_path_express_desc">Essentials only, then your music.</string>
+    <string name="onboarding_path_express_meta">Fastest</string>
+    <string name="onboarding_path_guided">Guided</string>
+    <string name="onboarding_path_guided_desc">Only what is still unset.</string>
+    <string name="onboarding_path_guided_meta">Balanced</string>
+    <string name="onboarding_path_complete">Complete</string>
+    <string name="onboarding_path_complete_desc">Every topic and extra.</string>
+    <string name="onboarding_path_complete_meta">Full control</string>
+    <string name="onboarding_path_recommended">Recommended</string>
+
+    <!-- Setup profile -->
+    <string name="onboarding_profile_title">Make it fit you</string>
+    <string name="onboarding_profile_desc">A few quick answers decide which optional screens come next.</string>
+    <string name="onboarding_profile_output">How do you usually listen?</string>
+    <string name="onboarding_profile_output_desc">We will suggest a headphone tuning profile if you use headphones.</string>
+    <string name="onboarding_profile_headphones">Headphones</string>
+    <string name="onboarding_profile_speaker">Speaker</string>
+    <string name="onboarding_profile_lyrics">Do you want lyrics?</string>
+    <string name="onboarding_profile_lyrics_desc">Turns the lyrics panel on and asks for a lyric source.</string>
+    <string name="onboarding_profile_widgets">Add a home screen widget?</string>
+    <string name="onboarding_profile_widgets_desc">Shows the widget options during setup.</string>
+    <string name="onboarding_profile_backup">Keep a backup of your setup?</string>
+    <string name="onboarding_profile_backup_desc">Protects playlists and settings if you reinstall.</string>
+    <string name="onboarding_profile_yes">Yes</string>
+    <string name="onboarding_profile_no">Not now</string>
+    <string name="onboarding_profile_tip_1">Not sure? Choose Not now. Settings can still do it later.</string>
+    <string name="onboarding_profile_tip_2">These answers only pick which screens to show. Nothing is locked in.</string>
+
+    <!-- Player style quick pick -->
+    <string name="onboarding_player_style_section">Player style</string>
+    <string name="onboarding_player_style_title">Full player</string>
+    <string name="onboarding_player_style_desc">Choose the layout you want when a track is open.</string>
+    <string name="onboarding_miniplayer_style_title">Mini player</string>
+    <string name="onboarding_miniplayer_style_desc">Choose the bar that stays above the navigation bar.</string>
+
+    <!-- Finish checklist -->
+    <string name="onboarding_finish_checklist_title">Still to do, if you want</string>
+    <string name="onboarding_finish_checklist_desc">Nothing is lost by finishing. Everything below lives in Settings.</string>
+    <string name="onboarding_checklist_music">Scan your music library</string>
+    <string name="onboarding_checklist_guard">Turn on hearing protection</string>
+    <string name="onboarding_checklist_look">Pick a colour source or font</string>
+    <string name="onboarding_checklist_widget">Place a Rhythm widget</string>
+    <string name="onboarding_checklist_backup">Turn on automatic backup</string>
+<string name="onboarding_overview_source_title">Playback source</string>
+<string name="onboarding_overview_source_local">Local files</string>
+<string name="onboarding_overview_source_streaming">Streaming</string>
+<string name="onboarding_overview_look_title">Look and feel</string>
+<string name="onboarding_overview_look_material">Material You colours</string>
+<string name="onboarding_overview_look_album">Album art colours</string>
+<string name="onboarding_overview_look_custom">Custom colours</string>
+<string name="onboarding_overview_guard_title">Hearing protection</string>
+<string name="onboarding_overview_guard_auto">Automatic limits</string>
+<string name="onboarding_overview_guard_manual">Manual limits</string>
+<string name="onboarding_overview_guard_off">Off</string>
+<string name="onboarding_overview_backup_title">Backup</string>
+<string name="onboarding_overview_backup_on">Automatic</string>
+<string name="onboarding_overview_backup_off">Manual only</string>
+    <string name="onboarding_checklist_done">Done</string>
+    <string name="onboarding_checklist_todo">To do</string>
     <string name="onboarding_streaming_setup_later">Set up server later in Settings</string>
     <string name="onboardingscreen_choose_streaming_provider">Choose Streaming Service</string>
-    <string name="onboardingscreen_choose_streaming_provider_desc">Select your server provider to stream your remote music library</string>
+    <string name="onboardingscreen_choose_streaming_provider_desc">Pick the server software your music library runs on.</string>
     <string name="onboardingscreen_configure_provider">Configure %1$s</string>
 
     <string name="about_replay_tour">Replay Setup Tour</string>
@@ -521,13 +587,13 @@
     <string name="onboarding_library_tab_order_desc">Reorder your library tabs</string>
     
     <string name="onboarding_media_scan_title">Filter Your Music Library</string>
-    <string name="onboarding_media_scan_desc">Control which audio files appear in your library. Use Blacklist mode to hide unwanted files (ringtones, notifications), or Whitelist mode to only show specific music folders.</string>
+    <string name="onboarding_media_scan_desc">Choose which audio files appear in your library.</string>
     <string name="onboarding_media_scan_current_mode">Choose Blacklist or Whitelist mode</string>
     <string name="onboarding_media_scan_blacklist">Blacklist Mode: Hide specific songs and folders (ringtones, notifications)</string>
     <string name="onboarding_media_scan_whitelist">Whitelist Mode: Show only songs from selected folders</string>
     
     <string name="onboarding_complete_title">You\'re All Set!</string>
-    <string name="onboarding_complete_desc">Rhythm is ready to play! Your music library is being scanned in the background. Here\'s what\'s configured:</string>
+    <string name="onboarding_complete_desc">Rhythm is ready. Here is what to try first.</string>
     <string name="onboarding_whats_next">What\'s Next?</string>
     <string name="onboarding_next_browse">Browse your songs, albums, and artists</string>
     <string name="onboarding_next_create">Create your first playlist</string>
@@ -544,19 +610,19 @@
     <string name="onboarding_action_required_settings">Action Required: Open Settings</string>
     <string name="onboarding_permissions_needed">Permissions Needed</string>
     <string name="onboarding_grant_permissions">Grant Permissions</string>
-    <string name="onboarding_permissions_granted_desc">All necessary permissions have been granted. You are ready to proceed!</string>
-    <string name="onboarding_redirect_settings_desc">To grant the required permissions, please navigate to the app settings on your device.</string>
-    <string name="onboarding_rationale_desc">Rhythm requires certain permissions to function correctly. Please grant them to continue.</string>
-    <string name="onboarding_permissions_required_desc">To fully utilize Rhythm\'s features, we need your permission to access certain device capabilities.</string>
+    <string name="onboarding_permissions_granted_desc">Access granted. You are ready to continue.</string>
+    <string name="onboarding_redirect_settings_desc">Grant the permissions in Android settings to continue.</string>
+    <string name="onboarding_rationale_desc">Rhythm needs these permissions to play your music.</string>
+    <string name="onboarding_permissions_required_desc">Rhythm needs access to your music and notifications.</string>
     <string name="onboarding_permission_music_title">Music Library Access</string>
     <string name="onboarding_permission_music_desc">Read your local music files and display them in the app</string>
     <string name="onboarding_permission_bluetooth_title">Bluetooth Connectivity</string>
     <string name="onboarding_permission_bluetooth_desc">Connect to Bluetooth speakers, headphones, and audio devices</string>
     <string name="onboarding_permission_notifications_title">Notifications</string>
     <string name="onboarding_permission_notifications_desc">Show playback controls and music information in notifications</string>
-<string name="onboarding_permission_tips">Permission Tips</string>
-    <string name="onboarding_permission_tip_1">Grant all permissions for the best experience</string>
-    <string name="onboarding_permission_tip_2">You can change permissions later in Settings</string>
+<string name="onboarding_permission_tips">Access at a glance</string>
+    <string name="onboarding_permission_tip_1">Music access is required. Notifications can be granted later.</string>
+    <string name="onboarding_permission_tip_2">You can change any permission later in Android settings.</string>
 <string name="onboarding_default_screen_title">Default Landing Screen</string>
     <string name="onboarding_default_screen_desc">Choose which screen opens when you launch Rhythm</string>
     <string name="onboarding_system_volume_title">System Volume Control</string>
@@ -569,14 +635,14 @@
     <string name="onboarding_lyrics_source_desc">Choose which lyrics source to try first (with automatic fallback to others)</string>
 
     <string name="onboarding_player_theme_title">Playback &amp; Mini Player Themes</string>
-    <string name="onboarding_player_theme_desc">Personalize playback and the mini player. Pick the clean Rhythm design or the vibrant Expressive design, then fine-tune controls, layout, and progress styling.</string>
+    <string name="onboarding_player_theme_desc">Pick the Rhythm or Expressive look for player and mini player.</string>
 <string name="onboarding_update_check_failed">Update Check Failed</string>
     <string name="onboarding_ready_to_install">Ready to Install</string>
     <string name="onboarding_downloading_update">Downloading Update</string>
     <string name="onboarding_checking_updates">Checking for Updates…</string>
     <string name="onboarding_update_available">Update Available</string>
     <string name="onboarding_stay_up_to_date">Stay Up to Date</string>
-    <string name="onboarding_update_default_desc">Get the latest features, improvements, and bug fixes automatically from GitHub.</string>
+    <string name="onboarding_update_default_desc">Get new versions automatically from GitHub.</string>
     <string name="onboarding_enable_updates_title">Enable Updates</string>
     <string name="onboarding_enable_updates_desc">Allow the app to check for and download updates</string>
     <string name="onboarding_periodic_check_title">Periodic Check</string>
@@ -602,7 +668,7 @@
     <string name="onboarding_dismiss">Dismiss</string>
     <string name="onboarding_retry">Retry</string>
 <string name="onboarding_gestures_title">Touch Gestures</string>
-    <string name="onboarding_gestures_desc">Navigate your music library faster with intuitive swipe and tap gestures. Customize gestures for the mini player and full player screens.</string>
+    <string name="onboarding_gestures_desc">Control playback with swipes and taps.</string>
     <string name="onboarding_gestures_miniplayer">Mini Player</string>
     <string name="onboarding_gestures_player">Full Player</string>
     <string name="onboarding_gesture_swipe">Mini Player Swipe</string>
@@ -613,17 +679,20 @@
     <string name="onboarding_gesture_tracks_desc">Swipe on artwork to skip to next/previous song</string>
     <string name="onboarding_gesture_doubletap">Double Tap Artwork</string>
     <string name="onboarding_gesture_doubletap_desc">Double tap album art to like the current song</string>
-    <string name="onboarding_gestures_tips_title">Gesture Tips</string>
-    <string name="onboarding_gesture_tip_1">Swipe gestures work in both directions</string>
+    <string name="onboarding_gestures_tips_title">How gestures work</string>
+    <string name="onboarding_gesture_tip_1">Swipe up on the mini player for the full player, down to close it.</string>
+<string name="onboarding_gesture_tip_2">Swipes and double taps can be switched off below.</string>
 <string name="onboarding_widgets_title">Launcher Widgets</string>
-    <string name="onboarding_widgets_desc">Add the Rhythm Cookie and Stats widgets to your launcher for music control at a glance. Pick what the cookie\'s corners do and which stats the widget shows.</string>
+    <string name="onboarding_widgets_desc">Put playback and stats on your home screen.</string>
     <string name="onboarding_widget_artist">Show Artist Name</string>
     <string name="onboarding_widget_artist_desc">Display the current artist in the widget</string>
     <string name="onboarding_widget_album">Show Album Name</string>
     <string name="onboarding_widget_album_desc">Display the album title in the widget</string>
-    <string name="onboarding_widgets_tips_title">Widget Tips</string>
+    <string name="onboarding_widgets_tips_title">Before you place a widget</string>
+<string name="onboarding_widget_tip_1">Long-press the home screen, then Widgets, then Rhythm.</string>
+<string name="onboarding_widget_tip_2">Corner radius and theme below apply to every Rhythm widget.</string>
 <string name="onboarding_integrations_title">Connect Your Services</string>
-    <string name="onboarding_integrations_desc">Enhance your listening experience by connecting to external services. Get album art, lyrics, scrobble your plays, and share what you\'re listening to.</string>
+    <string name="onboarding_integrations_desc">Connect services for artwork, lyrics and scrobbling.</string>
     <string name="onboarding_integrations_apis">Integration Services</string>
     <string name="onboarding_integration_deezer">Deezer</string>
     <string name="onboarding_integration_lrclib">LrcLib</string>
@@ -634,7 +703,7 @@
     <string name="onboarding_integrations_info_title">Privacy Note</string>
     <string name="onboarding_integrations_info_desc">These features send limited data (song titles, artists) to external services. Your personal data and music files stay on your device. You can enable or disable these at any time in Settings.</string>
 <string name="onboarding_stats_title">Rhythm Stats</string>
-    <string name="onboarding_stats_desc">Discover insights about your music habits. Track your listening time, most played songs, favorite artists, and more with beautiful visualizations.</string>
+    <string name="onboarding_stats_desc">See your listening time, top songs and artists.</string>
     <string name="onboarding_stats_show_home">Show Stats on Home</string>
     <string name="onboarding_stats_show_home_desc">Display a listening stats widget on your home screen</string>
     <string name="onboarding_stats_features_title">Stats Features</string>
@@ -1836,18 +1905,18 @@
     <string name="onboardingscreen_rhythm_go">Rhythm GO</string>
     <string name="onboardingscreen_mode_local_desc">Play audio files stored on your device</string>
     <string name="onboardingscreen_mode_streaming_desc">Stream from Jellyfin or Subsonic servers</string>
-    <string name="onboardingscreen_playback_mode_tips">Playback Mode Tips</string>
-    <string name="onboardingscreen_local_mode_scans_and">Local mode scans and catalogs audio files on your device.</string>
-    <string name="onboardingscreen_go_streaming_connects_via">GO Streaming connects via subsonic/jellyfin API server.</string>
-    <string name="onboardingscreen_streaming_setup_tips">Streaming Setup Tips</string>
-    <string name="onboardingscreen_connection_test_ensures_server">Connection test ensures server credentials are correct.</string>
+    <string name="onboardingscreen_playback_mode_tips">Which mode fits you</string>
+    <string name="onboardingscreen_local_mode_scans_and">Local plays audio files stored on this device.</string>
+    <string name="onboardingscreen_go_streaming_connects_via">Streaming plays from your own Subsonic or Jellyfin server.</string>
+    <string name="onboardingscreen_streaming_setup_tips">Finding your server</string>
+    <string name="onboardingscreen_connection_test_ensures_server">Test the connection before continuing.</string>
     <string name="onboardingscreen_subsonic_navidrome">Subsonic / Navidrome</string>
     <string name="onboarding_scanning_for_provider">Scanning for %1$s…</string>
     <string name="onboarding_scanning_for_provider_desc">Searching your local Wi-Fi network for nearby servers…</string>
-    <string name="onboardingscreen_service_choice_tips">Provider Tips</string>
-    <string name="onboardingscreen_service_subsonic_tip">Subsonic API powers Navidrome, Gonic, Airsonic, and Subsonic servers.</string>
-    <string name="onboardingscreen_service_jellyfin_tip">Connects directly to your Jellyfin media server and audio collections.</string>
-    <string name="onboardingscreen_setup_auto_scan_tip">Auto-detection scans your local network for active server instances.</string>
+    <string name="onboardingscreen_service_choice_tips">Supported servers</string>
+    <string name="onboardingscreen_service_subsonic_tip">Subsonic also works with Navidrome, Airsonic and Gonic.</string>
+    <string name="onboardingscreen_service_jellyfin_tip">Jellyfin uses your server address and login.</string>
+    <string name="onboardingscreen_setup_auto_scan_tip">Servers on the same Wi-Fi are found automatically.</string>
     <string name="onboardingscreen_httpsyourservercom">https://your-server.com</string>
     <string name="onboardingscreen_remember_to_include_http">Remember to include http:// or https://</string>
     <string name="onboardingscreen_username">Username</string>
@@ -2804,7 +2873,7 @@
     <string name="search_view_all_count_format">See all %1$d songs</string>
     <!-- Onboarding -->
     <string name="onboarding_step_counter">Step %1$d of %2$d</string>
-    <string name="onboarding_configure_desc">Configure Rhythm as a local offline music player for audio files stored on your device, or connect to your self-hosted streaming services.</string>
+    <string name="onboarding_configure_desc">Play audio stored on this device, or stream from your own server.</string>
     <string name="onboarding_connected_to_format">Connected to %1$s as %2$s</string>
     <!-- Final sweep: remaining hardcoded strings -->
     <string name="mainactivity_preparing">Preparing&#8230;</string>

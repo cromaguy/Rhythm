@@ -377,6 +377,12 @@ class AppSettings private constructor(context: Context) {
 
         // Onboarding
         private const val KEY_ONBOARDING_COMPLETED = "onboarding_completed"
+        private const val KEY_ONBOARDING_TOUR_PATH = "onboarding_tour_path"
+        private const val KEY_ONBOARDING_RESUME_STEP = "onboarding_resume_step"
+        private const val KEY_ONBOARDING_PROFILE_OUTPUT = "onboarding_profile_output"
+        private const val KEY_ONBOARDING_PROFILE_LYRICS = "onboarding_profile_lyrics"
+        private const val KEY_ONBOARDING_PROFILE_WIDGETS = "onboarding_profile_widgets"
+        private const val KEY_ONBOARDING_PROFILE_BACKUP = "onboarding_profile_backup"
         private const val KEY_INITIAL_MEDIA_SCAN_COMPLETED = "initial_media_scan_completed"
         private const val KEY_GENRE_DETECTION_COMPLETED = "genre_detection_completed"
         private const val KEY_AUDIO_METADATA_EXTRACTION_COMPLETED = "audio_metadata_extraction_completed"
@@ -1958,6 +1964,26 @@ class AppSettings private constructor(context: Context) {
     // Onboarding
     private val _onboardingCompleted = MutableStateFlow(prefs.getBoolean(KEY_ONBOARDING_COMPLETED, false))
     val onboardingCompleted: StateFlow<Boolean> = _onboardingCompleted.asStateFlow()
+
+    /** Empty until the user picks Express / Guided / Complete on the tour prompt. */
+    private val _onboardingTourPath = MutableStateFlow(prefs.getString(KEY_ONBOARDING_TOUR_PATH, "") ?: "")
+    val onboardingTourPath: StateFlow<String> = _onboardingTourPath.asStateFlow()
+
+    /** Last visited onboarding step, used to resume an interrupted tour. */
+    private val _onboardingResumeStep = MutableStateFlow(prefs.getString(KEY_ONBOARDING_RESUME_STEP, "") ?: "")
+    val onboardingResumeStep: StateFlow<String> = _onboardingResumeStep.asStateFlow()
+
+    private val _onboardingProfileOutput = MutableStateFlow(prefs.getString(KEY_ONBOARDING_PROFILE_OUTPUT, "UNKNOWN") ?: "UNKNOWN")
+    val onboardingProfileOutput: StateFlow<String> = _onboardingProfileOutput.asStateFlow()
+
+    private val _onboardingProfileLyrics = MutableStateFlow(prefs.getString(KEY_ONBOARDING_PROFILE_LYRICS, "UNSET") ?: "UNSET")
+    val onboardingProfileLyrics: StateFlow<String> = _onboardingProfileLyrics.asStateFlow()
+
+    private val _onboardingProfileWidgets = MutableStateFlow(prefs.getString(KEY_ONBOARDING_PROFILE_WIDGETS, "UNSET") ?: "UNSET")
+    val onboardingProfileWidgets: StateFlow<String> = _onboardingProfileWidgets.asStateFlow()
+
+    private val _onboardingProfileBackup = MutableStateFlow(prefs.getString(KEY_ONBOARDING_PROFILE_BACKUP, "UNSET") ?: "UNSET")
+    val onboardingProfileBackup: StateFlow<String> = _onboardingProfileBackup.asStateFlow()
 
     private val _initialMediaScanCompleted = MutableStateFlow(prefs.getBoolean(KEY_INITIAL_MEDIA_SCAN_COMPLETED, false))
     val initialMediaScanCompleted: StateFlow<Boolean> = _initialMediaScanCompleted.asStateFlow()
@@ -4178,8 +4204,66 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
 
     // Onboarding Methods
     fun setOnboardingCompleted(completed: Boolean) {
-        prefs.edit { putBoolean(KEY_ONBOARDING_COMPLETED, completed) }
+        prefs.edit {
+            putBoolean(KEY_ONBOARDING_COMPLETED, completed)
+            if (completed) {
+                // A finished tour must never be resumed into a half-applied state.
+                putString(KEY_ONBOARDING_RESUME_STEP, "")
+                _onboardingResumeStep.value = ""
+            }
+        }
         _onboardingCompleted.value = completed
+    }
+
+    fun setOnboardingTourPath(path: String) {
+        prefs.edit { putString(KEY_ONBOARDING_TOUR_PATH, path) }
+        _onboardingTourPath.value = path
+    }
+
+    fun setOnboardingResumeStep(step: String) {
+        prefs.edit { putString(KEY_ONBOARDING_RESUME_STEP, step) }
+        _onboardingResumeStep.value = step
+    }
+
+    fun setOnboardingProfileOutput(output: String) {
+        prefs.edit { putString(KEY_ONBOARDING_PROFILE_OUTPUT, output) }
+        _onboardingProfileOutput.value = output
+    }
+
+    fun setOnboardingProfileLyrics(value: String) {
+        prefs.edit { putString(KEY_ONBOARDING_PROFILE_LYRICS, value) }
+        _onboardingProfileLyrics.value = value
+    }
+
+    fun setOnboardingProfileWidgets(value: String) {
+        prefs.edit { putString(KEY_ONBOARDING_PROFILE_WIDGETS, value) }
+        _onboardingProfileWidgets.value = value
+    }
+
+    fun setOnboardingProfileBackup(value: String) {
+        prefs.edit { putString(KEY_ONBOARDING_PROFILE_BACKUP, value) }
+        _onboardingProfileBackup.value = value
+    }
+
+    /**
+     * Clears every onboarding answer so "Replay tour" starts from a clean slate instead of
+     * inheriting the previous run's path and profile answers.
+     */
+    fun resetOnboardingTourState() {
+        prefs.edit {
+            putString(KEY_ONBOARDING_TOUR_PATH, "")
+            putString(KEY_ONBOARDING_RESUME_STEP, "")
+            putString(KEY_ONBOARDING_PROFILE_OUTPUT, "UNKNOWN")
+            putString(KEY_ONBOARDING_PROFILE_LYRICS, "UNSET")
+            putString(KEY_ONBOARDING_PROFILE_WIDGETS, "UNSET")
+            putString(KEY_ONBOARDING_PROFILE_BACKUP, "UNSET")
+        }
+        _onboardingTourPath.value = ""
+        _onboardingResumeStep.value = ""
+        _onboardingProfileOutput.value = "UNKNOWN"
+        _onboardingProfileLyrics.value = "UNSET"
+        _onboardingProfileWidgets.value = "UNSET"
+        _onboardingProfileBackup.value = "UNSET"
     }
 
     fun setInitialMediaScanCompleted(completed: Boolean) {
@@ -5915,6 +5999,12 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
         _useExperimentalPlayerUi.value = prefs.getBoolean(KEY_USE_EXPERIMENTAL_PLAYER_UI, false)
         _enableAlbumEditing.value = prefs.getBoolean(KEY_ENABLE_ALBUM_EDITING, false)
         _onboardingCompleted.value = prefs.getBoolean(KEY_ONBOARDING_COMPLETED, false)
+        _onboardingTourPath.value = prefs.getString(KEY_ONBOARDING_TOUR_PATH, "") ?: ""
+        _onboardingResumeStep.value = prefs.getString(KEY_ONBOARDING_RESUME_STEP, "") ?: ""
+        _onboardingProfileOutput.value = prefs.getString(KEY_ONBOARDING_PROFILE_OUTPUT, "UNKNOWN") ?: "UNKNOWN"
+        _onboardingProfileLyrics.value = prefs.getString(KEY_ONBOARDING_PROFILE_LYRICS, "UNSET") ?: "UNSET"
+        _onboardingProfileWidgets.value = prefs.getString(KEY_ONBOARDING_PROFILE_WIDGETS, "UNSET") ?: "UNSET"
+        _onboardingProfileBackup.value = prefs.getString(KEY_ONBOARDING_PROFILE_BACKUP, "UNSET") ?: "UNSET"
         _initialMediaScanCompleted.value = prefs.getBoolean(KEY_INITIAL_MEDIA_SCAN_COMPLETED, false)
         _genreDetectionCompleted.value = prefs.getBoolean(KEY_GENRE_DETECTION_COMPLETED, false)
 
