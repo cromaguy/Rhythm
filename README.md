@@ -80,7 +80,7 @@ Rhythm is a modern, open-source music player built with **Material 3 Expressive*
 <br/><b>🏠 Smart Home</b>
 </td>
 <td align="center" width="25%">
-<img src="assets/ScreenShots/Phone/Player_2.png" alt="Player" width="180" style="border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);"/>
+<img src="assets/ScreenShots/Phone/Player.png" alt="Player" width="180" style="border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);"/>
 <br/><b>▶️ Beautiful Player</b>
 </td>
 <td align="center" width="25%">
@@ -88,18 +88,18 @@ Rhythm is a modern, open-source music player built with **Material 3 Expressive*
 <br/><b>🎤 Synced Lyrics</b>
 </td>
 <td align="center" width="25%">
-<img src="assets/ScreenShots/Phone/Playlist.png" alt="Library" width="180" style="border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);"/>
+<img src="assets/ScreenShots/Phone/Library.png" alt="Library" width="180" style="border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);"/>
 <br/><b>📚 Rich Library</b>
 </td>
 </tr>
 <tr>
 <td align="center">
-<img src="assets/ScreenShots/Phone/Queue.png" alt="Queue" width="180" style="border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);"/>
-<br/><b>📋 Smart Queue</b>
+<img src="assets/ScreenShots/Phone/Rhythm_Stats.png" alt="Stats" width="180" style="border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);"/>
+<br/><b>📊 Rhythm Stats 2.0</b>
 </td>
 <td align="center">
-<img src="assets/ScreenShots/Phone/Search.png" alt="Search" width="180" style="border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);"/>
-<br/><b>🔍 Instant Search</b>
+<img src="assets/ScreenShots/Phone/Song_Info.png" alt="Song Info" width="180" style="border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);"/>
+<br/><b>ℹ️ Song Info</b>
 </td>
 <td align="center">
 <img src="assets/ScreenShots/Phone/Settings.png" alt="Settings" width="180" style="border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);"/>
@@ -107,7 +107,7 @@ Rhythm is a modern, open-source music player built with **Material 3 Expressive*
 </td>
 <td align="center">
 <img src="assets/ScreenShots/Phone/Artist.png" alt="Artist" width="180" style="border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);"/>
-<br/><b>🎤 Artist Pages</b>
+<br/><b>🎨 Artist Pages</b>
 </td>
 </tr>
 </table>
@@ -137,8 +137,8 @@ Rhythm is a modern, open-source music player built with **Material 3 Expressive*
 </tr>
 <tr>
 <td align="center">
-<img src="assets/ScreenShots/Tablet/Search.png" alt="Search" width="240" style="border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);"/>
-<br/><b>🔍 Search</b>
+<img src="assets/ScreenShots/Tablet/Artist.png" alt="Artist" width="240" style="border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);"/>
+<br/><b>🎨 Artist Pages</b>
 </td>
 <td align="center">
 <img src="assets/ScreenShots/Tablet/Rhythm_Stats.png" alt="Stats" width="240" style="border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);"/>
