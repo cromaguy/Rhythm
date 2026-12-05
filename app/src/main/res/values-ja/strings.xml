@@ -26,7 +26,7 @@
     <string name="settings_notifications">お知らせ</string>
     <string name="settings_notifications_updates_group">アプリのアップデート</string>
     <string name="settings_notifications_rhythm_guard_group">Rhythm ガードと安全性</string>
-    <string name="settings_notifications_rhythm_pulse_group">Rhythm 個のヒント</string>
+    <string name="settings_notifications_rhythm_pulse_group">Rhythm ヒントの通知</string>
     <string name="settings_update_notifications_merged_desc">新しいバージョンとバックグラウンド更新チェック結果の通知を受け取る</string>
     <string name="settings_rhythm_guard_alert_notifications">安全上の注意通知</string>
     <string name="settings_rhythm_guard_alert_notifications_desc">Rhythm Guard が危険な音量または音響暴露を検出したときに通知を表示します</string>
@@ -2555,4 +2555,9 @@
     <string name="expressiveplayerscreen_embed_in_file">ファイルに埋め込む</string>
     <string name="expressiveplayerscreen_keep_library_only">ライブラリのみに保存する</string>
     <string name="onboarding_configure_desc">端末内に保存されているファイル、もしくは、メディアサーバー上のファイルを再生するかを選択できます。</string>
+    <string name="widget_tip_stats_widget">ウィジェットに表示する再生時間の期間と下部のバッジを選んで下さい</string>
+    <string name="settings_library_operations_notifications_desc">ライブラリのスキャンとプレイリストのバックアップに関する通知を表示します</string>
+    <string name="onboarding_autoeq_desc">数多くのヘッドホンに合わせて音質を補正します</string>
+    <string name="onboarding_autoeq_title">AutoEQ ヘッドホンプロファイル一覧</string>
+    <string name="onboarding_replaygain_title">ReplayGain 音量ノーマライズ</string>
 </resources>
