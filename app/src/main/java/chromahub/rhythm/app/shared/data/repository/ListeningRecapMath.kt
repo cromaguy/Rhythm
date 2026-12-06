@@ -24,6 +24,12 @@ data class DecadeShare(
     val share: Float
 )
 
+data class GenreShare(
+    val name: String,
+    val share: Float,
+    val durationMs: Long
+)
+
 data class RecapArtist(
     val name: String,
     val playCount: Int
@@ -57,7 +63,12 @@ data class ListeningRecap(
     val topSongs: List<PlaybackStatsRepository.SongPlaybackSummary>,
     val topArtists: List<RecapArtist>,
     val topAlbums: List<RecapAlbum>,
-    val topDecade: DecadeShare?
+    val topDecade: DecadeShare?,
+    val genreShares: List<GenreShare>,
+    val longestStreakDays: Int,
+    val longestSessionMs: Long,
+    val sessionCount: Int,
+    val uniqueSongs: Int
 ) {
     val averageDailyMs: Long
         get() = if (daysInRange > 0) totalListenedMs / daysInRange else 0L
@@ -187,6 +198,7 @@ object ListeningRecapMath {
         val albums = HashSet<String>()
         val albumAggregates = HashMap<String, AlbumAggregate>()
         val songAggregates = HashMap<String, Pair<Long, Int>>()
+        val genreDurations = HashMap<String, Long>()
 
         var totalMs = 0L
         for (ev in scoped) {
@@ -227,6 +239,11 @@ object ListeningRecapMath {
 
             val prev = songAggregates[ev.songId] ?: (0L to 0)
             songAggregates[ev.songId] = (prev.first + ev.durationMs) to (prev.second + 1)
+
+            val genre = catalogSong?.genre?.trim().orEmpty()
+            if (genre.isNotEmpty()) {
+                genreDurations[genre] = (genreDurations[genre] ?: 0L) + ev.durationMs
+            }
         }
 
         val hourly = hourlyDurations(scoped, zoneId)
@@ -269,6 +286,32 @@ object ListeningRecapMath {
                 )
             }
 
+        val genreTotal = genreDurations.values.sum().coerceAtLeast(1L)
+        val genreShares = genreDurations.entries
+            .sortedByDescending { it.value }
+            .take(5)
+            .map { entry ->
+                GenreShare(
+                    name = entry.key,
+                    share = (entry.value.toDouble() / genreTotal).toFloat(),
+                    durationMs = entry.value
+                )
+            }
+
+        val sortedDates = byDate.keys.sorted()
+        var longestStreak = 0
+        var currentStreak = 0
+        var previousDate: LocalDate? = null
+        for (date in sortedDates) {
+            currentStreak = if (previousDate != null && previousDate.plusDays(1) == date) {
+                currentStreak + 1
+            } else {
+                1
+            }
+            longestStreak = maxOf(longestStreak, currentStreak)
+            previousDate = date
+        }
+
         return ListeningRecap(
             year = year,
             isYearComplete = bounds.isYearComplete,
@@ -289,7 +332,12 @@ object ListeningRecapMath {
             topSongs = topSongs,
             topArtists = topArtists,
             topAlbums = topAlbums,
-            topDecade = dominantDecade(byYear, totalMs)
+            topDecade = dominantDecade(byYear, totalMs),
+            genreShares = genreShares,
+            longestStreakDays = longestStreak,
+            longestSessionMs = scoped.maxOfOrNull { it.durationMs } ?: 0L,
+            sessionCount = scoped.size,
+            uniqueSongs = songAggregates.size
         )
     }
 }

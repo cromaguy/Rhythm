@@ -365,7 +365,7 @@ fun Material3SettingsGroup(
                     targetValue = if (isSearchHighlighted) {
                         MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.52f)
                     } else {
-                        containerColor
+                        item.containerColor ?: containerColor
                     },
                     label = "settings_search_highlight_bg"
                 )
@@ -587,6 +587,7 @@ data class Material3SettingsItem(
     val description: (@Composable () -> Unit)? = null,
     val trailingContent: (@Composable () -> Unit)? = null,
     val isHighlighted: Boolean = false,
+    val containerColor: Color? = null,
     val iconShape: Shape? = null,
     val enabled: Boolean = true,
     val scope: SettingScope = SettingScope.BOTH,

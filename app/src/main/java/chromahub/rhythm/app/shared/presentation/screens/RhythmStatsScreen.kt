@@ -55,6 +55,7 @@ import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import chromahub.rhythm.app.R
+import chromahub.rhythm.app.features.local.presentation.navigation.Screen
 import chromahub.rhythm.app.features.local.presentation.viewmodel.MusicViewModel
 import chromahub.rhythm.app.shared.data.model.Artist
 import chromahub.rhythm.app.shared.data.repository.PlaybackStatsRepository
@@ -142,7 +143,8 @@ fun RhythmStatsScreen(
                     songs = songs,
                     artists = artists,
                     viewModel = viewModel,
-                    useHoursFormat = useHoursFormat
+                    useHoursFormat = useHoursFormat,
+                    onOpenRecap = { navController.navigate(Screen.Recap.route) }
                 )
             }
         }
@@ -159,7 +161,8 @@ private fun StatsPageContent(
     songs: List<chromahub.rhythm.app.shared.data.model.Song>,
     artists: List<Artist>,
     viewModel: MusicViewModel,
-    useHoursFormat: Boolean
+    useHoursFormat: Boolean,
+    onOpenRecap: () -> Unit
 ) {
     var statsSummary by remember { mutableStateOf<PlaybackStatsRepository.PlaybackStatsSummary?>(null) }
     var previousSummary by remember { mutableStateOf<PlaybackStatsRepository.PlaybackStatsSummary?>(null) }
@@ -208,7 +211,6 @@ private fun StatsPageContent(
 
     val pageScrollState = rememberScrollState()
     var activeRecap by remember { mutableStateOf<chromahub.rhythm.app.shared.data.repository.ListeningRecap?>(null) }
-    var showRecapDialog by remember { mutableStateOf(false) }
     var showDuplicatesSheet by remember { mutableStateOf(false) }
 
     LaunchedEffect(songs, range) {
@@ -277,7 +279,7 @@ private fun StatsPageContent(
 
                             DiscoveryToolsCard(
                                 recapAvailable = activeRecap != null,
-                                onOpenRecap = { showRecapDialog = true },
+                                onOpenRecap = onOpenRecap,
                                 onOpenDuplicates = { showDuplicatesSheet = true }
                             )
                         }
@@ -310,7 +312,7 @@ private fun StatsPageContent(
 
                         DiscoveryToolsCard(
                             recapAvailable = activeRecap != null,
-                            onOpenRecap = { showRecapDialog = true },
+                            onOpenRecap = onOpenRecap,
                             onOpenDuplicates = { showDuplicatesSheet = true }
                         )
 
@@ -318,19 +320,6 @@ private fun StatsPageContent(
                     }
                 }
             }
-        }
-    }
-
-    if (showRecapDialog) {
-        activeRecap?.let { recap ->
-            chromahub.rhythm.app.shared.presentation.components.dialogs.ListeningRecapDialog(
-                recap = recap,
-                onDismiss = { showRecapDialog = false },
-                artistArtworkUri = recap.topArtist?.let { topArtist ->
-                    artists.firstOrNull { it.name.equals(topArtist, ignoreCase = true) }
-                        ?.artworkUri?.toString()
-                }
-            )
         }
     }
 

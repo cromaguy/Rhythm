@@ -1,0 +1,472 @@
+/*
+ * SPDX-FileCopyrightText: 2024-2026 Anjishnu Nandi <https://github.com/cromaguy>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+@file:OptIn(
+    androidx.compose.material3.ExperimentalMaterial3Api::class,
+    androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class
+)
+
+package chromahub.rhythm.app.shared.presentation.screens.recap
+
+import android.app.Activity
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.core.view.WindowCompat
+import chromahub.rhythm.app.R
+import chromahub.rhythm.app.shared.data.repository.ListeningRecap
+import chromahub.rhythm.app.shared.presentation.components.common.RhythmButtonSize
+import chromahub.rhythm.app.shared.presentation.components.common.RhythmButtonType
+import chromahub.rhythm.app.shared.presentation.components.common.RhythmButtonWeighted
+import chromahub.rhythm.app.shared.presentation.components.common.RhythmGroupedButton
+import chromahub.rhythm.app.shared.presentation.components.icons.Icon
+import chromahub.rhythm.app.shared.presentation.components.icons.MaterialSymbolIcon
+import chromahub.rhythm.app.util.HapticType
+import chromahub.rhythm.app.util.HapticUtils
+
+private val STEP_LABELS = intArrayOf(
+    R.string.recap_step_intro,
+    R.string.recap_step_minutes,
+    R.string.recap_step_top_song,
+    R.string.recap_step_top_songs,
+    R.string.recap_step_top_artists,
+    R.string.recap_step_top_albums,
+    R.string.recap_step_genres,
+    R.string.recap_step_clock,
+    R.string.recap_step_habits,
+    R.string.recap_story_step_personality_label,
+    R.string.recap_step_summary
+)
+
+/**
+ * Full-screen, edge-to-edge story replay. Owns the pager-free step state, the persistent chrome,
+ * touch navigation, auto-advance and the share preview overlay.
+ */
+@Composable
+fun ListeningRecapStory(
+    recap: ListeningRecap,
+    artistArtworkUri: String? = null,
+    onClose: () -> Unit
+) {
+    val context = LocalContext.current
+    val haptic = LocalHapticFeedback.current
+    val reducedMotion = rememberReducedMotion()
+
+    var step by rememberSaveable { mutableIntStateOf(0) }
+    var holdPaused by remember { mutableStateOf(false) }
+    var userPaused by remember { mutableStateOf(false) }
+    var shareOpen by remember { mutableStateOf(false) }
+    val entryState = remember { MutableTransitionState(false).apply { targetState = true } }
+
+    BackHandler { if (shareOpen) shareOpen = false else onClose() }
+
+    val paused = holdPaused || userPaused || shareOpen
+    val pausedState = rememberUpdatedState(paused)
+
+    val palettes = rememberStoryPalettes()
+    val palette = palettes[step.coerceIn(0, palettes.lastIndex)]
+    val background by animateColorAsState(
+        targetValue = palette.background,
+        animationSpec = tween(durationMillis = if (reducedMotion) 0 else 380),
+        label = "story_background"
+    )
+    val scroll by animateFloatAsState(
+        targetValue = step.toFloat(),
+        animationSpec = tween(durationMillis = if (reducedMotion) 0 else 380),
+        label = "story_scroll"
+    )
+
+    val progress = remember { Animatable(0f) }
+
+    val view = LocalView.current
+    val storyLight = background.luminance() > 0.5f
+    val themeLight = MaterialTheme.colorScheme.background.luminance() > 0.5f
+    DisposableEffect(view, storyLight) {
+        val window = (context as? Activity)?.window
+        if (window != null) {
+            WindowCompat.enableEdgeToEdge(window)
+            val controller = WindowCompat.getInsetsController(window, view)
+            controller.isAppearanceLightStatusBars = storyLight
+            controller.isAppearanceLightNavigationBars = storyLight
+        }
+        onDispose {
+            if (window != null) {
+                val controller = WindowCompat.getInsetsController(window, view)
+                controller.isAppearanceLightStatusBars = themeLight
+                controller.isAppearanceLightNavigationBars = themeLight
+            }
+        }
+    }
+
+    // Auto-advance. The timer only reads the pause flag through rememberUpdatedState, so holding
+    // the screen never restarts the step or its entrance choreography.
+    LaunchedEffect(step) {
+        progress.snapTo(0f)
+        var last = withFrameNanos { it }
+        while (progress.value < 1f) {
+            val now = withFrameNanos { it }
+            if (!pausedState.value) {
+                val delta = (now - last) / 1_000_000_000f
+                progress.snapTo((progress.value + delta * 1000f / STORY_STEP_DURATION_MS).coerceAtMost(1f))
+            }
+            last = now
+        }
+        if (!pausedState.value && step < STORY_STEP_COUNT - 1) {
+            step += 1
+        }
+    }
+
+    val goPrevious: () -> Unit = {
+        if (step > 0) {
+            HapticUtils.performHapticFeedback(context, haptic, HapticType.LIGHT)
+            step -= 1
+        }
+    }
+    val goNext: () -> Unit = {
+        if (step < STORY_STEP_COUNT - 1) {
+            HapticUtils.performHapticFeedback(context, haptic, HapticType.LIGHT)
+            step += 1
+        }
+    }
+
+    AnimatedVisibility(
+        visibleState = entryState,
+        enter = EnterTransition.None
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(background)
+                .pointerInput(step, shareOpen) {
+                    if (shareOpen) return@pointerInput
+                    awaitEachGesture {
+                        val down = awaitFirstDown(
+                            requireUnconsumed = false,
+                            pass = PointerEventPass.Final
+                        )
+                        val consumedByChild = down.isConsumed
+                        holdPaused = true
+
+                        var released = false
+                        var upPosition = down.position
+                        while (!released) {
+                            val event = awaitPointerEvent(PointerEventPass.Final)
+                            val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                            if (!change.pressed) {
+                                upPosition = change.position
+                                released = true
+                            }
+                        }
+                        holdPaused = false
+
+                        if (
+                            released && !consumedByChild &&
+                            (upPosition - down.position).getDistance() <= viewConfiguration.touchSlop
+                        ) {
+                            if (down.position.x < size.width * 0.3f) goPrevious() else goNext()
+                        }
+                    }
+                }
+        ) {
+            StoryBackdrop(
+                step = step,
+                scroll = scroll,
+                color = palette.foreground,
+                background = palette.background
+            )
+
+            AnimatedContent(
+                targetState = step,
+                transitionSpec = {
+                    (
+                        fadeIn(
+                            animationSpec = tween(
+                                durationMillis = if (reducedMotion) 0 else 240,
+                                delayMillis = if (reducedMotion) 0 else 120
+                            )
+                        ) + slideInVertically(
+                            animationSpec = tween(durationMillis = if (reducedMotion) 0 else 320)
+                        ) { it / 32 }
+                        ).togetherWith(
+                        fadeOut(animationSpec = tween(durationMillis = if (reducedMotion) 0 else 160))
+                    )
+                },
+                label = "story_step",
+                modifier = Modifier.fillMaxSize()
+            ) { page ->
+                StoryStep(
+                    step = page,
+                    recap = recap,
+                    artistArtworkUri = artistArtworkUri,
+                    palette = palettes[page.coerceIn(0, palettes.lastIndex)],
+                    paused = paused,
+                    onReplay = {
+                        HapticUtils.performHapticFeedback(context, haptic, HapticType.MEDIUM)
+                        step = 0
+                    },
+                    onShare = {
+                        HapticUtils.performHapticFeedback(context, haptic, HapticType.MEDIUM)
+                        shareOpen = true
+                    }
+                )
+            }
+
+            StoryChrome(
+                step = step,
+                progress = progress.value,
+                paused = paused,
+                palette = palette,
+                onTogglePause = { userPaused = !userPaused },
+                onShare = {
+                    HapticUtils.performHapticFeedback(context, haptic, HapticType.MEDIUM)
+                    shareOpen = true
+                },
+                onClose = onClose
+            )
+
+            if (step < STORY_STEP_COUNT - 1) {
+                Row(
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .navigationBarsPadding()
+                        .padding(end = 18.dp, bottom = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    RhythmAppMark(size = 20.dp)
+                    Spacer(Modifier.width(2.dp))
+                    Text(
+                        text = stringResource(R.string.recap_brand_short, recap.year % 100),
+                        style = MaterialTheme.typography.labelSmall.copy(
+                            fontWeight = FontWeight.SemiBold
+                        ),
+                        color = palette.foreground
+                    )
+                }
+            }
+
+            if (shareOpen) {
+                RecapShareSheet(
+                    recap = recap,
+                    onDismiss = { shareOpen = false }
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun StoryStep(
+    step: Int,
+    recap: ListeningRecap,
+    artistArtworkUri: String?,
+    palette: StoryPalette,
+    paused: Boolean,
+    onReplay: () -> Unit,
+    onShare: () -> Unit
+) {
+    when (step) {
+        0 -> RecapIntroSlide(recap = recap, palette = palette, paused = paused)
+        1 -> RecapMinutesSlide(recap = recap, palette = palette, paused = paused)
+        2 -> RecapTopSongSlide(recap = recap, palette = palette, paused = paused)
+        3 -> RecapTopSongsSlide(recap = recap, palette = palette, paused = paused)
+        4 -> RecapTopArtistsSlide(recap = recap, artistArtworkUri = artistArtworkUri, palette = palette, paused = paused)
+        5 -> RecapTopAlbumsSlide(recap = recap, palette = palette, paused = paused)
+        6 -> RecapGenresSlide(recap = recap, palette = palette, paused = paused)
+        7 -> RecapClockSlide(recap = recap, palette = palette, paused = paused)
+        8 -> RecapHabitsSlide(recap = recap, palette = palette, paused = paused)
+        9 -> RecapPersonalitySlide(recap = recap, palette = palette, paused = paused)
+        else -> RecapSummarySlide(
+            recap = recap,
+            palette = palette,
+            paused = paused,
+            onReplay = onReplay,
+            onShare = onShare
+        )
+    }
+}
+
+/** Segmented progress + header bar, rendered above every slide. */
+@Composable
+private fun StoryChrome(
+    step: Int,
+    progress: Float,
+    paused: Boolean,
+    palette: StoryPalette,
+    onTogglePause: () -> Unit,
+    onShare: () -> Unit,
+    onClose: () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .statusBarsPadding()
+            .padding(horizontal = 16.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            repeat(STORY_STEP_COUNT) { index ->
+                val fraction = when {
+                    index < step -> 1f
+                    index > step -> 0f
+                    else -> progress.coerceIn(0f, 1f)
+                }
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(3.dp)
+                        .clip(RoundedCornerShape(50))
+                        .background(lerp(palette.foreground, palette.background, 0.75f))
+                ) {
+                    if (fraction > 0f) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxHeight()
+                                .fillMaxWidth(fraction)
+                                .clip(RoundedCornerShape(50))
+                                .background(palette.foreground)
+                        )
+                    }
+                }
+            }
+        }
+
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = stringResource(STEP_LABELS[step.coerceIn(0, STEP_LABELS.lastIndex)]),
+                style = androidx.compose.ui.text.TextStyle(
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = palette.foreground
+                ),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
+            )
+
+            val buttonContainer = palette.foreground
+            val buttonContent = palette.background
+
+            Spacer(Modifier.width(12.dp))
+
+            RhythmGroupedButton(
+                size = RhythmButtonSize.Small,
+                isFillMaxWidth = false
+            ) {
+                RhythmButtonWeighted(
+                    onClick = onTogglePause,
+                    type = RhythmButtonType.Tonal,
+                    size = RhythmButtonSize.Medium,
+                    icon = MaterialSymbolIcon(
+                        if (paused) "play_arrow" else "pause",
+                        filled = true
+                    ),
+                    contentDescription = stringResource(
+                        if (paused) R.string.cd_play else R.string.cd_pause
+                    ),
+                    isFirst = true,
+                    isLast = false,
+                    height = 38.dp,
+                    iconSize = 24.dp,
+                    useWeight = false,
+                    containerColor = buttonContainer,
+                    contentColor = buttonContent
+                )
+                RhythmButtonWeighted(
+                    onClick = onShare,
+                    type = RhythmButtonType.Tonal,
+                    size = RhythmButtonSize.Medium,
+                    icon = MaterialSymbolIcon("share"),
+                    contentDescription = stringResource(R.string.cd_share),
+                    isFirst = false,
+                    isLast = false,
+                    height = 38.dp,
+                    iconSize = 24.dp,
+                    useWeight = false,
+                    containerColor = buttonContainer,
+                    contentColor = buttonContent
+                )
+                RhythmButtonWeighted(
+                    onClick = onClose,
+                    type = RhythmButtonType.Tonal,
+                    size = RhythmButtonSize.Medium,
+                    icon = MaterialSymbolIcon("close"),
+                    contentDescription = stringResource(R.string.cd_close),
+                    isFirst = false,
+                    isLast = true,
+                    height = 38.dp,
+                    iconSize = 24.dp,
+                    useWeight = false,
+                    containerColor = buttonContainer,
+                    contentColor = buttonContent
+                )
+            }
+        }
+    }
+}

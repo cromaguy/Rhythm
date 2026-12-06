@@ -148,6 +148,7 @@ import chromahub.rhythm.app.shared.presentation.components.player.SleepTimerBott
 import chromahub.rhythm.app.features.local.presentation.screens.LibraryScreen
 import chromahub.rhythm.app.features.local.presentation.screens.HomeScreen
 import chromahub.rhythm.app.shared.presentation.screens.RhythmStatsScreen
+import chromahub.rhythm.app.shared.presentation.screens.recap.ListeningRecapRoute
 import chromahub.rhythm.app.features.local.presentation.screens.EqualizerScreen
 import chromahub.rhythm.app.shared.presentation.screens.player.PlayerScreen
 
@@ -318,6 +319,7 @@ sealed class Screen(val route: String) {
     
     // Stats Screen
     object RhythmStats : Screen("rhythm_stats")
+    object Recap : Screen("rhythm_recap")
     object Equalizer : Screen("equalizer")
 }
 
@@ -666,7 +668,8 @@ fun LocalNavigation(
         currentSong != null &&
             !isMiniPlayerDismissed &&
             currentRoute != Screen.Player.route &&
-            currentRoute != Screen.Search.route
+            currentRoute != Screen.Search.route &&
+            currentRoute != Screen.Recap.route
     val showNavBar = remember(currentRoute) {
         currentRoute == Screen.Home.route ||
             isLibraryRoute ||
@@ -690,7 +693,8 @@ fun LocalNavigation(
     val effectiveShowMiniPlayer =
         currentSong != null &&
             !isMiniPlayerDismissed &&
-            effectiveAnchorRoute != Screen.Search.route
+            effectiveAnchorRoute != Screen.Search.route &&
+            effectiveAnchorRoute != Screen.Recap.route
     val effectiveShowBottomNav = remember(effectiveAnchorRoute, floatingNavigationBar) {
         if (floatingNavigationBar) {
             effectiveAnchorRoute == Screen.Home.route || effectiveIsLibraryRoute
@@ -2682,6 +2686,45 @@ private fun LocalNavigationContent(
                 ) {
                     SlideUpCornerWrapper {
                         RhythmStatsScreen(navController = navController, viewModel = viewModel)
+                    }
+                }
+
+                composable(
+                    route = Screen.Recap.route,
+                    enterTransition = {
+                        fadeIn(animationSpec = tween(300)) +
+                                slideInVertically(
+                                    initialOffsetY = { it / 4 },
+                                    animationSpec = tween(350, easing = EaseInOutQuart)
+                                )
+                    },
+                    exitTransition = {
+                        if (targetState.destination.route == Screen.Player.route) {
+                            ExitTransition.None
+                        } else {
+                            fadeOut(animationSpec = tween(300))
+                        }
+                    },
+                    popEnterTransition = {
+                        if (initialState.destination.route == Screen.Player.route) {
+                            EnterTransition.None
+                        } else {
+                            fadeIn(animationSpec = tween(200))
+                        }
+                    },
+                    popExitTransition = {
+                        fadeOut(animationSpec = tween(300)) +
+                                slideOutVertically(
+                                    targetOffsetY = { it / 4 },
+                                    animationSpec = tween(350, easing = EaseInOutQuart)
+                                )
+                    }
+                ) {
+                    SlideUpCornerWrapper {
+                        ListeningRecapRoute(
+                            onClose = { navController.popBackStack() },
+                            viewModel = viewModel
+                        )
                     }
                 }
 

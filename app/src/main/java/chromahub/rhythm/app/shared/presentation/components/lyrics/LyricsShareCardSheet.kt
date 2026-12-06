@@ -38,6 +38,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Surface
@@ -140,8 +141,10 @@ fun LyricsShareCardSheet(
         }
     }
 
-    val swatches = remember(coverBitmap, primaryArgb) {
-        LyricsShareCardRenderer.extractSwatches(coverBitmap, primaryArgb)
+    val scheme = MaterialTheme.colorScheme
+    val m3Swatches = remember(scheme) { lyricsM3Swatches(scheme) }
+    val swatches = remember(coverBitmap, primaryArgb, m3Swatches) {
+        LyricsShareCardRenderer.extractSwatches(coverBitmap, primaryArgb) + m3Swatches
     }
     var selectedSwatchIndex by remember(swatches) { mutableIntStateOf(0) }
     val activeSwatch = swatches.getOrElse(selectedSwatchIndex) { swatches.first() }
@@ -475,3 +478,43 @@ fun LyricsShareCardSheet(
         }
     }
 }
+
+/** Material 3 skins for the lyrics card, adding light and dark options on top of artwork ones. */
+private fun lyricsM3Swatches(scheme: ColorScheme): List<ShareColorSwatch> = listOf(
+    ShareColorSwatch(
+        "M3 Primary",
+        scheme.primaryContainer.toArgb(),
+        scheme.primary.toArgb(),
+        scheme.onPrimaryContainer.toArgb()
+    ),
+    ShareColorSwatch(
+        "M3 Secondary",
+        scheme.secondaryContainer.toArgb(),
+        scheme.secondary.toArgb(),
+        scheme.onSecondaryContainer.toArgb()
+    ),
+    ShareColorSwatch(
+        "M3 Tertiary",
+        scheme.tertiaryContainer.toArgb(),
+        scheme.tertiary.toArgb(),
+        scheme.onTertiaryContainer.toArgb()
+    ),
+    ShareColorSwatch(
+        "M3 Inverse",
+        scheme.inverseSurface.toArgb(),
+        scheme.inversePrimary.toArgb(),
+        scheme.inverseOnSurface.toArgb()
+    ),
+    ShareColorSwatch(
+        "M3 Deep",
+        scheme.primary.toArgb(),
+        scheme.primaryContainer.toArgb(),
+        scheme.onPrimary.toArgb()
+    ),
+    ShareColorSwatch(
+        "M3 Surface",
+        scheme.surfaceContainerHigh.toArgb(),
+        scheme.onSurfaceVariant.toArgb(),
+        scheme.onSurface.toArgb()
+    )
+)
