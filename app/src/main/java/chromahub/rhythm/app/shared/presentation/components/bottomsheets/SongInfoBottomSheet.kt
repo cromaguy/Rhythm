@@ -66,6 +66,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -88,6 +89,7 @@ import chromahub.rhythm.app.shared.presentation.components.common.RhythmDetailAc
 import chromahub.rhythm.app.shared.presentation.components.common.RhythmDetailActionButtonFullWidth
 import chromahub.rhythm.app.shared.presentation.components.common.RhythmButtonType
 import chromahub.rhythm.app.shared.presentation.components.common.RhythmGroupedButton
+import chromahub.rhythm.app.shared.presentation.components.common.RhythmGroupedInputCard
 import chromahub.rhythm.app.shared.presentation.components.common.RhythmButtonWeighted
 import chromahub.rhythm.app.shared.presentation.components.common.RhythmButtonSize
 import chromahub.rhythm.app.util.ImageUtils
@@ -1983,160 +1985,27 @@ private fun EditSongSheet(
                                             .verticalScroll(rememberScrollState()),
                                         verticalArrangement = Arrangement.spacedBy(16.dp)
                                     ) {
-                                        OutlinedTextField(
-                                            value = title,
-                                            onValueChange = { title = it },
-                                            label = { Text(stringResource(R.string.bottomsheet_title), maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                                            leadingIcon = {
-                                                Icon(
-                                                    imageVector = RhythmIcons.MusicNote,
-                                                    contentDescription = null
-                                                )
-                                            },
-                                            modifier = Modifier.fillMaxWidth(),
-                                            shape = RoundedCornerShape(16.dp),
-                                            singleLine = true
+                                        EditMetadataFieldsColumn(
+                                            title = title,
+                                            onTitleChange = { title = it },
+                                            artist = artist,
+                                            onArtistChange = { artist = it },
+                                            album = album,
+                                            onAlbumChange = { album = it },
+                                            albumArtist = albumArtist,
+                                            onAlbumArtistChange = { albumArtist = it },
+                                            composer = composer,
+                                            onComposerChange = { composer = it },
+                                            genre = genre,
+                                            onGenreChange = { genre = it },
+                                            year = year,
+                                            onYearChange = { year = it },
+                                            trackNumber = trackNumber,
+                                            onTrackNumberChange = { trackNumber = it },
+                                            discNumber = discNumber,
+                                            onDiscNumberChange = { discNumber = it },
+                                            enabled = !isSaving
                                         )
-
-                                        OutlinedTextField(
-                                            value = artist,
-                                            onValueChange = { artist = it },
-                                            label = { Text(stringResource(R.string.player_chip_artist), maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                                            leadingIcon = {
-                                                Icon(
-                                                    imageVector = RhythmIcons.ArtistFilled,
-                                                    contentDescription = null
-                                                )
-                                            },
-                                            modifier = Modifier.fillMaxWidth(),
-                                            shape = RoundedCornerShape(16.dp),
-                                            singleLine = true
-                                        )
-
-                                        OutlinedTextField(
-                                            value = album,
-                                            onValueChange = { album = it },
-                                            label = { Text(stringResource(R.string.player_chip_album), maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                                            leadingIcon = {
-                                                Icon(
-                                                    imageVector = RhythmIcons.AlbumFilled,
-                                                    contentDescription = null
-                                                )
-                                            },
-                                            modifier = Modifier.fillMaxWidth(),
-                                            shape = RoundedCornerShape(16.dp),
-                                            singleLine = true
-                                        )
-
-                                        OutlinedTextField(
-                                            value = albumArtist,
-                                            onValueChange = { albumArtist = it },
-                                            label = { Text(stringResource(R.string.metadata_album_artist), maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                                            leadingIcon = {
-                                                Icon(
-                                                    imageVector = RhythmIcons.ArtistFilled,
-                                                    contentDescription = null
-                                                )
-                                            },
-                                            modifier = Modifier.fillMaxWidth(),
-                                            shape = RoundedCornerShape(16.dp),
-                                            singleLine = true
-                                        )
-
-                                        OutlinedTextField(
-                                            value = composer,
-                                            onValueChange = { composer = it },
-                                            label = { Text(stringResource(R.string.metadata_composer), maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                                            leadingIcon = {
-                                                Icon(
-                                                    imageVector = RhythmIcons.Edit,
-                                                    contentDescription = null
-                                                )
-                                            },
-                                            modifier = Modifier.fillMaxWidth(),
-                                            shape = RoundedCornerShape(16.dp),
-                                            singleLine = true
-                                        )
-
-                                        OutlinedTextField(
-                                            value = genre,
-                                            onValueChange = { genre = it },
-                                            label = { Text(stringResource(R.string.bottomsheet_genre), maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                                            leadingIcon = {
-                                                Icon(
-                                                    imageVector = RhythmIcons.Category,
-                                                    contentDescription = null
-                                                )
-                                            },
-                                            modifier = Modifier.fillMaxWidth(),
-                                            shape = RoundedCornerShape(16.dp),
-                                            singleLine = true
-                                        )
-
-                                        OutlinedTextField(
-                                            value = year,
-                                            onValueChange = { input ->
-                                                if (input.all { it.isDigit() } && input.length <= 4) {
-                                                    year = input
-                                                }
-                                            },
-                                            label = { Text(stringResource(R.string.bottomsheet_year), maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                                            leadingIcon = {
-                                                Icon(
-                                                    imageVector = RhythmIcons.DateRange,
-                                                    contentDescription = null
-                                                )
-                                            },
-                                            modifier = Modifier.fillMaxWidth(),
-                                            shape = RoundedCornerShape(16.dp),
-                                            singleLine = true,
-                                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
-                                        )
-
-                                        Row(
-                                            modifier = Modifier.fillMaxWidth(),
-                                            horizontalArrangement = Arrangement.spacedBy(12.dp)
-                                        ) {
-                                            OutlinedTextField(
-                                                value = trackNumber,
-                                                onValueChange = { input ->
-                                                    if (input.all { it.isDigit() } && input.length <= 3) {
-                                                        trackNumber = input
-                                                    }
-                                                },
-                                                label = { Text(stringResource(R.string.bottomsheet_track), maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                                                leadingIcon = {
-                                                    Icon(
-                                                        imageVector = RhythmIcons.FormatListNumbered,
-                                                        contentDescription = null
-                                                    )
-                                                },
-                                                modifier = Modifier.weight(1f),
-                                                shape = RoundedCornerShape(16.dp),
-                                                singleLine = true,
-                                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
-                                            )
-
-                                            OutlinedTextField(
-                                                value = discNumber,
-                                                onValueChange = { input ->
-                                                    if (input.all { it.isDigit() } && input.length <= 3) {
-                                                        discNumber = input
-                                                    }
-                                                },
-                                                label = { Text(stringResource(R.string.metadata_disc), maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                                                leadingIcon = {
-                                                    Icon(
-                                                        imageVector = RhythmIcons.FormatListNumbered,
-                                                        contentDescription = null
-                                                    )
-                                                },
-                                                modifier = Modifier.weight(1f),
-                                                shape = RoundedCornerShape(16.dp),
-                                                singleLine = true,
-                                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
-                                            )
-                                        }
 
                                         Spacer(modifier = Modifier.height(8.dp))
 
@@ -2457,160 +2326,27 @@ private fun EditSongSheet(
                         color = MaterialTheme.colorScheme.onSurface
                     )
 
-                    OutlinedTextField(
-                        value = title,
-                        onValueChange = { title = it },
-                        label = { Text(stringResource(R.string.bottomsheet_title), maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                        leadingIcon = {
-                            Icon(
-                                imageVector = RhythmIcons.MusicNote,
-                                contentDescription = null
-                            )
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(16.dp),
-                        singleLine = true
+                    EditMetadataFieldsColumn(
+                        title = title,
+                        onTitleChange = { title = it },
+                        artist = artist,
+                        onArtistChange = { artist = it },
+                        album = album,
+                        onAlbumChange = { album = it },
+                        albumArtist = albumArtist,
+                        onAlbumArtistChange = { albumArtist = it },
+                        composer = composer,
+                        onComposerChange = { composer = it },
+                        genre = genre,
+                        onGenreChange = { genre = it },
+                        year = year,
+                        onYearChange = { year = it },
+                        trackNumber = trackNumber,
+                        onTrackNumberChange = { trackNumber = it },
+                        discNumber = discNumber,
+                        onDiscNumberChange = { discNumber = it },
+                        enabled = !isSaving
                     )
-
-                    OutlinedTextField(
-                        value = artist,
-                        onValueChange = { artist = it },
-                        label = { Text(stringResource(R.string.player_chip_artist), maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                        leadingIcon = {
-                            Icon(
-                                imageVector = RhythmIcons.ArtistFilled,
-                                contentDescription = null
-                            )
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(16.dp),
-                        singleLine = true
-                    )
-
-                    OutlinedTextField(
-                        value = album,
-                        onValueChange = { album = it },
-                        label = { Text(stringResource(R.string.player_chip_album), maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                        leadingIcon = {
-                            Icon(
-                                imageVector = RhythmIcons.AlbumFilled,
-                                contentDescription = null
-                            )
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(16.dp),
-                        singleLine = true
-                    )
-
-                    OutlinedTextField(
-                        value = albumArtist,
-                        onValueChange = { albumArtist = it },
-                        label = { Text(stringResource(R.string.metadata_album_artist), maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                        leadingIcon = {
-                            Icon(
-                                imageVector = RhythmIcons.ArtistFilled,
-                                contentDescription = null
-                            )
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(16.dp),
-                        singleLine = true
-                    )
-
-                    OutlinedTextField(
-                        value = composer,
-                        onValueChange = { composer = it },
-                        label = { Text(stringResource(R.string.metadata_composer), maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                        leadingIcon = {
-                            Icon(
-                                imageVector = RhythmIcons.Edit,
-                                contentDescription = null
-                            )
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(16.dp),
-                        singleLine = true
-                    )
-
-                    OutlinedTextField(
-                        value = genre,
-                        onValueChange = { genre = it },
-                        label = { Text(stringResource(R.string.bottomsheet_genre), maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                        leadingIcon = {
-                            Icon(
-                                imageVector = RhythmIcons.Category,
-                                contentDescription = null
-                            )
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(16.dp),
-                        singleLine = true
-                    )
-
-                    OutlinedTextField(
-                        value = year,
-                        onValueChange = { input ->
-                            if (input.all { it.isDigit() } && input.length <= 4) {
-                                year = input
-                            }
-                        },
-                        label = { Text(stringResource(R.string.bottomsheet_year), maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                        leadingIcon = {
-                            Icon(
-                                imageVector = RhythmIcons.DateRange,
-                                contentDescription = null
-                            )
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(16.dp),
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
-                    )
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        OutlinedTextField(
-                            value = trackNumber,
-                            onValueChange = { input ->
-                                if (input.all { it.isDigit() } && input.length <= 3) {
-                                    trackNumber = input
-                                }
-                            },
-                            label = { Text(stringResource(R.string.bottomsheet_track), maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                            leadingIcon = {
-                                Icon(
-                                    imageVector = RhythmIcons.FormatListNumbered,
-                                    contentDescription = null
-                                )
-                            },
-                            modifier = Modifier.weight(1f),
-                            shape = RoundedCornerShape(16.dp),
-                            singleLine = true,
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
-                        )
-
-                        OutlinedTextField(
-                            value = discNumber,
-                            onValueChange = { input ->
-                                if (input.all { it.isDigit() } && input.length <= 3) {
-                                    discNumber = input
-                                }
-                            },
-                            label = { Text(stringResource(R.string.metadata_disc), maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                            leadingIcon = {
-                                Icon(
-                                    imageVector = RhythmIcons.FormatListNumbered,
-                                    contentDescription = null
-                                )
-                            },
-                            modifier = Modifier.weight(1f),
-                            shape = RoundedCornerShape(16.dp),
-                            singleLine = true,
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
-                        )
-                    }
                 }
             }
 
@@ -2743,6 +2479,114 @@ private fun EditSongSheet(
             shape = RoundedCornerShape(24.dp)
         )
     }
+    }
+}
+
+@Composable
+private fun EditMetadataFieldsColumn(
+    title: String,
+    onTitleChange: (String) -> Unit,
+    artist: String,
+    onArtistChange: (String) -> Unit,
+    album: String,
+    onAlbumChange: (String) -> Unit,
+    albumArtist: String,
+    onAlbumArtistChange: (String) -> Unit,
+    composer: String,
+    onComposerChange: (String) -> Unit,
+    genre: String,
+    onGenreChange: (String) -> Unit,
+    year: String,
+    onYearChange: (String) -> Unit,
+    trackNumber: String,
+    onTrackNumberChange: (String) -> Unit,
+    discNumber: String,
+    onDiscNumberChange: (String) -> Unit,
+    enabled: Boolean
+) {
+    val totalRows = 8
+    val emptyPlaceholder = stringResource(R.string.metadata_field_empty)
+    val textFields = listOf(
+        Triple(title, onTitleChange, stringResource(R.string.bottomsheet_title) to RhythmIcons.MusicNote),
+        Triple(artist, onArtistChange, stringResource(R.string.player_chip_artist) to RhythmIcons.ArtistFilled),
+        Triple(album, onAlbumChange, stringResource(R.string.player_chip_album) to RhythmIcons.AlbumFilled),
+        Triple(albumArtist, onAlbumArtistChange, stringResource(R.string.metadata_album_artist) to RhythmIcons.ArtistFilled),
+        Triple(composer, onComposerChange, stringResource(R.string.metadata_composer) to RhythmIcons.Edit),
+        Triple(genre, onGenreChange, stringResource(R.string.bottomsheet_genre) to RhythmIcons.Category)
+    )
+
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        textFields.forEachIndexed { index, (value, onChange, labelAndIcon) ->
+            RhythmGroupedInputCard(
+                value = value,
+                onValueChange = onChange,
+                label = labelAndIcon.first,
+                placeholder = emptyPlaceholder,
+                icon = labelAndIcon.second,
+                index = index,
+                totalCount = totalRows,
+                enabled = enabled,
+                imeAction = ImeAction.Next
+            )
+        }
+        RhythmGroupedInputCard(
+            value = year,
+            onValueChange = onYearChange,
+            label = stringResource(R.string.bottomsheet_year),
+            placeholder = emptyPlaceholder,
+            icon = RhythmIcons.DateRange,
+            index = 6,
+            totalCount = totalRows,
+            enabled = enabled,
+            digitsOnly = true,
+            maxLength = 4,
+            keyboardType = KeyboardType.Number,
+            imeAction = ImeAction.Next
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            RhythmGroupedInputCard(
+                value = trackNumber,
+                onValueChange = onTrackNumberChange,
+                label = stringResource(R.string.bottomsheet_track),
+                placeholder = emptyPlaceholder,
+                icon = RhythmIcons.FormatListNumbered,
+                index = 7,
+                totalCount = totalRows,
+                enabled = enabled,
+                digitsOnly = true,
+                maxLength = 3,
+                shape = RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp, bottomStart = 24.dp, bottomEnd = 6.dp),
+                horizontalPadding = 14.dp,
+                fieldSpacing = 10.dp,
+                keyboardType = KeyboardType.Number,
+                imeAction = ImeAction.Next,
+                modifier = Modifier.weight(1f)
+            )
+            RhythmGroupedInputCard(
+                value = discNumber,
+                onValueChange = onDiscNumberChange,
+                label = stringResource(R.string.metadata_disc),
+                placeholder = emptyPlaceholder,
+                icon = RhythmIcons.FormatListNumbered,
+                index = 7,
+                totalCount = totalRows,
+                enabled = enabled,
+                digitsOnly = true,
+                maxLength = 3,
+                shape = RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp, bottomStart = 6.dp, bottomEnd = 24.dp),
+                horizontalPadding = 14.dp,
+                fieldSpacing = 10.dp,
+                keyboardType = KeyboardType.Number,
+                imeAction = ImeAction.Done,
+                modifier = Modifier.weight(1f)
+            )
+        }
     }
 }
 

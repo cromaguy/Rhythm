@@ -18,13 +18,16 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.BoxWithConstraintsScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
@@ -43,6 +46,7 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -154,6 +158,34 @@ internal fun StoryBackdrop(
     )
 }
 
+internal data class StoryViewportMetrics(
+    val width: Dp,
+    val height: Dp
+) {
+    val isLandscape: Boolean get() = width > height
+    val isWideWidth: Boolean get() = width >= 600.dp
+    val isCompactHeight: Boolean get() = height < 520.dp
+    val useTwoColumn: Boolean get() = (isLandscape && width >= 560.dp) || isCompactHeight
+    val chromeTopPadding: Dp get() = if (isCompactHeight) 64.dp else StoryChromeHeight
+    val bottomPadding: Dp get() = if (isCompactHeight) 30.dp else 44.dp
+    val horizontalGutter: Dp get() = if (isWideWidth) 32.dp else StoryGutter
+}
+
+@Composable
+internal fun StoryViewport(
+    modifier: Modifier = Modifier,
+    content: @Composable BoxWithConstraintsScope.(StoryViewportMetrics) -> Unit
+) {
+    BoxWithConstraints(
+        modifier = modifier
+            .fillMaxSize()
+            .statusBarsPadding()
+            .navigationBarsPadding()
+    ) {
+        content(StoryViewportMetrics(width = maxWidth, height = maxHeight))
+    }
+}
+
 /**
  * Slide canvas: content sits inside the system bars and below the persistent chrome, scrolls only
  * when it genuinely cannot fit, and is otherwise positioned by [alignment].
@@ -163,23 +195,50 @@ internal fun StoryPage(
     alignment: Alignment = Alignment.Center,
     extraTopPadding: Dp = 0.dp,
     horizontalAlignment: Alignment.Horizontal = Alignment.Start,
+    maxContentWidth: Dp = 580.dp,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    Box(
-        Modifier
-            .fillMaxSize()
-            .statusBarsPadding()
-            .navigationBarsPadding()
-    ) {
+    StoryViewport { metrics ->
+        val resolvedTop = metrics.chromeTopPadding +
+            if (metrics.isCompactHeight) extraTopPadding * 0.35f else extraTopPadding
         Column(
             modifier = Modifier
                 .align(alignment)
+                .widthIn(max = maxContentWidth)
+                .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = StoryGutter)
-                .padding(top = StoryChromeHeight + extraTopPadding, bottom = 44.dp),
+                .padding(horizontal = metrics.horizontalGutter)
+                .padding(top = resolvedTop, bottom = metrics.bottomPadding),
             horizontalAlignment = horizontalAlignment,
             content = content
         )
+    }
+}
+
+@Composable
+internal fun StoryAdaptivePage(
+    portraitAlignment: Alignment = Alignment.Center,
+    extraTopPadding: Dp = 0.dp,
+    maxTwoColumnWidth: Dp = 980.dp,
+    maxSingleColumnWidth: Dp = 580.dp,
+    content: @Composable (metrics: StoryViewportMetrics, twoColumns: Boolean) -> Unit
+) {
+    StoryViewport { metrics ->
+        val resolvedTop = metrics.chromeTopPadding +
+            if (metrics.isCompactHeight) extraTopPadding * 0.35f else extraTopPadding
+        val twoColumns = metrics.useTwoColumn
+        val maxWidth = if (twoColumns) maxTwoColumnWidth else maxSingleColumnWidth
+        Box(
+            modifier = Modifier
+                .align(if (twoColumns) Alignment.Center else portraitAlignment)
+                .widthIn(max = maxWidth)
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = metrics.horizontalGutter)
+                .padding(top = resolvedTop, bottom = metrics.bottomPadding)
+        ) {
+            content(metrics, twoColumns)
+        }
     }
 }
 
@@ -483,3 +542,14 @@ internal fun topGenreName(reRhythm: ReRhythm): String? =
 
 internal fun peakHourOf(hourly: List<Long>): Int =
     hourly.indices.maxByOrNull { hourly[it] } ?: 0
+
+@Composable
+internal fun listeningAgeSummary(reRhythm: ReRhythm): String {
+    val focusYear = reRhythm.topReleaseYear
+        ?: return stringResource(R.string.recap_age_timeless_headline)
+    return stringResource(
+        R.string.recap_age_badge_summary,
+        ReRhythmMath.listeningAge(reRhythm.year, focusYear),
+        focusYear
+    )
+}

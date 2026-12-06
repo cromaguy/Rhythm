@@ -163,19 +163,9 @@ import chromahub.rhythm.app.shared.presentation.components.common.RhythmButtonSi
 import chromahub.rhythm.app.shared.presentation.components.common.RhythmButtonType
 import chromahub.rhythm.app.shared.presentation.components.common.RhythmButtonWeighted
 import chromahub.rhythm.app.shared.presentation.components.common.RhythmGroupedButton
-import androidx.compose.foundation.text.BasicSecureTextField
-import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.input.TextFieldDecorator
-import androidx.compose.foundation.text.input.TextFieldLineLimits
-import androidx.compose.foundation.text.input.TextObfuscationMode
-import androidx.compose.foundation.text.input.clearText
-import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
-import androidx.compose.ui.graphics.SolidColor
+import chromahub.rhythm.app.shared.presentation.components.common.RhythmGroupedInputCard
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import kotlinx.coroutines.flow.distinctUntilChanged
 
 import chromahub.rhythm.app.shared.presentation.screens.settings.TunerSettingRow
 import chromahub.rhythm.app.shared.presentation.screens.settings.TunerAnimatedSwitch
@@ -959,128 +949,6 @@ private fun LabsStatusBannerCard(
 }
 
 @Composable
-private fun LabsSheetInputCard(
-    value: String,
-    onValueChange: (String) -> Unit,
-    label: String,
-    placeholder: String,
-    icon: MaterialSymbolIcon,
-    index: Int,
-    totalCount: Int,
-    isSecret: Boolean = false,
-    digitsOnly: Boolean = false,
-    keyboardType: KeyboardType = KeyboardType.Text,
-    imeAction: ImeAction = ImeAction.Done
-) {
-    var revealed by remember { mutableStateOf(false) }
-    val textState = rememberTextFieldState(value)
-    LaunchedEffect(value) {
-        if (textState.text.toString() != value) {
-            textState.setTextAndPlaceCursorAtEnd(value)
-        }
-    }
-    LaunchedEffect(textState) {
-        snapshotFlow { textState.text.toString() }
-            .distinctUntilChanged()
-            .collect { current ->
-                val filtered = if (digitsOnly) current.filter { it.isDigit() } else current
-                if (digitsOnly && filtered != current) {
-                    textState.setTextAndPlaceCursorAtEnd(filtered)
-                }
-                onValueChange(filtered)
-            }
-    }
-    val decorator = TextFieldDecorator { innerTextField ->
-        Box(modifier = Modifier.fillMaxWidth()) {
-            if (textState.text.isEmpty()) {
-                Text(
-                    text = placeholder,
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.65f)
-                )
-            }
-            innerTextField()
-        }
-    }
-
-    Card(
-        shape = groupedBottomSheetItemShape(index, totalCount),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(14.dp)
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(22.dp)
-            )
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = label,
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.primary
-                )
-                Spacer(modifier = Modifier.height(2.dp))
-                if (isSecret) {
-                    BasicSecureTextField(
-                        state = textState,
-                        textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
-                        cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                        keyboardOptions = KeyboardOptions(keyboardType = keyboardType, imeAction = imeAction),
-                        textObfuscationMode = if (revealed) TextObfuscationMode.Visible else TextObfuscationMode.Hidden,
-                        modifier = Modifier.fillMaxWidth(),
-                        decorator = decorator
-                    )
-                } else {
-                    BasicTextField(
-                        state = textState,
-                        lineLimits = TextFieldLineLimits.SingleLine,
-                        textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
-                        cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                        keyboardOptions = KeyboardOptions(keyboardType = keyboardType, imeAction = imeAction),
-                        modifier = Modifier.fillMaxWidth(),
-                        decorator = decorator
-                    )
-                }
-            }
-            if (isSecret && textState.text.isNotEmpty()) {
-                IconButton(
-                    onClick = { revealed = !revealed },
-                    modifier = Modifier.size(28.dp)
-                ) {
-                    Icon(
-                        imageVector = MaterialSymbolIcon(if (revealed) "visibility_off" else "visibility"),
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(20.dp)
-                    )
-                }
-            }
-            if (textState.text.isNotEmpty()) {
-                IconButton(
-                    onClick = { textState.clearText() },
-                    modifier = Modifier.size(28.dp)
-                ) {
-                    Icon(
-                        imageVector = RhythmIcons.Close,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(18.dp)
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
 private fun ListenBrainzLabsBottomSheet(
     currentToken: String?,
     onSave: (String) -> Unit,
@@ -1113,7 +981,7 @@ private fun ListenBrainzLabsBottomSheet(
                     connectedText = stringResource(R.string.exp_banner_connected_scrobbling),
                     disconnectedText = stringResource(R.string.exp_listenbrainz_banner_disconnected)
                 )
-                LabsSheetInputCard(
+                RhythmGroupedInputCard(
                     value = tokenInput,
                     onValueChange = { tokenInput = it },
                     label = stringResource(R.string.exp_user_token),
@@ -1193,7 +1061,7 @@ private fun LibreFmLabsBottomSheet(
                     disconnectedText = stringResource(R.string.exp_librefm_banner_disconnected)
                 )
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    LabsSheetInputCard(
+                    RhythmGroupedInputCard(
                         value = userInput,
                         onValueChange = { userInput = it },
                         label = stringResource(R.string.exp_username),
@@ -1203,7 +1071,7 @@ private fun LibreFmLabsBottomSheet(
                         totalCount = 2,
                         imeAction = ImeAction.Next
                     )
-                    LabsSheetInputCard(
+                    RhythmGroupedInputCard(
                         value = passInput,
                         onValueChange = { passInput = it },
                         label = stringResource(R.string.exp_password),
@@ -1299,7 +1167,7 @@ private fun MalojaLabsBottomSheet(
                     disconnectedText = stringResource(R.string.exp_maloja_banner_disconnected)
                 )
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    LabsSheetInputCard(
+                    RhythmGroupedInputCard(
                         value = urlInput,
                         onValueChange = { urlInput = it },
                         label = stringResource(R.string.exp_server_url),
@@ -1310,7 +1178,7 @@ private fun MalojaLabsBottomSheet(
                         keyboardType = KeyboardType.Uri,
                         imeAction = ImeAction.Next
                     )
-                    LabsSheetInputCard(
+                    RhythmGroupedInputCard(
                         value = keyInput,
                         onValueChange = { keyInput = it },
                         label = stringResource(R.string.exp_api_key),
@@ -1414,7 +1282,7 @@ private fun DiscordRpcLabsBottomSheet(
                             TunerAnimatedSwitch(checked = localEnabled, onCheckedChange = { localEnabled = it })
                         }
                     }
-                    LabsSheetInputCard(
+                    RhythmGroupedInputCard(
                         value = appIdInput,
                         onValueChange = { appIdInput = it },
                         label = stringResource(R.string.exp_discord_app_id),

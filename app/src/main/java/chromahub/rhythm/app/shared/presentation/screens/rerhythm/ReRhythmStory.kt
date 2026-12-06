@@ -34,6 +34,7 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -45,6 +46,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -282,24 +284,30 @@ fun ReRhythmStory(
                         HapticUtils.performHapticFeedback(context, haptic, HapticType.MEDIUM)
                         shareOpen = true
                     },
-                    onClose = onClose
+                    onClose = onClose,
+                    modifier = Modifier.align(Alignment.TopCenter)
                 )
 
                 if (step in 1 until STORY_STEP_COUNT - 1) {
-                    Text(
-                        text = stringResource(STEP_LABELS[step.coerceIn(0, STEP_LABELS.lastIndex)]),
-                        style = androidx.compose.ui.text.TextStyle(
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = palette.foreground
-                        ),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
+                    Box(
                         modifier = Modifier
-                            .align(Alignment.BottomStart)
+                            .align(Alignment.BottomCenter)
+                            .widthIn(max = 1040.dp)
+                            .fillMaxWidth()
                             .navigationBarsPadding()
-                            .padding(start = 16.dp, bottom = 14.dp)
-                    )
+                            .padding(start = 20.dp, end = 20.dp, bottom = 12.dp)
+                    ) {
+                        Text(
+                            text = stringResource(STEP_LABELS[step.coerceIn(0, STEP_LABELS.lastIndex)]),
+                            style = androidx.compose.ui.text.TextStyle(
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.Medium,
+                                color = palette.foreground
+                            ),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
                 }
 
                 if (shareOpen) {
@@ -365,14 +373,22 @@ private fun StoryChrome(
     sharedTransitionScope: SharedTransitionScope,
     onTogglePause: () -> Unit,
     onShare: () -> Unit,
-    onClose: () -> Unit
+    onClose: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
-    Column(
-        modifier = Modifier
+    BoxWithConstraints(
+        modifier = modifier
             .fillMaxWidth()
-            .statusBarsPadding()
-            .padding(horizontal = 16.dp)
+            .statusBarsPadding(),
+        contentAlignment = Alignment.TopCenter
     ) {
+        val horizontalPadding = if (maxWidth >= 600.dp) 24.dp else 16.dp
+        Column(
+            modifier = Modifier
+                .widthIn(max = 1040.dp)
+                .fillMaxWidth()
+                .padding(horizontal = horizontalPadding)
+        ) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(4.dp)
@@ -512,6 +528,7 @@ private fun StoryChrome(
                     contentColor = buttonContent
                 )
             }
+        }
         }
     }
 }

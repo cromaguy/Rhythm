@@ -11,10 +11,6 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.widget.Toast
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -29,7 +25,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.BottomSheetDefaults
@@ -55,7 +50,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -79,7 +73,8 @@ import chromahub.rhythm.app.shared.presentation.components.common.RhythmGroupedB
 import chromahub.rhythm.app.shared.presentation.components.common.RhythmToggleButtonGroup
 import chromahub.rhythm.app.shared.presentation.components.common.ExpressiveShapeTarget
 import chromahub.rhythm.app.shared.presentation.components.common.RhythmToggleOption
-import chromahub.rhythm.app.shared.presentation.components.common.rememberExpressiveShape
+import chromahub.rhythm.app.shared.presentation.components.common.ShareColorSchemeRow
+import chromahub.rhythm.app.shared.presentation.components.common.ShareShapePickerRow
 import chromahub.rhythm.app.shared.presentation.components.common.rememberExpressiveShapeFor
 import chromahub.rhythm.app.shared.presentation.components.icons.Icon
 import chromahub.rhythm.app.shared.presentation.components.icons.MaterialSymbolIcon
@@ -273,74 +268,18 @@ fun LyricsShareCardSheet(
                 }
             }
 
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 12.dp)
-                    .horizontalScroll(rememberScrollState())
-                    .padding(horizontal = 24.dp),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                LyricsShareCardRenderer.innerShapeIds.forEach { shapeId ->
-                    val shape = rememberExpressiveShape(shapeId)
-                    val isPicked = shapeId == innerShapeId
-                    Box(
-                        modifier = Modifier
-                            .size(40.dp)
-                            .background(
-                                color = if (isPicked) {
-                                    MaterialTheme.colorScheme.primaryContainer
-                                } else {
-                                    MaterialTheme.colorScheme.surfaceContainerHigh
-                                },
-                                shape = shape
-                            )
-                            .border(
-                                width = if (isPicked) 2.dp else 1.dp,
-                                color = if (isPicked) {
-                                    MaterialTheme.colorScheme.primary
-                                } else {
-                                    MaterialTheme.colorScheme.outlineVariant
-                                },
-                                shape = shape
-                            )
-                            .clickable {
-                                HapticUtils.performHapticFeedback(context, haptic, HapticType.LIGHT)
-                                innerShapeId = shapeId
-                            }
-                    )
-                }
-            }
+            ShareShapePickerRow(
+                selectedShapeId = innerShapeId,
+                onShapeSelected = { innerShapeId = it },
+                modifier = Modifier.padding(top = 12.dp)
+            )
 
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 10.dp)
-                    .horizontalScroll(rememberScrollState())
-                    .padding(horizontal = 24.dp),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                swatches.forEachIndexed { idx, swatch ->
-                    val isPicked = idx == selectedSwatchIndex
-                    Box(
-                        modifier = Modifier
-                            .size(32.dp)
-                            .clip(CircleShape)
-                            .background(Color(swatch.backgroundArgb))
-                            .border(
-                                width = if (isPicked) 3.dp else 1.dp,
-                                color = if (isPicked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
-                                shape = CircleShape
-                            )
-                            .clickable {
-                                HapticUtils.performHapticFeedback(context, haptic, HapticType.LIGHT)
-                                selectedSwatchIndex = idx
-                            }
-                    )
-                }
-            }
+            ShareColorSchemeRow(
+                swatches = swatches,
+                selectedIndex = selectedSwatchIndex,
+                onSwatchSelected = { selectedSwatchIndex = it },
+                modifier = Modifier.padding(top = 8.dp)
+            )
 
             val listState = rememberLazyListState()
 

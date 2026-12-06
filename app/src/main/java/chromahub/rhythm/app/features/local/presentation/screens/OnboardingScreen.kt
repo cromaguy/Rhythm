@@ -98,8 +98,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.material3.OutlinedSecureTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
+import chromahub.rhythm.app.features.streaming.presentation.components.StreamingProviderCredentialFields
  
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -160,6 +159,10 @@ import chromahub.rhythm.app.shared.presentation.components.common.ExpressiveMorp
 import chromahub.rhythm.app.shared.presentation.components.common.InitializationLoader
 import chromahub.rhythm.app.shared.presentation.components.common.ExpressiveButtonGroup
 import chromahub.rhythm.app.shared.presentation.components.common.M3LinearLoader
+import chromahub.rhythm.app.shared.presentation.components.common.RhythmButtonSize
+import chromahub.rhythm.app.shared.presentation.components.common.RhythmButtonType
+import chromahub.rhythm.app.shared.presentation.components.common.RhythmButtonWeighted
+import chromahub.rhythm.app.shared.presentation.components.common.RhythmGroupedButton
 import chromahub.rhythm.app.shared.presentation.components.Material3SettingsItem
 import chromahub.rhythm.app.shared.presentation.components.SettingsBadgePalette
 import chromahub.rhythm.app.shared.presentation.components.SettingsPalettes
@@ -182,6 +185,7 @@ import chromahub.rhythm.app.shared.presentation.viewmodel.rememberAppUpdaterView
 import chromahub.rhythm.app.shared.presentation.viewmodel.AppVersion
 import chromahub.rhythm.app.features.local.presentation.viewmodel.MusicViewModel
 import chromahub.rhythm.app.features.streaming.presentation.viewmodel.StreamingMusicViewModel
+import chromahub.rhythm.app.features.streaming.presentation.components.LocalNetworkPermissionController
 import chromahub.rhythm.app.features.streaming.presentation.components.StreamingConnectionErrorDetails
 import chromahub.rhythm.app.features.streaming.presentation.components.bottomsheets.NearbyServerDiscoverySheet
 import chromahub.rhythm.app.features.streaming.presentation.components.bottomsheets.NearbyServerScanner
@@ -289,9 +293,89 @@ fun OnboardingScreen(
 
     val sessions by streamingViewModel.serviceSessions.collectAsState()
     val streamingService by appSettings.streamingService.collectAsState()
-    val isStreamingServiceConnected = remember(sessions, streamingService) {
-        sessions[streamingService]?.isConnected == true
+    val selectedStreamingProvider = remember(streamingService) {
+        streamingService.ifBlank { "SUBSONIC" }
     }
+    val currentStreamingSession = sessions[selectedStreamingProvider]
+        ?: streamingViewModel.getServiceSession(selectedStreamingProvider)
+    val isStreamingServiceConnected = currentStreamingSession.isConnected
+    val isStreamingLoading by streamingViewModel.isLoading.collectAsState()
+    val streamingError by streamingViewModel.error.collectAsState()
+    val requiresLocalNetworkPermission by streamingViewModel.requiresLocalNetworkPermission.collectAsState()
+    val streamingLocalNetworkController = rememberLocalNetworkPermissionController(
+        onPermissionGrantedOnResume = { streamingViewModel.clearLocalNetworkPermissionError() }
+    )
+    val requiresStreamingServerUrl = remember(selectedStreamingProvider) {
+        selectedStreamingProvider == "SUBSONIC" || selectedStreamingProvider == "JELLYFIN"
+    }
+    var streamingServerUrl by rememberSaveable(selectedStreamingProvider) {
+        mutableStateOf(currentStreamingSession.serverUrl)
+    }
+    var streamingUsername by rememberSaveable(selectedStreamingProvider) {
+        mutableStateOf(currentStreamingSession.username)
+    }
+    val streamingPasswordState = rememberSaveable(selectedStreamingProvider, saver = TextFieldState.Saver) {
+        TextFieldState("")
+    }
+    val canSubmitStreaming = streamingUsername.isNotBlank() &&
+        streamingPasswordState.text.isNotBlank() &&
+        (!requiresStreamingServerUrl || streamingServerUrl.isNotBlank())
+    var advanceAfterStreamingConnect by remember { mutableStateOf(false) }
+    var sawConnectingWhilePending by remember { mutableStateOf(false) }
+
+    val handleStreamingConnect: () -> Unit = {
+        streamingLocalNetworkController.connectWithPermissionCheck(
+            serverUrl = streamingServerUrl,
+            onDenied = {
+                advanceAfterStreamingConnect = false
+                sawConnectingWhilePending = false
+                streamingViewModel.reportLocalNetworkPermissionRequired()
+            },
+            onConnect = {
+                advanceAfterStreamingConnect = true
+                sawConnectingWhilePending = isStreamingLoading
+                appSettings.setStreamingService(selectedStreamingProvider)
+                streamingViewModel.connectService(
+                    serviceId = selectedStreamingProvider,
+                    serverUrl = streamingServerUrl,
+                    username = streamingUsername,
+                    password = streamingPasswordState.text.toString()
+                )
+            }
+        )
+    }
+
+    LaunchedEffect(currentStep, isStreamingServiceConnected, isStreamingLoading) {
+        if (currentStep != OnboardingStep.STREAMING_SETUP) {
+            advanceAfterStreamingConnect = false
+            sawConnectingWhilePending = false
+            return@LaunchedEffect
+        }
+        if (advanceAfterStreamingConnect && isStreamingLoading) {
+            sawConnectingWhilePending = true
+        } else if (advanceAfterStreamingConnect && isStreamingServiceConnected && !isStreamingLoading) {
+            advanceAfterStreamingConnect = false
+            sawConnectingWhilePending = false
+            onNextStep()
+        } else if (advanceAfterStreamingConnect && sawConnectingWhilePending && !isStreamingLoading) {
+            advanceAfterStreamingConnect = false
+            sawConnectingWhilePending = false
+        }
+    }
+
+    val nextButtonConfig = rememberOnboardingNextButtonConfig(
+        currentStep = currentStep,
+        permissionScreenState = permissionScreenState,
+        isParentLoading = isParentLoading,
+        isStreamingServiceConnected = isStreamingServiceConnected,
+        isStreamingLoading = isStreamingLoading,
+        canSubmitStreaming = canSubmitStreaming,
+        chosenTourPath = chosenTourPath,
+        onNextStep = onNextStep,
+        onRequestAgain = onRequestAgain,
+        onStreamingConnect = handleStreamingConnect,
+        onFinishStep = onFinish
+    )
     
     // The plan is owned by the tour host so navigation and the pager can never disagree.
     val visibleSteps = remember(tourSteps) { tourSteps }
@@ -428,53 +512,13 @@ fun OnboardingScreen(
 
                         val tabletNextButton: @Composable () -> Unit = {
                             OnboardingNextButton(
-                                onClick = {
-                                    when (currentStep) {
-                                        OnboardingStep.PERMISSIONS -> {
-                                            when (permissionScreenState) {
-                                                PermissionScreenState.RedirectToSettings -> {
-                                                    val intent = android.content.Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
-                                                    intent.data = android.net.Uri.fromParts("package", context.packageName, null)
-                                                    context.startActivity(intent)
-                                                    onRequestAgain()
-                                                }
-                                                PermissionScreenState.PermissionsGranted -> onNextStep()
-                                                PermissionScreenState.Loading -> {}
-                                                else -> onNextStep()
-                                            }
-                                        }
-                                        OnboardingStep.SETUP_FINISHED -> {
-                                            onFinish()
-                                            onNextStep()
-                                        }
-                                        else -> onNextStep()
-                                    }
-                                },
-                                enabled = when (currentStep) {
-                                    OnboardingStep.PERMISSIONS -> !isParentLoading && permissionScreenState != PermissionScreenState.Loading
-                                    OnboardingStep.STREAMING_SETUP -> isStreamingServiceConnected
-                                    else -> true
-                                },
-                                isLoading = currentStep == OnboardingStep.PERMISSIONS && isParentLoading,
-                                text = when {
-                                    currentStep == OnboardingStep.SETUP_FINISHED -> context.getString(R.string.onboarding_lets_go)
-                                    currentStep == OnboardingStep.PERMISSIONS -> when (permissionScreenState) {
-                                        PermissionScreenState.PermissionsGranted -> context.getString(R.string.onboarding_continue)
-                                        PermissionScreenState.RedirectToSettings -> context.getString(R.string.onboarding_open_settings)
-                                        else -> context.getString(R.string.onboarding_grant_access)
-                                    }
-                                    else -> context.getString(R.string.onboarding_next)
-                                },
-                                icon = when {
-                                    currentStep == OnboardingStep.SETUP_FINISHED -> RhythmIcons.Check
-                                    currentStep == OnboardingStep.PERMISSIONS -> when (permissionScreenState) {
-                                        PermissionScreenState.PermissionsGranted -> RhythmIcons.Forward
-                                        PermissionScreenState.RedirectToSettings -> RhythmIcons.Security
-                                        else -> RhythmIcons.Security
-                                    }
-                                    else -> RhythmIcons.Forward
-                                },
-                                isError = currentStep == OnboardingStep.PERMISSIONS && permissionScreenState == PermissionScreenState.RedirectToSettings,
+                                onClick = nextButtonConfig.onClick,
+                                enabled = nextButtonConfig.enabled,
+                                isLoading = nextButtonConfig.isLoading,
+                                loadingText = nextButtonConfig.loadingText,
+                                text = nextButtonConfig.text,
+                                icon = nextButtonConfig.icon,
+                                isError = nextButtonConfig.isError,
                                 isFirst = true,
                                 isLast = true,
                                 height = 48.dp,
@@ -506,7 +550,21 @@ fun OnboardingScreen(
                                 OnboardingStep.STREAMING_SETUP -> {
                                     EnhancedStreamingSetupContent(
                                         appSettings = appSettings,
-                                        streamingViewModel = streamingViewModel,
+                                        selectedProvider = selectedStreamingProvider,
+                                        requiresServerUrl = requiresStreamingServerUrl,
+                                        serverUrl = streamingServerUrl,
+                                        onServerUrlChange = { streamingServerUrl = it },
+                                        username = streamingUsername,
+                                        onUsernameChange = { streamingUsername = it },
+                                        passwordState = streamingPasswordState,
+                                        isConnected = isStreamingServiceConnected,
+                                        isLoading = isStreamingLoading,
+                                        error = streamingError,
+                                        requiresLocalNetworkPermission = requiresLocalNetworkPermission,
+                                        localNetworkController = streamingLocalNetworkController,
+                                        onDisconnect = {
+                                            streamingViewModel.disconnectService(selectedStreamingProvider)
+                                        },
                                         onSkip = onNextStep,
                                         isTablet = isTablet,
                                         backButton = tabletBackButton,
@@ -684,7 +742,9 @@ fun OnboardingScreen(
                                 EnhancedFullTourPromptContent(
                                     selectedPath = chosenTourPath,
                                     onSelectPath = onSelectTourPath,
-                                    isTablet = isTablet
+                                    isTablet = isTablet,
+                                    backButton = tabletBackButton,
+                                    nextButton = tabletNextButton
                                 )
                             }
                             OnboardingStep.SETUP_FINISHED -> {
@@ -810,50 +870,13 @@ fun OnboardingScreen(
                     }
 
                     OnboardingNextButton(
-                        onClick = {
-                            when (currentStep) {
-                                OnboardingStep.PERMISSIONS -> {
-                                    when (permissionScreenState) {
-                                        PermissionScreenState.RedirectToSettings -> {
-                                            val intent = android.content.Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
-                                            intent.data = android.net.Uri.fromParts("package", context.packageName, null)
-                                            context.startActivity(intent)
-                                            onRequestAgain()
-                                        }
-                                        PermissionScreenState.PermissionsGranted -> onNextStep()
-                                        PermissionScreenState.Loading -> {}
-                                        else -> onNextStep()
-                                    }
-                                }
-                                else -> onNextStep()
-                            }
-                        },
-                        enabled = when (currentStep) {
-                            OnboardingStep.PERMISSIONS -> !isParentLoading && permissionScreenState != PermissionScreenState.Loading
-                            OnboardingStep.STREAMING_SETUP -> isStreamingServiceConnected
-                            OnboardingStep.FULL_TOUR_PROMPT -> chosenTourPath != null
-                            else -> true
-                        },
-                        isLoading = currentStep == OnboardingStep.PERMISSIONS && isParentLoading,
-                        text = when {
-                            currentStep == OnboardingStep.SETUP_FINISHED -> context.getString(R.string.onboarding_lets_go)
-                            currentStep == OnboardingStep.PERMISSIONS -> when (permissionScreenState) {
-                                PermissionScreenState.PermissionsGranted -> context.getString(R.string.onboarding_continue)
-                                PermissionScreenState.RedirectToSettings -> context.getString(R.string.onboarding_open_settings)
-                                else -> context.getString(R.string.onboarding_grant_access)
-                            }
-                            else -> context.getString(R.string.onboarding_next)
-                        },
-                        icon = when {
-                            currentStep == OnboardingStep.SETUP_FINISHED -> RhythmIcons.Check
-                            currentStep == OnboardingStep.PERMISSIONS -> when (permissionScreenState) {
-                                PermissionScreenState.PermissionsGranted -> RhythmIcons.Forward
-                                PermissionScreenState.RedirectToSettings -> RhythmIcons.Security
-                                else -> RhythmIcons.Security
-                            }
-                            else -> RhythmIcons.Forward
-                        },
-                        isError = currentStep == OnboardingStep.PERMISSIONS && permissionScreenState == PermissionScreenState.RedirectToSettings,
+                        onClick = nextButtonConfig.onClick,
+                        enabled = nextButtonConfig.enabled,
+                        isLoading = nextButtonConfig.isLoading,
+                        loadingText = nextButtonConfig.loadingText,
+                        text = nextButtonConfig.text,
+                        icon = nextButtonConfig.icon,
+                        isError = nextButtonConfig.isError,
                         modifier = Modifier
                             .align(Alignment.CenterEnd)
                             .height(48.dp)
@@ -1016,6 +1039,123 @@ fun OnboardingBackButton(
     }
 }
 
+private data class OnboardingNextButtonConfig(
+    val onClick: () -> Unit,
+    val enabled: Boolean,
+    val isLoading: Boolean,
+    val loadingText: String,
+    val text: String,
+    val icon: MaterialSymbolIcon,
+    val isError: Boolean
+)
+
+@Composable
+private fun rememberOnboardingNextButtonConfig(
+    currentStep: OnboardingStep,
+    permissionScreenState: PermissionScreenState,
+    isParentLoading: Boolean,
+    isStreamingServiceConnected: Boolean,
+    isStreamingLoading: Boolean,
+    canSubmitStreaming: Boolean,
+    chosenTourPath: TourPath?,
+    onNextStep: () -> Unit,
+    onRequestAgain: () -> Unit,
+    onStreamingConnect: () -> Unit,
+    onFinishStep: () -> Unit
+): OnboardingNextButtonConfig {
+    val context = LocalContext.current
+    val onClick: () -> Unit = when (currentStep) {
+        OnboardingStep.PERMISSIONS -> {
+            {
+                when (permissionScreenState) {
+                    PermissionScreenState.RedirectToSettings -> {
+                        val intent = android.content.Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                        intent.data = android.net.Uri.fromParts("package", context.packageName, null)
+                        context.startActivity(intent)
+                        onRequestAgain()
+                    }
+                    PermissionScreenState.PermissionsGranted -> onNextStep()
+                    PermissionScreenState.Loading -> {}
+                    else -> onNextStep()
+                }
+            }
+        }
+        OnboardingStep.STREAMING_SETUP -> {
+            {
+                if (isStreamingServiceConnected) onNextStep() else onStreamingConnect()
+            }
+        }
+        OnboardingStep.SETUP_FINISHED -> {
+            {
+                onFinishStep()
+                onNextStep()
+            }
+        }
+        else -> onNextStep
+    }
+
+    val enabled = when (currentStep) {
+        OnboardingStep.PERMISSIONS -> !isParentLoading && permissionScreenState != PermissionScreenState.Loading
+        OnboardingStep.STREAMING_SETUP -> isStreamingServiceConnected || (canSubmitStreaming && !isStreamingLoading)
+        OnboardingStep.FULL_TOUR_PROMPT -> chosenTourPath != null
+        else -> true
+    }
+
+    val isLoading = when (currentStep) {
+        OnboardingStep.PERMISSIONS -> isParentLoading
+        OnboardingStep.STREAMING_SETUP -> !isStreamingServiceConnected && isStreamingLoading
+        else -> false
+    }
+
+    val loadingText = when (currentStep) {
+        OnboardingStep.STREAMING_SETUP -> stringResource(R.string.onboardingscreen_connecting)
+        else -> stringResource(R.string.onboarding_checking)
+    }
+
+    val text = when (currentStep) {
+        OnboardingStep.SETUP_FINISHED -> stringResource(R.string.onboarding_lets_go)
+        OnboardingStep.PERMISSIONS -> when (permissionScreenState) {
+            PermissionScreenState.PermissionsGranted -> stringResource(R.string.onboarding_continue)
+            PermissionScreenState.RedirectToSettings -> stringResource(R.string.onboarding_open_settings)
+            else -> stringResource(R.string.onboarding_grant_access)
+        }
+        OnboardingStep.STREAMING_SETUP -> if (isStreamingServiceConnected) {
+            stringResource(R.string.onboarding_next)
+        } else {
+            stringResource(R.string.streaming_connect)
+        }
+        else -> stringResource(R.string.onboarding_next)
+    }
+
+    val icon = when (currentStep) {
+        OnboardingStep.SETUP_FINISHED -> RhythmIcons.Check
+        OnboardingStep.PERMISSIONS -> when (permissionScreenState) {
+            PermissionScreenState.PermissionsGranted -> RhythmIcons.Forward
+            PermissionScreenState.RedirectToSettings -> RhythmIcons.Security
+            else -> RhythmIcons.Security
+        }
+        OnboardingStep.STREAMING_SETUP -> if (isStreamingServiceConnected) {
+            RhythmIcons.Forward
+        } else {
+            MaterialSymbolIcon("login")
+        }
+        else -> RhythmIcons.Forward
+    }
+
+    val isError = currentStep == OnboardingStep.PERMISSIONS &&
+        permissionScreenState == PermissionScreenState.RedirectToSettings
+
+    return OnboardingNextButtonConfig(
+        onClick = onClick,
+        enabled = enabled,
+        isLoading = isLoading,
+        loadingText = loadingText,
+        text = text,
+        icon = icon,
+        isError = isError
+    )
+}
+
 @Composable
 fun OnboardingNextButton(
     onClick: () -> Unit,
@@ -1023,6 +1163,7 @@ fun OnboardingNextButton(
     height: Dp = 48.dp,
     enabled: Boolean = true,
     isLoading: Boolean = false,
+    loadingText: String = stringResource(R.string.onboarding_checking),
     text: String = stringResource(R.string.onboarding_next),
     icon: MaterialSymbolIcon = RhythmIcons.Forward,
     isError: Boolean = false,
@@ -1086,7 +1227,7 @@ fun OnboardingNextButton(
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = stringResource(R.string.onboarding_checking),
+                        text = loadingText,
                         style = MaterialTheme.typography.labelLarge
                     )
                 }
@@ -4841,7 +4982,9 @@ fun EnhancedRhythmGuardContent(
 fun EnhancedFullTourPromptContent(
     selectedPath: TourPath?,
     onSelectPath: (TourPath) -> Unit,
-    isTablet: Boolean = false
+    isTablet: Boolean = false,
+    backButton: @Composable (() -> Unit)? = null,
+    nextButton: @Composable () -> Unit = {}
 ) {
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
@@ -4910,6 +5053,17 @@ fun EnhancedFullTourPromptContent(
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    backButton?.invoke()
+                    nextButton()
+                }
 
             }
 
@@ -10216,7 +10370,19 @@ private fun StreamingServiceChoiceTipsCard() {
 @Composable
 fun EnhancedStreamingSetupContent(
     appSettings: AppSettings,
-    streamingViewModel: StreamingMusicViewModel,
+    selectedProvider: String,
+    requiresServerUrl: Boolean,
+    serverUrl: String,
+    onServerUrlChange: (String) -> Unit,
+    username: String,
+    onUsernameChange: (String) -> Unit,
+    passwordState: TextFieldState,
+    isConnected: Boolean,
+    isLoading: Boolean,
+    error: String?,
+    requiresLocalNetworkPermission: Boolean,
+    localNetworkController: LocalNetworkPermissionController,
+    onDisconnect: () -> Unit,
     onSkip: (() -> Unit)? = null,
     isTablet: Boolean = false,
     backButton: @Composable (() -> Unit)? = null,
@@ -10224,24 +10390,8 @@ fun EnhancedStreamingSetupContent(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    
-    val sessions by streamingViewModel.serviceSessions.collectAsState()
-    val isLoading by streamingViewModel.isLoading.collectAsState()
-    val error by streamingViewModel.error.collectAsState()
-    val requiresLocalNetworkPermission by streamingViewModel.requiresLocalNetworkPermission.collectAsState()
-    val localNetworkController = rememberLocalNetworkPermissionController(
-        onPermissionGrantedOnResume = { streamingViewModel.clearLocalNetworkPermissionError() }
-    )
-    val rememberStreamingPasswords by appSettings.rememberStreamingPasswords.collectAsState()
-    val currentStreamingService by appSettings.streamingService.collectAsState()
-    val selectedProvider = currentStreamingService.ifBlank { "SUBSONIC" }
-    
-    val currentSession = sessions[selectedProvider] ?: streamingViewModel.getServiceSession(selectedProvider)
-    val requiresServerUrl = remember(selectedProvider) { selectedProvider == "SUBSONIC" || selectedProvider == "JELLYFIN" }
 
-    var serverUrl by rememberSaveable(selectedProvider) { mutableStateOf(currentSession.serverUrl) }
-    var username by rememberSaveable(selectedProvider) { mutableStateOf(currentSession.username) }
-    val passwordState = rememberSaveable(selectedProvider, saver = TextFieldState.Saver) { TextFieldState("") }
+    val rememberStreamingPasswords by appSettings.rememberStreamingPasswords.collectAsState()
     var showDiscoverySheet by remember { mutableStateOf(false) }
 
     val scanner = remember(selectedProvider) { NearbyServerScanner(context, selectedProvider, scope) }
@@ -10265,8 +10415,6 @@ fun EnhancedStreamingSetupContent(
         }
     }
 
-    val isConnected = currentSession.isConnected
-    val canSubmit = username.isNotBlank() && passwordState.text.isNotBlank() && (!requiresServerUrl || serverUrl.isNotBlank())
     val scrollState = rememberScrollState()
 
     val providerDisplayName = if (selectedProvider == "JELLYFIN") {
@@ -10285,22 +10433,6 @@ fun EnhancedStreamingSetupContent(
         R.drawable.ic_subsonic
     }
 
-    val handleConnect: () -> Unit = {
-        localNetworkController.connectWithPermissionCheck(
-            serverUrl = serverUrl,
-            onDenied = { streamingViewModel.reportLocalNetworkPermissionRequired() },
-            onConnect = {
-                appSettings.setStreamingService(selectedProvider)
-                streamingViewModel.connectService(
-                    serviceId = selectedProvider,
-                    serverUrl = serverUrl,
-                    username = username,
-                    password = passwordState.text.toString()
-                )
-            }
-        )
-    }
-
     if (isTablet) {
         Row(
             modifier = Modifier
@@ -10310,7 +10442,6 @@ fun EnhancedStreamingSetupContent(
             horizontalArrangement = Arrangement.spacedBy(32.dp),
             verticalAlignment = Alignment.Top
         ) {
-            // Left Column
             Column(
                 horizontalAlignment = Alignment.Start,
                 modifier = Modifier.weight(1f),
@@ -10385,26 +10516,23 @@ fun EnhancedStreamingSetupContent(
                 }
             }
 
-            // Right Column
             Column(
                 horizontalAlignment = Alignment.Start,
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 StreamingSetupSelectionAndForm(
-                    selectedProvider = selectedProvider,
                     requiresServerUrl = requiresServerUrl,
                     serverUrl = serverUrl,
-                    onServerUrlChange = { serverUrl = it },
+                    onServerUrlChange = onServerUrlChange,
                     username = username,
-                    onUsernameChange = { username = it },
+                    onUsernameChange = onUsernameChange,
                     passwordState = passwordState,
                     isConnected = isConnected,
                     isLoading = isLoading,
                     error = error,
                     requiresLocalNetworkPermission = requiresLocalNetworkPermission,
                     localNetworkController = localNetworkController,
-                    canSubmit = canSubmit,
                     selectedProviderName = providerDisplayName,
                     rememberStreamingPasswords = rememberStreamingPasswords,
                     onRememberPasswordChange = { enabled ->
@@ -10414,16 +10542,12 @@ fun EnhancedStreamingSetupContent(
                         scanner.rescan()
                         showDiscoverySheet = true
                     },
-                    onConnect = handleConnect,
-                    onDisconnect = {
-                        streamingViewModel.disconnectService(selectedProvider)
-                    },
+                    onDisconnect = onDisconnect,
                     onSkip = onSkip
                 )
             }
         }
     } else {
-        // Mobile Column
         Column(
             horizontalAlignment = Alignment.Start,
             modifier = Modifier
@@ -10490,19 +10614,17 @@ fun EnhancedStreamingSetupContent(
             )
 
             StreamingSetupSelectionAndForm(
-                selectedProvider = selectedProvider,
                 requiresServerUrl = requiresServerUrl,
                 serverUrl = serverUrl,
-                onServerUrlChange = { serverUrl = it },
+                onServerUrlChange = onServerUrlChange,
                 username = username,
-                onUsernameChange = { username = it },
+                onUsernameChange = onUsernameChange,
                 passwordState = passwordState,
                 isConnected = isConnected,
                 isLoading = isLoading,
                 error = error,
                 requiresLocalNetworkPermission = requiresLocalNetworkPermission,
                 localNetworkController = localNetworkController,
-                canSubmit = canSubmit,
                 selectedProviderName = providerDisplayName,
                 rememberStreamingPasswords = rememberStreamingPasswords,
                 onRememberPasswordChange = { enabled ->
@@ -10512,16 +10634,19 @@ fun EnhancedStreamingSetupContent(
                     scanner.rescan()
                     showDiscoverySheet = true
                 },
-                onConnect = handleConnect,
-                onDisconnect = {
-                    streamingViewModel.disconnectService(selectedProvider)
-                },
+                onDisconnect = onDisconnect,
                 onSkip = onSkip
             )
 
             Spacer(modifier = Modifier.height(16.dp))
 
             StreamingSetupTipsCard()
+
+            Spacer(
+                modifier = Modifier
+                    .navigationBarsPadding()
+                    .height(84.dp)
+            )
         }
     }
 
@@ -10531,7 +10656,7 @@ fun EnhancedStreamingSetupContent(
             scanner = scanner,
             onDismiss = { showDiscoverySheet = false },
             onServerSelected = { detectedUrl ->
-                serverUrl = detectedUrl
+                onServerUrlChange(detectedUrl)
                 showDiscoverySheet = false
             }
         )
@@ -10579,7 +10704,6 @@ private fun StreamingSetupTipsCard() {
 
 @Composable
 private fun StreamingSetupSelectionAndForm(
-    selectedProvider: String,
     requiresServerUrl: Boolean,
     serverUrl: String,
     onServerUrlChange: (String) -> Unit,
@@ -10590,95 +10714,66 @@ private fun StreamingSetupSelectionAndForm(
     isLoading: Boolean,
     error: String?,
     requiresLocalNetworkPermission: Boolean,
-    localNetworkController: chromahub.rhythm.app.features.streaming.presentation.components.LocalNetworkPermissionController,
-    canSubmit: Boolean,
+    localNetworkController: LocalNetworkPermissionController,
     selectedProviderName: String,
     rememberStreamingPasswords: Boolean,
     onRememberPasswordChange: (Boolean) -> Unit,
     onDiscoverClick: () -> Unit,
-    onConnect: () -> Unit,
     onDisconnect: () -> Unit,
     onSkip: (() -> Unit)? = null
 ) {
-    val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    val haptic = LocalHapticFeedback.current
 
-    // Connection Form
-    Card(
+    Column(
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
-        ),
-        shape = RoundedCornerShape(24.dp)
+        verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+        StreamingProviderCredentialFields(
+            requiresServerUrl = requiresServerUrl,
+            serverUrl = serverUrl,
+            onServerUrlChange = onServerUrlChange,
+            serverUrlPlaceholder = stringResource(R.string.onboardingscreen_httpsyourservercom),
+            serverUrlSupportingText = stringResource(R.string.onboardingscreen_remember_to_include_http),
+            username = username,
+            onUsernameChange = onUsernameChange,
+            usernameLabel = stringResource(R.string.onboardingscreen_username),
+            usernamePlaceholder = stringResource(R.string.onboardingscreen_enter_server_username),
+            passwordState = passwordState,
+            passwordPlaceholder = stringResource(R.string.onboardingscreen_enter_server_password),
+            enabled = !isLoading && !isConnected,
+            onDiscoverClick = onDiscoverClick
+        )
+
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(20.dp),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+            ),
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
         ) {
-            if (requiresServerUrl) {
-                OutlinedTextField(
-                    value = serverUrl,
-                    onValueChange = onServerUrlChange,
-                    modifier = Modifier.fillMaxWidth(),
-                    label = { Text(stringResource(R.string.streaming_service_setup_server_url)) },
-                    placeholder = { Text(stringResource(R.string.onboardingscreen_httpsyourservercom)) },
-                    trailingIcon = {
-                        IconButton(onClick = onDiscoverClick, enabled = !isLoading && !isConnected) {
-                            Icon(
-                                imageVector = MaterialSymbolIcon("radar"),
-                                contentDescription = stringResource(R.string.streaming_service_setup_auto_detect)
-                            )
-                        }
-                    },
-                    supportingText = { Text(stringResource(R.string.onboardingscreen_remember_to_include_http)) },
-                    singleLine = true,
-                    enabled = !isLoading && !isConnected
-                )
-            }
-
-            OutlinedTextField(
-                value = username,
-                onValueChange = onUsernameChange,
-                modifier = Modifier.fillMaxWidth(),
-                label = { Text(stringResource(R.string.onboardingscreen_username)) },
-                placeholder = { Text(stringResource(R.string.onboardingscreen_enter_server_username)) },
-                singleLine = true,
-                enabled = !isLoading && !isConnected
-            )
-
-            OutlinedSecureTextField(
-                state = passwordState,
-                modifier = Modifier.fillMaxWidth(),
-                label = { Text(stringResource(R.string.streaming_service_setup_password)) },
-                placeholder = { Text(stringResource(R.string.onboardingscreen_enter_server_password)) },
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                    focusedBorderColor = MaterialTheme.colorScheme.primary,
-                    unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant
-                ),
-                enabled = !isLoading && !isConnected
-            )
-
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(20.dp))
+                    .clickable(enabled = !isLoading && !isConnected) {
+                        HapticUtils.performHapticFeedback(context, haptic, HapticType.LIGHT)
+                        onRememberPasswordChange(!rememberStreamingPasswords)
+                    }
+                    .padding(horizontal = 18.dp, vertical = 12.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = stringResource(id = R.string.streaming_service_setup_remember_password),
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.Medium,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    Text(
-                        text = stringResource(id = R.string.streaming_service_setup_remember_password_desc),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
+                Text(
+                    text = stringResource(id = R.string.streaming_service_setup_remember_password),
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.Medium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.weight(1f)
+                )
+
+                Spacer(modifier = Modifier.width(12.dp))
 
                 TunerAnimatedSwitch(
                     checked = rememberStreamingPasswords,
@@ -10686,116 +10781,103 @@ private fun StreamingSetupSelectionAndForm(
                     enabled = !isLoading && !isConnected
                 )
             }
+        }
 
-            if (isConnected) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(
-                            MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.4f),
-                            RoundedCornerShape(12.dp)
-                        )
-                        .padding(16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        imageVector = MaterialSymbolIcon("check_circle", filled = true),
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.tertiary,
-                        modifier = Modifier.size(24.dp)
-                    )
-                    Column {
-                        Text(
-                            text = stringResource(R.string.onboardingscreen_successfully_connected),
-                            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
-                            color = MaterialTheme.colorScheme.onTertiaryContainer
-                        )
-                        Text(
-                            text = stringResource(R.string.onboarding_connected_to_format, selectedProviderName, username),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.8f)
-                        )
-                    }
-                }
-            } else if (error != null) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(
-                            MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.4f),
-                            RoundedCornerShape(12.dp)
-                        )
-                        .padding(16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalAlignment = Alignment.Top
-                ) {
-                    Icon(
-                        imageVector = MaterialSymbolIcon("warning", filled = true),
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.size(24.dp)
-                    )
-                    StreamingConnectionErrorDetails(
-                        error = error,
-                        serverUrl = serverUrl,
-                        requiresLocalNetworkPermission = requiresLocalNetworkPermission,
-                        localNetworkController = localNetworkController,
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-            }
-
-            // Connect/Disconnect Button
+        if (isConnected) {
             Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(
+                        MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.4f),
+                        RoundedCornerShape(12.dp)
+                    )
+                    .padding(16.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                if (isConnected) {
-                    OutlinedButton(
-                        onClick = onDisconnect,
-                        modifier = Modifier.weight(1f),
-                        enabled = !isLoading
-                    ) {
-                        Text(stringResource(R.string.streaming_service_setup_disconnect))
-                    }
-                } else {
-                    Button(
-                        onClick = onConnect,
-                        modifier = Modifier.fillMaxWidth(),
-                        enabled = !isLoading && canSubmit,
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.primary,
-                            contentColor = MaterialTheme.colorScheme.onPrimary
-                        )
-                    ) {
-                        if (isLoading) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(18.dp),
-                                strokeWidth = 2.dp,
-                                color = MaterialTheme.colorScheme.onPrimary
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(stringResource(R.string.onboardingscreen_connecting))
-                        } else {
-                            Text(stringResource(R.string.onboardingscreen_connect_verify))
-                        }
-                    }
-                }
-            }
-
-            if (!isConnected && onSkip != null) {
-                TextButton(
-                    onClick = onSkip,
-                    modifier = Modifier.fillMaxWidth(),
-                    enabled = !isLoading
-                ) {
+                Icon(
+                    imageVector = MaterialSymbolIcon("check_circle", filled = true),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.tertiary,
+                    modifier = Modifier.size(24.dp)
+                )
+                Column {
                     Text(
-                        text = stringResource(R.string.onboarding_streaming_setup_later),
-                        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-                        color = MaterialTheme.colorScheme.primary
+                        text = stringResource(R.string.onboardingscreen_successfully_connected),
+                        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
+                        color = MaterialTheme.colorScheme.onTertiaryContainer
+                    )
+                    Text(
+                        text = stringResource(R.string.onboarding_connected_to_format, selectedProviderName, username),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.8f)
                     )
                 }
+            }
+        } else if (error != null) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(
+                        MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.4f),
+                        RoundedCornerShape(12.dp)
+                    )
+                    .padding(16.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.Top
+            ) {
+                Icon(
+                    imageVector = MaterialSymbolIcon("warning", filled = true),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.size(24.dp)
+                )
+                StreamingConnectionErrorDetails(
+                    error = error,
+                    serverUrl = serverUrl,
+                    requiresLocalNetworkPermission = requiresLocalNetworkPermission,
+                    localNetworkController = localNetworkController,
+                    modifier = Modifier.weight(1f)
+                )
+            }
+        }
+
+        if (isConnected) {
+            RhythmGroupedButton(
+                modifier = Modifier.fillMaxWidth(),
+                size = RhythmButtonSize.Large
+            ) {
+                RhythmButtonWeighted(
+                    onClick = onDisconnect,
+                    type = RhythmButtonType.Tonal,
+                    size = RhythmButtonSize.Large,
+                    text = stringResource(R.string.streaming_service_setup_disconnect),
+                    icon = MaterialSymbolIcon("link_off"),
+                    enabled = !isLoading,
+                    isFirst = true,
+                    isLast = true,
+                    height = 48.dp
+                )
+            }
+        } else if (onSkip != null) {
+            RhythmGroupedButton(
+                modifier = Modifier.fillMaxWidth(),
+                size = RhythmButtonSize.Large
+            ) {
+                RhythmButtonWeighted(
+                    onClick = {
+                        HapticUtils.performHapticFeedback(context, haptic, HapticType.LIGHT)
+                        onSkip()
+                    },
+                    type = RhythmButtonType.Tonal,
+                    size = RhythmButtonSize.Large,
+                    text = stringResource(R.string.action_skip),
+                    icon = MaterialSymbolIcon("skip_next"),
+                    enabled = !isLoading,
+                    isFirst = true,
+                    isLast = true,
+                    height = 48.dp
+                )
             }
         }
     }
@@ -10855,61 +10937,5 @@ private fun OutlinedButton(
         contentPadding = contentPadding,
         interactionSource = interactionSource,
         content = content
-    )
-}
-
-@Composable
-private fun OutlinedTextField(
-    value: String,
-    onValueChange: (String) -> Unit,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-    readOnly: Boolean = false,
-    textStyle: androidx.compose.ui.text.TextStyle = androidx.compose.material3.LocalTextStyle.current,
-    label: @Composable (() -> Unit)? = null,
-    placeholder: @Composable (() -> Unit)? = null,
-    leadingIcon: @Composable (() -> Unit)? = null,
-    trailingIcon: @Composable (() -> Unit)? = null,
-    prefix: @Composable (() -> Unit)? = null,
-    suffix: @Composable (() -> Unit)? = null,
-    supportingText: @Composable (() -> Unit)? = null,
-    isError: Boolean = false,
-    keyboardOptions: androidx.compose.foundation.text.KeyboardOptions = androidx.compose.foundation.text.KeyboardOptions.Default,
-    keyboardActions: androidx.compose.foundation.text.KeyboardActions = androidx.compose.foundation.text.KeyboardActions.Default,
-    singleLine: Boolean = false,
-    maxLines: Int = if (singleLine) 1 else Int.MAX_VALUE,
-    minLines: Int = 1,
-    interactionSource: androidx.compose.foundation.interaction.MutableInteractionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
-    shape: androidx.compose.ui.graphics.Shape = androidx.compose.material3.OutlinedTextFieldDefaults.shape,
-    colors: androidx.compose.material3.TextFieldColors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
-        focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-        focusedBorderColor = MaterialTheme.colorScheme.primary,
-        unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant
-    )
-) {
-    androidx.compose.material3.OutlinedTextField(
-        value = value,
-        onValueChange = onValueChange,
-        modifier = modifier,
-        enabled = enabled,
-        readOnly = readOnly,
-        textStyle = textStyle,
-        label = label,
-        placeholder = placeholder,
-        leadingIcon = leadingIcon,
-        trailingIcon = trailingIcon,
-        prefix = prefix,
-        suffix = suffix,
-        supportingText = supportingText,
-        isError = isError,
-        keyboardOptions = keyboardOptions,
-        keyboardActions = keyboardActions,
-        singleLine = singleLine,
-        maxLines = maxLines,
-        minLines = minLines,
-        interactionSource = interactionSource,
-        shape = shape,
-        colors = colors
     )
 }

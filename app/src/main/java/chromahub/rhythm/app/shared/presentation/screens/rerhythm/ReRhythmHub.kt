@@ -24,14 +24,20 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -56,6 +62,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -170,128 +177,222 @@ private fun ReRhythmHubContent(
 ) {
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
+    val launchStory: () -> Unit = {
+        HapticUtils.performHapticFeedback(context, haptic, HapticType.HEAVY)
+        onPlay()
+    }
 
     Surface(
         modifier = Modifier.fillMaxSize(),
         color = MaterialTheme.colorScheme.background
     ) {
-        CollapsibleHeaderScreen(
-            title = stringResource(R.string.recap_hub_title),
-            showBackButton = true,
-            onBackClick = {
-                HapticUtils.performHapticFeedback(context, haptic, HapticType.HEAVY)
-                onBack()
-            },
-            headerContentSpacing = 12.dp,
-            headerContent = {
-                Box(modifier = Modifier.padding(horizontal = 20.dp)) {
-                    ReRhythmHeroCard(
-                        reRhythm = reRhythm,
-                        onPlay = {
-                            HapticUtils.performHapticFeedback(context, haptic, HapticType.HEAVY)
-                            onPlay()
+        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+            val isWideOrShort = maxWidth >= 600.dp || maxHeight < 520.dp
+            val useTwoColumns = maxWidth >= 600.dp
+            val isCompactHeight = maxHeight < 520.dp
+
+            CollapsibleHeaderScreen(
+                title = stringResource(R.string.recap_hub_title),
+                showBackButton = true,
+                onBackClick = {
+                    HapticUtils.performHapticFeedback(context, haptic, HapticType.HEAVY)
+                    onBack()
+                },
+                headerContentSpacing = 12.dp,
+                headerContent = if (isWideOrShort) {
+                    null
+                } else {
+                    {
+                        Box(modifier = Modifier.padding(horizontal = 20.dp)) {
+                            ReRhythmHeroCard(
+                                reRhythm = reRhythm,
+                                onPlay = launchStory
+                            )
                         }
-                    )
+                    }
                 }
-            }
-        ) { modifier ->
-            Column(
-                modifier = modifier
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 20.dp)
-                    .padding(top = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(24.dp)
-            ) {
-
-                Material3SettingsGroup(
-                    items = listOf(
-                        Material3SettingsItem(
-                            icon = MaterialSymbolIcon("schedule", filled = true),
-                            palette = SettingsPalettes.SkyBlue,
-                            title = {
-                                Text(
-                                    text = stringResource(R.string.recap_step_minutes),
-                                    fontWeight = FontWeight.SemiBold
-                                )
-                            },
-                            description = {
-                                Text(
-                                    stringResource(
-                                        R.string.recap_hub_summary,
-                                        compactNumberText(reRhythmMinutes(reRhythm.totalListenedMs)),
-                                        reRhythm.activeDays
+            ) { modifier ->
+                when {
+                    useTwoColumns -> {
+                        Box(
+                            modifier = modifier.fillMaxSize(),
+                            contentAlignment = Alignment.TopCenter
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .widthIn(max = 1080.dp)
+                                    .fillMaxSize()
+                                    .padding(horizontal = 24.dp, vertical = if (isCompactHeight) 8.dp else 16.dp),
+                                horizontalArrangement = Arrangement.spacedBy(24.dp),
+                                verticalAlignment = Alignment.Top
+                            ) {
+                                Column(
+                                    modifier = Modifier
+                                        .weight(0.92f)
+                                        .fillMaxHeight()
+                                        .verticalScroll(rememberScrollState())
+                                        .navigationBarsPadding()
+                                ) {
+                                    ReRhythmHeroCard(
+                                        reRhythm = reRhythm,
+                                        heroHeight = if (isCompactHeight) 212.dp else 284.dp,
+                                        onPlay = launchStory
                                     )
-                                )
-                            },
-                            onClick = onPlay
-                        ),
-                        Material3SettingsItem(
-                            icon = MaterialSymbolIcon("artist", filled = true),
-                            palette = SettingsPalettes.Purple,
-                            title = { Text(stringResource(R.string.recap_artists_badge)) },
-                            description = {
-                                Text(reRhythm.topArtist ?: stringResource(R.string.recap_empty))
-                            },
-                            onClick = onPlay
-                        ),
-                        Material3SettingsItem(
-                            icon = MaterialSymbolIcon("graphic_eq", filled = true),
-                            palette = SettingsPalettes.Lime,
-                            title = { Text(stringResource(R.string.recap_genres_badge)) },
-                            description = {
-                                Text(topGenreName(reRhythm) ?: stringResource(R.string.recap_genres_fallback))
-                            },
-                            onClick = onPlay
-                        ),
-                        Material3SettingsItem(
-                            icon = MaterialSymbolIcon("auto_stories", filled = true),
-                            palette = SettingsPalettes.Amber,
-                            title = { Text(stringResource(R.string.recap_personality_badge)) },
-                            description = { Text(reRhythm.personality.title) },
-                            onClick = onPlay
-                        )
-                    ),
-                    containerColor = MaterialTheme.colorScheme.surfaceContainer
-                )
-
-                Material3SettingsGroup(
-                    items = listOf(
-                        Material3SettingsItem(
-                            icon = MaterialSymbolIcon("lock", filled = true),
-                            palette = SettingsPalettes.Slate,
-                            title = {
-                                Text(
-                                    text = stringResource(R.string.recap_hub_privacy),
-                                    style = MaterialTheme.typography.bodyMedium
-                                )
-                            }
-                        ),
-                        Material3SettingsItem(
-                            icon = MaterialSymbolIcon("event", filled = true),
-                            palette = SettingsPalettes.Emerald,
-                            title = { Text(stringResource(R.string.recap_step_summary)) },
-                            description = {
-                                Text(
-                                    stringResource(
-                                        if (reRhythm.isYearComplete) R.string.recap_hub_status_complete
-                                        else R.string.recap_hub_status_in_progress
+                                    Spacer(Modifier.height(16.dp))
+                                }
+                                Column(
+                                    modifier = Modifier
+                                        .weight(1.08f)
+                                        .fillMaxHeight()
+                                        .verticalScroll(rememberScrollState())
+                                        .navigationBarsPadding(),
+                                    verticalArrangement = Arrangement.spacedBy(20.dp)
+                                ) {
+                                    ReRhythmHubSections(
+                                        reRhythm = reRhythm,
+                                        onPlay = onPlay
                                     )
-                                )
+                                    Spacer(Modifier.height(16.dp))
+                                }
                             }
-                        )
-                    ),
-                    containerColor = MaterialTheme.colorScheme.surfaceContainer
-                )
-
-                Spacer(Modifier.height(32.dp))
+                        }
+                    }
+                    isWideOrShort -> {
+                        Column(
+                            modifier = modifier
+                                .fillMaxSize()
+                                .verticalScroll(rememberScrollState())
+                                .navigationBarsPadding()
+                                .padding(horizontal = 20.dp, vertical = 8.dp),
+                            verticalArrangement = Arrangement.spacedBy(20.dp)
+                        ) {
+                            ReRhythmHeroCard(
+                                reRhythm = reRhythm,
+                                heroHeight = 212.dp,
+                                onPlay = launchStory
+                            )
+                            ReRhythmHubSections(
+                                reRhythm = reRhythm,
+                                onPlay = onPlay
+                            )
+                            Spacer(Modifier.height(24.dp))
+                        }
+                    }
+                    else -> {
+                        Column(
+                            modifier = modifier
+                                .fillMaxSize()
+                                .verticalScroll(rememberScrollState())
+                                .navigationBarsPadding()
+                                .padding(horizontal = 20.dp)
+                                .padding(top = 8.dp),
+                            verticalArrangement = Arrangement.spacedBy(24.dp)
+                        ) {
+                            ReRhythmHubSections(
+                                reRhythm = reRhythm,
+                                onPlay = onPlay
+                            )
+                            Spacer(Modifier.height(32.dp))
+                        }
+                    }
+                }
             }
         }
     }
 }
 
 @Composable
-private fun ReRhythmHeroCard(reRhythm: ReRhythm, onPlay: () -> Unit) {
+private fun ReRhythmHubSections(
+    reRhythm: ReRhythm,
+    onPlay: () -> Unit
+) {
+    Material3SettingsGroup(
+        items = listOf(
+            Material3SettingsItem(
+                icon = MaterialSymbolIcon("schedule", filled = true),
+                palette = SettingsPalettes.SkyBlue,
+                title = {
+                    Text(
+                        text = stringResource(R.string.recap_step_minutes),
+                        fontWeight = FontWeight.SemiBold
+                    )
+                },
+                description = {
+                    Text(
+                        stringResource(
+                            R.string.recap_hub_summary,
+                            compactNumberText(reRhythmMinutes(reRhythm.totalListenedMs)),
+                            reRhythm.activeDays
+                        )
+                    )
+                },
+                onClick = onPlay
+            ),
+            Material3SettingsItem(
+                icon = MaterialSymbolIcon("artist", filled = true),
+                palette = SettingsPalettes.Purple,
+                title = { Text(stringResource(R.string.recap_artists_badge)) },
+                description = {
+                    Text(reRhythm.topArtist ?: stringResource(R.string.recap_empty))
+                },
+                onClick = onPlay
+            ),
+            Material3SettingsItem(
+                icon = MaterialSymbolIcon("graphic_eq", filled = true),
+                palette = SettingsPalettes.Lime,
+                title = { Text(stringResource(R.string.recap_genres_badge)) },
+                description = {
+                    Text(topGenreName(reRhythm) ?: stringResource(R.string.recap_genres_fallback))
+                },
+                onClick = onPlay
+            ),
+            Material3SettingsItem(
+                icon = MaterialSymbolIcon("history", filled = true),
+                palette = SettingsPalettes.Amber,
+                title = { Text(stringResource(R.string.recap_personality_badge)) },
+                description = { Text(listeningAgeSummary(reRhythm)) },
+                onClick = onPlay
+            )
+        ),
+        containerColor = MaterialTheme.colorScheme.surfaceContainer
+    )
+
+    Material3SettingsGroup(
+        items = listOf(
+            Material3SettingsItem(
+                icon = MaterialSymbolIcon("lock", filled = true),
+                palette = SettingsPalettes.Slate,
+                title = {
+                    Text(
+                        text = stringResource(R.string.recap_hub_privacy),
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                }
+            ),
+            Material3SettingsItem(
+                icon = MaterialSymbolIcon("event", filled = true),
+                palette = SettingsPalettes.Emerald,
+                title = { Text(stringResource(R.string.recap_step_summary)) },
+                description = {
+                    Text(
+                        stringResource(
+                            if (reRhythm.isYearComplete) R.string.recap_hub_status_complete
+                            else R.string.recap_hub_status_in_progress
+                        )
+                    )
+                }
+            )
+        ),
+        containerColor = MaterialTheme.colorScheme.surfaceContainer
+    )
+}
+
+@Composable
+private fun ReRhythmHeroCard(
+    reRhythm: ReRhythm,
+    heroHeight: Dp = 248.dp,
+    onPlay: () -> Unit
+) {
     val container = MaterialTheme.colorScheme.primaryContainer
     val onContainer = MaterialTheme.colorScheme.onPrimaryContainer
     val cookie = MaterialShapes.Cookie9Sided.toShape()
@@ -310,7 +411,7 @@ private fun ReRhythmHeroCard(reRhythm: ReRhythm, onPlay: () -> Unit) {
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .height(248.dp),
+            .height(heroHeight),
         shape = RoundedCornerShape(32.dp),
         color = container
     ) {
@@ -319,7 +420,7 @@ private fun ReRhythmHeroCard(reRhythm: ReRhythm, onPlay: () -> Unit) {
                 modifier = Modifier
                     .align(Alignment.TopEnd)
                     .offset(x = 90.dp, y = (-70).dp)
-                    .size(280.dp)
+                    .requiredSize(280.dp)
                     .graphicsLayer { rotationZ = spin }
                     .background(lerp(onContainer, container, 0.9f), cookie)
             )
@@ -327,7 +428,7 @@ private fun ReRhythmHeroCard(reRhythm: ReRhythm, onPlay: () -> Unit) {
                 modifier = Modifier
                     .align(Alignment.BottomStart)
                     .offset(x = (-80).dp, y = 70.dp)
-                    .size(210.dp)
+                    .requiredSize(210.dp)
                     .graphicsLayer { rotationZ = -spin * 0.7f }
                     .background(lerp(onContainer, container, 0.92f), flower)
             )

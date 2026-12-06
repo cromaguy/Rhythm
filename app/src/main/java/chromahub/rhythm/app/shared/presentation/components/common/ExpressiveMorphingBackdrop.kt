@@ -17,7 +17,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.toPath
 import androidx.compose.runtime.Composable
@@ -132,14 +132,15 @@ fun ExpressiveMorphingBackdrop(
             .fillMaxSize()
             .clipToBounds()
     ) {
-        val large = maxWidth * 0.92f
-        val medium = maxWidth * 0.46f
-        val small = maxWidth * 0.24f
+        val unit = minOf(maxWidth, maxHeight)
+        val large = unit * 0.90f
+        val medium = unit * 0.46f
+        val small = unit * 0.24f
 
         val blobs = listOf(
-            BackdropBlobSpec(large, Alignment.TopStart, maxWidth * -0.26f, maxHeight * -0.10f, 1f, primaryTint),
+            BackdropBlobSpec(large, Alignment.TopStart, -large * 0.28f, -large * 0.14f, 1f, primaryTint),
             BackdropBlobSpec(medium, Alignment.CenterEnd, medium * 0.34f, maxHeight * 0.06f, -0.65f, secondaryTint),
-            BackdropBlobSpec(small, Alignment.BottomStart, maxWidth * 0.04f, small * 0.55f, 0.45f, primaryTint)
+            BackdropBlobSpec(small, Alignment.BottomStart, unit * 0.06f, small * 0.45f, 0.45f, primaryTint)
         )
 
         blobs.forEachIndexed { index, blob ->
@@ -147,13 +148,14 @@ fun ExpressiveMorphingBackdrop(
                 modifier = Modifier
                     .align(blob.alignment)
                     .offset(x = blob.offsetX, y = blob.offsetY)
-                    .size(blob.size)
+                    .requiredSize(blob.size)
             ) {
                 rotate(degrees = spinAngle * blob.spinFactor) {
                     val path = paths[index]
                     morphs[index].toPath(progress = morphProgress.value, path = path)
+                    val side = minOf(size.width, size.height)
                     matrix.reset()
-                    matrix.scale(size.width, size.height)
+                    matrix.scale(side, side)
                     path.transform(matrix)
                     val bounds = path.getBounds()
                     path.translate(center - bounds.center)

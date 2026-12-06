@@ -21,22 +21,23 @@ import android.os.Environment
 import android.provider.MediaStore
 import android.widget.Toast
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SheetValue
@@ -56,17 +57,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.asAndroidBitmap
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.layer.drawLayer
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.rememberGraphicsLayer
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import androidx.core.net.toUri
+import kotlin.math.roundToInt
 import chromahub.rhythm.app.R
 import chromahub.rhythm.app.shared.data.repository.ReRhythm
 import chromahub.rhythm.app.shared.presentation.components.bottomsheets.RhythmAdaptiveModalSheet
@@ -76,6 +79,8 @@ import chromahub.rhythm.app.shared.presentation.components.common.RhythmButtonSi
 import chromahub.rhythm.app.shared.presentation.components.common.RhythmButtonType
 import chromahub.rhythm.app.shared.presentation.components.common.RhythmButtonWeighted
 import chromahub.rhythm.app.shared.presentation.components.common.RhythmGroupedButton
+import chromahub.rhythm.app.shared.presentation.components.common.ShareColorSchemeRow
+import chromahub.rhythm.app.shared.presentation.components.common.ShareShapePickerRow
 import chromahub.rhythm.app.shared.presentation.components.icons.MaterialSymbolIcon
 import chromahub.rhythm.app.shared.presentation.components.lyrics.LyricsShareCardRenderer
 import chromahub.rhythm.app.shared.presentation.components.lyrics.ShareColorSwatch
@@ -119,11 +124,15 @@ internal fun ReRhythmShareSheet(
     }
 
     val scheme = MaterialTheme.colorScheme
-    val swatches = remember(coverBitmap, scheme) {
-        LyricsShareCardRenderer.buildSwatches(coverBitmap, scheme).map { it.toReRhythmPalette() }
+    val rawSwatches = remember(coverBitmap, scheme) {
+        LyricsShareCardRenderer.buildSwatches(coverBitmap, scheme)
     }
-    var swatchIndex by remember(swatches) { mutableIntStateOf(0) }
-    val activeSwatch = swatches.getOrElse(swatchIndex) { swatches.first() }
+    val palettes = remember(rawSwatches) {
+        rawSwatches.map { it.toReRhythmPalette() }
+    }
+    var swatchIndex by remember(rawSwatches) { mutableIntStateOf(0) }
+    val activeSwatch = palettes.getOrElse(swatchIndex) { palettes.first() }
+    var innerShapeId by remember { mutableStateOf(LyricsShareCardRenderer.randomInnerShapeId()) }
     var ready by remember { mutableStateOf(false) }
     var saving by remember { mutableStateOf(false) }
 
@@ -134,7 +143,7 @@ internal fun ReRhythmShareSheet(
     }
 
     RhythmAdaptiveModalSheet(
-        adaptiveType = SheetAdaptiveType.BOTTOM_SHEET_ONLY,
+        adaptiveType = SheetAdaptiveType.WIDE_DIALOG,
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         dragHandle = {
@@ -142,154 +151,236 @@ internal fun ReRhythmShareSheet(
         },
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
         containerColor = MaterialTheme.colorScheme.surfaceContainer,
-        modifier = Modifier
-            .widthIn(max = 640.dp)
-            .fillMaxWidth()
+        modifier = Modifier.fillMaxWidth()
     ) {
-        Column(modifier = Modifier.fillMaxSize()) {
-            StandardBottomSheetHeader(
-                title = stringResource(R.string.recap_share_title),
-                subtitle = stringResource(R.string.recap_brand_short, shortYearNumber(reRhythm.year)),
-                visible = true
-            )
+        val randomizeStyle: () -> Unit = {
+            innerShapeId = LyricsShareCardRenderer.randomInnerShapeId(innerShapeId)
+            if (rawSwatches.size > 1) {
+                swatchIndex = rawSwatches.indices
+                    .filter { it != swatchIndex }
+                    .random()
+            }
+        }
 
-            BoxWithConstraints(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f)
-                    .padding(horizontal = 24.dp, vertical = 8.dp),
+        val previewCard: @Composable (Modifier) -> Unit = { boxModifier ->
+            Box(
+                modifier = boxModifier,
                 contentAlignment = Alignment.Center
             ) {
-                val scale = if (maxHeight < 460.dp) {
-                    (maxHeight / 460.dp).coerceIn(0.6f, 1f)
-                } else {
-                    1f
-                }
-
-                Box(
-                    modifier = Modifier
-                        .widthIn(max = 330.dp)
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(28.dp))
-                        .drawWithContent {
-                            graphicsLayer.record {
-                                this@drawWithContent.drawContent()
-                            }
-                            drawLayer(graphicsLayer)
-                        }
-                        .background(activeSwatch.background)
-                        .padding(18.dp)
-                        .then(
-                            if (scale < 1f) {
-                                Modifier.graphicsLayer {
-                                    scaleX = scale
-                                    scaleY = scale
-                                }
-                            } else {
-                                Modifier
-                            }
-                        )
-                ) {
-                    SummaryBody(
-                        reRhythm = reRhythm,
-                        animated = false,
-                        forExport = true,
-                        palette = activeSwatch
-                    )
-                }
-            }
-
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 4.dp)
-                    .horizontalScroll(rememberScrollState())
-                    .padding(horizontal = 24.dp, vertical = 10.dp),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                swatches.forEachIndexed { index, swatch ->
-                    val isPicked = index == swatchIndex
-                    Box(
-                        modifier = Modifier
-                            .size(32.dp)
-                            .clip(CircleShape)
-                            .background(swatch.background)
-                            .border(
-                                width = if (isPicked) 3.dp else 1.dp,
-                                color = if (isPicked) MaterialTheme.colorScheme.primary
-                                else MaterialTheme.colorScheme.outlineVariant,
-                                shape = CircleShape
-                            )
-                            .clickable {
-                                HapticUtils.performHapticFeedback(context, haptic, HapticType.LIGHT)
-                                swatchIndex = index
-                            }
-                    )
-                }
-            }
-
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                color = MaterialTheme.colorScheme.surfaceContainer
-            ) {
-                Box(modifier = Modifier.padding(horizontal = 24.dp, vertical = 16.dp)) {
-                    RhythmGroupedButton(
-                        modifier = Modifier.fillMaxWidth(),
-                        size = RhythmButtonSize.Large
-                    ) {
-                        RhythmButtonWeighted(
-                            onClick = {
-                                if (!ready || saving) return@RhythmButtonWeighted
-                                HapticUtils.performHapticFeedback(context, haptic, HapticType.MEDIUM)
-                                saving = true
-                                scope.launch {
-                                    val bitmap = graphicsLayer.toImageBitmap().asAndroidBitmap()
-                                    val saved = saveReRhythmBitmap(context, bitmap, reRhythm.year)
-                                    saving = false
-                                    Toast.makeText(
-                                        context,
-                                        if (saved) R.string.recap_share_saved
-                                        else R.string.recap_share_failed,
-                                        Toast.LENGTH_SHORT
-                                    ).show()
-                                }
-                            },
-                            type = RhythmButtonType.Tonal,
-                            size = RhythmButtonSize.Large,
-                            text = stringResource(R.string.recap_share_save),
-                            icon = MaterialSymbolIcon("download"),
-                            enabled = ready && !saving,
-                            isFirst = true,
-                            isLast = false
-                        )
-                        RhythmButtonWeighted(
-                            onClick = {
-                                if (!ready) return@RhythmButtonWeighted
-                                HapticUtils.performHapticFeedback(context, haptic, HapticType.MEDIUM)
-                                scope.launch {
-                                    val bitmap = graphicsLayer.toImageBitmap().asAndroidBitmap()
-                                    val intent = reRhythmShareIntent(context, bitmap, reRhythm.year)
-                                    if (intent != null) {
-                                        context.startActivity(Intent.createChooser(intent, null))
-                                        onDismiss()
-                                    } else {
-                                        Toast.makeText(
-                                            context,
-                                            R.string.recap_share_failed,
-                                            Toast.LENGTH_SHORT
-                                        ).show()
+                Layout(
+                    content = {
+                        Box(
+                            modifier = Modifier
+                                .width(330.dp)
+                                .clip(RoundedCornerShape(28.dp))
+                                .drawWithContent {
+                                    graphicsLayer.record {
+                                        this@drawWithContent.drawContent()
                                     }
+                                    drawLayer(graphicsLayer)
                                 }
-                            },
-                            type = RhythmButtonType.Filled,
-                            size = RhythmButtonSize.Large,
-                            text = stringResource(R.string.recap_share_share),
-                            icon = MaterialSymbolIcon("share"),
-                            enabled = ready,
-                            isFirst = false,
-                            isLast = true
+                                .background(activeSwatch.background)
+                                .padding(18.dp)
+                        ) {
+                            SummaryBody(
+                                reRhythm = reRhythm,
+                                animated = false,
+                                forExport = true,
+                                innerShapeId = innerShapeId,
+                                palette = activeSwatch
+                            )
+                        }
+                    }
+                ) { measurables, constraints ->
+                    val cardWidthPx = 330.dp.roundToPx()
+                    val placeable = measurables.first().measure(Constraints(maxWidth = cardWidthPx))
+                    val maxW = if (constraints.hasBoundedWidth) {
+                        constraints.maxWidth.toFloat()
+                    } else {
+                        Float.POSITIVE_INFINITY
+                    }
+                    val maxH = if (constraints.hasBoundedHeight) {
+                        constraints.maxHeight.toFloat()
+                    } else {
+                        Float.POSITIVE_INFINITY
+                    }
+                    val scale = minOf(
+                        1f,
+                        maxW / placeable.width.coerceAtLeast(1),
+                        maxH / placeable.height.coerceAtLeast(1)
+                    ).coerceIn(0.30f, 1f)
+                    val layoutW = (placeable.width * scale).roundToInt().coerceAtMost(constraints.maxWidth)
+                    val layoutH = (placeable.height * scale).roundToInt().coerceAtMost(constraints.maxHeight)
+                    layout(layoutW, layoutH) {
+                        placeable.placeWithLayer(0, 0) {
+                            scaleX = scale
+                            scaleY = scale
+                            transformOrigin = TransformOrigin(0f, 0f)
+                        }
+                    }
+                }
+            }
+        }
+
+        val actionButtons: @Composable () -> Unit = {
+            RhythmGroupedButton(
+                modifier = Modifier.fillMaxWidth(),
+                size = RhythmButtonSize.Large
+            ) {
+                RhythmButtonWeighted(
+                    onClick = {
+                        if (!ready || saving) return@RhythmButtonWeighted
+                        HapticUtils.performHapticFeedback(context, haptic, HapticType.MEDIUM)
+                        saving = true
+                        scope.launch {
+                            val bitmap = graphicsLayer.toImageBitmap().asAndroidBitmap()
+                            val saved = saveReRhythmBitmap(context, bitmap, reRhythm.year)
+                            saving = false
+                            Toast.makeText(
+                                context,
+                                if (saved) R.string.recap_share_saved
+                                else R.string.recap_share_failed,
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        }
+                    },
+                    type = RhythmButtonType.Tonal,
+                    size = RhythmButtonSize.Large,
+                    text = stringResource(R.string.recap_share_save),
+                    icon = MaterialSymbolIcon("download"),
+                    enabled = ready && !saving,
+                    isFirst = true,
+                    isLast = false
+                )
+                RhythmButtonWeighted(
+                    onClick = {
+                        if (!ready) return@RhythmButtonWeighted
+                        HapticUtils.performHapticFeedback(context, haptic, HapticType.MEDIUM)
+                        scope.launch {
+                            val bitmap = graphicsLayer.toImageBitmap().asAndroidBitmap()
+                            val intent = reRhythmShareIntent(context, bitmap, reRhythm.year)
+                            if (intent != null) {
+                                context.startActivity(Intent.createChooser(intent, null))
+                                onDismiss()
+                            } else {
+                                Toast.makeText(
+                                    context,
+                                    R.string.recap_share_failed,
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                            }
+                        }
+                    },
+                    type = RhythmButtonType.Filled,
+                    size = RhythmButtonSize.Large,
+                    text = stringResource(R.string.recap_share_share),
+                    icon = MaterialSymbolIcon("share"),
+                    enabled = ready,
+                    isFirst = false,
+                    isLast = true
+                )
+            }
+        }
+
+        BoxWithConstraints(
+            modifier = Modifier
+                .fillMaxWidth()
+                .wrapContentHeight()
+        ) {
+            val useTwoColumns = isTablet || maxWidth >= 600.dp || maxHeight < 520.dp
+            val isCompactHeight = maxHeight < 520.dp
+
+            if (useTwoColumns) {
+                val contentMaxHeight = if (maxHeight != androidx.compose.ui.unit.Dp.Infinity) {
+                    (maxHeight - 84.dp).coerceIn(160.dp, 520.dp)
+                } else {
+                    520.dp
+                }
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .wrapContentHeight()
+                ) {
+                    StandardBottomSheetHeader(
+                        title = stringResource(R.string.recap_share_title),
+                        subtitle = stringResource(R.string.recap_brand_short, shortYearNumber(reRhythm.year)),
+                        visible = true
+                    )
+
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(max = contentMaxHeight)
+                            .padding(horizontal = 24.dp, vertical = if (isCompactHeight) 8.dp else 12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(24.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        previewCard(
+                            Modifier
+                                .weight(0.95f)
+                                .heightIn(max = contentMaxHeight)
                         )
+
+                        Column(
+                            modifier = Modifier
+                                .weight(1.05f)
+                                .verticalScroll(rememberScrollState()),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            ShareShapePickerRow(
+                                selectedShapeId = innerShapeId,
+                                onShapeSelected = { innerShapeId = it },
+                                onRandomize = randomizeStyle
+                            )
+
+                            ShareColorSchemeRow(
+                                swatches = rawSwatches,
+                                selectedIndex = swatchIndex,
+                                onSwatchSelected = { swatchIndex = it }
+                            )
+
+                            Spacer(modifier = Modifier.height(6.dp))
+
+                            actionButtons()
+                        }
+                    }
+                }
+            } else {
+                Column(modifier = Modifier.fillMaxSize()) {
+                    StandardBottomSheetHeader(
+                        title = stringResource(R.string.recap_share_title),
+                        subtitle = stringResource(R.string.recap_brand_short, shortYearNumber(reRhythm.year)),
+                        visible = true
+                    )
+
+                    previewCard(
+                        Modifier
+                            .fillMaxWidth()
+                            .weight(1f)
+                            .padding(horizontal = 24.dp, vertical = 8.dp)
+                    )
+
+                    ShareShapePickerRow(
+                        selectedShapeId = innerShapeId,
+                        onShapeSelected = { innerShapeId = it },
+                        onRandomize = randomizeStyle,
+                        modifier = Modifier.padding(top = 6.dp)
+                    )
+
+                    ShareColorSchemeRow(
+                        swatches = rawSwatches,
+                        selectedIndex = swatchIndex,
+                        onSwatchSelected = { swatchIndex = it },
+                        modifier = Modifier.padding(top = 8.dp, bottom = 4.dp)
+                    )
+
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        color = MaterialTheme.colorScheme.surfaceContainer
+                    ) {
+                        Box(modifier = Modifier.padding(horizontal = 24.dp, vertical = 16.dp)) {
+                            actionButtons()
+                        }
                     }
                 }
             }
@@ -297,28 +388,18 @@ internal fun ReRhythmShareSheet(
     }
 }
 
-/**
- * Maps a [ShareColorSwatch] from the Lyrics Share Card palette engine directly to a cohesive
- * [ShareCardPalette], keeping ornaments, stat panels, and muted labels contrasted on every swatch.
- */
-private fun ShareColorSwatch.toReRhythmPalette(): ShareCardPalette {
-    val bg = Color(backgroundArgb)
-    val accentColor = Color(accentArgb)
-    val inkColor = Color(textArgb)
-    val mutedColor = inkColor.copy(alpha = 0.72f)
-    return ShareCardPalette(
-        background = bg,
-        ink = inkColor,
-        muted = mutedColor,
-        accent = accentColor,
-        shapeTint = accentColor.copy(alpha = 0.16f),
-        hero = inkColor.copy(alpha = 0.14f),
-        onHero = inkColor,
-        panel = lerp(bg, accentColor, 0.20f),
-        panelInk = inkColor,
-        panelMuted = mutedColor
-    )
-}
+private fun ShareColorSwatch.toReRhythmPalette(): ShareCardPalette = ShareCardPalette(
+    background = Color(backgroundArgb),
+    ink = Color(textArgb),
+    muted = Color(mutedTextArgb),
+    accent = Color(accentArgb),
+    shapeTint = Color(shapeTintArgb),
+    hero = Color(heroArgb),
+    onHero = Color(onHeroArgb),
+    panel = Color(panelArgb),
+    panelInk = Color(panelTextArgb),
+    panelMuted = Color(panelMutedArgb)
+)
 
 private suspend fun saveReRhythmBitmap(context: Context, bitmap: Bitmap, year: Int): Boolean =
     withContext(Dispatchers.IO) {

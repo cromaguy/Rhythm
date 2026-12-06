@@ -27,12 +27,9 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedSecureTextField
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.Switch
@@ -61,6 +58,7 @@ import chromahub.rhythm.app.features.streaming.presentation.viewmodel.StreamingM
 import chromahub.rhythm.app.shared.presentation.screens.settings.TunerAnimatedSwitch
 import chromahub.rhythm.app.shared.presentation.components.common.CollapsibleHeaderScreen
 import chromahub.rhythm.app.features.streaming.presentation.components.StreamingConnectionErrorDetails
+import chromahub.rhythm.app.features.streaming.presentation.components.StreamingProviderCredentialFields
 import chromahub.rhythm.app.features.streaming.presentation.components.bottomsheets.NearbyServerDiscoverySheet
 import chromahub.rhythm.app.features.streaming.presentation.components.rememberLocalNetworkPermissionController
 import chromahub.rhythm.app.shared.presentation.components.common.M3LinearLoader
@@ -221,45 +219,20 @@ fun StreamingServiceSetupScreen(
                                 .padding(20.dp),
                             verticalArrangement = Arrangement.spacedBy(14.dp)
                         ) {
-                            if (requiresServerUrl) {
-                                OutlinedTextField(
-                                    value = serverUrl,
-                                    onValueChange = { serverUrl = it },
-                                    modifier = Modifier.fillMaxWidth(),
-                                    label = { Text(text = stringResource(id = R.string.streaming_service_setup_server_url)) },
-                                    placeholder = { Text(text = stringResource(id = R.string.streaming_service_setup_server_url_hint)) },
-                                    trailingIcon = {
-                                        IconButton(onClick = { showDiscoverySheet = true }) {
-                                            Icon(
-                                                imageVector = MaterialSymbolIcon("radar"),
-                                                contentDescription = stringResource(R.string.streaming_service_setup_auto_detect)
-                                            )
-                                        }
-                                    },
-                                    supportingText = {
-                                        Text(text = stringResource(id = R.string.streaming_service_setup_server_url_supporting))
-                                    },
-                                    singleLine = true,
-                                    enabled = !isBusy
-                                )
-                            }
-
-                            OutlinedTextField(
-                                value = username,
-                                onValueChange = { username = it },
-                                modifier = Modifier.fillMaxWidth(),
-                                label = { Text(text = stringResource(id = R.string.streaming_service_setup_username)) },
-                                placeholder = { Text(text = stringResource(id = R.string.streaming_service_setup_username_hint)) },
-                                singleLine = true,
-                                enabled = !isBusy
-                            )
-
-                            OutlinedSecureTextField(
-                                state = passwordState,
-                                modifier = Modifier.fillMaxWidth(),
-                                label = { Text(text = stringResource(id = R.string.streaming_service_setup_password)) },
-                                placeholder = { Text(text = stringResource(id = R.string.streaming_service_setup_password_hint)) },
-                                enabled = !isBusy
+                            StreamingProviderCredentialFields(
+                                requiresServerUrl = requiresServerUrl,
+                                serverUrl = serverUrl,
+                                onServerUrlChange = { serverUrl = it },
+                                serverUrlPlaceholder = stringResource(id = R.string.streaming_service_setup_server_url_hint),
+                                serverUrlSupportingText = stringResource(id = R.string.streaming_service_setup_server_url_supporting),
+                                username = username,
+                                onUsernameChange = { username = it },
+                                usernameLabel = stringResource(id = R.string.streaming_service_setup_username),
+                                usernamePlaceholder = stringResource(id = R.string.streaming_service_setup_username_hint),
+                                passwordState = passwordState,
+                                passwordPlaceholder = stringResource(id = R.string.streaming_service_setup_password_hint),
+                                enabled = !isBusy,
+                                onDiscoverClick = { showDiscoverySheet = true }
                             )
 
                             Row(

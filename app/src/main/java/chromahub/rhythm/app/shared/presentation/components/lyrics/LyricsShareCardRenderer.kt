@@ -7,6 +7,7 @@
 
 package chromahub.rhythm.app.shared.presentation.components.lyrics
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
@@ -31,6 +32,7 @@ import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path as ComposePath
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.asAndroidPath
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
@@ -41,9 +43,12 @@ import androidx.graphics.shapes.RoundedPolygon
 import androidx.graphics.shapes.toPath
 import chromahub.rhythm.app.R
 import chromahub.rhythm.app.shared.data.model.LyricsData
+import chromahub.rhythm.app.ui.theme.getCustomColorScheme
+import chromahub.rhythm.app.util.ColorExtractor
 import chromahub.rhythm.app.util.KaraokeLineSplitter
 import chromahub.rhythm.app.util.LyricsParser
 import chromahub.rhythm.app.util.RhythmLyricsParser
+import com.google.android.material.color.utilities.Hct
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -65,7 +70,17 @@ data class ShareColorSwatch(
     val label: String,
     val backgroundArgb: Int,
     val accentArgb: Int,
-    val textArgb: Int
+    val textArgb: Int,
+    val mutedTextArgb: Int = ColorUtils.setAlphaComponent(textArgb, 195),
+    val panelArgb: Int = backgroundArgb,
+    val panelTextArgb: Int = textArgb,
+    val panelMutedArgb: Int = mutedTextArgb,
+    val heroArgb: Int = accentArgb,
+    val onHeroArgb: Int = textArgb,
+    val shapeTintArgb: Int = ColorUtils.setAlphaComponent(accentArgb, 42),
+    val previewTopArgb: Int = backgroundArgb,
+    val previewBottomLeftArgb: Int = accentArgb,
+    val previewBottomRightArgb: Int = panelArgb
 )
 
 /**
@@ -97,7 +112,7 @@ object LyricsShareCardRenderer {
         return pool.random()
     }
 
-    private fun secondaryInnerShapeId(primary: String): String {
+    fun secondaryInnerShapeId(primary: String): String {
         val index = innerShapeIds.indexOf(primary).coerceAtLeast(0)
         return innerShapeIds[(index + 2) % innerShapeIds.size]
     }
@@ -172,112 +187,139 @@ object LyricsShareCardRenderer {
         }
     }
 
-    fun extractSwatches(coverBitmap: Bitmap?, fallbackPrimaryArgb: Int): List<ShareColorSwatch> {
-        val list = mutableListOf<ShareColorSwatch>()
-        if (coverBitmap != null) {
-            val scaled = Bitmap.createScaledBitmap(coverBitmap, 16, 16, true)
-            val buckets = HashMap<Int, Int>()
-            for (y in 0 until scaled.height) {
-                for (x in 0 until scaled.width) {
-                    val px = scaled.getPixel(x, y)
-                    if (AndroidColor.alpha(px) < 180) continue
-                    val hsv = FloatArray(3)
-                    AndroidColor.colorToHSV(px, hsv)
-                    if (hsv[1] < 0.18f || hsv[2] < 0.16f) continue
-                    val q = AndroidColor.rgb(
-                        (AndroidColor.red(px) and 0xE0),
-                        (AndroidColor.green(px) and 0xE0),
-                        (AndroidColor.blue(px) and 0xE0)
-                    )
-                    buckets[q] = (buckets[q] ?: 0) + 1
-                }
-            }
-            if (scaled != coverBitmap) scaled.recycle()
-
-            val topColors = buckets.entries
-                .sortedByDescending { it.value }
-                .map { it.key }
-                .take(3)
-
-            topColors.forEach { argb ->
-                val bg = ColorUtils.blendARGB(argb, AndroidColor.BLACK, 0.82f)
-                val accent = ColorUtils.blendARGB(argb, AndroidColor.WHITE, 0.42f)
-                list.add(ShareColorSwatch("Artwork", bg, accent, pickContrastForeground(bg)))
+    private fun extractArtworkSeeds(coverBitmap: Bitmap?): List<Int> {
+        if (coverBitmap == null) return emptyList()
+        val scaled = Bitmap.createScaledBitmap(coverBitmap, 16, 16, true)
+        val buckets = HashMap<Int, Int>()
+        for (y in 0 until scaled.height) {
+            for (x in 0 until scaled.width) {
+                val px = scaled.getPixel(x, y)
+                if (AndroidColor.alpha(px) < 180) continue
+                val hsv = FloatArray(3)
+                AndroidColor.colorToHSV(px, hsv)
+                if (hsv[1] < 0.18f || hsv[2] < 0.16f) continue
+                val q = AndroidColor.rgb(
+                    (AndroidColor.red(px) and 0xE0),
+                    (AndroidColor.green(px) and 0xE0),
+                    (AndroidColor.blue(px) and 0xE0)
+                )
+                buckets[q] = (buckets[q] ?: 0) + 1
             }
         }
-
-        val themeBg = ColorUtils.blendARGB(fallbackPrimaryArgb, AndroidColor.BLACK, 0.84f)
-        list.add(ShareColorSwatch("Theme", themeBg, fallbackPrimaryArgb, pickContrastForeground(themeBg)))
-
-        addSwatch(list, "Obsidian", "#121318", "#9EC6FF", "#E3E2E6")
-        addSwatch(list, "Warm Paper", "#F4EEE4", "#8C4A2F", "#1D1B18")
-        addSwatch(list, "Crimson", "#3B0D16", "#FFB1C1", "#FFE8EC")
-        addSwatch(list, "Moss", "#101B12", "#9CD7A8", "#E4EFE6")
-        addSwatch(list, "Ocean", "#0B1622", "#9FCBF7", "#E2EDF7")
-        addSwatch(list, "Plum", "#1B1020", "#E4B7F5", "#F3E7F8")
-        addSwatch(list, "Amber", "#20180A", "#F3C46D", "#F8EDD8")
-        addSwatch(list, "Terracotta", "#2A120D", "#F4B9A3", "#F9E7E0")
-        addSwatch(list, "Indigo", "#111329", "#BCC5FF", "#E6E8FF")
-        addSwatch(list, "Slate", "#E9EDF2", "#334C6B", "#14181D")
-        addSwatch(list, "Mint", "#E8F5EE", "#1F6B4A", "#12211A")
-        addSwatch(list, "Blush", "#FAEDEF", "#8F4A5B", "#1F1416")
-
-        return list.distinctBy { "${it.backgroundArgb}-${it.accentArgb}" }
+        if (scaled != coverBitmap) scaled.recycle()
+        return buckets.entries
+            .sortedByDescending { it.value }
+            .map { it.key }
+            .take(2)
     }
 
-    /** Material 3 scheme swatches shared across Lyrics and ReRhythm share cards. */
-    fun m3Swatches(scheme: ColorScheme): List<ShareColorSwatch> = listOf(
-        ShareColorSwatch(
-            "M3 Primary",
-            scheme.primaryContainer.toArgb(),
-            scheme.primary.toArgb(),
-            scheme.onPrimaryContainer.toArgb()
-        ),
-        ShareColorSwatch(
-            "M3 Secondary",
-            scheme.secondaryContainer.toArgb(),
-            scheme.secondary.toArgb(),
-            scheme.onSecondaryContainer.toArgb()
-        ),
-        ShareColorSwatch(
-            "M3 Tertiary",
-            scheme.tertiaryContainer.toArgb(),
-            scheme.tertiary.toArgb(),
-            scheme.onTertiaryContainer.toArgb()
-        ),
-        ShareColorSwatch(
-            "M3 Inverse",
-            scheme.inverseSurface.toArgb(),
-            scheme.inversePrimary.toArgb(),
-            scheme.inverseOnSurface.toArgb()
-        ),
-        ShareColorSwatch(
-            "M3 Deep",
-            scheme.primary.toArgb(),
-            scheme.primaryContainer.toArgb(),
-            scheme.onPrimary.toArgb()
-        ),
-        ShareColorSwatch(
-            "M3 Surface",
-            scheme.surfaceContainerHigh.toArgb(),
-            scheme.onSurfaceVariant.toArgb(),
-            scheme.onSurface.toArgb()
+    private fun containerSwatch(label: String, scheme: ColorScheme): ShareColorSwatch {
+        val bg = scheme.primaryContainer.toArgb()
+        val accent = scheme.primary.toArgb()
+        val text = scheme.onPrimaryContainer.toArgb()
+        val panel = scheme.secondaryContainer.toArgb()
+        val panelText = scheme.onSecondaryContainer.toArgb()
+        return ShareColorSwatch(
+            label = label,
+            backgroundArgb = bg,
+            accentArgb = accent,
+            textArgb = text,
+            mutedTextArgb = ColorUtils.blendARGB(text, bg, 0.24f),
+            panelArgb = panel,
+            panelTextArgb = panelText,
+            panelMutedArgb = ColorUtils.blendARGB(panelText, panel, 0.26f),
+            heroArgb = accent,
+            onHeroArgb = scheme.onPrimary.toArgb(),
+            shapeTintArgb = ColorUtils.setAlphaComponent(accent, 38),
+            previewTopArgb = bg,
+            previewBottomLeftArgb = accent,
+            previewBottomRightArgb = scheme.tertiary.toArgb()
         )
-    )
+    }
 
-    fun buildSwatches(coverBitmap: Bitmap?, scheme: ColorScheme): List<ShareColorSwatch> =
-        (extractSwatches(coverBitmap, scheme.primary.toArgb()) + m3Swatches(scheme))
-            .distinctBy { "${it.backgroundArgb}-${it.accentArgb}" }
-
-    private fun addSwatch(
-        list: MutableList<ShareColorSwatch>,
+    private fun shadeSwatch(
         label: String,
-        backgroundHex: String,
-        accentHex: String,
-        textHex: String
-    ) {
-        val bg = AndroidColor.parseColor(backgroundHex)
-        list.add(ShareColorSwatch(label, bg, AndroidColor.parseColor(accentHex), AndroidColor.parseColor(textHex)))
+        scheme: ColorScheme,
+        tintWeight: Float
+    ): ShareColorSwatch {
+        val bg = if (tintWeight > 0f) {
+            ColorUtils.blendARGB(scheme.surfaceContainerHigh.toArgb(), scheme.primaryContainer.toArgb(), tintWeight)
+        } else {
+            scheme.surfaceContainerHigh.toArgb()
+        }
+        val accent = scheme.primary.toArgb()
+        val text = scheme.onSurface.toArgb()
+        val muted = scheme.onSurfaceVariant.toArgb()
+        val panel = scheme.secondaryContainer.toArgb()
+        val panelText = scheme.onSecondaryContainer.toArgb()
+        return ShareColorSwatch(
+            label = label,
+            backgroundArgb = bg,
+            accentArgb = accent,
+            textArgb = text,
+            mutedTextArgb = muted,
+            panelArgb = panel,
+            panelTextArgb = panelText,
+            panelMutedArgb = ColorUtils.blendARGB(panelText, panel, 0.26f),
+            heroArgb = accent,
+            onHeroArgb = scheme.onPrimary.toArgb(),
+            shapeTintArgb = ColorUtils.setAlphaComponent(accent, 32),
+            previewTopArgb = bg,
+            previewBottomLeftArgb = accent,
+            previewBottomRightArgb = scheme.tertiary.toArgb()
+        )
+    }
+
+    @SuppressLint("RestrictedApi")
+    fun buildSwatches(coverBitmap: Bitmap?, scheme: ColorScheme): List<ShareColorSwatch> {
+        val list = mutableListOf<ShareColorSwatch>()
+        val isCurrentDark = scheme.background.luminance() < 0.5f
+
+        list.add(containerSwatch("Theme", scheme))
+
+        extractArtworkSeeds(coverBitmap).forEachIndexed { index, seedArgb ->
+            val artScheme = ColorExtractor.createDynamicScheme(
+                sourceHct = Hct.fromInt(seedArgb),
+                paletteStyle = "VIBRANT",
+                isDark = isCurrentDark
+            )
+            list.add(containerSwatch("Artwork ${index + 1}", artScheme))
+        }
+
+        val otherColorSchemes = listOf(
+            "Warm", "Ocean", "Forest", "Rose", "Lavender",
+            "Aurora", "Crimson", "Emerald", "Amber", "Mint", "Cool", "Default"
+        )
+        otherColorSchemes.forEach { name ->
+            list.add(containerSwatch(name, getCustomColorScheme(name, darkTheme = isCurrentDark)))
+        }
+
+        val primaryHct = Hct.fromInt(scheme.primary.toArgb())
+        val themeStyle = if (primaryHct.chroma < 6.0) "MONOCHROME" else "TONAL_SPOT"
+
+        val themeLightScheme = ColorExtractor.createDynamicScheme(
+            sourceHct = primaryHct,
+            paletteStyle = themeStyle,
+            isDark = false
+        )
+        list.add(shadeSwatch("Theme Light", themeLightScheme, tintWeight = 0.18f))
+        list.add(shadeSwatch("Paper", getCustomColorScheme("Monochrome", darkTheme = false), tintWeight = 0f))
+        listOf("Warm", "Mint", "Ocean", "Lavender", "Rose").forEach { name ->
+            list.add(shadeSwatch("$name Light", getCustomColorScheme(name, darkTheme = false), tintWeight = 0.28f))
+        }
+
+        val themeDarkScheme = ColorExtractor.createDynamicScheme(
+            sourceHct = primaryHct,
+            paletteStyle = themeStyle,
+            isDark = true
+        )
+        list.add(shadeSwatch("Theme Dark", themeDarkScheme, tintWeight = 0.18f))
+        list.add(shadeSwatch("Obsidian", getCustomColorScheme("Monochrome", darkTheme = true), tintWeight = 0f))
+        listOf("Ocean", "Forest", "Crimson", "Lavender", "Amber").forEach { name ->
+            list.add(shadeSwatch("$name Dark", getCustomColorScheme(name, darkTheme = true), tintWeight = 0.28f))
+        }
+
+        return list.distinctBy { "${it.backgroundArgb}-${it.accentArgb}" }
     }
 
     suspend fun renderCardBitmap(
@@ -354,7 +396,7 @@ object LyricsShareCardRenderer {
                 canvas.drawPath(
                     artPath,
                     Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                        color = ColorUtils.setAlphaComponent(swatch.textArgb, 36)
+                        color = swatch.panelArgb
                     }
                 )
             }
@@ -367,7 +409,7 @@ object LyricsShareCardRenderer {
                 typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
             }
             val artistPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = ColorUtils.setAlphaComponent(swatch.textArgb, 200)
+                color = swatch.mutedTextArgb
                 textSize = 32f
             }
 
@@ -388,7 +430,8 @@ object LyricsShareCardRenderer {
             yCursor += coverSize + 72f
         } else {
             val quoteMarkPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = ColorUtils.setAlphaComponent(swatch.textArgb, 110)
+                color = swatch.accentArgb
+                alpha = 175
                 textSize = 96f
                 typeface = Typeface.create(Typeface.SERIF, Typeface.BOLD)
             }
@@ -413,7 +456,7 @@ object LyricsShareCardRenderer {
 
         if (mode == ShareCardMode.QUOTE_CARD) {
             val attributionPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = ColorUtils.setAlphaComponent(swatch.textArgb, 190)
+                color = swatch.mutedTextArgb
                 textSize = 30f
                 typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
             }
@@ -606,7 +649,4 @@ object LyricsShareCardRenderer {
                 }
             }.getOrNull()
         }
-
-    private fun pickContrastForeground(bgArgb: Int): Int =
-        if (ColorUtils.calculateLuminance(bgArgb) > 0.38) AndroidColor.parseColor("#181818") else AndroidColor.WHITE
 }

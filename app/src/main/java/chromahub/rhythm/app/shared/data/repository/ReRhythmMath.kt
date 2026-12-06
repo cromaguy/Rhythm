@@ -65,6 +65,7 @@ data class ReRhythm(
     val topArtists: List<ReRhythmArtist>,
     val topAlbums: List<ReRhythmAlbum>,
     val topDecade: DecadeShare?,
+    val topReleaseYear: Int? = null,
     val genreShares: List<GenreShare>,
     val longestStreakDays: Int,
     val longestSessionMs: Long,
@@ -161,10 +162,15 @@ object ReRhythmMath {
         return windows.maxBy { avg(it.second) }.first
     }
 
-    fun dominantDecade(listenedMsByReleaseYear: Map<Int, Long>, totalMs: Long): DecadeShare? {
+    fun dominantDecade(
+        listenedMsByReleaseYear: Map<Int, Long>,
+        totalMs: Long,
+        maxYear: Int = PLAUSIBLE_YEARS.last
+    ): DecadeShare? {
         if (totalMs <= 0L) return null
+        val upperYear = maxYear.coerceIn(PLAUSIBLE_YEARS.first, PLAUSIBLE_YEARS.last)
         val byDecade = listenedMsByReleaseYear
-            .filterKeys { it in PLAUSIBLE_YEARS }
+            .filterKeys { it in PLAUSIBLE_YEARS.first..upperYear }
             .entries
             .groupBy({ (it.key / 10) * 10 }, { it.value })
             .mapValues { (_, list) -> list.sum() }
@@ -178,6 +184,27 @@ object ReRhythmMath {
             decade = best.key,
             share = (best.value.toDouble() / totalMs).toFloat().coerceIn(0f, 1f)
         )
+    }
+
+    fun dominantReleaseYear(
+        listenedMsByReleaseYear: Map<Int, Long>,
+        recapYear: Int,
+        preferredDecade: Int? = null
+    ): Int? {
+        val valid = listenedMsByReleaseYear.filterKeys { it in 1900..recapYear }
+            .filterValues { it > 0L }
+        if (valid.isEmpty()) return null
+        val scoped = preferredDecade?.let { decade ->
+            valid.filterKeys { it in decade..(decade + 9) }.ifEmpty { valid }
+        } ?: valid
+        return scoped.entries.maxWithOrNull(
+            compareBy<Map.Entry<Int, Long>> { it.value }.thenBy { it.key }
+        )?.key
+    }
+
+    fun listeningAge(recapYear: Int, releaseYear: Int): Int {
+        val focusYear = releaseYear.coerceIn(1900, recapYear.coerceAtLeast(1900))
+        return (18 + (recapYear - focusYear)).coerceAtLeast(18)
     }
 
     fun buildReRhythm(
@@ -318,6 +345,7 @@ object ReRhythmMath {
             previousDate = date
         }
 
+        val computedDecade = dominantDecade(byYear, totalMs, maxYear = year)
         return ReRhythm(
             year = year,
             isYearComplete = bounds.isYearComplete,
@@ -338,7 +366,8 @@ object ReRhythmMath {
             topSongs = topSongs,
             topArtists = topArtists,
             topAlbums = topAlbums,
-            topDecade = dominantDecade(byYear, totalMs),
+            topDecade = computedDecade,
+            topReleaseYear = dominantReleaseYear(byYear, year, computedDecade?.decade),
             genreShares = genreShares,
             longestStreakDays = longestStreak,
             longestSessionMs = scoped.maxOfOrNull { it.durationMs } ?: 0L,

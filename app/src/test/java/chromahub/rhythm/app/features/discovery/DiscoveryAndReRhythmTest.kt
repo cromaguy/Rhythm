@@ -93,8 +93,21 @@ class DiscoveryAndReRhythmTest {
         assertEquals(2026, reRhythm!!.year)
         assertEquals(ReRhythmPersonality.NIGHT_OWL, reRhythm.personality)
         assertEquals(2000, reRhythm.topDecade?.decade)
+        assertEquals(2006, reRhythm.topReleaseYear)
+        assertEquals(38, ReRhythmMath.listeningAge(reRhythm.year, reRhythm.topReleaseYear!!))
         assertTrue(reRhythm.hourlyDurationsMs[23] > 0L)
         assertTrue(reRhythm.hourlyDurationsMs[0] > 0L)
+    }
+
+    @Test
+    fun listeningAgeAndDominantReleaseYearPickPeakYearInsideDecade() {
+        val byYear = mapOf(1998 to 10_000L, 2004 to 15_000L, 2006 to 45_000L, 2028 to 99_000L)
+        val decade = ReRhythmMath.dominantDecade(byYear, 70_000L, maxYear = 2026)
+        assertEquals(2000, decade?.decade)
+        assertEquals(2006, ReRhythmMath.dominantReleaseYear(byYear, 2026, decade?.decade))
+        assertEquals(38, ReRhythmMath.listeningAge(2026, 2006))
+        assertEquals(18, ReRhythmMath.listeningAge(2026, 2026))
+        assertEquals(56, ReRhythmMath.listeningAge(2026, 1988))
     }
 
     @Test

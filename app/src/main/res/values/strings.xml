@@ -3261,7 +3261,17 @@
     <string name="recap_story_trait_day">daytime</string>
     <string name="recap_story_trait_evening">golden hour</string>
     <string name="recap_story_trait_night">after dark</string>
+    <string name="recap_story_trait_decade">%1$ds</string>
     <string name="recap_story_trait_streak">%1$d-day streak</string>
+    <string name="recap_age_headline">Listening age: %1$d</string>
+    <string name="recap_age_badge_summary">Age %1$d · %2$d</string>
+    <string name="recap_age_desc_fresh">Hot off the master—your %1$d picks hit play before the hype cools.</string>
+    <string name="recap_age_desc_recent">Locked on %1$d—fresh enough to bump now, classic enough to stay.</string>
+    <string name="recap_age_desc_throwback">Peak %1$d soul—your headphones basically pay rent in rewind hits.</string>
+    <string name="recap_age_desc_vintage">Pure %1$d headliner energy—vintage hooks, zero skips, max volume.</string>
+    <string name="recap_age_desc_classic">Certified %1$d vinyl sage—older tracks, timeless groove, pure hi-fi.</string>
+    <string name="recap_age_timeless_headline">Timeless ears</string>
+    <string name="recap_age_timeless_desc">No release dates needed—your queue skips the calendar and follows the beat.</string>
     <string name="cd_pause">Pause</string>
     <string name="cd_share">Share</string>
     <string name="cd_close">Close</string>
@@ -3612,4 +3622,6 @@
     <string name="settings_swipe_up_queue_desc">Open the playback queue by swiping up</string>
     <string name="settings_material_auto_hide_lyrics">Auto-Hide Controls on Lyrics</string>
     <string name="settings_material_auto_hide_lyrics_desc">Auto-hide controls after a few seconds on lyrics</string>
+    <string name="metadata_field_empty">Empty</string>
+    <string name="action_skip">Skip</string>
 </resources>
