@@ -623,8 +623,8 @@
     <string name="cache_max_size_desc">设置缓存数据的最大大小</string>
     <string name="cache_about">关于缓存</string>
     <string name="cache_size_limit">缓存大小限制</string>
-    <string name="cache_auto_trim">达到 90% 时自动清理</string>
-    <string name="cache_auto_trim_desc">当使用量达到限制的90%%时自动修剪缓存</string>
+    <string name="cache_auto_trim" formatted="false">达到 90% 时自动清理</string>
+    <string name="cache_auto_trim_desc" formatted="false">当使用量达到限制的90%时自动修剪缓存</string>
     <!-- Lyrics -->
     <string name="lyrics_source_priority">歌词来源优先</string>
     <string name="lyrics_choose_source">选择查找歌词的位置</string>

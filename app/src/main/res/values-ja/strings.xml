@@ -623,8 +623,8 @@
     <string name="cache_max_size_desc">キャッシュデータの最大サイズを設定する</string>
     <string name="cache_about">キャッシュについて</string>
     <string name="cache_size_limit">キャッシュサイズ制限</string>
-    <string name="cache_auto_trim">90%で自動トリミング</string>
-    <string name="cache_auto_trim_desc">使用量が制限の 90%% に達すると、キャッシュは自動的にトリミングされます</string>
+    <string name="cache_auto_trim" formatted="false">90%で自動トリミング</string>
+    <string name="cache_auto_trim_desc" formatted="false">使用量が制限の 90% に達すると、キャッシュは自動的にトリミングされます</string>
     <!-- Lyrics -->
     <string name="lyrics_source_priority">歌詞ソース優先</string>
     <string name="lyrics_choose_source">歌詞を探す場所を選択してください</string>

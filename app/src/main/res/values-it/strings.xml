@@ -645,8 +645,8 @@
     <string name="cache_max_size_desc">Imposta la dimensione massima per i dati memorizzati nella cache</string>
     <string name="cache_about">Informazioni sulla cache</string>
     <string name="cache_size_limit">Limite dimensione cache</string>
-    <string name="cache_auto_trim">Trim automatico al 90%</string>
-    <string name="cache_auto_trim_desc">La cache viene ridotta automaticamente quando l\'utilizzo raggiunge il 90%% del limite</string>
+    <string name="cache_auto_trim" formatted="false">Trim automatico al 90%</string>
+    <string name="cache_auto_trim_desc" formatted="false">La cache viene ridotta automaticamente quando l\'utilizzo raggiunge il 90% del limite</string>
     <!-- Lyrics -->
     <string name="lyrics_source_priority">Priorità sorgente testi</string>
     <string name="lyrics_choose_source">Scegli dove cercare i testi</string>

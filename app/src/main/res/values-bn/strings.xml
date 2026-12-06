@@ -634,8 +634,8 @@
     <string name="cache_max_size_desc">ক্যাশে করা ডেটার জন্য সর্বাধিক আকার সেট করুন</string>
     <string name="cache_about">ক্যাশে সম্পর্কে</string>
     <string name="cache_size_limit">ক্যাশে সাইজ লিমিট</string>
-    <string name="cache_auto_trim">৯০% এ অটো-ট্রিম</string>
-    <string name="cache_auto_trim_desc">ক্যাশে স্বয়ংক্রিয়ভাবে ছাঁটা হয়ে যায় যখন ব্যবহার সীমার ৯০%% ছুঁয়ে যায়</string>
+    <string name="cache_auto_trim" formatted="false">৯০% এ অটো-ট্রিম</string>
+    <string name="cache_auto_trim_desc" formatted="false">ক্যাশে স্বয়ংক্রিয়ভাবে ছাঁটা হয়ে যায় যখন ব্যবহার সীমার ৯০% ছুঁয়ে যায়</string>
     <!-- Lyrics -->
     <string name="lyrics_source_priority">লিরিক উত্স অগ্রাধিকার</string>
     <string name="lyrics_choose_source">লিরিক্স কোথায় দেখতে হবে তা বেছে নিন</string>

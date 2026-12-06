@@ -634,8 +634,8 @@
     <string name="cache_max_size_desc">Legen Sie die maximale Größe für zwischengespeicherte Daten fest</string>
     <string name="cache_about">Über Cache</string>
     <string name="cache_size_limit">Cache-Größenbegrenzung</string>
-    <string name="cache_auto_trim">Automatisches Trimmen bei 90 %</string>
-    <string name="cache_auto_trim_desc">Der Cache wird automatisch gekürzt, wenn die Nutzung 90 %% des Limits erreicht</string>
+    <string name="cache_auto_trim" formatted="false">Automatisches Trimmen bei 90 %</string>
+    <string name="cache_auto_trim_desc" formatted="false">Der Cache wird automatisch gekürzt, wenn die Nutzung 90 % des Limits erreicht</string>
     <!-- Lyrics -->
     <string name="lyrics_source_priority">Songtext-Quellenpriorität</string>
     <string name="lyrics_choose_source">Wählen Sie aus, wo nach Liedtexten gesucht werden soll</string>

@@ -10,7 +10,10 @@ on:
     paths:
       - "app/src/main/res/values/strings.xml"
       - "app/src/main/res/values-*/strings.xml"
-      - "fastlane/metadata/android/en-US/**"
+      - "fastlane/metadata/android/**"
+      - ".github/workflows/weblate-sync.yml"
+      - "scripts/check_plural_specifiers.py"
+      - "scripts/weblate_sync.py"
 
   # Manual sync; can force-flush Weblate's pending translations back as a PR.
   workflow_dispatch:
@@ -125,89 +128,17 @@ jobs:
           fi
 
       # Pull main into Weblate, then flush Weblate's pending translations back
-      # to the repo as a PR (commit + push) when it is safe to do so. Locks are
-      # always released, even if a step fails, via the EXIT trap.
+      # to the repo as a PR (commit + push) when it is safe to do so.
+      # scripts/weblate_sync.py waits for async 202 tasks and 423 repository locks
+      # (such as simultaneous webhook pulls) and unlocks each component in finally.
       - name: Sync Weblate components (lock, pull, flush, unlock)
         env:
           WEBLATE_TOKEN: ${{ secrets.WEBLATE_TOKEN }}
+          FORCE_FLUSH: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.force_flush_pending == 'true' }}
         run: |
-          if [ -z "$WEBLATE_TOKEN" ]; then
-            echo "::warning::WEBLATE_TOKEN not set - skipping Weblate sync. Add it in repo Settings → Secrets → Actions."
-            exit 0
-          fi
-
-          set -euo pipefail
-          API="https://hosted.weblate.org/api/components/rhythm"
-          CURL=(curl -s --max-time 120 -H "Authorization: Token $WEBLATE_TOKEN")
-          LOCKED=""
-
-          unlock_all() {
-            for C in $LOCKED; do
-              "${CURL[@]}" -o /dev/null -w "unlock $C: HTTP %{http_code}\n" \
-                -X POST "$API/$C/lock/" --data "lock=false" || true
-            done
-          }
-          trap unlock_all EXIT
-
-          FORCE_FLUSH="false"
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ github.event.inputs.force_flush_pending }}" = "true" ]; then
-            FORCE_FLUSH="true"
+          ARGS=""
+          if [ "$FORCE_FLUSH" = "true" ]; then
             echo "Force flush requested via workflow_dispatch."
+            ARGS="--force-flush"
           fi
-
-          for COMPONENT in strings metadata; do
-            echo "== $COMPONENT =="
-
-            LOCK=$("${CURL[@]}" -o /dev/null -w "%{http_code}" -X POST \
-              "$API/$COMPONENT/lock/" --data "lock=true")
-            echo "lock: HTTP $LOCK"
-            if [ "$LOCK" = "200" ]; then
-              LOCKED="$LOCKED $COMPONENT"
-            else
-              echo "::warning::Failed to lock $COMPONENT (HTTP $LOCK) - proceeding anyway."
-            fi
-
-            # Pull main into Weblate.
-            PULL_BODY=$("${CURL[@]}" -w "\n%{http_code}" -X POST \
-              "$API/$COMPONENT/repository/" --data "operation=pull" || echo "")
-            PULL_CODE=$(echo "$PULL_BODY" | tail -n1)
-            PULL_JSON=$(echo "$PULL_BODY" | head -n -1)
-            echo "pull: HTTP $PULL_CODE"
-            echo "  $PULL_JSON"
-
-            PULL_OK="false"
-            if [ "$PULL_CODE" = "200" ]; then
-              PULL_OK=$(echo "$PULL_JSON" | python3 -c "import sys,json; d=json.load(sys.stdin); ok=d.get('result', True); detail=str(d.get('detail','')).lower(); print('false' if (not ok or 'conflict' in detail or 'error' in detail) else 'true')" 2>/dev/null || echo "false")
-            fi
-
-            # Flush pending translations (commit then push) when safe: only
-            # after a clean pull. Weblate's DB-held "pending units" are NOT
-            # reflected in the git repository status when the commit policy
-            # skips commits (the UI shows "N pending units skipped by the
-            # commit policy"), so operation=commit must be attempted
-            # unconditionally - it is a no-op when nothing is pending.
-            if [ "$PULL_OK" = "true" ]; then
-              COMMIT_CODE=$("${CURL[@]}" -o /dev/null -w "%{http_code}" -X POST \
-                "$API/$COMPONENT/repository/" --data "operation=commit")
-              echo "commit: HTTP $COMMIT_CODE"
-              if [ "$COMMIT_CODE" = "200" ]; then
-                STATUS=$("${CURL[@]}" "$API/$COMPONENT/repository/" || echo "{}")
-                NEEDS_PUSH=$(echo "$STATUS" | python3 -c "import sys,json; print(str(json.load(sys.stdin).get('needs_push','unknown')))" 2>/dev/null || echo unknown)
-                echo "status after commit: needs_push=$NEEDS_PUSH"
-                if [ "$FORCE_FLUSH" = "true" ] || [ "$NEEDS_PUSH" = "True" ] || [ "$NEEDS_PUSH" = "true" ]; then
-                  PUSH_CODE=$("${CURL[@]}" -o /dev/null -w "%{http_code}" -X POST \
-                    "$API/$COMPONENT/repository/" --data "operation=push")
-                  echo "push: HTTP $PUSH_CODE"
-                  if [ "$PUSH_CODE" != "200" ]; then
-                    echo "::warning::Push failed for $COMPONENT (HTTP $PUSH_CODE)"
-                  fi
-                else
-                  echo "No push needed."
-                fi
-              else
-                echo "::warning::Commit failed for $COMPONENT (HTTP $COMMIT_CODE)"
-              fi
-            else
-              echo "::warning::Pull for $COMPONENT did not complete cleanly - skipping flush to avoid committing on a conflicted repository."
-            fi
-          done
+          python3 scripts/weblate_sync.py $ARGS

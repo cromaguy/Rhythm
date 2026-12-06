@@ -623,8 +623,8 @@
     <string name="cache_max_size_desc">Tetapkan ukuran maksimum untuk data cache</string>
     <string name="cache_about">Tentang Tembolok</string>
     <string name="cache_size_limit">Batas Ukuran Cache</string>
-    <string name="cache_auto_trim">Pangkas otomatis pada 90%</string>
-    <string name="cache_auto_trim_desc">Cache secara otomatis terpangkas ketika penggunaan mencapai 90%% dari batas</string>
+    <string name="cache_auto_trim" formatted="false">Pangkas otomatis pada 90%</string>
+    <string name="cache_auto_trim_desc" formatted="false">Cache secara otomatis terpangkas ketika penggunaan mencapai 90% dari batas</string>
     <!-- Lyrics -->
     <string name="lyrics_source_priority">Prioritas Sumber Lirik</string>
     <string name="lyrics_choose_source">Pilih tempat mencari Lirik</string>

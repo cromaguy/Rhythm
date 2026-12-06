@@ -656,8 +656,8 @@
     <string name="cache_max_size_desc">Встановити максимальний розмір для кешованих даних</string>
     <string name="cache_about">Про кеш</string>
     <string name="cache_size_limit">Обмеження розміру кешу</string>
-    <string name="cache_auto_trim">Автоматичне обрізання на 90%</string>
-    <string name="cache_auto_trim_desc">Кеш автоматично очищається, коли використання досягає 90%% ліміту</string>
+    <string name="cache_auto_trim" formatted="false">Автоматичне обрізання на 90%</string>
+    <string name="cache_auto_trim_desc" formatted="false">Кеш автоматично очищається, коли використання досягає 90% ліміту</string>
     <!-- Lyrics -->
     <string name="lyrics_source_priority">Пріоритет джерела тексту</string>
     <string name="lyrics_choose_source">Виберіть, де шукати тексти пісень</string>

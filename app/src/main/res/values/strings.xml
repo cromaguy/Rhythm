@@ -4,7 +4,8 @@
     <string name="library">Library</string>
     <string name="search">Search</string>
 <string name="media3_notification_channel_name">Rhythm Now Playing</string>
-    <string name="media3_notification_channel_description">Foreground playback controls, seek actions, and album artwork</string>    <string name="widget_description_glance">See what\'s playing and control your music from your home screen — play, pause, skip, and more.</string>
+    <string name="media3_notification_channel_description">Foreground playback controls, seek actions, and album artwork</string>
+    <string name="widget_description_glance">See what\'s playing and control your music from your home screen — play, pause, skip, and more.</string>
     <string name="widget_name_glance">Rhythm Music</string>
     <string name="unknown_artist">Unknown artist</string>
     <string name="play_pause">Play/Pause</string>
@@ -482,7 +483,8 @@
     <string name="onboarding_library_1">Customize tab order in Library for quick access to your favorites</string>
     <string name="onboarding_library_2">Create and manage playlists directly from the Library screen</string>
     <string name="onboarding_theme_title">Make Rhythm Yours</string>
-    <string name="onboarding_theme_desc">Pick where colours come from and how Rhythm looks.</string>    <string name="onboarding_more_tuner">More Customization in Settings</string>
+    <string name="onboarding_theme_desc">Pick where colours come from and how Rhythm looks.</string>
+    <string name="onboarding_more_tuner">More Customization in Settings</string>
     <string name="onboarding_tuner_1">Custom color schemes and album art color extraction</string>
     <string name="onboarding_tuner_2">Font customization and typography settings</string>
     <string name="onboarding_rhythm_guard_title">Protect Your Hearing</string>
@@ -732,8 +734,8 @@
     <string name="cache_max_size_desc">Set the maximum size for cached data</string>
     <string name="cache_about">About Cache</string>
     <string name="cache_size_limit">Cache Size Limit</string>
-    <string name="cache_auto_trim">Auto-trim at 90%</string>
-    <string name="cache_auto_trim_desc">Cache is automatically trimmed when usage reaches 90% of limit</string>
+    <string name="cache_auto_trim" formatted="false">Auto-trim at 90%</string>
+    <string name="cache_auto_trim_desc" formatted="false">Cache is automatically trimmed when usage reaches 90% of limit</string>
 <string name="lyrics_source_priority">Lyrics Source Priority</string>
     <string name="lyrics_choose_source">Choose where to look for Lyrics</string>
     <string name="lyrics_embedded_note">Embedded lyrics are extracted from ID3v2 USLT tags in your audio files. For best results, use properly tagged MP3/FLAC files.</string>
@@ -754,7 +756,8 @@
     <string name="theme_font_source">Font Source</string>
     <string name="theme_font_source_desc">Choose where to load fonts from</string>
     <string name="theme_font_selection">Font Selection</string>
-    <string name="theme_font_selection_desc">Choose from available system fonts</string>    <string name="playlist_no_songs_yet">No songs yet</string>
+    <string name="theme_font_selection_desc">Choose from available system fonts</string>
+    <string name="playlist_no_songs_yet">No songs yet</string>
     <string name="playlist_no_songs_yet_desc">Start building your playlist by adding some songs</string>
     <string name="playlist_search_no_matches_desc">Try a different search query</string>
     <string name="playlist_add_songs_button">Add Songs</string>
@@ -1526,7 +1529,8 @@
     <string name="settings_restore_clipboard_desc">Import backup data from clipboard</string>
     <string name="settings_restore_file">Restore from File</string>
     <string name="settings_restore_file_desc">Import backup from a JSON file</string>
-    <string name="settings_restart_now">Restart Now</string>    <string name="settings_tab_songs">Songs</string>
+    <string name="settings_restart_now">Restart Now</string>
+    <string name="settings_tab_songs">Songs</string>
     <string name="settings_tab_liked">Liked</string>
     <string name="settings_tab_playlists">Playlists</string>
     <string name="settings_tab_albums">Albums</string>
@@ -3125,8 +3129,8 @@
     <string name="rhythm_haptics_mode_whole_song">Full Mix</string>
     <string name="settings_rhythm_haptics_strength">Vibration Strength</string>
     <string name="settings_rhythm_haptics_strength_desc">Adjust pulse intensity</string>
-    <string name="settings_rhythm_haptics_min">10%</string>
-    <string name="settings_rhythm_haptics_max">100%</string>
+    <string name="settings_rhythm_haptics_min" formatted="false">10%</string>
+    <string name="settings_rhythm_haptics_max" formatted="false">100%</string>
     <string name="settings_rhythm_haptics_mute_external">Mute on External Audio</string>
     <string name="settings_rhythm_haptics_mute_external_desc">Pause haptics on USB DACs and Cast</string>
     <string name="settings_rhythm_haptics_system_generator">System Audio Haptics</string>
@@ -3426,7 +3430,8 @@
     <string name="search_index_playlist_sync_title">Auto Playlist Sync</string>
     <string name="search_index_playlist_sync_desc">Automatically export updated playlists to a folder</string>
     <string name="search_index_restore_title">Restore Previous State</string>
-    <string name="search_index_restore_desc">Revert changes made by the last backup restore</string>    <string name="playlist_song_count">%1$d songs</string>
+    <string name="search_index_restore_desc">Revert changes made by the last backup restore</string>
+    <string name="playlist_song_count">%1$d songs</string>
     <string name="viper_label_bass_mode">Bass mode</string>
     <string name="viper_label_bass_frequency">Bass frequency</string>
     <string name="viper_label_bass_gain">Bass gain</string>

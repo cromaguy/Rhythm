@@ -623,8 +623,8 @@
     <string name="cache_max_size_desc">กำหนดขนาดสูงสุดสำหรับข้อมูลที่แคชไว้</string>
     <string name="cache_about">เกี่ยวกับแคช</string>
     <string name="cache_size_limit">ขีดจำกัดขนาดแคช</string>
-    <string name="cache_auto_trim">ตัดแต่งอัตโนมัติที่ 90%</string>
-    <string name="cache_auto_trim_desc">แคชจะถูกตัดโดยอัตโนมัติเมื่อการใช้งานถึง 90%% ของขีดจำกัด</string>
+    <string name="cache_auto_trim" formatted="false">ตัดแต่งอัตโนมัติที่ 90%</string>
+    <string name="cache_auto_trim_desc" formatted="false">แคชจะถูกตัดโดยอัตโนมัติเมื่อการใช้งานถึง 90% ของขีดจำกัด</string>
     <!-- Lyrics -->
     <string name="lyrics_source_priority">ลำดับความสำคัญของแหล่งที่มาของเนื้อเพลง</string>
     <string name="lyrics_choose_source">เลือกตำแหน่งที่จะค้นหาเนื้อเพลง</string>

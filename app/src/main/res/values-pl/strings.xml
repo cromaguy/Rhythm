@@ -656,8 +656,8 @@
     <string name="cache_max_size_desc">Ustaw maksymalny rozmiar danych buforowanych</string>
     <string name="cache_about">O pamięci podręcznej</string>
     <string name="cache_size_limit">Limit rozmiaru pamięci podręcznej</string>
-    <string name="cache_auto_trim">Automatyczne przycinanie przy 90%</string>
-    <string name="cache_auto_trim_desc">Pamięć podręczna jest automatycznie przycinana, gdy wykorzystanie osiągnie 90%% limitu</string>
+    <string name="cache_auto_trim" formatted="false">Automatyczne przycinanie przy 90%</string>
+    <string name="cache_auto_trim_desc" formatted="false">Pamięć podręczna jest automatycznie przycinana, gdy wykorzystanie osiągnie 90% limitu</string>
     <!-- Lyrics -->
     <string name="lyrics_source_priority">Priorytet źródła tekstów</string>
     <string name="lyrics_choose_source">Wybierz, gdzie szukać tekstów</string>

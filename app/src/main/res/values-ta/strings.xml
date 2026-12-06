@@ -634,8 +634,8 @@
     <string name="cache_max_size_desc">தற்காலிக சேமிப்பு தரவுக்கான அதிகபட்ச அளவை அமைக்கவும்</string>
     <string name="cache_about">Cache பற்றி</string>
     <string name="cache_size_limit">தற்காலிக சேமிப்பு அளவு வரம்பு</string>
-    <string name="cache_auto_trim">90% ஆட்டோ டிரிம்</string>
-    <string name="cache_auto_trim_desc">பயன்பாடு வரம்பின் 90%% ஐ அடையும் போது தற்காலிக சேமிப்பு தானாகவே டிரிம் செய்யப்படுகிறது</string>
+    <string name="cache_auto_trim" formatted="false">90% ஆட்டோ டிரிம்</string>
+    <string name="cache_auto_trim_desc" formatted="false">பயன்பாடு வரம்பின் 90% ஐ அடையும் போது தற்காலிக சேமிப்பு தானாகவே டிரிம் செய்யப்படுகிறது</string>
     <!-- Lyrics -->
     <string name="lyrics_source_priority">பாடல் வரிகள் மூல முன்னுரிமை</string>
     <string name="lyrics_choose_source">பாடல் வரிகளை எங்கு தேடுவது என்பதை தேர்வு செய்யவும்</string>

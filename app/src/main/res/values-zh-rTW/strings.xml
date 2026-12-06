@@ -623,8 +623,8 @@
     <string name="cache_max_size_desc">設定快取資料的最大值</string>
     <string name="cache_about">關於緩存</string>
     <string name="cache_size_limit">快取大小限制</string>
-    <string name="cache_auto_trim">90% 自動修剪</string>
-    <string name="cache_auto_trim_desc">當使用量達到限制的90%%時自動修剪緩存</string>
+    <string name="cache_auto_trim" formatted="false">90% 自動修剪</string>
+    <string name="cache_auto_trim_desc" formatted="false">當使用量達到限制的90%時自動修剪緩存</string>
     <!-- Lyrics -->
     <string name="lyrics_source_priority">歌詞來源優先</string>
     <string name="lyrics_choose_source">選擇尋找歌詞的位置</string>

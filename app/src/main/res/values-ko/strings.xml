@@ -623,8 +623,8 @@
     <string name="cache_max_size_desc">캐시된 데이터의 최대 크기 설정</string>
     <string name="cache_about">캐시에 대하여</string>
     <string name="cache_size_limit">캐시 크기 제한</string>
-    <string name="cache_auto_trim">90%에서 자동 트림</string>
-    <string name="cache_auto_trim_desc">사용량이 한도의 90%%에 도달하면 캐시가 자동으로 정리됩니다.</string>
+    <string name="cache_auto_trim" formatted="false">90%에서 자동 트림</string>
+    <string name="cache_auto_trim_desc" formatted="false">사용량이 한도의 90%에 도달하면 캐시가 자동으로 정리됩니다.</string>
     <!-- Lyrics -->
     <string name="lyrics_source_priority">가사 소스 우선순위</string>
     <string name="lyrics_choose_source">가사를 찾을 위치 선택</string>

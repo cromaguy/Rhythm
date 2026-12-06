@@ -634,8 +634,8 @@
     <string name="cache_max_size_desc">कैश्ड डेटा के लिए अधिकतम आकार सेट करें</string>
     <string name="cache_about">कैश के बारे में</string>
     <string name="cache_size_limit">कैश आकार सीमा</string>
-    <string name="cache_auto_trim">90% पर ऑटो-ट्रिम</string>
-    <string name="cache_auto_trim_desc">जब उपयोग 90%% सीमा तक पहुंच जाता है तो कैश स्वचालित रूप से ट्रिम हो जाता है</string>
+    <string name="cache_auto_trim" formatted="false">90% पर ऑटो-ट्रिम</string>
+    <string name="cache_auto_trim_desc" formatted="false">जब उपयोग 90% सीमा तक पहुंच जाता है तो कैश स्वचालित रूप से ट्रिम हो जाता है</string>
     <!-- Lyrics -->
     <string name="lyrics_source_priority">गीत स्रोत प्राथमिकता</string>
     <string name="lyrics_choose_source">चुनें कि गीत के बोल कहां देखने हैं</string>

@@ -634,8 +634,8 @@
     <string name="cache_max_size_desc">Stel de maximale grootte in voor gegevens in de cache</string>
     <string name="cache_about">Over cache</string>
     <string name="cache_size_limit">Limiet cachegrootte</string>
-    <string name="cache_auto_trim">Automatisch trimmen op 90%</string>
-    <string name="cache_auto_trim_desc">De cache wordt automatisch bijgesneden wanneer het gebruik 90%% van de limiet bereikt</string>
+    <string name="cache_auto_trim" formatted="false">Automatisch trimmen op 90%</string>
+    <string name="cache_auto_trim_desc" formatted="false">De cache wordt automatisch bijgesneden wanneer het gebruik 90% van de limiet bereikt</string>
     <!-- Lyrics -->
     <string name="lyrics_source_priority">Prioriteit van de songtekstbron</string>
     <string name="lyrics_choose_source">Kies waar je naar songteksten wilt zoeken</string>

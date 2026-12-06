@@ -678,8 +678,8 @@
     <string name="cache_max_size_desc">قم بتعيين الحد الأقصى لحجم البيانات المخزنة مؤقتًا</string>
     <string name="cache_about">حول ذاكرة التخزين المؤقت</string>
     <string name="cache_size_limit">الحد الأقصى لحجم ذاكرة التخزين المؤقت</string>
-    <string name="cache_auto_trim">التشذيب التلقائي بنسبة 90%</string>
-    <string name="cache_auto_trim_desc">يتم قطع ذاكرة التخزين المؤقت تلقائيًا عندما يصل الاستخدام إلى 90%% من الحد الأقصى</string>
+    <string name="cache_auto_trim" formatted="false">التشذيب التلقائي بنسبة 90%</string>
+    <string name="cache_auto_trim_desc" formatted="false">يتم قطع ذاكرة التخزين المؤقت تلقائيًا عندما يصل الاستخدام إلى 90% من الحد الأقصى</string>
     <!-- Lyrics -->
     <string name="lyrics_source_priority">أولوية مصدر الكلمات</string>
     <string name="lyrics_choose_source">اختر مكان البحث عن الأغاني</string>

@@ -634,8 +634,8 @@
     <string name="cache_max_size_desc">Önbelleğe alınan veriler için maksimum boyutu ayarlayın</string>
     <string name="cache_about">Önbellek Hakkında</string>
     <string name="cache_size_limit">Önbellek Boyutu Sınırı</string>
-    <string name="cache_auto_trim">%90\'da otomatik düzeltme</string>
-    <string name="cache_auto_trim_desc">Kullanım sınırın %%90\'ına ulaştığında önbellek otomatik olarak kesilir</string>
+    <string name="cache_auto_trim" formatted="false">%90\'da otomatik düzeltme</string>
+    <string name="cache_auto_trim_desc" formatted="false">Kullanım sınırın %90\'ına ulaştığında önbellek otomatik olarak kesilir</string>
     <!-- Lyrics -->
     <string name="lyrics_source_priority">Şarkı Sözü Kaynak Önceliği</string>
     <string name="lyrics_choose_source">Şarkı Sözlerini nerede arayacağınızı seçin</string>
