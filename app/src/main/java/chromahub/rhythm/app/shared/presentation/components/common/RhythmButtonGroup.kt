@@ -287,9 +287,10 @@ fun RhythmGroupedButton(
     modifier: Modifier = Modifier,
     size: RhythmButtonSize = RhythmButtonSize.Large,
     isFillMaxWidth: Boolean = true,
+    spacing: Dp? = null,
     content: @Composable RowScope.() -> Unit
 ) {
-    val spacing = when (size) {
+    val resolvedSpacing = spacing ?: when (size) {
         RhythmButtonSize.Small -> 2.dp
         else -> 4.dp
     }
@@ -302,7 +303,7 @@ fun RhythmGroupedButton(
                     stiffness = Spring.StiffnessLow
                 )
             ),
-        horizontalArrangement = Arrangement.spacedBy(spacing),
+        horizontalArrangement = Arrangement.spacedBy(resolvedSpacing),
         verticalAlignment = Alignment.CenterVertically,
         content = content
     )

@@ -148,7 +148,7 @@ import chromahub.rhythm.app.shared.presentation.components.player.SleepTimerBott
 import chromahub.rhythm.app.features.local.presentation.screens.LibraryScreen
 import chromahub.rhythm.app.features.local.presentation.screens.HomeScreen
 import chromahub.rhythm.app.shared.presentation.screens.RhythmStatsScreen
-import chromahub.rhythm.app.shared.presentation.screens.recap.ListeningRecapRoute
+import chromahub.rhythm.app.shared.presentation.screens.rerhythm.ReRhythmRoute
 import chromahub.rhythm.app.features.local.presentation.screens.EqualizerScreen
 import chromahub.rhythm.app.shared.presentation.screens.player.PlayerScreen
 
@@ -319,7 +319,7 @@ sealed class Screen(val route: String) {
     
     // Stats Screen
     object RhythmStats : Screen("rhythm_stats")
-    object Recap : Screen("rhythm_recap")
+    object ReRhythm : Screen("rerhythm")
     object Equalizer : Screen("equalizer")
 }
 
@@ -669,7 +669,7 @@ fun LocalNavigation(
             !isMiniPlayerDismissed &&
             currentRoute != Screen.Player.route &&
             currentRoute != Screen.Search.route &&
-            currentRoute != Screen.Recap.route
+            currentRoute != Screen.ReRhythm.route
     val showNavBar = remember(currentRoute) {
         currentRoute == Screen.Home.route ||
             isLibraryRoute ||
@@ -694,7 +694,7 @@ fun LocalNavigation(
         currentSong != null &&
             !isMiniPlayerDismissed &&
             effectiveAnchorRoute != Screen.Search.route &&
-            effectiveAnchorRoute != Screen.Recap.route
+            effectiveAnchorRoute != Screen.ReRhythm.route
     val effectiveShowBottomNav = remember(effectiveAnchorRoute, floatingNavigationBar) {
         if (floatingNavigationBar) {
             effectiveAnchorRoute == Screen.Home.route || effectiveIsLibraryRoute
@@ -2189,6 +2189,9 @@ private fun LocalNavigationContent(
                             onNavigateToRhythmGuard = {
                                 navController.navigate(Screen.TunerRhythmGuard.route)
                             },
+                            onNavigateToReRhythm = {
+                                navController.navigate(Screen.ReRhythm.route)
+                            },
                             onNavigateToArtist = { artist ->
                                 if (unifiedLibraryEnabled && UnifiedLibraryMerger.isStreamingArtist(artist, streamingArtistIds)) {
                                     navController.navigate(StreamingRoutes.artist(artist.id, artist.name)) {
@@ -2690,7 +2693,7 @@ private fun LocalNavigationContent(
                 }
 
                 composable(
-                    route = Screen.Recap.route,
+                    route = Screen.ReRhythm.route,
                     enterTransition = {
                         fadeIn(animationSpec = tween(300)) +
                                 slideInVertically(
@@ -2721,7 +2724,7 @@ private fun LocalNavigationContent(
                     }
                 ) {
                     SlideUpCornerWrapper {
-                        ListeningRecapRoute(
+                        ReRhythmRoute(
                             onClose = { navController.popBackStack() },
                             viewModel = viewModel
                         )

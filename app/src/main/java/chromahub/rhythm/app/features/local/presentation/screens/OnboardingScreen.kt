@@ -156,6 +156,7 @@ import chromahub.rhythm.app.shared.data.model.ArtistViewType
 import chromahub.rhythm.app.shared.data.model.AppSettings
 import chromahub.rhythm.app.shared.data.model.MediaScanMode
 import chromahub.rhythm.app.shared.presentation.components.common.DataProcessingLoader
+import chromahub.rhythm.app.shared.presentation.components.common.ExpressiveMorphingBackdrop
 import chromahub.rhythm.app.shared.presentation.components.common.InitializationLoader
 import chromahub.rhythm.app.shared.presentation.components.common.ExpressiveButtonGroup
 import chromahub.rhythm.app.shared.presentation.components.common.M3LinearLoader
@@ -350,7 +351,13 @@ fun OnboardingScreen(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
     ) {
-        RotatingBackgroundCookies(MaterialTheme.colorScheme.onBackground.copy(alpha = 0.05f))
+        if (isTablet && currentStep != OnboardingStep.WELCOME) {
+            ExpressiveMorphingBackdrop(
+                step = stepIndex,
+                primaryTint = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.055f),
+                secondaryTint = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.04f)
+            )
+        }
 
         if (currentStep == OnboardingStep.WELCOME) {
             EnhancedWelcomeContent(
@@ -1202,8 +1209,11 @@ fun EnhancedWelcomeContent(
             .background(MaterialTheme.colorScheme.primary),
         contentAlignment = Alignment.Center
     ) {
-        // Draw rotating background cookies
-        RotatingBackgroundCookies(MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.08f))
+        ExpressiveMorphingBackdrop(
+            step = 0,
+            primaryTint = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.08f),
+            secondaryTint = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.06f)
+        )
 
         Box(
             modifier = Modifier
@@ -10810,109 +10820,6 @@ private fun Material3SettingsGroup(
         lastItemShape = lastItemShape,
         iconShape = iconShape
     )
-}
-
-@Composable
-private fun RotatingBackgroundCookies(color: Color) {
-    val lowerY = remember { Animatable(-600f) }
-    val upperY = remember { Animatable(-1000f) }
-
-    LaunchedEffect(Unit) {
-        // 1. Fall down
-        launch {
-            lowerY.animateTo(
-                targetValue = 0f,
-                animationSpec = tween(durationMillis = 500, easing = androidx.compose.animation.core.FastOutSlowInEasing)
-            )
-        }
-        
-        upperY.animateTo(
-            targetValue = 0f,
-            animationSpec = tween(durationMillis = 600, easing = androidx.compose.animation.core.LinearEasing)
-        )
-        
-        // 2. Collision impact
-        launch {
-            lowerY.animateTo(
-                targetValue = 40f,
-                animationSpec = tween(durationMillis = 80, easing = androidx.compose.animation.core.FastOutLinearInEasing)
-            )
-            lowerY.animateTo(
-                targetValue = 0f,
-                animationSpec = spring(
-                    dampingRatio = Spring.DampingRatioMediumBouncy,
-                    stiffness = Spring.StiffnessMedium
-                )
-            )
-        }
-        
-        launch {
-            upperY.animateTo(
-                targetValue = -60f,
-                animationSpec = tween(durationMillis = 120, easing = androidx.compose.animation.core.LinearOutSlowInEasing)
-            )
-            upperY.animateTo(
-                targetValue = 0f,
-                animationSpec = spring(
-                    dampingRatio = Spring.DampingRatioMediumBouncy,
-                    stiffness = Spring.StiffnessLow
-                )
-            )
-        }
-    }
-
-    val infiniteTransition = rememberInfiniteTransition(label = "cookieRotation")
-    val rotationLower by infiniteTransition.animateFloat(
-        initialValue = 0f,
-        targetValue = 360f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 50000, easing = androidx.compose.animation.core.LinearEasing),
-            repeatMode = RepeatMode.Restart
-        ),
-        label = "lowerRotation"
-    )
-    val rotationUpper by infiniteTransition.animateFloat(
-        initialValue = 0f,
-        targetValue = -360f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 60000, easing = androidx.compose.animation.core.LinearEasing),
-            repeatMode = RepeatMode.Restart
-        ),
-        label = "upperRotation"
-    )
-
-    val cookie6Shape = rememberExpressiveShape("COOKIE_6")
-    val cookie12Shape = rememberExpressiveShape("COOKIE_12")
-
-    Box(modifier = Modifier.fillMaxSize()) {
-        // Lower cookie (COOKIE_6) located at bottom-left
-        Box(
-            modifier = Modifier
-                .align(Alignment.BottomStart)
-                .size(460.dp)
-                .graphicsLayer {
-                    translationX = -120.dp.toPx()
-                    translationY = (140.dp.toPx() + lowerY.value.dp.toPx())
-                    rotationZ = rotationLower + 15f
-                }
-                .clip(cookie6Shape)
-                .background(color)
-        )
-
-        // Upper cookie (COOKIE_12) located at top-right
-        Box(
-            modifier = Modifier
-                .align(Alignment.TopEnd)
-                .size(340.dp)
-                .graphicsLayer {
-                    translationX = 80.dp.toPx()
-                    translationY = (-100.dp.toPx() + upperY.value.dp.toPx())
-                    rotationZ = rotationUpper - 20f
-                }
-                .clip(cookie12Shape)
-                .background(color)
-        )
-    }
 }
 
 private val androidx.compose.material3.ColorScheme.surfaceHigh: androidx.compose.ui.graphics.Color

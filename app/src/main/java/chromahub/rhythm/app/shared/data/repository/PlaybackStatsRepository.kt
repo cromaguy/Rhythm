@@ -812,12 +812,12 @@ class PlaybackStatsRepository internal constructor(
         }
     }
     
-    suspend fun loadListeningRecap(
+    suspend fun loadReRhythm(
         year: Int = LocalDate.now().year,
         songs: List<Song> = emptyList(),
         nowMillis: Long = System.currentTimeMillis()
-    ): ListeningRecap? = withContext(Dispatchers.IO) {
-        ListeningRecapMath.buildRecap(
+    ): ReRhythm? = withContext(Dispatchers.IO) {
+        ReRhythmMath.buildReRhythm(
             year = year,
             events = readEvents(),
             songs = songs,

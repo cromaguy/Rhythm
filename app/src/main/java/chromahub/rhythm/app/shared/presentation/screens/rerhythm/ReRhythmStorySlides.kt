@@ -4,12 +4,18 @@
  */
 
 @file:OptIn(
+    androidx.compose.animation.ExperimentalSharedTransitionApi::class,
     androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class,
     androidx.compose.foundation.layout.ExperimentalLayoutApi::class
 )
 
-package chromahub.rhythm.app.shared.presentation.screens.recap
+package chromahub.rhythm.app.shared.presentation.screens.rerhythm
 
+import androidx.compose.animation.AnimatedVisibilityScope
+import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.SharedTransitionScope
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -17,16 +23,16 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -35,26 +41,22 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialShapes
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -63,67 +65,85 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import chromahub.rhythm.app.R
-import chromahub.rhythm.app.shared.data.repository.ListeningPersonality
-import chromahub.rhythm.app.shared.data.repository.ListeningRecap
 import chromahub.rhythm.app.shared.data.repository.PlaybackStatsRepository
-import chromahub.rhythm.app.shared.data.repository.RecapAlbum
+import chromahub.rhythm.app.shared.data.repository.ReRhythm
+import chromahub.rhythm.app.shared.data.repository.ReRhythmAlbum
+import chromahub.rhythm.app.shared.data.repository.ReRhythmPersonality
+import chromahub.rhythm.app.shared.presentation.components.common.ExpressiveShapeTarget
 import chromahub.rhythm.app.shared.presentation.components.common.RhythmButtonSize
 import chromahub.rhythm.app.shared.presentation.components.common.RhythmButtonType
 import chromahub.rhythm.app.shared.presentation.components.common.RhythmButtonWeighted
-import chromahub.rhythm.app.shared.presentation.components.common.RhythmGroupedButton
-import chromahub.rhythm.app.shared.presentation.components.icons.Icon
-import chromahub.rhythm.app.shared.presentation.components.common.ExpressiveShapeTarget
 import chromahub.rhythm.app.shared.presentation.components.common.RhythmCardGroup
+import chromahub.rhythm.app.shared.presentation.components.common.RhythmGroupedButton
 import chromahub.rhythm.app.shared.presentation.components.common.rememberExpressiveShape
 import chromahub.rhythm.app.shared.presentation.components.common.rememberExpressiveShapeFor
+import chromahub.rhythm.app.shared.presentation.components.icons.Icon
 import chromahub.rhythm.app.shared.presentation.components.icons.MaterialSymbolIcon
-import kotlin.math.roundToInt
 import java.time.format.TextStyle as JavaTextStyle
 import java.util.Locale
+import kotlin.math.roundToInt
 
 @Composable
-internal fun RecapIntroSlide(recap: ListeningRecap, palette: StoryPalette, paused: Boolean) {
+internal fun ReRhythmIntroSlide(
+    reRhythm: ReRhythm,
+    palette: StoryPalette,
+    paused: Boolean,
+    sharedTransitionScope: SharedTransitionScope,
+    animatedVisibilityScope: AnimatedVisibilityScope,
+    reducedMotion: Boolean
+) {
     val ink = palette.foreground
-    val background = palette.background
     val secondary = palette.secondaryText
-    val heroShape = MaterialShapes.Cookie9Sided.toShape()
 
     Box(Modifier.fillMaxSize()) {
         StoryPage(
             alignment = Alignment.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            StoryReveal(paused, delayMs = 150, popFrom = 0.55f) {
-                Box(
-                    modifier = Modifier
-                        .size(232.dp)
-                        .background(ink, heroShape),
-                    contentAlignment = Alignment.Center
-                ) {
-                    StoryReveal(paused, delayMs = 130) {
+            StoryReveal(paused, delayMs = 140, popFrom = 0.65f) {
+                with(sharedTransitionScope) {
+                    Row(
+                        modifier = Modifier.sharedBounds(
+                            sharedContentState = rememberSharedContentState(key = "rerhythm_brand"),
+                            animatedVisibilityScope = animatedVisibilityScope,
+                            resizeMode = SharedTransitionScope.ResizeMode.scaleToBounds(
+                                contentScale = ContentScale.Fit,
+                                alignment = Alignment.Center
+                            ),
+                            boundsTransform = { _, _ ->
+                                tween(
+                                    durationMillis = if (reducedMotion) 0 else 480,
+                                    easing = FastOutSlowInEasing
+                                )
+                            }
+                        ),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center
+                    ) {
+                        RhythmAppMark(size = 58.dp)
                         Text(
-                            text = recap.year.toString(),
-                            style = StoryStyles.number(58, background)
+                            text = stringResource(R.string.recap_brand_name),
+                            style = StoryStyles.headline(30, ink),
+                            maxLines = 1,
+                            softWrap = false
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            text = shortYearText(reRhythm.year),
+                            style = StoryStyles.headline(30, secondary),
+                            maxLines = 1,
+                            softWrap = false
                         )
                     }
                 }
             }
 
-            Spacer(Modifier.height(32.dp))
+            Spacer(Modifier.height(16.dp))
 
-            StoryReveal(paused, delayMs = 380) {
-                Text(
-                    text = stringResource(R.string.recap_story_intro_headline, recap.year),
-                    style = StoryStyles.headline(36, ink, centered = true)
-                )
-            }
-
-            Spacer(Modifier.height(14.dp))
-
-            StoryReveal(paused, delayMs = 500) {
+            StoryReveal(paused, delayMs = 340) {
                 Text(
                     text = stringResource(
-                        if (recap.isYearComplete) R.string.recap_intro_subtitle_complete
+                        if (reRhythm.isYearComplete) R.string.recap_intro_subtitle_complete
                         else R.string.recap_intro_subtitle
                     ),
                     style = StoryStyles.label(15, secondary, FontWeight.Medium).copy(lineHeight = 21.sp),
@@ -135,16 +155,18 @@ internal fun RecapIntroSlide(recap: ListeningRecap, palette: StoryPalette, pause
 }
 
 @Composable
-internal fun RecapMinutesSlide(recap: ListeningRecap, palette: StoryPalette, paused: Boolean) {
+internal fun ReRhythmMinutesSlide(reRhythm: ReRhythm, palette: StoryPalette, paused: Boolean) {
     val accent = palette.accent
     val chipInk = palette.foreground
     val muted = palette.secondaryText
     val emptyBar = palette.container
     val footerInk = palette.secondaryText
 
-    val totalMinutes = recapMinutes(recap.totalListenedMs)
+    val totalMinutes = reRhythmMinutes(reRhythm.totalListenedMs)
     val counter = rememberStoryCountUp(totalMinutes, paused, delayMs = 120)
-    val monthly = recap.monthlyDurationsMs.take(12).let { if (it.size < 12) it + List(12 - it.size) { 0L } else it }
+    val monthly = reRhythm.monthlyDurationsMs.take(12).let {
+        if (it.size < 12) it + List(12 - it.size) { 0L } else it
+    }
     val peak = monthly.maxOrNull()?.coerceAtLeast(1L) ?: 1L
     val peakIndex = monthly.indices.maxByOrNull { monthly[it] } ?: 0
 
@@ -155,7 +177,7 @@ internal fun RecapMinutesSlide(recap: ListeningRecap, palette: StoryPalette, pau
                 .statusBarsPadding()
                 .navigationBarsPadding()
                 .padding(horizontal = StoryGutter)
-                .padding(top = StoryChromeHeight + 24.dp, bottom = 36.dp)
+                .padding(top = StoryChromeHeight + 24.dp, bottom = 44.dp)
         ) {
             Text(
                 text = numberText(counter),
@@ -172,10 +194,10 @@ internal fun RecapMinutesSlide(recap: ListeningRecap, palette: StoryPalette, pau
                 Text(
                     text = stringResource(
                         R.string.recap_minutes_days,
-                        daysOfMusic(recap.totalListenedMs)
+                        daysOfMusic(reRhythm.totalListenedMs)
                     ) + "  ·  " + stringResource(
                         R.string.recap_minutes_avg,
-                        recapMinutes(recap.averageDailyMs)
+                        reRhythmMinutes(reRhythm.averageDailyMs)
                     ),
                     style = StoryStyles.label(13, chipInk, FontWeight.SemiBold)
                 )
@@ -231,7 +253,7 @@ internal fun RecapMinutesSlide(recap: ListeningRecap, palette: StoryPalette, pau
 }
 
 @Composable
-internal fun RecapTopSongSlide(recap: ListeningRecap, palette: StoryPalette, paused: Boolean) {
+internal fun ReRhythmTopSongSlide(reRhythm: ReRhythm, palette: StoryPalette, paused: Boolean) {
     val ink = palette.foreground
     val secondaryInk = palette.secondaryText
     val secondaryText = palette.secondaryText
@@ -239,7 +261,7 @@ internal fun RecapTopSongSlide(recap: ListeningRecap, palette: StoryPalette, pau
         ExpressiveShapeTarget.SONG_ART,
         RoundedCornerShape(28.dp)
     )
-    val song = recap.topSongs.firstOrNull()
+    val song = reRhythm.topSongs.firstOrNull()
 
     Box(Modifier.fillMaxSize()) {
         StoryPage(
@@ -310,10 +332,10 @@ internal fun RecapTopSongSlide(recap: ListeningRecap, palette: StoryPalette, pau
 }
 
 @Composable
-internal fun RecapTopSongsSlide(recap: ListeningRecap, palette: StoryPalette, paused: Boolean) {
+internal fun ReRhythmTopSongsSlide(reRhythm: ReRhythm, palette: StoryPalette, paused: Boolean) {
     val primaryText = palette.foreground
     val secondaryText = palette.secondaryText
-    val songs = recap.topSongs.take(5)
+    val songs = reRhythm.topSongs.take(5)
 
     Box(Modifier.fillMaxSize()) {
         StoryPage(extraTopPadding = 24.dp) {
@@ -459,8 +481,8 @@ private fun TopSongRankRow(
 }
 
 @Composable
-internal fun RecapTopArtistsSlide(
-    recap: ListeningRecap,
+internal fun ReRhythmTopArtistsSlide(
+    reRhythm: ReRhythm,
     artistArtworkUri: String?,
     palette: StoryPalette,
     paused: Boolean
@@ -472,7 +494,7 @@ internal fun RecapTopArtistsSlide(
         ExpressiveShapeTarget.ARTIST_ART,
         MaterialShapes.Cookie9Sided.toShape()
     )
-    val hero = recap.topArtists.firstOrNull()
+    val hero = reRhythm.topArtists.firstOrNull()
 
     Box(Modifier.fillMaxSize()) {
         StoryPage(alignment = Alignment.CenterStart) {
@@ -513,7 +535,7 @@ internal fun RecapTopArtistsSlide(
             Spacer(Modifier.height(36.dp))
 
             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                recap.topArtists.drop(1).take(4).forEachIndexed { index, artist ->
+                reRhythm.topArtists.drop(1).take(4).forEachIndexed { index, artist ->
                     StoryReveal(paused, delayMs = 320 + index * 80) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -565,9 +587,9 @@ internal fun RecapTopArtistsSlide(
 }
 
 @Composable
-internal fun RecapTopAlbumsSlide(recap: ListeningRecap, palette: StoryPalette, paused: Boolean) {
+internal fun ReRhythmTopAlbumsSlide(reRhythm: ReRhythm, palette: StoryPalette, paused: Boolean) {
     val headline = palette.foreground
-    val albums = recap.topAlbums
+    val albums = reRhythm.topAlbums
     val hero = albums.firstOrNull()
     val rankShape = MaterialShapes.Cookie9Sided.toShape()
 
@@ -604,7 +626,7 @@ internal fun RecapTopAlbumsSlide(recap: ListeningRecap, palette: StoryPalette, p
 }
 
 @Composable
-private fun AlbumHero(album: RecapAlbum, rankShape: Shape, palette: StoryPalette) {
+private fun AlbumHero(album: ReRhythmAlbum, rankShape: Shape, palette: StoryPalette) {
     val albumShape = rememberExpressiveShapeFor(
         ExpressiveShapeTarget.ALBUM_ART,
         RoundedCornerShape(28.dp)
@@ -659,7 +681,7 @@ private fun AlbumHero(album: RecapAlbum, rankShape: Shape, palette: StoryPalette
 }
 
 @Composable
-private fun AlbumThumbnail(album: RecapAlbum, palette: StoryPalette) {
+private fun AlbumThumbnail(album: ReRhythmAlbum, palette: StoryPalette) {
     StoryArtwork(
         uri = album.artworkUri,
         shape = rememberExpressiveShapeFor(
@@ -673,14 +695,14 @@ private fun AlbumThumbnail(album: RecapAlbum, palette: StoryPalette) {
 }
 
 @Composable
-internal fun RecapGenresSlide(recap: ListeningRecap, palette: StoryPalette, paused: Boolean) {
+internal fun ReRhythmGenresSlide(reRhythm: ReRhythm, palette: StoryPalette, paused: Boolean) {
     val ink = palette.container
     val onInk = palette.onContainer
     val headlineInk = palette.foreground
     val secondaryBar = palette.accent
     val onSecondary = palette.onAccent
-    val bars = recap.genreShares.take(4)
-    val genre = topGenreName(recap) ?: stringResource(R.string.recap_genres_fallback)
+    val bars = reRhythm.genreShares.take(4)
+    val genre = topGenreName(reRhythm) ?: stringResource(R.string.recap_genres_fallback)
 
     Box(Modifier.fillMaxSize()) {
         StoryPage(extraTopPadding = 24.dp) {
@@ -762,20 +784,20 @@ internal fun RecapGenresSlide(recap: ListeningRecap, palette: StoryPalette, paus
 }
 
 @Composable
-internal fun RecapClockSlide(recap: ListeningRecap, palette: StoryPalette, paused: Boolean) {
+internal fun ReRhythmClockSlide(reRhythm: ReRhythm, palette: StoryPalette, paused: Boolean) {
     val accent = palette.accent
     val ring = palette.secondaryText
     val disk = palette.container
     val headlineInk = palette.foreground
     val captionInk = palette.secondaryText
 
-    val hourly = recap.hourlyDurationsMs.take(24).let {
+    val hourly = reRhythm.hourlyDurationsMs.take(24).let {
         if (it.size < 24) it + List(24 - it.size) { 0L } else it
     }
     val peak = peakHourOf(hourly)
     val rayProgress = rememberStoryProgress(paused, delayMs = 280, durationMs = 650, bouncy = true)
 
-    val day = recap.favoriteDayOfWeek?.getDisplayName(JavaTextStyle.FULL, Locale.getDefault())
+    val day = reRhythm.favoriteDayOfWeek?.getDisplayName(JavaTextStyle.FULL, Locale.getDefault())
 
     Box(Modifier.fillMaxSize()) {
         StoryPage(
@@ -784,7 +806,7 @@ internal fun RecapClockSlide(recap: ListeningRecap, palette: StoryPalette, pause
         ) {
             StoryReveal(paused, delayMs = 100) {
                 Text(
-                    text = stringResource(R.string.recap_story_clock_headline, recap.personality.title),
+                    text = stringResource(R.string.recap_story_clock_headline, reRhythm.personality.title),
                     style = StoryStyles.headline(32, headlineInk, centered = true)
                 )
             }
@@ -864,7 +886,7 @@ internal fun RecapClockSlide(recap: ListeningRecap, palette: StoryPalette, pause
 }
 
 @Composable
-internal fun RecapHabitsSlide(recap: ListeningRecap, palette: StoryPalette, paused: Boolean) {
+internal fun ReRhythmHabitsSlide(reRhythm: ReRhythm, palette: StoryPalette, paused: Boolean) {
     val highlight = palette.accent
     val onHighlight = palette.onAccent
     val tile = palette.container
@@ -889,8 +911,8 @@ internal fun RecapHabitsSlide(recap: ListeningRecap, palette: StoryPalette, paus
                 ) {
                     StoryReveal(paused, delayMs = 180, popFrom = 0.55f, modifier = Modifier.weight(1f).fillMaxHeight()) {
                         HabitTile(
-                            value = numberText(recap.activeDays.toLong()),
-                            label = stringResource(R.string.recap_story_habit_active, recap.daysInRange),
+                            value = numberText(reRhythm.activeDays.toLong()),
+                            label = stringResource(R.string.recap_story_habit_active, reRhythm.daysInRange),
                             container = highlight,
                             content = onHighlight,
                             labelColor = palette.onAccent,
@@ -901,7 +923,7 @@ internal fun RecapHabitsSlide(recap: ListeningRecap, palette: StoryPalette, paus
                     }
                     StoryReveal(paused, delayMs = 280, popFrom = 0.55f, modifier = Modifier.weight(1f).fillMaxHeight()) {
                         HabitTile(
-                            value = numberText(recap.longestStreakDays.toLong()),
+                            value = numberText(reRhythm.longestStreakDays.toLong()),
                             label = stringResource(R.string.recap_story_habit_streak),
                             container = tile,
                             content = onTile,
@@ -919,7 +941,7 @@ internal fun RecapHabitsSlide(recap: ListeningRecap, palette: StoryPalette, paus
                 ) {
                     StoryReveal(paused, delayMs = 380, popFrom = 0.55f, modifier = Modifier.weight(1f).fillMaxHeight()) {
                         HabitTile(
-                            value = shortDuration(recap.longestSessionMs),
+                            value = shortDuration(reRhythm.longestSessionMs),
                             label = stringResource(R.string.recap_habits_longest_label),
                             container = tile,
                             content = onTile,
@@ -931,7 +953,7 @@ internal fun RecapHabitsSlide(recap: ListeningRecap, palette: StoryPalette, paus
                     }
                     StoryReveal(paused, delayMs = 480, popFrom = 0.55f, modifier = Modifier.weight(1f).fillMaxHeight()) {
                         HabitTile(
-                            value = numberText(recap.sessionCount.toLong()),
+                            value = numberText(reRhythm.sessionCount.toLong()),
                             label = stringResource(R.string.recap_story_habit_sessions),
                             container = tile,
                             content = onTile,
@@ -955,14 +977,14 @@ internal fun RecapHabitsSlide(recap: ListeningRecap, palette: StoryPalette, paus
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = numberText(recap.uniqueSongs.toLong()),
+                                text = numberText(reRhythm.uniqueSongs.toLong()),
                                 style = StoryStyles.number(34, onTile)
                             )
                             Spacer(Modifier.width(16.dp))
                             Text(
                                 text = stringResource(
                                     R.string.recap_story_habit_library,
-                                    recap.uniqueArtists
+                                    reRhythm.uniqueArtists
                                 ),
                                 style = StoryStyles.label(
                                     14,
@@ -1005,18 +1027,30 @@ private fun HabitTile(
     }
 }
 
+private data class PersonalityTrait(
+    val icon: MaterialSymbolIcon,
+    val label: String
+)
+
 @Composable
-internal fun RecapPersonalitySlide(recap: ListeningRecap, palette: StoryPalette, paused: Boolean) {
+internal fun ReRhythmPersonalitySlide(reRhythm: ReRhythm, palette: StoryPalette, paused: Boolean) {
     val accent = palette.container
     val chipInk = palette.foreground
     val body = palette.secondaryText
     val heroShape = MaterialShapes.Cookie9Sided.toShape()
 
     val traits = buildList {
-        add(stringResource(recap.personality.traitRes()))
-        topGenreName(recap)?.let { add(it) }
-        if (recap.longestStreakDays > 0) {
-            add(stringResource(R.string.recap_story_trait_streak, recap.longestStreakDays))
+        add(PersonalityTrait(reRhythm.personality.icon(), stringResource(reRhythm.personality.traitRes())))
+        topGenreName(reRhythm)?.let {
+            add(PersonalityTrait(MaterialSymbolIcon("graphic_eq", filled = true), it))
+        }
+        if (reRhythm.longestStreakDays > 0) {
+            add(
+                PersonalityTrait(
+                    MaterialSymbolIcon("local_fire_department", filled = true),
+                    stringResource(R.string.recap_story_trait_streak, reRhythm.longestStreakDays)
+                )
+            )
         }
     }
 
@@ -1031,7 +1065,7 @@ internal fun RecapPersonalitySlide(recap: ListeningRecap, palette: StoryPalette,
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
-                        imageVector = recap.personality.icon(),
+                        imageVector = reRhythm.personality.icon(),
                         contentDescription = null,
                         tint = palette.onContainer,
                         modifier = Modifier.size(64.dp)
@@ -1043,7 +1077,7 @@ internal fun RecapPersonalitySlide(recap: ListeningRecap, palette: StoryPalette,
 
             StoryReveal(paused, delayMs = 320) {
                 Text(
-                    text = recap.personality.title,
+                    text = reRhythm.personality.title,
                     style = StoryStyles.headline(38, palette.foreground, centered = true)
                 )
             }
@@ -1052,7 +1086,7 @@ internal fun RecapPersonalitySlide(recap: ListeningRecap, palette: StoryPalette,
 
             StoryReveal(paused, delayMs = 440) {
                 Text(
-                    text = recap.personality.subtitle,
+                    text = reRhythm.personality.subtitle,
                     style = StoryStyles.label(15, body, FontWeight.Medium).copy(
                         lineHeight = 22.sp,
                         textAlign = TextAlign.Center
@@ -1064,52 +1098,70 @@ internal fun RecapPersonalitySlide(recap: ListeningRecap, palette: StoryPalette,
             Spacer(Modifier.height(24.dp))
 
             StoryReveal(paused, delayMs = 560) {
-                Text(
-                    text = traits.joinToString("  ·  "),
-                    style = StoryStyles.chip(14, chipInk),
-                    textAlign = TextAlign.Center
-                )
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterHorizontally),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    traits.forEach { trait ->
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(5.dp)
+                        ) {
+                            Icon(
+                                imageVector = trait.icon,
+                                contentDescription = null,
+                                tint = chipInk,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Text(
+                                text = trait.label,
+                                style = StoryStyles.chip(14, chipInk)
+                            )
+                        }
+                    }
+                }
             }
         }
     }
 }
 
-private fun ListeningPersonality.icon(): MaterialSymbolIcon = when (this) {
-    ListeningPersonality.EARLY_BIRD -> MaterialSymbolIcon("wb_sunny", filled = true)
-    ListeningPersonality.DAYTIME -> MaterialSymbolIcon("light_mode", filled = true)
-    ListeningPersonality.EVENING -> MaterialSymbolIcon("wb_twilight", filled = true)
-    ListeningPersonality.NIGHT_OWL -> MaterialSymbolIcon("bedtime", filled = true)
+private fun ReRhythmPersonality.icon(): MaterialSymbolIcon = when (this) {
+    ReRhythmPersonality.EARLY_BIRD -> MaterialSymbolIcon("wb_sunny", filled = true)
+    ReRhythmPersonality.DAYTIME -> MaterialSymbolIcon("light_mode", filled = true)
+    ReRhythmPersonality.EVENING -> MaterialSymbolIcon("wb_twilight", filled = true)
+    ReRhythmPersonality.NIGHT_OWL -> MaterialSymbolIcon("bedtime", filled = true)
 }
 
-private fun ListeningPersonality.traitRes(): Int = when (this) {
-    ListeningPersonality.EARLY_BIRD -> R.string.recap_story_trait_morning
-    ListeningPersonality.DAYTIME -> R.string.recap_story_trait_day
-    ListeningPersonality.EVENING -> R.string.recap_story_trait_evening
-    ListeningPersonality.NIGHT_OWL -> R.string.recap_story_trait_night
+private fun ReRhythmPersonality.traitRes(): Int = when (this) {
+    ReRhythmPersonality.EARLY_BIRD -> R.string.recap_story_trait_morning
+    ReRhythmPersonality.DAYTIME -> R.string.recap_story_trait_day
+    ReRhythmPersonality.EVENING -> R.string.recap_story_trait_evening
+    ReRhythmPersonality.NIGHT_OWL -> R.string.recap_story_trait_night
 }
 
 @Composable
-internal fun RecapSummarySlide(
-    recap: ListeningRecap,
+internal fun ReRhythmSummarySlide(
+    reRhythm: ReRhythm,
     palette: StoryPalette,
     paused: Boolean,
     onReplay: () -> Unit,
     onShare: () -> Unit
 ) {
-    val primary = palette.foreground
-    val onPrimary = palette.background
-    val tonal = palette.container
-    val onTonal = palette.onContainer
+    val primary = palette.accent
+    val onPrimary = palette.onAccent
+    val tonal = lerp(palette.foreground, palette.background, 0.78f)
+    val onTonal = palette.foreground
     val summaryPalette = ShareCardPalette(
         background = palette.background,
         ink = palette.foreground,
         muted = palette.secondaryText,
+        accent = palette.accent,
+        shapeTint = lerp(palette.foreground, palette.background, 0.9f),
         hero = palette.container,
         onHero = palette.onContainer,
-        onHeroMuted = palette.onContainerMuted,
-        panel = palette.container,
-        panelInk = palette.onContainer,
-        panelMuted = palette.onContainerMuted
+        panel = lerp(palette.foreground, palette.background, 0.80f),
+        panelInk = palette.foreground,
+        panelMuted = palette.secondaryText
     )
 
     Box(Modifier.fillMaxSize()) {
@@ -1129,7 +1181,7 @@ internal fun RecapSummarySlide(
                 contentAlignment = Alignment.Center
             ) {
                 Column(Modifier.fillMaxWidth()) {
-                    SummaryBody(recap = recap, paused = paused, palette = summaryPalette)
+                    SummaryBody(reRhythm = reRhythm, paused = paused, palette = summaryPalette)
                 }
             }
 
@@ -1175,12 +1227,12 @@ internal fun RecapSummarySlide(
 }
 
 /**
- * Summary content shared by slide 11 and the exportable share card.
- * [animated] is off for the export card so a capture never catches a half-played entrance.
+ * Summary content shared by the final story slide and the exportable share card.
+ * [animated] is off for export so capture never catches a half-played entrance.
  */
 @Composable
 internal fun SummaryBody(
-    recap: ListeningRecap,
+    reRhythm: ReRhythm,
     modifier: Modifier = Modifier,
     paused: Boolean = false,
     animated: Boolean = true,
@@ -1189,11 +1241,8 @@ internal fun SummaryBody(
 ) {
     val ink = palette.ink
     val label = palette.muted
-    val hero = palette.hero
-    val heroInk = palette.onHero
-    val heroMuted = palette.onHeroMuted
     val card = palette.panel
-    val topSong = recap.topSongs.firstOrNull()
+    val topSong = reRhythm.topSongs.firstOrNull()
 
     Box(modifier) {
         if (forExport) {
@@ -1201,38 +1250,10 @@ internal fun SummaryBody(
         }
 
         Column(Modifier.fillMaxWidth()) {
-        if (!forExport) {
             SummaryReveal(animated, paused, 120, popFrom = 0.65f) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    RhythmAppMark(size = 70.dp)
-                    Spacer(Modifier.width(4.dp))
-                    Text(
-                        text = stringResource(R.string.recap_brand_name),
-                        style = StoryStyles.headline(36, ink)
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        text = (recap.year % 100).toString(),
-                        style = StoryStyles.headline(36, palette.muted)
-                    )
-                }
-            }
-
-            Spacer(Modifier.height(16.dp))
-        }
-
-        SummaryReveal(animated, paused, 120, popFrom = 0.65f) {
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(28.dp),
-                color = hero
-            ) {
-                Row(
-                    modifier = Modifier.padding(18.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     StoryArtwork(
@@ -1242,92 +1263,93 @@ internal fun SummaryBody(
                             RoundedCornerShape(20.dp)
                         ),
                         modifier = Modifier.size(92.dp),
-                        fallbackColor = lerp(hero, heroInk, 0.16f)
+                        fallbackColor = palette.hero,
+                        iconTint = palette.onHero
                     )
                     Spacer(Modifier.width(20.dp))
                     Column {
                         Text(
-                            text = compactNumberText(recapMinutes(recap.totalListenedMs)),
-                            style = StoryStyles.number(48, heroInk)
+                            text = compactNumberText(reRhythmMinutes(reRhythm.totalListenedMs)),
+                            style = StoryStyles.number(48, ink)
                         )
                         Text(
                             text = stringResource(R.string.recap_summary_minutes),
-                            style = StoryStyles.label(16, heroMuted, FontWeight.Medium)
+                            style = StoryStyles.label(16, label, FontWeight.Medium)
                         )
                     }
                 }
             }
-        }
 
-        Spacer(Modifier.height(20.dp))
+            Spacer(Modifier.height(24.dp))
 
-        SummaryReveal(animated, paused, 280) {
-            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                SummaryRankColumn(
-                    title = stringResource(R.string.recap_summary_top_artists),
-                    items = recap.topArtists.take(5).map { it.name },
-                    labelColor = label,
-                    ink = ink,
-                    modifier = Modifier.weight(1f)
-                )
-                SummaryRankColumn(
-                    title = stringResource(R.string.recap_summary_top_songs),
-                    items = recap.topSongs.take(5).map { it.title },
-                    labelColor = label,
-                    ink = ink,
-                    modifier = Modifier.weight(1f)
-                )
+            SummaryReveal(animated, paused, 280) {
+                Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                    SummaryRankColumn(
+                        title = stringResource(R.string.recap_summary_top_artists),
+                        items = reRhythm.topArtists.take(5).map { it.name },
+                        labelColor = label,
+                        ink = ink,
+                        modifier = Modifier.weight(1f)
+                    )
+                    SummaryRankColumn(
+                        title = stringResource(R.string.recap_summary_top_songs),
+                        items = reRhythm.topSongs.take(5).map { it.title },
+                        labelColor = label,
+                        ink = ink,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
             }
-        }
 
-        Spacer(Modifier.height(20.dp))
+            Spacer(Modifier.height(20.dp))
 
-        SummaryReveal(animated, paused, 420) {
-            Row(
-                modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Max),
-                horizontalArrangement = Arrangement.spacedBy(2.dp)
-            ) {
-                SummaryStatCard(
-                    label = stringResource(R.string.recap_summary_genre),
-                    value = topGenreName(recap) ?: stringResource(R.string.recap_genres_fallback),
-                    container = card,
-                    labelColor = palette.panelMuted,
-                    valueColor = palette.panelInk,
-                    shape = connectedTileShape(0, 0, 1, outer = 20.dp, inner = 6.dp),
-                    modifier = Modifier.weight(1f).fillMaxHeight()
-                )
-                SummaryStatCard(
-                    label = stringResource(R.string.recap_summary_personality),
-                    value = recap.personality.title,
-                    container = card,
-                    labelColor = palette.panelMuted,
-                    valueColor = palette.panelInk,
-                    shape = connectedTileShape(0, 1, 1, outer = 20.dp, inner = 6.dp),
-                    modifier = Modifier.weight(1f).fillMaxHeight()
-                )
+            SummaryReveal(animated, paused, 420) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Max),
+                    horizontalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
+                    SummaryStatCard(
+                        label = stringResource(R.string.recap_summary_genre),
+                        value = topGenreName(reRhythm) ?: stringResource(R.string.recap_genres_fallback),
+                        container = card,
+                        labelColor = palette.panelMuted,
+                        valueColor = palette.panelInk,
+                        shape = connectedTileShape(0, 0, 1, outer = 20.dp, inner = 6.dp),
+                        modifier = Modifier.weight(1f).fillMaxHeight()
+                    )
+                    SummaryStatCard(
+                        label = stringResource(R.string.recap_summary_personality),
+                        value = reRhythm.personality.title,
+                        container = card,
+                        labelColor = palette.panelMuted,
+                        valueColor = palette.panelInk,
+                        shape = connectedTileShape(0, 1, 1, outer = 20.dp, inner = 6.dp),
+                        modifier = Modifier.weight(1f).fillMaxHeight()
+                    )
+                }
             }
-        }
 
-        if (forExport) {
-            Spacer(Modifier.height(14.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                RhythmAppMark(size = 20.dp)
-                Spacer(Modifier.width(2.dp))
-                Text(
-                    text = stringResource(R.string.recap_brand_short, recap.year % 100),
-                    style = StoryStyles.label(10, label, FontWeight.SemiBold)
-                )
+            if (forExport) {
+                Spacer(Modifier.height(14.dp))
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .alpha(0.6f),
+                    horizontalArrangement = Arrangement.End,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    RhythmAppMark(size = 20.dp)
+                    Spacer(Modifier.width(2.dp))
+                    Text(
+                        text = stringResource(R.string.recap_brand_short, shortYearNumber(reRhythm.year)),
+                        style = StoryStyles.label(10, ink, FontWeight.SemiBold)
+                    )
+                }
             }
-        }
         }
     }
 }
 
-/** Ambient Expressive shapes for the share card, echoing the story backdrop. */
 @Composable
 private fun androidx.compose.foundation.layout.BoxScope.ShareCardShapes(
     palette: ShareCardPalette
@@ -1339,14 +1361,14 @@ private fun androidx.compose.foundation.layout.BoxScope.ShareCardShapes(
             .align(Alignment.TopEnd)
             .offset(x = 74.dp, y = (-66).dp)
             .size(210.dp)
-            .background(palette.panel, cookie)
+            .background(palette.shapeTint, cookie)
     )
     Box(
         modifier = Modifier
             .align(Alignment.BottomStart)
             .offset(x = (-58).dp, y = 64.dp)
             .size(170.dp)
-            .background(palette.panel, burst)
+            .background(palette.shapeTint, burst)
     )
 }
 
@@ -1429,7 +1451,6 @@ private fun SummaryReveal(
     }
 }
 
-/** Connected-grid cell: outer corners follow the group, inner corners sit tight to neighbours. */
 private fun connectedTileShape(
     row: Int,
     col: Int,

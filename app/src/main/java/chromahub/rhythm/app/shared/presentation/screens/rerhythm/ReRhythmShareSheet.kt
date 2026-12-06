@@ -9,7 +9,7 @@
     androidx.compose.ui.graphics.ExperimentalGraphicsApi::class
 )
 
-package chromahub.rhythm.app.shared.presentation.screens.recap
+package chromahub.rhythm.app.shared.presentation.screens.rerhythm
 
 import android.content.ContentValues
 import android.content.Context
@@ -38,7 +38,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.BottomSheetDefaults
-import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Surface
@@ -60,14 +59,16 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
+import androidx.core.net.toUri
 import chromahub.rhythm.app.R
-import chromahub.rhythm.app.shared.data.repository.ListeningRecap
+import chromahub.rhythm.app.shared.data.repository.ReRhythm
 import chromahub.rhythm.app.shared.presentation.components.bottomsheets.RhythmAdaptiveModalSheet
 import chromahub.rhythm.app.shared.presentation.components.bottomsheets.SheetAdaptiveType
 import chromahub.rhythm.app.shared.presentation.components.bottomsheets.StandardBottomSheetHeader
@@ -76,6 +77,8 @@ import chromahub.rhythm.app.shared.presentation.components.common.RhythmButtonTy
 import chromahub.rhythm.app.shared.presentation.components.common.RhythmButtonWeighted
 import chromahub.rhythm.app.shared.presentation.components.common.RhythmGroupedButton
 import chromahub.rhythm.app.shared.presentation.components.icons.MaterialSymbolIcon
+import chromahub.rhythm.app.shared.presentation.components.lyrics.LyricsShareCardRenderer
+import chromahub.rhythm.app.shared.presentation.components.lyrics.ShareColorSwatch
 import chromahub.rhythm.app.util.HapticType
 import chromahub.rhythm.app.util.HapticUtils
 import kotlinx.coroutines.Dispatchers
@@ -85,13 +88,13 @@ import java.io.File
 import java.io.FileOutputStream
 
 /**
- * Recap share sheet, built on the same adaptive sheet, header, swatch row and grouped-button
- * footer as the lyrics share card sheet. The preview card is the real summary composition
- * captured through a graphics layer, so what is saved and shared matches what is shown.
+ * ReRhythm share sheet, built on the same adaptive sheet, header, swatch pipeline and
+ * grouped-button footer as the lyrics share card sheet. The preview card is the real summary
+ * composition captured through a graphics layer, so what is saved and shared matches what is shown.
  */
 @Composable
-internal fun RecapShareSheet(
-    recap: ListeningRecap,
+internal fun ReRhythmShareSheet(
+    reRhythm: ReRhythm,
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
@@ -105,9 +108,22 @@ internal fun RecapShareSheet(
 
     LaunchedEffect(Unit) { sheetState.expand() }
 
+    val heroArtUri = reRhythm.topSongs.firstOrNull()?.albumArtUri
+        ?: reRhythm.topAlbums.firstOrNull()?.artworkUri
+    var coverBitmap by remember { mutableStateOf<Bitmap?>(null) }
+    LaunchedEffect(heroArtUri) {
+        coverBitmap = withContext(Dispatchers.IO) {
+            val uri = heroArtUri?.let { runCatching { it.toUri() }.getOrNull() }
+            LyricsShareCardRenderer.loadCoverBitmap(context, uri)
+        }
+    }
+
     val scheme = MaterialTheme.colorScheme
-    val swatches = remember(scheme) { recapShareSwatches(scheme) }
-    var swatchIndex by remember { mutableIntStateOf(0) }
+    val swatches = remember(coverBitmap, scheme) {
+        LyricsShareCardRenderer.buildSwatches(coverBitmap, scheme).map { it.toReRhythmPalette() }
+    }
+    var swatchIndex by remember(swatches) { mutableIntStateOf(0) }
+    val activeSwatch = swatches.getOrElse(swatchIndex) { swatches.first() }
     var ready by remember { mutableStateOf(false) }
     var saving by remember { mutableStateOf(false) }
 
@@ -133,7 +149,7 @@ internal fun RecapShareSheet(
         Column(modifier = Modifier.fillMaxSize()) {
             StandardBottomSheetHeader(
                 title = stringResource(R.string.recap_share_title),
-                subtitle = stringResource(R.string.recap_brand_short, recap.year % 100),
+                subtitle = stringResource(R.string.recap_brand_short, shortYearNumber(reRhythm.year)),
                 visible = true
             )
 
@@ -161,7 +177,7 @@ internal fun RecapShareSheet(
                             }
                             drawLayer(graphicsLayer)
                         }
-                        .background(swatches[swatchIndex].background)
+                        .background(activeSwatch.background)
                         .padding(18.dp)
                         .then(
                             if (scale < 1f) {
@@ -175,10 +191,10 @@ internal fun RecapShareSheet(
                         )
                 ) {
                     SummaryBody(
-                        recap = recap,
+                        reRhythm = reRhythm,
                         animated = false,
                         forExport = true,
-                        palette = swatches[swatchIndex]
+                        palette = activeSwatch
                     )
                 }
             }
@@ -229,7 +245,7 @@ internal fun RecapShareSheet(
                                 saving = true
                                 scope.launch {
                                     val bitmap = graphicsLayer.toImageBitmap().asAndroidBitmap()
-                                    val saved = saveRecapBitmap(context, bitmap, recap.year)
+                                    val saved = saveReRhythmBitmap(context, bitmap, reRhythm.year)
                                     saving = false
                                     Toast.makeText(
                                         context,
@@ -253,7 +269,7 @@ internal fun RecapShareSheet(
                                 HapticUtils.performHapticFeedback(context, haptic, HapticType.MEDIUM)
                                 scope.launch {
                                     val bitmap = graphicsLayer.toImageBitmap().asAndroidBitmap()
-                                    val intent = recapShareIntent(context, bitmap, recap.year)
+                                    val intent = reRhythmShareIntent(context, bitmap, reRhythm.year)
                                     if (intent != null) {
                                         context.startActivity(Intent.createChooser(intent, null))
                                         onDismiss()
@@ -282,93 +298,32 @@ internal fun RecapShareSheet(
 }
 
 /**
- * Share-card skins made from Material 3 scheme roles only: the surface family and the
- * container/content pairs. No accent tinting or derived colours, so every text colour is the
- * scheme's own on-colour for the surface it sits on.
+ * Maps a [ShareColorSwatch] from the Lyrics Share Card palette engine directly to a cohesive
+ * [ShareCardPalette], keeping ornaments, stat panels, and muted labels contrasted on every swatch.
  */
-private fun recapShareSwatches(scheme: ColorScheme): List<ShareCardPalette> {
-    fun palette(
-        background: Color,
-        ink: Color,
-        muted: Color,
-        hero: Color,
-        onHero: Color
-    ) = ShareCardPalette(
-        background = background,
-        ink = ink,
-        muted = muted,
-        hero = hero,
-        onHero = onHero,
-        onHeroMuted = onHero,
-        panel = scheme.surfaceContainerLowest,
-        panelInk = scheme.onSurface,
-        panelMuted = scheme.onSurfaceVariant
-    )
-
-    return listOf(
-        palette(
-            background = scheme.surfaceContainerHigh,
-            ink = scheme.onSurface,
-            muted = scheme.onSurfaceVariant,
-            hero = scheme.primaryContainer,
-            onHero = scheme.onPrimaryContainer
-        ),
-        palette(
-            background = scheme.primaryContainer,
-            ink = scheme.onPrimaryContainer,
-            muted = scheme.onPrimaryContainer,
-            hero = scheme.primary,
-            onHero = scheme.onPrimary
-        ),
-        palette(
-            background = scheme.secondaryContainer,
-            ink = scheme.onSecondaryContainer,
-            muted = scheme.onSecondaryContainer,
-            hero = scheme.secondary,
-            onHero = scheme.onSecondary
-        ),
-        palette(
-            background = scheme.tertiaryContainer,
-            ink = scheme.onTertiaryContainer,
-            muted = scheme.onTertiaryContainer,
-            hero = scheme.tertiary,
-            onHero = scheme.onTertiary
-        ),
-        palette(
-            background = scheme.primary,
-            ink = scheme.onPrimary,
-            muted = scheme.onPrimary,
-            hero = scheme.primaryContainer,
-            onHero = scheme.onPrimaryContainer
-        ),
-        palette(
-            background = scheme.secondary,
-            ink = scheme.onSecondary,
-            muted = scheme.onSecondary,
-            hero = scheme.secondaryContainer,
-            onHero = scheme.onSecondaryContainer
-        ),
-        palette(
-            background = scheme.tertiary,
-            ink = scheme.onTertiary,
-            muted = scheme.onTertiary,
-            hero = scheme.tertiaryContainer,
-            onHero = scheme.onTertiaryContainer
-        ),
-        palette(
-            background = scheme.inverseSurface,
-            ink = scheme.inverseOnSurface,
-            muted = scheme.inverseOnSurface,
-            hero = scheme.inversePrimary,
-            onHero = scheme.onPrimaryContainer
-        )
+private fun ShareColorSwatch.toReRhythmPalette(): ShareCardPalette {
+    val bg = Color(backgroundArgb)
+    val accentColor = Color(accentArgb)
+    val inkColor = Color(textArgb)
+    val mutedColor = inkColor.copy(alpha = 0.72f)
+    return ShareCardPalette(
+        background = bg,
+        ink = inkColor,
+        muted = mutedColor,
+        accent = accentColor,
+        shapeTint = accentColor.copy(alpha = 0.16f),
+        hero = inkColor.copy(alpha = 0.14f),
+        onHero = inkColor,
+        panel = lerp(bg, accentColor, 0.20f),
+        panelInk = inkColor,
+        panelMuted = mutedColor
     )
 }
 
-private suspend fun saveRecapBitmap(context: Context, bitmap: Bitmap, year: Int): Boolean =
+private suspend fun saveReRhythmBitmap(context: Context, bitmap: Bitmap, year: Int): Boolean =
     withContext(Dispatchers.IO) {
         runCatching {
-            val name = "rhythm-recap-$year-${System.currentTimeMillis()}.png"
+            val name = "rerhythm-$year-${System.currentTimeMillis()}.png"
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 val values = ContentValues().apply {
                     put(MediaStore.Images.Media.DISPLAY_NAME, name)
@@ -410,11 +365,11 @@ private suspend fun saveRecapBitmap(context: Context, bitmap: Bitmap, year: Int)
         }.getOrDefault(false)
     }
 
-private suspend fun recapShareIntent(context: Context, bitmap: Bitmap, year: Int): Intent? =
+private suspend fun reRhythmShareIntent(context: Context, bitmap: Bitmap, year: Int): Intent? =
     withContext(Dispatchers.IO) {
         runCatching {
-            val dir = File(context.cacheDir, "shared_recap").apply { mkdirs() }
-            val file = File(dir, "rhythm-recap-$year-${System.currentTimeMillis()}.png")
+            val dir = File(context.cacheDir, "shared_rerhythm").apply { mkdirs() }
+            val file = File(dir, "rerhythm-$year-${System.currentTimeMillis()}.png")
             FileOutputStream(file).use { output ->
                 bitmap.compress(Bitmap.CompressFormat.PNG, 100, output)
             }

@@ -18,10 +18,10 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.foundation.layout.Spacer
@@ -36,6 +36,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.TopAppBarState
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
@@ -45,7 +46,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -56,10 +57,8 @@ import chromahub.rhythm.app.ui.theme.RhythmTheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.layout.onGloballyPositioned
-
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.LayoutDirection
 import coil.compose.SubcomposeAsyncImage
 import coil.request.ImageRequest
 import chromahub.rhythm.app.shared.data.model.Artist
@@ -68,6 +67,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.ui.graphics.graphicsLayer
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import chromahub.rhythm.app.R
 import androidx.compose.ui.res.stringResource
 
@@ -100,15 +100,8 @@ fun CollapsibleHeaderScreen(
         canScroll = { true }
     )
     
-    // Apply global collapse behavior or screen-specific override
     val shouldStartCollapsed = alwaysCollapsed || globalCollapseBehavior == 1
-    
-    // If shouldStartCollapsed is true, set the initial state to fully collapsed
-    LaunchedEffect(shouldStartCollapsed) {
-        if (shouldStartCollapsed) {
-            topAppBarState.heightOffset = topAppBarState.heightOffsetLimit
-        }
-    }
+    ApplyInitialCollapseBehavior(topAppBarState, shouldStartCollapsed)
 
     // Entrance animation state
     var showContent by remember { mutableStateOf(false) }
@@ -137,9 +130,6 @@ fun CollapsibleHeaderScreen(
         containerColor
     }
 
-    val lazyListState = rememberLazyListState()
-    var expandedHeaderHeight by remember { mutableIntStateOf(0) }
-
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         containerColor = containerColor,
@@ -148,14 +138,7 @@ fun CollapsibleHeaderScreen(
             val collapsedFraction = scrollBehavior.state.collapsedFraction
             val fontSize = (24 + (32 - 24) * (1 - collapsedFraction)).sp // Interpolate between 24sp and 32sp
 
-            Column(
-                modifier = Modifier.onGloballyPositioned { coordinates ->
-                    if (scrollBehavior.state.heightOffset == 0f || expandedHeaderHeight == 0) {
-                        expandedHeaderHeight = coordinates.size.height - scrollBehavior.state.heightOffset.toInt()
-                    }
-                }
-            ) {
-                Spacer(modifier = Modifier.height(10.dp)) // Add more padding before the header starts
+            Column {
                 LargeTopAppBar(
                     title = {
                         Row(
@@ -292,27 +275,26 @@ fun CollapsibleHeaderScreen(
             }
         }
     ) { paddingValues ->
-        val density = LocalDensity.current
-        val baseTopPadding = remember(expandedHeaderHeight, paddingValues) {
-            if (expandedHeaderHeight > 0) {
-                with(density) { expandedHeaderHeight.toDp() }
-            } else {
-                paddingValues.calculateTopPadding()
+        val dynamicBodyPadding = remember(paddingValues, headerBlendHeight) {
+            object : PaddingValues {
+                override fun calculateLeftPadding(layoutDirection: LayoutDirection): Dp =
+                    paddingValues.calculateLeftPadding(layoutDirection)
+
+                override fun calculateTopPadding(): Dp =
+                    (paddingValues.calculateTopPadding() - headerBlendHeight).coerceAtLeast(0.dp)
+
+                override fun calculateRightPadding(layoutDirection: LayoutDirection): Dp =
+                    paddingValues.calculateRightPadding(layoutDirection)
+
+                override fun calculateBottomPadding(): Dp =
+                    paddingValues.calculateBottomPadding()
             }
-        }
-        // Dynamically adjust top padding based on header collapse progress.
-        // heightOffset is 0 when expanded and negative when collapsing, so adding it
-        // shrinks the top padding proportionally — avoiding a visual layout gap at
-        // the screen bottom that the old offset() approach used to cause.
-        val dynamicTopPadding = with(density) {
-            (baseTopPadding.toPx() + scrollBehavior.state.heightOffset).toDp()
-                .coerceAtLeast(headerBlendHeight)
         }
 
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(top = (dynamicTopPadding - headerBlendHeight).coerceAtLeast(0.dp))
+                .padding(dynamicBodyPadding)
                 .graphicsLayer {
                     alpha = contentAlpha
                     translationY = contentOffset
@@ -354,17 +336,8 @@ fun ArtistCollapsibleHeaderScreen(
         canScroll = { true }
     )
 
-    var expandedHeaderHeight by remember { mutableIntStateOf(0) }
-
-    // Apply global collapse behavior or screen-specific override
     val shouldStartCollapsed = alwaysCollapsed || globalCollapseBehavior == 1
-
-    // If shouldStartCollapsed is true, set the initial state to fully collapsed
-    LaunchedEffect(shouldStartCollapsed) {
-        if (shouldStartCollapsed) {
-            topAppBarState.heightOffset = topAppBarState.heightOffsetLimit
-        }
-    }
+    ApplyInitialCollapseBehavior(topAppBarState, shouldStartCollapsed)
 
     // Entrance animation state
     var showContent by remember { mutableStateOf(false) }
@@ -385,8 +358,6 @@ fun ArtistCollapsibleHeaderScreen(
         animationSpec = tween(durationMillis = 450),
         label = "contentOffset"
     )
-
-    val lazyListState = rememberLazyListState()
 
     Box(modifier = Modifier.fillMaxSize()) {
         // Fixed background art - doesn't scroll with content
@@ -524,14 +495,7 @@ fun ArtistCollapsibleHeaderScreen(
                 val collapsedFraction = scrollBehavior.state.collapsedFraction
                 val fontSize = (24 + (32 - 24) * (1 - collapsedFraction)).sp
 
-                Column(
-                    modifier = Modifier.onGloballyPositioned { coordinates ->
-                        if (scrollBehavior.state.heightOffset == 0f || expandedHeaderHeight == 0) {
-                            expandedHeaderHeight = coordinates.size.height - scrollBehavior.state.heightOffset.toInt()
-                        }
-                    }
-                ) {
-                    Spacer(modifier = Modifier.height(10.dp))
+                Column {
                     LargeTopAppBar(
                         title = {
                             Row(
@@ -599,25 +563,10 @@ fun ArtistCollapsibleHeaderScreen(
                 }
             }
         ) { paddingValues ->
-            val density = LocalDensity.current
-            val baseTopPadding = remember(expandedHeaderHeight, paddingValues) {
-                if (expandedHeaderHeight > 0) {
-                    with(density) { expandedHeaderHeight.toDp() }
-                } else {
-                    paddingValues.calculateTopPadding()
-                }
-            }
-            // Dynamically adjust top padding to follow header collapse
-            // without the visual bottom-gap caused by offset().
-            val dynamicTopPadding = with(density) {
-                (baseTopPadding.toPx() + scrollBehavior.state.heightOffset).toDp()
-                    .coerceAtLeast(0.dp)
-            }
-
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(top = dynamicTopPadding)
+                    .padding(paddingValues)
                     .graphicsLayer {
                         alpha = contentAlpha
                         translationY = contentOffset
@@ -668,64 +617,61 @@ fun FixedHeaderScreen(
         containerColor = containerColor,
         contentWindowInsets = androidx.compose.foundation.layout.WindowInsets(0, 0, 0, 0),
         topBar = {
-            Column {
-                Spacer(modifier = Modifier.height(10.dp))
-                androidx.compose.material3.TopAppBar(
-                    title = {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
-                            modifier = Modifier.padding(start = 14.dp)
+            androidx.compose.material3.TopAppBar(
+                title = {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        modifier = Modifier.padding(start = 14.dp)
+                    ) {
+                        Text(
+                            text = title,
+                            style = MaterialTheme.typography.headlineMedium.copy(
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 24.sp
+                            ),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                },
+                navigationIcon = {
+                    if (showBackButton) {
+                        IconButton(
+                            onClick = onBackClick,
+                            modifier = Modifier.padding(start = 12.dp)
                         ) {
-                            Text(
-                                text = title,
-                                style = MaterialTheme.typography.headlineMedium.copy(
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 24.sp
-                                ),
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-                    },
-                    navigationIcon = {
-                        if (showBackButton) {
-                            IconButton(
-                                onClick = onBackClick,
-                                modifier = Modifier.padding(start = 12.dp)
+                            Box(
+                                modifier = Modifier
+                                    .size(40.dp)
+                                    .clip(RoundedCornerShape(50))
+                                    .background(backButtonContainerColor),
+                                contentAlignment = Alignment.Center
                             ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(40.dp)
-                                        .clip(RoundedCornerShape(50))
-                                        .background(backButtonContainerColor),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Icon(
-                                        imageVector = RhythmIcons.Back,
-                                        contentDescription = stringResource(R.string.cd_back),
-                                        tint = backButtonContentColor,
-                                        modifier = Modifier.size(25.dp)
-                                    )
-                                }
+                                Icon(
+                                    imageVector = RhythmIcons.Back,
+                                    contentDescription = stringResource(R.string.cd_back),
+                                    tint = backButtonContentColor,
+                                    modifier = Modifier.size(25.dp)
+                                )
                             }
                         }
-                    },
-                    actions = {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.padding(end = 12.dp)
-                        ) {
-                            HeaderActionGroup(headerActions)
-                            actions()
-                        }
-                    },
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = containerColor,
-                        scrolledContainerColor = containerColor
-                    )
+                    }
+                },
+                actions = {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.padding(end = 12.dp)
+                    ) {
+                        HeaderActionGroup(headerActions)
+                        actions()
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = containerColor,
+                    scrolledContainerColor = containerColor
                 )
-            }
+            )
         }
     ) { paddingValues ->
         Column(
@@ -798,6 +744,21 @@ fun HeaderActionGroup(
                 contentDescription = action.contentDescription,
                 content = action.content
             )
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ApplyInitialCollapseBehavior(
+    topAppBarState: TopAppBarState,
+    shouldStartCollapsed: Boolean
+) {
+    LaunchedEffect(shouldStartCollapsed) {
+        if (shouldStartCollapsed) {
+            snapshotFlow { topAppBarState.heightOffsetLimit }
+                .first { it < 0f }
+                .let { limit -> topAppBarState.heightOffset = limit }
         }
     }
 }

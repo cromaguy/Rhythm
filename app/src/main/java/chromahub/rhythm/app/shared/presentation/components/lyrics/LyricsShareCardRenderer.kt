@@ -23,6 +23,7 @@ import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextPaint
 import android.text.TextUtils
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.ui.geometry.Size
@@ -30,6 +31,7 @@ import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path as ComposePath
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.asAndroidPath
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.core.content.ContextCompat
@@ -222,6 +224,50 @@ object LyricsShareCardRenderer {
 
         return list.distinctBy { "${it.backgroundArgb}-${it.accentArgb}" }
     }
+
+    /** Material 3 scheme swatches shared across Lyrics and ReRhythm share cards. */
+    fun m3Swatches(scheme: ColorScheme): List<ShareColorSwatch> = listOf(
+        ShareColorSwatch(
+            "M3 Primary",
+            scheme.primaryContainer.toArgb(),
+            scheme.primary.toArgb(),
+            scheme.onPrimaryContainer.toArgb()
+        ),
+        ShareColorSwatch(
+            "M3 Secondary",
+            scheme.secondaryContainer.toArgb(),
+            scheme.secondary.toArgb(),
+            scheme.onSecondaryContainer.toArgb()
+        ),
+        ShareColorSwatch(
+            "M3 Tertiary",
+            scheme.tertiaryContainer.toArgb(),
+            scheme.tertiary.toArgb(),
+            scheme.onTertiaryContainer.toArgb()
+        ),
+        ShareColorSwatch(
+            "M3 Inverse",
+            scheme.inverseSurface.toArgb(),
+            scheme.inversePrimary.toArgb(),
+            scheme.inverseOnSurface.toArgb()
+        ),
+        ShareColorSwatch(
+            "M3 Deep",
+            scheme.primary.toArgb(),
+            scheme.primaryContainer.toArgb(),
+            scheme.onPrimary.toArgb()
+        ),
+        ShareColorSwatch(
+            "M3 Surface",
+            scheme.surfaceContainerHigh.toArgb(),
+            scheme.onSurfaceVariant.toArgb(),
+            scheme.onSurface.toArgb()
+        )
+    )
+
+    fun buildSwatches(coverBitmap: Bitmap?, scheme: ColorScheme): List<ShareColorSwatch> =
+        (extractSwatches(coverBitmap, scheme.primary.toArgb()) + m3Swatches(scheme))
+            .distinctBy { "${it.backgroundArgb}-${it.accentArgb}" }
 
     private fun addSwatch(
         list: MutableList<ShareColorSwatch>,

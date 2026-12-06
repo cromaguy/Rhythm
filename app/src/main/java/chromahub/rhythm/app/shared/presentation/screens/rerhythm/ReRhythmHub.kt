@@ -5,27 +5,26 @@
 
 @file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
 
-package chromahub.rhythm.app.shared.presentation.screens.recap
+package chromahub.rhythm.app.shared.presentation.screens.rerhythm
 
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.EaseInOutQuart
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.EaseInOutQuart
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -33,13 +32,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -66,7 +61,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import chromahub.rhythm.app.R
 import chromahub.rhythm.app.features.local.presentation.viewmodel.MusicViewModel
-import chromahub.rhythm.app.shared.data.repository.ListeningRecap
+import chromahub.rhythm.app.shared.data.repository.ReRhythm
 import chromahub.rhythm.app.shared.presentation.components.Material3SettingsGroup
 import chromahub.rhythm.app.shared.presentation.components.Material3SettingsItem
 import chromahub.rhythm.app.shared.presentation.components.SettingsPalettes
@@ -76,33 +71,32 @@ import chromahub.rhythm.app.shared.presentation.components.common.RhythmButtonSi
 import chromahub.rhythm.app.shared.presentation.components.common.RhythmButtonType
 import chromahub.rhythm.app.shared.presentation.components.common.RhythmButtonWeighted
 import chromahub.rhythm.app.shared.presentation.components.common.RhythmGroupedButton
-import chromahub.rhythm.app.shared.presentation.components.icons.Icon
 import chromahub.rhythm.app.shared.presentation.components.icons.MaterialSymbolIcon
 import chromahub.rhythm.app.util.HapticType
 import chromahub.rhythm.app.util.HapticUtils
 import java.time.LocalDate
 
 /**
- * Navigation destination wrapper. Loads the same year recap the stats screen computes and then
+ * Navigation destination wrapper. Loads the same year ReRhythm the stats screen computes and then
  * hosts the hub as a normal screen, so entry/exit transitions and system back match Stats.
  */
 @Composable
-fun ListeningRecapRoute(
+fun ReRhythmRoute(
     onClose: () -> Unit,
     viewModel: MusicViewModel = viewModel()
 ) {
     val songs by viewModel.songs.collectAsState()
     val artists by viewModel.artists.collectAsState()
-    var recap by remember { mutableStateOf<ListeningRecap?>(null) }
+    var reRhythm by remember { mutableStateOf<ReRhythm?>(null) }
 
     LaunchedEffect(songs) {
-        recap = runCatching {
-            viewModel.getPlaybackStatsRepository().loadListeningRecap(LocalDate.now().year, songs)
+        reRhythm = runCatching {
+            viewModel.getPlaybackStatsRepository().loadReRhythm(LocalDate.now().year, songs)
         }.getOrNull()
     }
 
-    val loadedRecap = recap
-    if (loadedRecap == null) {
+    val loaded = reRhythm
+    if (loaded == null) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -112,12 +106,12 @@ fun ListeningRecapRoute(
             M3CircularLoader(modifier = Modifier.size(48.dp), strokeWidth = 4f)
         }
     } else {
-        val artistArtworkUri = loadedRecap.topArtist?.let { topArtist ->
+        val artistArtworkUri = loaded.topArtist?.let { topArtist ->
             artists.firstOrNull { it.name.equals(topArtist, ignoreCase = true) }
                 ?.artworkUri?.toString()
         }
-        ListeningRecapHub(
-            recap = loadedRecap,
+        ReRhythmHub(
+            reRhythm = loaded,
             artistArtworkUri = artistArtworkUri,
             onDismiss = onClose
         )
@@ -125,8 +119,8 @@ fun ListeningRecapRoute(
 }
 
 @Composable
-fun ListeningRecapHub(
-    recap: ListeningRecap,
+fun ReRhythmHub(
+    reRhythm: ReRhythm,
     artistArtworkUri: String? = null,
     onDismiss: () -> Unit
 ) {
@@ -149,18 +143,18 @@ fun ListeningRecapHub(
                     ) { it / 4 }
             )
         },
-        label = "recap_hub_nav",
+        label = "rerhythm_hub_nav",
         modifier = Modifier.fillMaxSize()
     ) { play ->
         if (play) {
-            ListeningRecapStory(
-                recap = recap,
+            ReRhythmStory(
+                reRhythm = reRhythm,
                 artistArtworkUri = artistArtworkUri,
                 onClose = { playing = false }
             )
         } else {
-            RecapHubContent(
-                recap = recap,
+            ReRhythmHubContent(
+                reRhythm = reRhythm,
                 onBack = onDismiss,
                 onPlay = { playing = true }
             )
@@ -168,14 +162,9 @@ fun ListeningRecapHub(
     }
 }
 
-/**
- * Same shell, spacing and component vocabulary as the Rhythm stats screen: a collapsible
- * header, 20dp gutters, 24dp section rhythm, settings groups for the summary rows and one
- * custom hero card for the recap itself.
- */
 @Composable
-private fun RecapHubContent(
-    recap: ListeningRecap,
+private fun ReRhythmHubContent(
+    reRhythm: ReRhythm,
     onBack: () -> Unit,
     onPlay: () -> Unit
 ) {
@@ -193,24 +182,27 @@ private fun RecapHubContent(
                 HapticUtils.performHapticFeedback(context, haptic, HapticType.HEAVY)
                 onBack()
             },
+            headerContentSpacing = 12.dp,
+            headerContent = {
+                Box(modifier = Modifier.padding(horizontal = 20.dp)) {
+                    ReRhythmHeroCard(
+                        reRhythm = reRhythm,
+                        onPlay = {
+                            HapticUtils.performHapticFeedback(context, haptic, HapticType.HEAVY)
+                            onPlay()
+                        }
+                    )
+                }
+            }
         ) { modifier ->
             Column(
                 modifier = modifier
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 20.dp)
-                    .padding(top = 16.dp),
+                    .padding(top = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(24.dp)
             ) {
-                Spacer(Modifier.height(12.dp))
-
-                RecapHeroCard(
-                    recap = recap,
-                    onPlay = {
-                        HapticUtils.performHapticFeedback(context, haptic, HapticType.HEAVY)
-                        onPlay()
-                    }
-                )
 
                 Material3SettingsGroup(
                     items = listOf(
@@ -227,8 +219,8 @@ private fun RecapHubContent(
                                 Text(
                                     stringResource(
                                         R.string.recap_hub_summary,
-                                        compactNumberText(recapMinutes(recap.totalListenedMs)),
-                                        recap.activeDays
+                                        compactNumberText(reRhythmMinutes(reRhythm.totalListenedMs)),
+                                        reRhythm.activeDays
                                     )
                                 )
                             },
@@ -239,7 +231,7 @@ private fun RecapHubContent(
                             palette = SettingsPalettes.Purple,
                             title = { Text(stringResource(R.string.recap_artists_badge)) },
                             description = {
-                                Text(recap.topArtist ?: stringResource(R.string.recap_empty))
+                                Text(reRhythm.topArtist ?: stringResource(R.string.recap_empty))
                             },
                             onClick = onPlay
                         ),
@@ -248,7 +240,7 @@ private fun RecapHubContent(
                             palette = SettingsPalettes.Lime,
                             title = { Text(stringResource(R.string.recap_genres_badge)) },
                             description = {
-                                Text(topGenreName(recap) ?: stringResource(R.string.recap_genres_fallback))
+                                Text(topGenreName(reRhythm) ?: stringResource(R.string.recap_genres_fallback))
                             },
                             onClick = onPlay
                         ),
@@ -256,7 +248,7 @@ private fun RecapHubContent(
                             icon = MaterialSymbolIcon("auto_stories", filled = true),
                             palette = SettingsPalettes.Amber,
                             title = { Text(stringResource(R.string.recap_personality_badge)) },
-                            description = { Text(recap.personality.title) },
+                            description = { Text(reRhythm.personality.title) },
                             onClick = onPlay
                         )
                     ),
@@ -282,7 +274,7 @@ private fun RecapHubContent(
                             description = {
                                 Text(
                                     stringResource(
-                                        if (recap.isYearComplete) R.string.recap_hub_status_complete
+                                        if (reRhythm.isYearComplete) R.string.recap_hub_status_complete
                                         else R.string.recap_hub_status_in_progress
                                     )
                                 )
@@ -299,12 +291,12 @@ private fun RecapHubContent(
 }
 
 @Composable
-private fun RecapHeroCard(recap: ListeningRecap, onPlay: () -> Unit) {
+private fun ReRhythmHeroCard(reRhythm: ReRhythm, onPlay: () -> Unit) {
     val container = MaterialTheme.colorScheme.primaryContainer
     val onContainer = MaterialTheme.colorScheme.onPrimaryContainer
     val cookie = MaterialShapes.Cookie9Sided.toShape()
     val flower = MaterialShapes.SoftBurst.toShape()
-    val transition = rememberInfiniteTransition(label = "recap_hero_shapes")
+    val transition = rememberInfiniteTransition(label = "rerhythm_hero_shapes")
     val spin by transition.animateFloat(
         initialValue = 0f,
         targetValue = 360f,
@@ -312,13 +304,13 @@ private fun RecapHeroCard(recap: ListeningRecap, onPlay: () -> Unit) {
             animation = tween(durationMillis = 60_000, easing = LinearEasing),
             repeatMode = RepeatMode.Restart
         ),
-        label = "recap_hero_spin"
+        label = "rerhythm_hero_spin"
     )
 
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .height(300.dp),
+            .height(248.dp),
         shape = RoundedCornerShape(32.dp),
         color = container
     ) {
@@ -327,7 +319,7 @@ private fun RecapHeroCard(recap: ListeningRecap, onPlay: () -> Unit) {
                 modifier = Modifier
                     .align(Alignment.TopEnd)
                     .offset(x = 90.dp, y = (-70).dp)
-                    .size(300.dp)
+                    .size(280.dp)
                     .graphicsLayer { rotationZ = spin }
                     .background(lerp(onContainer, container, 0.9f), cookie)
             )
@@ -335,7 +327,7 @@ private fun RecapHeroCard(recap: ListeningRecap, onPlay: () -> Unit) {
                 modifier = Modifier
                     .align(Alignment.BottomStart)
                     .offset(x = (-80).dp, y = 70.dp)
-                    .size(230.dp)
+                    .size(210.dp)
                     .graphicsLayer { rotationZ = -spin * 0.7f }
                     .background(lerp(onContainer, container, 0.92f), flower)
             )
@@ -348,10 +340,10 @@ private fun RecapHeroCard(recap: ListeningRecap, onPlay: () -> Unit) {
                 Spacer(Modifier.weight(1f))
 
                 Text(
-                    text = (recap.year % 100).toString(),
+                    text = shortYearText(reRhythm.year),
                     style = MaterialTheme.typography.displayLarge.copy(
-                        fontSize = 66.sp,
-                        lineHeight = 68.sp,
+                        fontSize = 58.sp,
+                        lineHeight = 60.sp,
                         fontWeight = FontWeight.Black,
                         letterSpacing = (-2).sp,
                         fontFeatureSettings = "tnum"
@@ -364,14 +356,14 @@ private fun RecapHeroCard(recap: ListeningRecap, onPlay: () -> Unit) {
                 Text(
                     text = stringResource(
                         R.string.recap_hub_summary,
-                        compactNumberText(recapMinutes(recap.totalListenedMs)),
-                        recap.activeDays
+                        compactNumberText(reRhythmMinutes(reRhythm.totalListenedMs)),
+                        reRhythm.activeDays
                     ),
                     style = MaterialTheme.typography.titleMedium,
                     color = onContainer
                 )
 
-                Spacer(Modifier.height(20.dp))
+                Spacer(Modifier.height(16.dp))
 
                 RhythmGroupedButton(
                     modifier = Modifier.fillMaxWidth(),

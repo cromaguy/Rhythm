@@ -10,18 +10,19 @@ import chromahub.rhythm.app.features.local.domain.library.DuplicateFinder
 import chromahub.rhythm.app.features.local.domain.library.LibraryAudioStats
 import chromahub.rhythm.app.infrastructure.network.scrobble.MultiScrobblerManager
 import chromahub.rhythm.app.shared.data.model.Song
-import chromahub.rhythm.app.shared.data.repository.ListeningPersonality
-import chromahub.rhythm.app.shared.data.repository.ListeningRecapMath
 import chromahub.rhythm.app.shared.data.repository.PlaybackStatsRepository
+import chromahub.rhythm.app.shared.data.repository.ReRhythmMath
+import chromahub.rhythm.app.shared.data.repository.ReRhythmPersonality
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZonedDateTime
 
-class DiscoveryAndRecapTest {
+class DiscoveryAndReRhythmTest {
 
     private fun song(
         id: String,
@@ -68,7 +69,7 @@ class DiscoveryAndRecapTest {
     }
 
     @Test
-    fun recapMathClassifiesPersonalityDominantDecadeAndHourlyBuckets() {
+    fun reRhythmMathClassifiesPersonalityDominantDecadeAndHourlyBuckets() {
         val zone = ZoneId.of("UTC")
         val nightStart = ZonedDateTime.of(2026, 6, 15, 23, 0, 0, 0, zone).toInstant().toEpochMilli()
         val nextHour = ZonedDateTime.of(2026, 6, 16, 1, 0, 0, 0, zone).toInstant().toEpochMilli()
@@ -87,12 +88,25 @@ class DiscoveryAndRecapTest {
             )
         )
         val library = listOf(song("s1", "Starlight", "Muse", year = 2006))
-        val recap = ListeningRecapMath.buildRecap(2026, events, library, zone, nextHour + 1_000L)
-        assertNotNull(recap)
-        assertEquals(ListeningPersonality.NIGHT_OWL, recap!!.personality)
-        assertEquals(2000, recap.topDecade?.decade)
-        assertTrue(recap.hourlyDurationsMs[23] > 0L)
-        assertTrue(recap.hourlyDurationsMs[0] > 0L)
+        val reRhythm = ReRhythmMath.buildReRhythm(2026, events, library, zone, nextHour + 1_000L)
+        assertNotNull(reRhythm)
+        assertEquals(2026, reRhythm!!.year)
+        assertEquals(ReRhythmPersonality.NIGHT_OWL, reRhythm.personality)
+        assertEquals(2000, reRhythm.topDecade?.decade)
+        assertTrue(reRhythm.hourlyDurationsMs[23] > 0L)
+        assertTrue(reRhythm.hourlyDurationsMs[0] > 0L)
+    }
+
+    @Test
+    fun reRhythmSeasonAndShortYearAreDynamicForDecemberEachYear() {
+        assertTrue(ReRhythmMath.isReRhythmSeason(LocalDate.of(2026, 12, 6)))
+        assertTrue(ReRhythmMath.isReRhythmSeason(LocalDate.of(2027, 12, 31)))
+        assertFalse(ReRhythmMath.isReRhythmSeason(LocalDate.of(2026, 11, 30)))
+        assertFalse(ReRhythmMath.isReRhythmSeason(LocalDate.of(2027, 1, 1)))
+
+        assertEquals(26, ReRhythmMath.shortYearNumber(2026))
+        assertEquals(27, ReRhythmMath.shortYearNumber(2027))
+        assertEquals(6, ReRhythmMath.shortYearNumber(2006))
     }
 
     @Test

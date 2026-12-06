@@ -9,14 +9,15 @@ import chromahub.rhythm.app.shared.data.model.Song
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
+import java.time.Month
 import java.time.ZoneId
 import java.time.temporal.ChronoUnit
 
-enum class ListeningPersonality(val title: String, val subtitle: String) {
-    EARLY_BIRD("Early Bird", "Most of your streams land between 05:00 and 11:00"),
-    DAYTIME("Daytime Listener", "Your soundtrack peaks across midday sessions"),
-    EVENING("Evening Unwinder", "Golden hour and dinner sessions lead your day"),
-    NIGHT_OWL("Night Owl", "Your headphones shine brightest after dark")
+enum class ReRhythmPersonality(val title: String, val subtitle: String) {
+    EARLY_BIRD("Dawn DJ", "First to hit play while the rest of the world hits snooze."),
+    DAYTIME("Midday Cruiser", "Peak sunshine, peak volume—you soundtrack every afternoon."),
+    EVENING("Sunset Spinner", "When golden hour lands, your queue takes the wheel."),
+    NIGHT_OWL("Night Owl", "Lights down, bass up—your headphones glow after dark.")
 }
 
 data class DecadeShare(
@@ -30,12 +31,12 @@ data class GenreShare(
     val durationMs: Long
 )
 
-data class RecapArtist(
+data class ReRhythmArtist(
     val name: String,
     val playCount: Int
 )
 
-data class RecapAlbum(
+data class ReRhythmAlbum(
     val name: String,
     val artist: String,
     val artworkUri: String?,
@@ -43,7 +44,7 @@ data class RecapAlbum(
     val listenedMs: Long
 )
 
-data class ListeningRecap(
+data class ReRhythm(
     val year: Int,
     val isYearComplete: Boolean,
     val totalListenedMs: Long,
@@ -54,15 +55,15 @@ data class ListeningRecap(
     val uniqueAlbums: Int,
     val monthlyDurationsMs: List<Long>,
     val hourlyDurationsMs: List<Long>,
-    val personality: ListeningPersonality,
+    val personality: ReRhythmPersonality,
     val favoriteDayOfWeek: DayOfWeek?,
     val biggestDay: LocalDate?,
     val biggestDayDurationMs: Long,
     val topArtist: String?,
     val topArtistPlayCount: Int,
     val topSongs: List<PlaybackStatsRepository.SongPlaybackSummary>,
-    val topArtists: List<RecapArtist>,
-    val topAlbums: List<RecapAlbum>,
+    val topArtists: List<ReRhythmArtist>,
+    val topAlbums: List<ReRhythmAlbum>,
     val topDecade: DecadeShare?,
     val genreShares: List<GenreShare>,
     val longestStreakDays: Int,
@@ -75,15 +76,20 @@ data class ListeningRecap(
 }
 
 /**
- * Pure calendar-year analytics & Wrapped story math operating on Rhythm [PlaybackEvent] spans.
+ * Pure calendar-year analytics & ReRhythm story math operating on Rhythm [PlaybackEvent] spans.
  */
-object ListeningRecapMath {
+object ReRhythmMath {
 
     private const val MIN_TAGGED_SHARE = 0.25f
     private const val MIN_DECADE_SHARE_OF_TAGGED = 0.25f
     private val PLAUSIBLE_YEARS = 1900..2100
 
-    data class RecapBounds(
+    fun isReRhythmSeason(date: LocalDate = LocalDate.now()): Boolean =
+        date.month == Month.DECEMBER
+
+    fun shortYearNumber(year: Int): Int = ((year % 100) + 100) % 100
+
+    data class YearBounds(
         val startMillis: Long,
         val endMillis: Long,
         val isYearComplete: Boolean,
@@ -98,7 +104,7 @@ object ListeningRecapMath {
         var plays: Int = 0
     )
 
-    fun recapYearBounds(year: Int, zoneId: ZoneId, nowMillis: Long): RecapBounds? {
+    fun yearBounds(year: Int, zoneId: ZoneId, nowMillis: Long): YearBounds? {
         if (year !in 1970..9999) return null
         val firstDay = LocalDate.of(year, 1, 1)
         val start = firstDay.atStartOfDay(zoneId).toInstant().toEpochMilli()
@@ -107,7 +113,7 @@ object ListeningRecapMath {
         val isComplete = nowMillis >= nextYearStart
         val end = if (isComplete) nextYearStart - 1L else nowMillis
         val lastDay = Instant.ofEpochMilli(end).atZone(zoneId).toLocalDate()
-        return RecapBounds(
+        return YearBounds(
             startMillis = start,
             endMillis = end,
             isYearComplete = isComplete,
@@ -143,14 +149,14 @@ object ListeningRecapMath {
         return totals
     }
 
-    fun classifyPersonality(hourly: LongArray): ListeningPersonality {
+    fun classifyPersonality(hourly: LongArray): ReRhythmPersonality {
         require(hourly.size == 24) { "Expected 24 hourly buckets, got ${hourly.size}" }
         fun avg(hours: List<Int>): Double = hours.sumOf { hourly[it] }.toDouble() / hours.size
         val windows = listOf(
-            ListeningPersonality.EARLY_BIRD to (5..10).toList(),
-            ListeningPersonality.DAYTIME to (11..16).toList(),
-            ListeningPersonality.EVENING to (17..21).toList(),
-            ListeningPersonality.NIGHT_OWL to listOf(22, 23, 0, 1, 2, 3, 4)
+            ReRhythmPersonality.EARLY_BIRD to (5..10).toList(),
+            ReRhythmPersonality.DAYTIME to (11..16).toList(),
+            ReRhythmPersonality.EVENING to (17..21).toList(),
+            ReRhythmPersonality.NIGHT_OWL to listOf(22, 23, 0, 1, 2, 3, 4)
         )
         return windows.maxBy { avg(it.second) }.first
     }
@@ -174,14 +180,14 @@ object ListeningRecapMath {
         )
     }
 
-    fun buildRecap(
+    fun buildReRhythm(
         year: Int,
         events: List<PlaybackStatsRepository.PlaybackEvent>,
         songs: List<Song>,
         zoneId: ZoneId = ZoneId.systemDefault(),
         nowMillis: Long = System.currentTimeMillis()
-    ): ListeningRecap? {
-        val bounds = recapYearBounds(year, zoneId, nowMillis) ?: return null
+    ): ReRhythm? {
+        val bounds = yearBounds(year, zoneId, nowMillis) ?: return null
         val scoped = events.mapNotNull { ev ->
             val s = maxOf(ev.startMillis(), bounds.startMillis)
             val e = minOf(ev.endMillis(), bounds.endMillis)
@@ -271,13 +277,13 @@ object ListeningRecapMath {
         val topArtists = byArtistCount.entries
             .sortedByDescending { it.value }
             .take(5)
-            .map { (name, plays) -> RecapArtist(name = name, playCount = plays) }
+            .map { (name, plays) -> ReRhythmArtist(name = name, playCount = plays) }
 
         val topAlbums = albumAggregates.values
             .sortedByDescending { it.listenedMs }
             .take(5)
             .map { album ->
-                RecapAlbum(
+                ReRhythmAlbum(
                     name = album.name,
                     artist = album.artist,
                     artworkUri = album.artworkUri,
@@ -312,7 +318,7 @@ object ListeningRecapMath {
             previousDate = date
         }
 
-        return ListeningRecap(
+        return ReRhythm(
             year = year,
             isYearComplete = bounds.isYearComplete,
             totalListenedMs = totalMs,

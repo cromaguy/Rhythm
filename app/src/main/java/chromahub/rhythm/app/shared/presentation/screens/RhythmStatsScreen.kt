@@ -144,7 +144,7 @@ fun RhythmStatsScreen(
                     artists = artists,
                     viewModel = viewModel,
                     useHoursFormat = useHoursFormat,
-                    onOpenRecap = { navController.navigate(Screen.Recap.route) }
+                    onOpenReRhythm = { navController.navigate(Screen.ReRhythm.route) }
                 )
             }
         }
@@ -162,7 +162,7 @@ private fun StatsPageContent(
     artists: List<Artist>,
     viewModel: MusicViewModel,
     useHoursFormat: Boolean,
-    onOpenRecap: () -> Unit
+    onOpenReRhythm: () -> Unit
 ) {
     var statsSummary by remember { mutableStateOf<PlaybackStatsRepository.PlaybackStatsSummary?>(null) }
     var previousSummary by remember { mutableStateOf<PlaybackStatsRepository.PlaybackStatsSummary?>(null) }
@@ -210,14 +210,18 @@ private fun StatsPageContent(
     }
 
     val pageScrollState = rememberScrollState()
-    var activeRecap by remember { mutableStateOf<chromahub.rhythm.app.shared.data.repository.ListeningRecap?>(null) }
+    var activeReRhythm by remember { mutableStateOf<chromahub.rhythm.app.shared.data.repository.ReRhythm?>(null) }
     var showDuplicatesSheet by remember { mutableStateOf(false) }
 
     LaunchedEffect(songs, range) {
-        val currentYear = java.time.LocalDate.now().year
-        activeRecap = runCatching {
-            viewModel.getPlaybackStatsRepository().loadListeningRecap(currentYear, songs)
-        }.getOrNull()
+        val today = java.time.LocalDate.now()
+        activeReRhythm = if (chromahub.rhythm.app.shared.data.repository.ReRhythmMath.isReRhythmSeason(today)) {
+            runCatching {
+                viewModel.getPlaybackStatsRepository().loadReRhythm(today.year, songs)
+            }.getOrNull()
+        } else {
+            null
+        }
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
@@ -278,8 +282,8 @@ private fun StatsPageContent(
                             )
 
                             DiscoveryToolsCard(
-                                recapAvailable = activeRecap != null,
-                                onOpenRecap = onOpenRecap,
+                                reRhythmAvailable = activeReRhythm != null,
+                                onOpenReRhythm = onOpenReRhythm,
                                 onOpenDuplicates = { showDuplicatesSheet = true }
                             )
                         }
@@ -311,8 +315,8 @@ private fun StatsPageContent(
                         )
 
                         DiscoveryToolsCard(
-                            recapAvailable = activeRecap != null,
-                            onOpenRecap = onOpenRecap,
+                            reRhythmAvailable = activeReRhythm != null,
+                            onOpenReRhythm = onOpenReRhythm,
                             onOpenDuplicates = { showDuplicatesSheet = true }
                         )
 
@@ -335,12 +339,12 @@ private fun StatsPageContent(
 
 @Composable
 private fun DiscoveryToolsCard(
-    recapAvailable: Boolean,
-    onOpenRecap: () -> Unit,
+    reRhythmAvailable: Boolean,
+    onOpenReRhythm: () -> Unit,
     onOpenDuplicates: () -> Unit
 ) {
     val items = buildList {
-        if (recapAvailable) {
+        if (reRhythmAvailable) {
             add(
                 Material3SettingsItem(
                     icon = MaterialSymbolIcon("auto_stories", filled = true),
@@ -348,7 +352,7 @@ private fun DiscoveryToolsCard(
                     isHighlighted = true,
                     title = { Text(stringResource(R.string.stats_recap), fontWeight = FontWeight.SemiBold) },
                     description = { Text(stringResource(R.string.stats_recap_desc)) },
-                    onClick = onOpenRecap
+                    onClick = onOpenReRhythm
                 )
             )
         }

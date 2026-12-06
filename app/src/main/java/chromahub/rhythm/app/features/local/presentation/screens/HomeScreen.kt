@@ -143,6 +143,8 @@ import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.material3.windowsizeclass.WindowHeightSizeClass
 import chromahub.rhythm.app.shared.presentation.components.common.RhythmGuardCard
 import chromahub.rhythm.app.shared.data.repository.PlaybackStatsRepository
+import chromahub.rhythm.app.shared.data.repository.ReRhythm
+import chromahub.rhythm.app.shared.data.repository.ReRhythmMath
 import chromahub.rhythm.app.shared.data.repository.StatsTimeRange
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
@@ -235,6 +237,7 @@ import coil.request.ImageRequest
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.absoluteValue
+import java.time.LocalDate
 import java.util.Calendar
 import kotlin.random.Random
 import androidx.core.text.HtmlCompat
@@ -270,6 +273,7 @@ fun HomeScreen(
     onCreatePlaylist: (String) -> Unit = { _ -> },
     onNavigateToStats: () -> Unit = {},
     onNavigateToRhythmGuard: () -> Unit = {},
+    onNavigateToReRhythm: () -> Unit = {},
     onNavigateToArtist: (Artist) -> Unit = {},
     isStreamingMode: Boolean = false,
     unifiedLibraryEnabled: Boolean = false,
@@ -322,6 +326,31 @@ fun HomeScreen(
     var streamingIsRefreshing by remember { mutableStateOf(false) }
     LaunchedEffect(streamingIsLoading) {
         if (!streamingIsLoading) streamingIsRefreshing = false
+    }
+
+    val lifecycleOwner = LocalLifecycleOwner.current
+    var currentDate by remember { mutableStateOf(LocalDate.now()) }
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                currentDate = LocalDate.now()
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
+    val homeStatsRepo = remember(context) { PlaybackStatsRepository.getInstance(context) }
+    val homeReRhythmSongs = if (isStreamingMode) streamingSongs else songs
+    var activeHomeReRhythm by remember { mutableStateOf<ReRhythm?>(null) }
+    LaunchedEffect(currentDate, homeReRhythmSongs, isStreamingMode) {
+        activeHomeReRhythm = if (ReRhythmMath.isReRhythmSeason(currentDate)) {
+            runCatching {
+                homeStatsRepo.loadReRhythm(currentDate.year, homeReRhythmSongs)
+            }.getOrNull()
+        } else {
+            null
+        }
     }
 
     // Pending write request for metadata editing (Android 11+)
@@ -565,6 +594,21 @@ fun HomeScreen(
         alwaysCollapsed = false,
         showAppIcon = showAppIcon,
         iconVisibilityMode = iconVisibilityMode,
+        headerContentSpacing = 10.dp,
+        headerContent = activeHomeReRhythm?.let { reRhythm ->
+            {
+                val headerHorizontalPadding = if (isTablet) 48.dp else 20.dp
+                Box(modifier = Modifier.padding(horizontal = headerHorizontalPadding)) {
+                    HomeReRhythmHeaderBanner(
+                        year = reRhythm.year,
+                        onClick = {
+                            HapticUtils.performHapticFeedback(context, haptics, HapticType.MEDIUM)
+                            onNavigateToReRhythm()
+                        }
+                    )
+                }
+            }
+        },
         headerActions = buildList {
             val showReorder = !isLandscapeTablet
             val showSettings = !isTablet && floatingNavigationBar
@@ -3410,6 +3454,58 @@ private fun ModernEmptyState(
                     overflow = TextOverflow.Ellipsis
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun HomeReRhythmHeaderBanner(
+    year: Int,
+    onClick: () -> Unit
+) {
+    val container = MaterialTheme.colorScheme.primaryContainer
+    val onContainer = MaterialTheme.colorScheme.onPrimaryContainer
+    Surface(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
+        color = container,
+        contentColor = onContainer
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Icon(
+                imageVector = MaterialSymbolIcon("auto_stories", filled = true),
+                contentDescription = null,
+                tint = onContainer,
+                modifier = Modifier.size(20.dp)
+            )
+            Text(
+                text = stringResource(R.string.recap_brand_short, ReRhythmMath.shortYearNumber(year)),
+                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                color = onContainer,
+                maxLines = 1,
+                softWrap = false
+            )
+            Text(
+                text = stringResource(R.string.home_rerhythm_launch_tagline),
+                style = MaterialTheme.typography.bodySmall,
+                color = onContainer.copy(alpha = 0.78f),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
+            )
+            Icon(
+                imageVector = MaterialSymbolIcon("play_arrow", filled = true),
+                contentDescription = null,
+                tint = onContainer,
+                modifier = Modifier.size(20.dp)
+            )
         }
     }
 }
