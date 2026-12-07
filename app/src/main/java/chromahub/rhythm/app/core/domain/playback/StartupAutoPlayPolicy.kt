@@ -14,10 +14,14 @@ object StartupAutoPlayPolicy {
         hasHandledStartupAutoPlay: Boolean,
         isAlreadyPlaying: Boolean,
         hasControllerItems: Boolean,
-        isRhythmGuardBlocked: Boolean
+        isRhythmGuardBlocked: Boolean,
+        isStartupAutoPlaySuppressed: Boolean = false,
+        isRestoringQueue: Boolean = false
     ): Boolean {
         return autoPlayEnabled &&
             !hasHandledStartupAutoPlay &&
+            !isStartupAutoPlaySuppressed &&
+            !isRestoringQueue &&
             !isAlreadyPlaying &&
             hasControllerItems &&
             !isRhythmGuardBlocked

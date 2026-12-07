@@ -52,6 +52,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import chromahub.rhythm.app.R
+import chromahub.rhythm.app.shared.presentation.viewmodel.rememberMusicViewModel
 
 import chromahub.rhythm.app.shared.data.model.Album
 import chromahub.rhythm.app.shared.data.model.Artist
@@ -223,7 +224,7 @@ fun AlbumDetailScreen(
     onCancelDownloadAll: () -> Unit = {},
     downloadedSongCount: Int = 0,
     activeDownloadProgress: Pair<Int, Int>? = null,
-    viewModel: MusicViewModel = viewModel()
+    viewModel: MusicViewModel = rememberMusicViewModel()
 ) {
     val context = LocalContext.current
     val haptics = LocalHapticFeedback.current

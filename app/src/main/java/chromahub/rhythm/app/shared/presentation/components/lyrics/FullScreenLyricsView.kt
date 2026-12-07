@@ -30,6 +30,7 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -48,6 +49,8 @@ import chromahub.rhythm.app.shared.data.model.Song
 import chromahub.rhythm.app.shared.data.model.AppSettings
 import chromahub.rhythm.app.network.CanvasArtwork
 import chromahub.rhythm.app.shared.presentation.components.player.CanvasArtworkPlayer
+import chromahub.rhythm.app.shared.presentation.theme.dynamic.LocalRhythmDynamicTheme
+import chromahub.rhythm.app.shared.presentation.theme.dynamic.isReactiveTakeoverActive
 import chromahub.rhythm.app.shared.presentation.components.common.M3CircularLoader
 import androidx.compose.material3.ContainedLoadingIndicator
 import chromahub.rhythm.app.shared.presentation.components.common.M3PlaceholderType
@@ -141,7 +144,13 @@ fun FullScreenLyricsView(
 
     // Detect light or dark theme based on the app's theme background luminance
     val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
-    val baseBgColor = if (isDark) Color.Black else Color.White
+    val isDoomTakeover = LocalRhythmDynamicTheme.current.isReactiveTakeoverActive()
+    val rawBaseBg = if (isDark) Color.Black else Color.White
+    val baseBgColor = if (isDoomTakeover) {
+        lerp(rawBaseBg, MaterialTheme.colorScheme.primaryContainer, 0.28f)
+    } else {
+        rawBaseBg
+    }
     val textPrimaryColor = if (isDark) Color.White else Color.Black
     val textSecondaryColor = if (isDark) Color.White.copy(alpha = 0.65f) else Color.Black.copy(alpha = 0.65f)
     val glassBgColor = (if (isDark) Color.White else Color.Black).copy(alpha = 0.08f)

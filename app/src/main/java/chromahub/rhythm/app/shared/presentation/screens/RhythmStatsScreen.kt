@@ -57,6 +57,7 @@ import coil.request.ImageRequest
 import chromahub.rhythm.app.R
 import chromahub.rhythm.app.features.local.presentation.navigation.Screen
 import chromahub.rhythm.app.features.local.presentation.viewmodel.MusicViewModel
+import chromahub.rhythm.app.shared.presentation.viewmodel.rememberMusicViewModel
 import chromahub.rhythm.app.shared.data.model.Artist
 import chromahub.rhythm.app.shared.data.repository.PlaybackStatsRepository
 import chromahub.rhythm.app.shared.data.repository.StatsTimeRange
@@ -84,7 +85,7 @@ import chromahub.rhythm.app.util.windowScreenHeightDp
 @Composable
 fun RhythmStatsScreen(
     navController: NavController,
-    viewModel: MusicViewModel = viewModel()
+    viewModel: MusicViewModel = rememberMusicViewModel()
 ) {
     val context = LocalContext.current
     val hapticFeedback = LocalHapticFeedback.current

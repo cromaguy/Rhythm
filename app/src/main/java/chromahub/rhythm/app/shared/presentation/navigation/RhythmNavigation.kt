@@ -19,6 +19,8 @@ import android.content.IntentFilter
 import android.os.Build
 import androidx.compose.animation.AnimatedContent
 import chromahub.rhythm.app.features.streaming.presentation.viewmodel.StreamingMusicViewModel
+import chromahub.rhythm.app.shared.presentation.viewmodel.rememberMusicViewModel
+import chromahub.rhythm.app.shared.presentation.viewmodel.rememberStreamingMusicViewModel
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.EaseInOutQuart
@@ -132,9 +134,9 @@ import java.util.Locale
 @Composable
 fun RhythmNavigation(
     modifier: Modifier = Modifier,
-    musicViewModel: MusicViewModel = viewModel(),
+    musicViewModel: MusicViewModel = rememberMusicViewModel(),
     themeViewModel: ThemeViewModel = viewModel(),
-    streamingMusicViewModel: StreamingMusicViewModel = viewModel(),
+    streamingMusicViewModel: StreamingMusicViewModel = rememberStreamingMusicViewModel(),
     navigateToSettingsTrigger: Boolean = false,
     onSettingsNavigationComplete: (() -> Unit)? = null
 ) {

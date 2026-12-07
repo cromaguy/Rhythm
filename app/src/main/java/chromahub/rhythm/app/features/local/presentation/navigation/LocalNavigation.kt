@@ -183,8 +183,12 @@ import chromahub.rhythm.app.util.HapticType
 import chromahub.rhythm.app.features.local.presentation.viewmodel.MusicViewModel
 import chromahub.rhythm.app.features.local.presentation.viewmodel.MusicViewModel.SortOrder
 import chromahub.rhythm.app.shared.presentation.viewmodel.ThemeViewModel
+import chromahub.rhythm.app.shared.presentation.theme.dynamic.RhythmThemeEffectTrigger
+import chromahub.rhythm.app.shared.presentation.theme.dynamic.RhythmThemeGlitchAction
 import chromahub.rhythm.app.shared.presentation.viewmodel.AppUpdaterViewModel
 import chromahub.rhythm.app.shared.presentation.viewmodel.rememberAppUpdaterViewModel
+import chromahub.rhythm.app.shared.presentation.viewmodel.rememberMusicViewModel
+import chromahub.rhythm.app.shared.presentation.viewmodel.rememberStreamingMusicViewModel
 import coil.compose.AsyncImage
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
@@ -308,6 +312,7 @@ sealed class Screen(val route: String) {
     object TunerReplayGain : Screen("tuner_replay_gain_settings")
     object TunerCrossfade : Screen("tuner_crossfade_settings")
     object TunerRhythmHaptics : Screen("tuner_rhythm_haptics_settings")
+    object TunerRhythmThemes : Screen(SettingsRoutes.RHYTHM_THEMES)
     object TunerDefaultPlaylists : Screen("tuner_default_playlists_settings")
     object TunerNativeCapabilities : Screen(SettingsRoutes.NATIVE_CAPABILITIES)
     val TunerDeviceCapabilities = TunerNativeCapabilities
@@ -460,10 +465,10 @@ private fun AnimateIn(
 @Composable
 fun LocalNavigation(
     navController: NavHostController = rememberNavController(),
-    viewModel: MusicViewModel = viewModel(),
+    viewModel: MusicViewModel = rememberMusicViewModel(),
     themeViewModel: ThemeViewModel = viewModel(),
     appSettings: chromahub.rhythm.app.shared.data.model.AppSettings,
-    streamingMusicViewModel: StreamingMusicViewModel = viewModel()
+    streamingMusicViewModel: StreamingMusicViewModel = rememberStreamingMusicViewModel()
 ) {
     val miniPlayerThemeId by appSettings.miniPlayerThemeId.collectAsState()
     val respectAlbumOnPlay by appSettings.respectAlbumOnPlay.collectAsState()
@@ -596,8 +601,13 @@ fun LocalNavigation(
 
     // Update current route when destination changes
     LaunchedEffect(navController) {
+        var hasObservedInitialRoute = false
         navController.currentBackStackEntryFlow.collect { backStackEntry ->
             val route = backStackEntry.destination.route ?: Screen.Home.route
+            if (hasObservedInitialRoute && route != currentRoute) {
+                RhythmThemeEffectTrigger.onPlaybackAction(RhythmThemeGlitchAction.UI_NAVIGATION)
+            }
+            hasObservedInitialRoute = true
             currentRoute = route
             if (route != Screen.Player.route) {
                 lastNonPlayerRoute = route
@@ -2378,6 +2388,7 @@ private fun LocalNavigationContent(
                                 SettingsRoutes.VIPER -> navController.navigate(Screen.TunerViper.route)
                                 SettingsRoutes.NATIVE_CAPABILITIES -> navController.navigate(Screen.TunerNativeCapabilities.route)
                                 SettingsRoutes.RHYTHM_HAPTICS -> navController.navigate(Screen.TunerRhythmHaptics.route)
+                                SettingsRoutes.RHYTHM_THEMES -> navController.navigate(Screen.TunerRhythmThemes.route)
                             }
                         }
                     )
@@ -2592,6 +2603,12 @@ private fun LocalNavigationContent(
 
                 composable(Screen.TunerRhythmHaptics.route) {
                     RhythmHapticsSettingsScreen(onBackClick = navigateBackOrToSettings)
+                }
+
+                composable(Screen.TunerRhythmThemes.route) {
+                    chromahub.rhythm.app.shared.presentation.screens.settings.RhythmThemesSettingsScreen(
+                        onBackClick = navigateBackOrToSettings
+                    )
                 }
 
                 composable(Screen.TunerHomeScreen.route) {

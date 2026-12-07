@@ -73,6 +73,7 @@ import androidx.lifecycle.lifecycleScope
 import chromahub.rhythm.app.R
 import chromahub.rhythm.app.shared.presentation.components.icons.RhythmIcons
 import chromahub.rhythm.app.shared.presentation.navigation.RhythmNavigation
+import chromahub.rhythm.app.shared.presentation.components.theme.RhythmThemeEffectOverlay
 import chromahub.rhythm.app.ui.theme.RhythmTheme
 import chromahub.rhythm.app.shared.presentation.viewmodel.ThemeViewModel
 import chromahub.rhythm.app.shared.presentation.viewmodel.AppUpdaterViewModel
@@ -216,6 +217,11 @@ class MainActivity : AppCompatActivity() {
             val expressiveColors by appSettings.expressiveColors.collectAsState()
             val themeIntensity by appSettings.themeIntensity.collectAsState()
             val appMode by appSettings.appMode.collectAsState()
+            val rhythmThemesMode by appSettings.uiPrefs.rhythmThemesMode.collectAsState()
+            val rhythmThemesSelectedId by appSettings.uiPrefs.rhythmThemesSelectedId.collectAsState()
+            val rhythmThemesBlendMode by appSettings.uiPrefs.rhythmThemesBlendMode.collectAsState()
+            val rhythmThemesEffectsEnabled by appSettings.uiPrefs.rhythmThemesEffectsEnabled.collectAsState()
+            val batterySaverEnabled by appSettings.batterySaverEnabled.collectAsState()
             
             // Determine the theme based on settings
             val isDarkTheme = if (useSystemTheme) {
@@ -238,7 +244,13 @@ class MainActivity : AppCompatActivity() {
                 colorSource = colorSource,
                 extractedAlbumColorsJson = extractedAlbumColors,
                 expressiveColors = expressiveColors,
-                themeIntensity = themeIntensity
+                themeIntensity = themeIntensity,
+                enableDynamicEventTheme = true,
+                enableThemeEffects = true,
+                dynamicThemeMode = rhythmThemesMode,
+                dynamicThemeSelectedId = rhythmThemesSelectedId,
+                dynamicThemeBlendMode = rhythmThemesBlendMode,
+                dynamicThemeEffectsEnabled = rhythmThemesEffectsEnabled && !batterySaverEnabled
             ) {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
@@ -769,6 +781,11 @@ class MainActivity : AppCompatActivity() {
                                 }
                             }
                         }
+
+                        RhythmThemeEffectOverlay(
+                            batterySaverEnabled = batterySaverEnabled,
+                            modifier = Modifier.fillMaxSize()
+                        )
                     }
                 }
             }

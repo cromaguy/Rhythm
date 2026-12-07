@@ -10,6 +10,7 @@ import chromahub.rhythm.app.shared.data.model.settings.PlaybackPreferencesStore
 import chromahub.rhythm.app.shared.data.model.settings.PresetsPreferencesStore
 import chromahub.rhythm.app.shared.data.model.settings.UiPreferencesStore
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -109,5 +110,13 @@ class SettingsSearchHelpersTest {
         assertTrue("surround_downmix_enabled" in keys)
         assertTrue("main_thread_stall_watchdog" in keys)
         assertNull(SettingsInlineToggleRegistry.resolveStoreToggle("unknown", playbackPrefs, uiPrefs, presetsPrefs))
+    }
+
+    @Test
+    fun `UiPreferencesStore enables Rhythm Themes in AUTO mode by default`() {
+        val uiPrefs = UiPreferencesStore(InMemorySharedPreferences())
+        assertEquals("AUTO", uiPrefs.rhythmThemesMode.value)
+        assertEquals("FULL_PALETTE", uiPrefs.rhythmThemesBlendMode.value)
+        assertTrue(uiPrefs.rhythmThemesEffectsEnabled.value)
     }
 }

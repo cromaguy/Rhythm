@@ -45,6 +45,8 @@ import chromahub.rhythm.app.activities.MainActivity
 import chromahub.rhythm.app.activities.RhythmGuardTimeoutActivity
 import chromahub.rhythm.app.shared.data.model.Album
 import chromahub.rhythm.app.shared.data.model.AppSettings
+import chromahub.rhythm.app.shared.presentation.theme.dynamic.RhythmThemeEffectTrigger
+import chromahub.rhythm.app.shared.presentation.theme.dynamic.RhythmThemeGlitchAction
 import chromahub.rhythm.app.shared.data.model.Artist
 import chromahub.rhythm.app.shared.data.model.LyricsSourcePreference
 import chromahub.rhythm.app.shared.data.model.MediaScanMode
@@ -186,6 +188,8 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
         private const val OPERATION_NOTIFICATION_AUTO_DISMISS_MS = 6000L
 
         private const val DEFAULT_BLUETOOTH_LYRIC_LINE = "No lyrics"
+
+        private val processStartupAutoPlayHandled = java.util.concurrent.atomic.AtomicBoolean(false)
     }
 
     private val repository = MusicRepository(application)
@@ -1844,6 +1848,7 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
                                 Log.d(TAG, "Queue restored successfully, ready to continue playback from ${savedPosition}ms")
                             } finally {
                                 isRestoringQueue = false
+                                isPendingQueueRestoreInFlight = false
                             }
 
                             _currentSong.value?.let { song ->
@@ -1871,30 +1876,60 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
                 } else {
                     Log.w(TAG, "No valid songs found in saved queue, starting with empty queue")
                     pendingQueueRestore = null
-                    hasHandledStartupAutoPlay = true
+                    markStartupAutoPlayHandled()
                     _currentQueue.value = Queue(emptyList(), -1)
                     appSettings.clearSavedQueue()
                 }
             } catch (e: Exception) {
                 Log.e(TAG, "Error restoring saved queue", e)
-                hasHandledStartupAutoPlay = true
+                markStartupAutoPlayHandled()
                 _currentQueue.value = Queue(emptyList(), -1)
+            } finally {
+                isPendingQueueRestoreInFlight = false
             }
         }
     }
 
     private var hasHandledStartupAutoPlay = false
 
+    @Volatile
+    private var isStartupAutoPlaySuppressed = false
+
+    @Volatile
+    private var isPendingQueueRestoreInFlight = false
+
+    fun suppressStartupAutoPlay() {
+        isStartupAutoPlaySuppressed = true
+        hasHandledStartupAutoPlay = true
+    }
+
+    private fun markStartupAutoPlayHandled() {
+        hasHandledStartupAutoPlay = true
+        if (!isStartupAutoPlaySuppressed) {
+            processStartupAutoPlayHandled.set(true)
+        }
+    }
+
     private fun maybeAutoPlayOnLaunch(source: String) {
+        if (isStartupAutoPlaySuppressed) {
+            hasHandledStartupAutoPlay = true
+            return
+        }
+        if (isRestoringQueue || isPendingQueueRestoreInFlight) {
+            Log.d(TAG, "Deferring startup auto-play (source=$source): queue restore still in flight")
+            return
+        }
         val controller = mediaController ?: return
         val shouldPlay = chromahub.rhythm.app.core.domain.playback.StartupAutoPlayPolicy.shouldAutoPlayOnLaunch(
             autoPlayEnabled = appSettings.autoPlayOnLaunch.value,
-            hasHandledStartupAutoPlay = hasHandledStartupAutoPlay,
+            hasHandledStartupAutoPlay = hasHandledStartupAutoPlay || processStartupAutoPlayHandled.get(),
             isAlreadyPlaying = controller.isPlaying || _isPlaying.value,
             hasControllerItems = controller.mediaItemCount > 0,
-            isRhythmGuardBlocked = isRhythmGuardTimeoutActive()
+            isRhythmGuardBlocked = isRhythmGuardTimeoutActive(),
+            isStartupAutoPlaySuppressed = isStartupAutoPlaySuppressed,
+            isRestoringQueue = isRestoringQueue || isPendingQueueRestoreInFlight
         )
-        hasHandledStartupAutoPlay = true
+        markStartupAutoPlayHandled()
         if (!shouldPlay) return
         if (!canStartPlayback("autoPlayOnLaunch:$source")) return
 
@@ -1913,7 +1948,7 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
             // Check if queue persistence is enabled
             if (!appSettings.queuePersistenceEnabled.value) {
                 Log.d(TAG, "Queue persistence is disabled, skipping restoration")
-                hasHandledStartupAutoPlay = true
+                markStartupAutoPlayHandled()
                 return
             }
             
@@ -1924,8 +1959,11 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
             val controllerItemCount = mediaController?.mediaItemCount ?: 0
             val hasActiveQueue = _currentQueue.value.songs.isNotEmpty() && _currentQueue.value.currentIndex >= 0
 
-            if (pendingRestore == null && hasActiveQueue && controllerItemCount > 0) {
+            if (pendingRestore == null && controllerItemCount > 0) {
                 Log.d(TAG, "Active queue already present in controller, skipping persisted queue restore")
+                if (!hasActiveQueue) {
+                    syncQueueWithMediaController()
+                }
                 maybeAutoPlayOnLaunch(source = "controllerAlreadyLoaded")
                 return
             }
@@ -1933,13 +1971,15 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
             if (savedQueueIds.isNotEmpty() && savedIndex >= 0) {
                 Log.d(TAG, "Restoring saved queue after controller ready: ${savedQueueIds.size} songs, index: $savedIndex")
                 pendingQueueRestore = null
+                isPendingQueueRestoreInFlight = true
                 restoreSavedQueue(savedQueueIds, savedIndex)
             } else {
                 Log.d(TAG, "No saved queue to restore")
                 pendingQueueRestore = null
-                hasHandledStartupAutoPlay = true
+                markStartupAutoPlayHandled()
             }
         } catch (e: Exception) {
+            isPendingQueueRestoreInFlight = false
             Log.e(TAG, "Error in restoreQueueAfterControllerReady", e)
         }
     }
@@ -4262,7 +4302,7 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
                         // Restore queue if persistence is enabled and queue exists
                         restoreQueueAfterControllerReady()
 
-                        if (!hasHandledStartupAutoPlay && (mediaController?.mediaItemCount ?: 0) > 0) {
+                        if (!hasHandledStartupAutoPlay && !processStartupAutoPlayHandled.get() && !isPendingQueueRestoreInFlight && (mediaController?.mediaItemCount ?: 0) > 0) {
                             maybeAutoPlayOnLaunch(source = "controllerConnected")
                         }
 
@@ -5325,6 +5365,7 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
         if (!canStartPlayback("playSong")) {
             return
         }
+        RhythmThemeEffectTrigger.onPlaybackAction(RhythmThemeGlitchAction.PLAY_TRACK)
 
         // Clear current lyrics to prevent showing stale lyrics from previous song
         _currentLyrics.value = null
@@ -6175,6 +6216,7 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
         if (!canStartPlayback("playQueue")) {
             return
         }
+        RhythmThemeEffectTrigger.onPlaybackAction(RhythmThemeGlitchAction.PLAY_TRACK)
         
         // Clear current lyrics to prevent showing stale lyrics from previous song
         _currentLyrics.value = null
@@ -6386,16 +6428,20 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
         Log.d(TAG, "Toggle play/pause, current state: ${_isPlaying.value}")
         mediaController?.let { controller ->
             if (controller.isPlaying) {
+                markStartupAutoPlayHandled()
                 controller.pause()
                 _isPlaying.value = false
                 progressUpdateJob?.cancel()
+                RhythmThemeEffectTrigger.onPlaybackAction(RhythmThemeGlitchAction.PLAY_PAUSE)
             } else {
                 pausedByZeroVolume = false
                 _showZeroVolumePauseDialog.value = false
                 if (!canStartPlayback("togglePlayPause")) return
+                markStartupAutoPlayHandled()
                 controller.play()
                 _isPlaying.value = true
                 startProgressUpdates()
+                RhythmThemeEffectTrigger.onPlaybackAction(RhythmThemeGlitchAction.PLAY_PAUSE)
             }
         }
     }
@@ -6403,6 +6449,7 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
     // Sleep Timer Functions
     fun pauseMusic() {
         Log.d(TAG, "Pausing music via sleep timer")
+        markStartupAutoPlayHandled()
         mediaController?.let { controller ->
             controller.pause()
             _isPlaying.value = false
@@ -6468,6 +6515,7 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
         mediaController?.let { controller ->
             // Check if there are more songs in the queue
             if (controller.hasNextMediaItem()) {
+                RhythmThemeEffectTrigger.onPlaybackAction(RhythmThemeGlitchAction.SKIP_NEXT)
                 val nextIndex = controller.nextMediaItemIndex
                 if (nextIndex != androidx.media3.common.C.INDEX_UNSET && nextIndex in 0 until controller.mediaItemCount) {
                     val nextMediaItem = controller.getMediaItemAt(nextIndex)
@@ -6509,6 +6557,7 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
 
         Log.d(TAG, "Skip to previous")
         mediaController?.let { controller ->
+            RhythmThemeEffectTrigger.onPlaybackAction(RhythmThemeGlitchAction.SKIP_PREVIOUS)
             // If current position is past the threshold, restart current song
             if (controller.currentPosition > REWIND_THRESHOLD_MS) {
                 Log.d(TAG, "Current position (${controller.currentPosition}ms) > threshold (${REWIND_THRESHOLD_MS}ms), restarting current song.")
@@ -6628,6 +6677,7 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
                 Log.w(TAG, "Cannot toggle shuffle - queue is empty")
                 return@executeCommand
             }
+            RhythmThemeEffectTrigger.onPlaybackAction(RhythmThemeGlitchAction.SHUFFLE)
 
             val currentSongs = _currentQueue.value.songs
             val currentSong = _currentSong.value
@@ -6898,6 +6948,7 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
                 else -> Player.REPEAT_MODE_OFF
             }
             Log.d(TAG, "Toggle repeat mode from $currentMode to $newMode")
+            RhythmThemeEffectTrigger.onPlaybackAction(RhythmThemeGlitchAction.REPEAT)
             
             // Update the player's repeat mode
             controller.repeatMode = newMode
@@ -11106,6 +11157,9 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
         controllerFuture?.let { future ->
             MediaController.releaseFuture(future)
 }
+        if (!isStartupAutoPlaySuppressed) {
+            processStartupAutoPlayHandled.set(false)
+        }
 
 }
 }

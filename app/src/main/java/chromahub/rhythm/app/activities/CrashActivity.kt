@@ -78,7 +78,10 @@ class CrashActivity : AppCompatActivity() {
         val crashLog = intent.getStringExtra(EXTRA_CRASH_LOG)
 
         setContent {
-            RhythmTheme {
+            RhythmTheme(
+                enableDynamicEventTheme = false,
+                enableThemeEffects = false
+            ) {
                 CrashScreen(crashLog = crashLog)
             }
         }

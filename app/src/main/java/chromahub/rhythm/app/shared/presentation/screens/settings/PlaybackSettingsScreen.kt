@@ -45,6 +45,7 @@ import chromahub.rhythm.app.shared.presentation.components.Material3SettingsGrou
 import chromahub.rhythm.app.shared.presentation.components.Material3SettingsItem
 import androidx.lifecycle.viewmodel.compose.viewModel
 import chromahub.rhythm.app.features.local.presentation.viewmodel.MusicViewModel
+import chromahub.rhythm.app.shared.presentation.viewmodel.rememberMusicViewModel
 import chromahub.rhythm.app.shared.presentation.components.dialogs.PlaybackSpeedDialog
 
 @Composable
@@ -55,7 +56,7 @@ fun PlaybackSettingsScreen(
     val context = LocalContext.current
     val appSettings = AppSettings.getInstance(context)
     val hapticFeedback = LocalHapticFeedback.current
-    val musicViewModel: MusicViewModel = viewModel()
+    val musicViewModel: MusicViewModel = rememberMusicViewModel()
 
     val replayGain by appSettings.replayGain.collectAsState()
     val skipSilenceEnabled by appSettings.skipSilenceEnabled.collectAsState()

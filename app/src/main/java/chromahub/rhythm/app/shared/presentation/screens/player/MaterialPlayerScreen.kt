@@ -113,6 +113,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
@@ -196,6 +197,8 @@ import chromahub.rhythm.app.shared.presentation.components.player.SleepTimerBott
 import chromahub.rhythm.app.shared.presentation.components.player.formatDuration
 import chromahub.rhythm.app.shared.presentation.components.player.resolvePlayerButtonDescriptor
 import chromahub.rhythm.app.shared.presentation.screens.settings.AudioRoutingDialog
+import chromahub.rhythm.app.shared.presentation.theme.dynamic.LocalRhythmDynamicTheme
+import chromahub.rhythm.app.shared.presentation.theme.dynamic.isReactiveTakeoverActive
 import chromahub.rhythm.app.util.ArtistSeparator
 import chromahub.rhythm.app.util.HapticType
 import chromahub.rhythm.app.util.HapticUtils
@@ -369,21 +372,28 @@ fun MaterialPlayerScreen(
         )
     }
 
-    val effectiveColorScheme = if (playerArtworkColorIgnoreTheme && artworkThemeTokens != null) {
+    val isDoomTakeover = LocalRhythmDynamicTheme.current.isReactiveTakeoverActive()
+
+    val effectiveColorScheme = if (!isDoomTakeover && playerArtworkColorIgnoreTheme && artworkThemeTokens != null) {
         artworkThemeTokens!!.colorScheme
     } else {
         MaterialTheme.colorScheme
     }
+    val targetPlayerBackgroundColor = when {
+        isDoomTakeover -> lerp(
+            effectiveColorScheme.surfaceContainerLow,
+            effectiveColorScheme.primaryContainer,
+            if (isDarkTheme) 0.18f else 0.14f
+        )
+        playerArtworkColorIgnoreTheme && artworkThemeTokens != null -> effectiveColorScheme.surfaceContainerLow
+        else -> BottomSheetDefaults.ContainerColor
+    }
     val playerBackgroundColor by animateColorAsState(
-        targetValue = if (playerArtworkColorIgnoreTheme && artworkThemeTokens != null) {
-            effectiveColorScheme.surfaceContainerLow
-        } else {
-            BottomSheetDefaults.ContainerColor
-        },
-        animationSpec = tween(durationMillis = 360, easing = FastOutSlowInEasing),
+        targetValue = targetPlayerBackgroundColor,
+        animationSpec = tween(durationMillis = if (isDoomTakeover) 160 else 360, easing = FastOutSlowInEasing),
         label = "materialPlayerBackgroundColor"
     )
-    val ambientArtworkColor = if (playerArtworkColorIgnoreTheme) {
+    val ambientArtworkColor = if (!isDoomTakeover && playerArtworkColorIgnoreTheme) {
         artworkThemeTokens?.averageColor
     } else {
         effectiveColorScheme.primary
@@ -771,13 +781,13 @@ fun MaterialPlayerScreen(
 
     Box(modifier = rootBoxModifier) {
         MaterialTheme(colorScheme = effectiveColorScheme) {
-            if (materialAmbientBackdropEnabled) {
+            if (materialAmbientBackdropEnabled || isDoomTakeover) {
                 chromahub.rhythm.app.shared.presentation.components.player.AmbientBackdrop(
-                    artworkUri = song?.artworkUri,
+                    artworkUri = if (isDoomTakeover) null else song?.artworkUri,
                     accentColor = ambientArtworkColor,
-                    intensity = playerAmbientBackdropIntensity,
+                    intensity = if (isDoomTakeover) 0.85f else playerAmbientBackdropIntensity,
                     baseColor = playerBackgroundColor,
-                    blurAlpha = backdropBlurAlphaAnim.value,
+                    blurAlpha = if (isDoomTakeover) 1f else backdropBlurAlphaAnim.value,
                     animateMotion = runDynamicAmbientBlur,
                     modifier = Modifier.fillMaxSize()
                 )

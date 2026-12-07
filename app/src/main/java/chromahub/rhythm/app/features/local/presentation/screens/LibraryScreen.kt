@@ -17,6 +17,7 @@ import chromahub.rhythm.app.core.domain.library.UnifiedLibraryMerger
 import chromahub.rhythm.app.shared.presentation.components.icons.Icon
 import chromahub.rhythm.app.util.ArtistSeparator
 import chromahub.rhythm.app.util.NaturalSortComparator
+import chromahub.rhythm.app.shared.presentation.viewmodel.rememberMusicViewModel
 
 import kotlin.math.abs
 
@@ -5134,7 +5135,7 @@ fun SingleCardArtistsContent(
     onSortOptionChange: (ArtistSortOption) -> Unit = {}
 ) {
     val context = LocalContext.current
-    val viewModel = viewModel<chromahub.rhythm.app.viewmodel.MusicViewModel>()
+    val viewModel = rememberMusicViewModel()
     val appSettings = remember { AppSettings.getInstance(context) }
     
     val artistViewType by appSettings.artistViewType.collectAsState()

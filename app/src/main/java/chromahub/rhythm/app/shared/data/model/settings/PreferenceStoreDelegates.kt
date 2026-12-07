@@ -135,16 +135,39 @@ class UiPreferencesStore(prefs: SharedPreferences) : PreferenceStoreBase(prefs) 
     private val _karaokeCanvasEnabled = BooleanPref("karaoke_canvas_enabled", true)
     private val _instrumentalBreakThresholdMs = LongPref("instrumental_break_threshold_ms", 8000L)
     private val _statusBarTickerEnabled = BooleanPref("status_bar_ticker_lyrics_enabled", false)
+    private val _rhythmThemesMode = StringPref("rhythm_themes_mode", "AUTO")
+    private val _rhythmThemesSelectedId = StringPref("rhythm_themes_selected_id", "doom")
+    private val _rhythmThemesBlendMode = StringPref("rhythm_themes_blend_mode", "FULL_PALETTE")
+    private val _rhythmThemesEffectsEnabled = BooleanPref("rhythm_themes_effects_enabled", true)
 
     val agslFluidBackdropEnabled = _agslFluidBackdropEnabled.state
     val karaokeCanvasEnabled = _karaokeCanvasEnabled.state
     val instrumentalBreakThresholdMs = _instrumentalBreakThresholdMs.state
     val statusBarTickerEnabled = _statusBarTickerEnabled.state
+    val rhythmThemesMode = _rhythmThemesMode.state
+    val rhythmThemesSelectedId = _rhythmThemesSelectedId.state
+    val rhythmThemesBlendMode = _rhythmThemesBlendMode.state
+    val rhythmThemesEffectsEnabled = _rhythmThemesEffectsEnabled.state
 
     fun setAgslFluidBackdropEnabled(enabled: Boolean) = _agslFluidBackdropEnabled.set(enabled)
     fun setKaraokeCanvasEnabled(enabled: Boolean) = _karaokeCanvasEnabled.set(enabled)
     fun setInstrumentalBreakThresholdMs(ms: Long) = _instrumentalBreakThresholdMs.set(ms.coerceIn(3000L, 30000L))
     fun setStatusBarTickerEnabled(enabled: Boolean) = _statusBarTickerEnabled.set(enabled)
+    fun setRhythmThemesMode(mode: String) = _rhythmThemesMode.set(mode)
+    fun setRhythmThemesSelectedId(packId: String) = _rhythmThemesSelectedId.set(packId)
+    fun setRhythmThemesBlendMode(blendMode: String) = _rhythmThemesBlendMode.set(blendMode)
+    fun setRhythmThemesEffectsEnabled(enabled: Boolean) = _rhythmThemesEffectsEnabled.set(enabled)
+
+    fun reload() {
+        _agslFluidBackdropEnabled.reload()
+        _karaokeCanvasEnabled.reload()
+        _instrumentalBreakThresholdMs.reload()
+        _statusBarTickerEnabled.reload()
+        _rhythmThemesMode.reload()
+        _rhythmThemesSelectedId.reload()
+        _rhythmThemesBlendMode.reload()
+        _rhythmThemesEffectsEnabled.reload()
+    }
 }
 
 class LibraryPreferencesStore(prefs: SharedPreferences) : PreferenceStoreBase(prefs) {

@@ -80,6 +80,8 @@ import chromahub.rhythm.app.shared.presentation.components.bottomsheets.SongInfo
 import chromahub.rhythm.app.shared.presentation.components.bottomsheets.SongOverflowBottomSheet
 import chromahub.rhythm.app.shared.presentation.components.dialogs.CreatePlaylistDialog
 import chromahub.rhythm.app.features.local.presentation.viewmodel.MusicViewModel
+import chromahub.rhythm.app.shared.presentation.viewmodel.rememberMusicViewModel
+import chromahub.rhythm.app.shared.presentation.viewmodel.rememberStreamingMusicViewModel
 import chromahub.rhythm.app.shared.data.model.findAlbumForSong
 import chromahub.rhythm.app.shared.presentation.components.common.CollapsibleHeaderScreen
 import chromahub.rhythm.app.features.streaming.domain.model.StreamingAlbum
@@ -115,8 +117,8 @@ import chromahub.rhythm.app.util.windowScreenHeightDp
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun UniversalSearchScreen(
-    localViewModel: MusicViewModel = viewModel(),
-    streamingViewModel: StreamingMusicViewModel = viewModel(),
+    localViewModel: MusicViewModel = rememberMusicViewModel(),
+    streamingViewModel: StreamingMusicViewModel = rememberStreamingMusicViewModel(),
     onLocalSongClick: (Song, List<Song>) -> Unit = { _, _ -> },
     onLocalAlbumClick: (Album) -> Unit = {},
     onLocalArtistClick: (Artist) -> Unit = {},

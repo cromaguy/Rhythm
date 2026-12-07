@@ -33,6 +33,8 @@ import chromahub.rhythm.app.features.streaming.domain.repository.StreamingMusicR
 import chromahub.rhythm.app.features.streaming.infrastructure.notification.StreamingNotificationManager
 import chromahub.rhythm.app.features.streaming.infrastructure.notification.SyncProgressThrottle
 import chromahub.rhythm.app.shared.data.model.AppSettings
+import chromahub.rhythm.app.shared.presentation.theme.dynamic.RhythmThemeEffectTrigger
+import chromahub.rhythm.app.shared.presentation.theme.dynamic.RhythmThemeGlitchAction
 import chromahub.rhythm.app.util.ArtistSeparator
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -1516,6 +1518,7 @@ class StreamingMusicViewModel(application: Application) : AndroidViewModel(appli
      */
     fun togglePlayPause() {
         _isPlaying.value = !_isPlaying.value
+        RhythmThemeEffectTrigger.onPlaybackAction(RhythmThemeGlitchAction.PLAY_PAUSE)
         // TODO: Connect to MediaPlaybackService
     }
 
@@ -1532,6 +1535,7 @@ class StreamingMusicViewModel(application: Application) : AndroidViewModel(appli
 
         val currentIndex = _queue.value.indexOf(_currentSong.value)
         if (currentIndex >= 0 && currentIndex < _queue.value.size - 1) {
+            RhythmThemeEffectTrigger.onPlaybackAction(RhythmThemeGlitchAction.SKIP_NEXT)
             playSong(_queue.value[currentIndex + 1])
         }
     }
@@ -1546,6 +1550,7 @@ class StreamingMusicViewModel(application: Application) : AndroidViewModel(appli
 
         val currentIndex = _queue.value.indexOf(_currentSong.value)
         if (currentIndex > 0) {
+            RhythmThemeEffectTrigger.onPlaybackAction(RhythmThemeGlitchAction.SKIP_PREVIOUS)
             playSong(_queue.value[currentIndex - 1])
         }
     }

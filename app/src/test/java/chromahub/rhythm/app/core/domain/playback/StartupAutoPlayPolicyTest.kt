@@ -69,4 +69,32 @@ class StartupAutoPlayPolicyTest {
             )
         )
     }
+
+    @Test
+    fun `returns false when startup auto-play is suppressed`() {
+        assertFalse(
+            StartupAutoPlayPolicy.shouldAutoPlayOnLaunch(
+                autoPlayEnabled = true,
+                hasHandledStartupAutoPlay = false,
+                isAlreadyPlaying = false,
+                hasControllerItems = true,
+                isRhythmGuardBlocked = false,
+                isStartupAutoPlaySuppressed = true
+            )
+        )
+    }
+
+    @Test
+    fun `returns false when queue restoration is still in flight`() {
+        assertFalse(
+            StartupAutoPlayPolicy.shouldAutoPlayOnLaunch(
+                autoPlayEnabled = true,
+                hasHandledStartupAutoPlay = false,
+                isAlreadyPlaying = false,
+                hasControllerItems = true,
+                isRhythmGuardBlocked = false,
+                isRestoringQueue = true
+            )
+        )
+    }
 }

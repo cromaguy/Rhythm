@@ -82,6 +82,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import chromahub.rhythm.app.features.local.presentation.viewmodel.MusicViewModel
 import chromahub.rhythm.app.shared.presentation.viewmodel.AppUpdaterViewModel
 import chromahub.rhythm.app.shared.presentation.viewmodel.rememberAppUpdaterViewModel
+import chromahub.rhythm.app.shared.presentation.viewmodel.rememberMusicViewModel
+import chromahub.rhythm.app.shared.presentation.viewmodel.rememberStreamingMusicViewModel
 import chromahub.rhythm.app.features.streaming.presentation.viewmodel.StreamingMusicViewModel
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.rememberCoroutineScope
@@ -96,9 +98,9 @@ fun PermissionHandler(
     isInitializingApp: Boolean, // Pass as parameter
     onSetIsLoading: (Boolean) -> Unit, // Callback to update state
     onSetIsInitializingApp: (Boolean) -> Unit, // Callback to update state
-    musicViewModel: MusicViewModel = viewModel(),
+    musicViewModel: MusicViewModel = rememberMusicViewModel(),
     updaterViewModel: AppUpdaterViewModel = rememberAppUpdaterViewModel(),
-    streamingViewModel: StreamingMusicViewModel = viewModel(),
+    streamingViewModel: StreamingMusicViewModel = rememberStreamingMusicViewModel(),
     showMediaScanLoader: Boolean,
     onShowMediaScanLoaderChange: (Boolean) -> Unit
 ) {

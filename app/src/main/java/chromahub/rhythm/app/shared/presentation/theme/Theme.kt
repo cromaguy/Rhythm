@@ -19,26 +19,35 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import chromahub.rhythm.app.R
+import chromahub.rhythm.app.shared.presentation.theme.dynamic.LocalRhythmDynamicTheme
+import chromahub.rhythm.app.shared.presentation.theme.dynamic.RhythmThemeBlendMode
+import chromahub.rhythm.app.shared.presentation.theme.dynamic.RhythmThemeColorMutator
+import chromahub.rhythm.app.shared.presentation.theme.dynamic.RhythmThemeEffectTrigger
+import chromahub.rhythm.app.shared.presentation.theme.dynamic.RhythmThemeRegistry
+import chromahub.rhythm.app.shared.presentation.theme.dynamic.RhythmThemeSelectionMode
 import chromahub.rhythm.app.utils.FontLoader
 import chromahub.rhythm.app.util.ColorExtractor
 import chromahub.rhythm.app.util.ExtractedColors
 import com.google.android.material.color.utilities.Hct
-import chromahub.rhythm.app.shared.data.model.AppSettings
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import com.google.android.material.color.utilities.SchemeTonalSpot
-import com.google.android.material.color.utilities.SchemeVibrant
-import com.google.android.material.color.utilities.SchemeExpressive
-import com.google.android.material.color.utilities.SchemeFruitSalad
+import java.time.LocalDate
 
 private val DarkColorScheme: androidx.compose.material3.ColorScheme
     get() = getCustomColorScheme("Default", true)
@@ -251,15 +260,71 @@ fun RhythmTheme(
     extractedAlbumColorsJson: String? = null,
     expressiveColors: Boolean = true,
     themeIntensity: String = "STANDARD",
+    enableDynamicEventTheme: Boolean = false,
+    enableThemeEffects: Boolean = true,
+    dynamicThemeMode: String = "AUTO",
+    dynamicThemeSelectedId: String = RhythmThemeRegistry.ID_DOOM,
+    dynamicThemeBlendMode: String = RhythmThemeBlendMode.FULL_PALETTE.name,
+    dynamicThemeEffectsEnabled: Boolean = true,
     content: @Composable () -> Unit
 ) {
     val context = LocalContext.current
+    val view = LocalView.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+    val isDoomTakeoverActive by RhythmThemeEffectTrigger.isDoomTakeoverActive.collectAsState()
+    val activeDoomVariantIndex by RhythmThemeEffectTrigger.activeDoomVariantIndex.collectAsState()
+
+    var currentDate by remember {
+        mutableStateOf(
+            if (view.isInEditMode) LocalDate.of(2026, 12, 1) else LocalDate.now()
+        )
+    }
+
+    if (!view.isInEditMode && enableDynamicEventTheme) {
+        DisposableEffect(lifecycleOwner) {
+            val observer = LifecycleEventObserver { _, event ->
+                if (event == Lifecycle.Event.ON_RESUME) {
+                    val now = LocalDate.now()
+                    if (now != currentDate) {
+                        currentDate = now
+                    }
+                }
+            }
+            lifecycleOwner.lifecycle.addObserver(observer)
+            onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+        }
+    }
+
+    val activeDynamicTheme = remember(
+        enableDynamicEventTheme,
+        enableThemeEffects,
+        currentDate,
+        dynamicThemeMode,
+        dynamicThemeSelectedId,
+        dynamicThemeBlendMode,
+        dynamicThemeEffectsEnabled,
+        isDoomTakeoverActive
+    ) {
+        if (!enableDynamicEventTheme) {
+            null
+        } else {
+            RhythmThemeRegistry.resolveActiveState(
+                today = currentDate,
+                mode = RhythmThemeSelectionMode.fromStorage(dynamicThemeMode),
+                manualPackId = dynamicThemeSelectedId,
+                blendMode = RhythmThemeBlendMode.fromStorage(dynamicThemeBlendMode),
+                effectsEnabled = dynamicThemeEffectsEnabled && enableThemeEffects,
+                isReactiveTakeoverActive = isDoomTakeoverActive && dynamicThemeEffectsEnabled && enableThemeEffects
+            )
+        }
+    }
     
     val colorScheme = remember(
         darkTheme, amoledTheme, dynamicColor, customColorScheme,
-        colorSource, extractedAlbumColorsJson, expressiveColors, themeIntensity
+        colorSource, extractedAlbumColorsJson, expressiveColors, themeIntensity,
+        activeDynamicTheme, activeDoomVariantIndex
     ) {
-        val baseScheme = when {
+        val rawBaseScheme = when {
             // Album art colors take highest priority when available
             colorSource == "ALBUM_ART" && extractedAlbumColorsJson != null -> {
                 getAlbumArtColorScheme(extractedAlbumColorsJson, darkTheme, themeIntensity)
@@ -270,6 +335,28 @@ fun RhythmTheme(
             }
             // Custom preset color schemes & default scheme
             else -> getCustomColorScheme(customColorScheme, darkTheme, themeIntensity)
+        }
+
+        val baseScheme = if (activeDynamicTheme != null && activeDynamicTheme.isTakeoverActive) {
+            val resolvedPack = if (activeDynamicTheme.pack.id == RhythmThemeRegistry.ID_DOOM) {
+                val variant = RhythmThemeEffectTrigger.currentDoomVariant()
+                activeDynamicTheme.pack.copy(
+                    seedColor = variant.seedColor,
+                    paletteStyle = variant.paletteStyle,
+                    tintStrength = variant.tintStrength
+                )
+            } else {
+                activeDynamicTheme.pack
+            }
+            RhythmThemeColorMutator.applyThemePack(
+                baseScheme = rawBaseScheme,
+                pack = resolvedPack,
+                blendMode = activeDynamicTheme.blendMode,
+                darkTheme = darkTheme,
+                themeIntensity = themeIntensity
+            )
+        } else {
+            rawBaseScheme
         }
 
         // Apply Expressive Color Set
@@ -338,7 +425,6 @@ fun RhythmTheme(
         }
     }
     
-    val view = LocalView.current
     if (!view.isInEditMode) {
         SideEffect {
             val window = (view.context as? Activity)?.window ?: return@SideEffect
@@ -349,11 +435,13 @@ fun RhythmTheme(
     }
 
     @OptIn(ExperimentalMaterial3ExpressiveApi::class)
-    MaterialTheme(
-        colorScheme = colorScheme,
-        motionScheme = MotionScheme.expressive(),
-        typography = typography,
-        shapes = Shapes,
-        content = content
-    )
+    CompositionLocalProvider(LocalRhythmDynamicTheme provides activeDynamicTheme) {
+        MaterialTheme(
+            colorScheme = colorScheme,
+            motionScheme = MotionScheme.expressive(),
+            typography = typography,
+            shapes = Shapes,
+            content = content
+        )
+    }
 }

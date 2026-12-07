@@ -120,6 +120,7 @@ import chromahub.rhythm.app.shared.presentation.components.bottomsheets.Licenses
 import chromahub.rhythm.app.shared.presentation.components.bottomsheets.UpdateBottomSheet
 import chromahub.rhythm.app.ui.utils.LazyListStateSaver
 import chromahub.rhythm.app.features.local.presentation.viewmodel.MusicViewModel
+import chromahub.rhythm.app.shared.presentation.viewmodel.rememberMusicViewModel
 import chromahub.rhythm.app.shared.presentation.components.common.ExpressiveShapeProvider
 import chromahub.rhythm.app.shared.presentation.components.common.ExpressiveShapes
 import chromahub.rhythm.app.shared.presentation.components.common.buildSplashBackdropShapes
@@ -198,7 +199,7 @@ fun BackupRestoreSettingsScreen(onBackClick: () -> Unit) {
     val appSettings = AppSettings.getInstance(context)
     val scope = rememberCoroutineScope()
     val haptics = LocalHapticFeedback.current
-    val musicViewModel: MusicViewModel = viewModel()
+    val musicViewModel: MusicViewModel = rememberMusicViewModel()
 
     // Collect states
     val autoBackupEnabled by appSettings.autoBackupEnabled.collectAsState()

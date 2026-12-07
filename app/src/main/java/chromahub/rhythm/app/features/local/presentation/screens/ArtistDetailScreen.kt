@@ -71,6 +71,7 @@ import chromahub.rhythm.app.shared.presentation.components.player.formatDuration
 import chromahub.rhythm.app.shared.presentation.components.AudioQualityIcon
 import chromahub.rhythm.app.ui.LocalMiniPlayerPadding
 import chromahub.rhythm.app.features.local.presentation.viewmodel.MusicViewModel
+import chromahub.rhythm.app.shared.presentation.viewmodel.rememberMusicViewModel
 import chromahub.rhythm.app.shared.data.model.Album
 import chromahub.rhythm.app.shared.data.model.AppSettings
 import chromahub.rhythm.app.shared.data.model.ArtistArtworkSource
@@ -142,7 +143,7 @@ fun ArtistDetailScreen(
     songsOverride: List<Song>? = null,
     albumsOverride: List<Album>? = null,
     isContentLoadingOverride: Boolean? = null,
-    viewModel: MusicViewModel = viewModel()
+    viewModel: MusicViewModel = rememberMusicViewModel()
 ) {
     val context = LocalContext.current
     val haptics = LocalHapticFeedback.current

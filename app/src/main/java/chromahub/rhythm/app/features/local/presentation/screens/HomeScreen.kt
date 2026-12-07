@@ -27,6 +27,7 @@ import chromahub.rhythm.app.features.streaming.presentation.screens.toLibraryAlb
 import chromahub.rhythm.app.features.streaming.presentation.screens.toLibraryArtist
 import chromahub.rhythm.app.util.ArtistSeparator
 import chromahub.rhythm.app.util.rememberOffMain
+import chromahub.rhythm.app.shared.presentation.viewmodel.rememberMusicViewModel
 
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -2287,7 +2288,7 @@ private fun ModernFeaturedSection(
 ) {
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
-    val viewModel = viewModel<chromahub.rhythm.app.viewmodel.MusicViewModel>()
+    val viewModel = rememberMusicViewModel()
 
     val screenWidth = windowScreenWidthDp().dp
     val isTablet = widthSizeClass != WindowWidthSizeClass.Compact
@@ -2718,7 +2719,7 @@ private fun ModernArtistCard(
     onPlayClick: ((Artist) -> Unit)? = null
 ) {
     val context = LocalContext.current
-    val viewModel = viewModel<chromahub.rhythm.app.viewmodel.MusicViewModel>()
+    val viewModel = rememberMusicViewModel()
     val haptic = LocalHapticFeedback.current
     val handleArtistPlayClick = onPlayClick ?: { artistToPlay -> viewModel.playArtist(artistToPlay) }
 
@@ -2804,7 +2805,7 @@ private fun ModernAlbumCard(
     onPlayClick: ((Album) -> Unit)? = null
 ) {
     val context = LocalContext.current
-    val viewModel = viewModel<chromahub.rhythm.app.viewmodel.MusicViewModel>()
+    val viewModel = rememberMusicViewModel()
     val haptic = LocalHapticFeedback.current
     val handlePlayClick = onPlayClick ?: { albumToPlay -> viewModel.playAlbum(albumToPlay) }
 
@@ -2964,7 +2965,7 @@ private fun ModernListeningStatsSection(
     onClick: () -> Unit = {}
 ) {
     val context = LocalContext.current
-    val viewModel = viewModel<chromahub.rhythm.app.viewmodel.MusicViewModel>()
+    val viewModel = rememberMusicViewModel()
     val songs by viewModel.songs.collectAsState()
 
     var statsSummary by remember { mutableStateOf<chromahub.rhythm.app.shared.data.repository.PlaybackStatsRepository.PlaybackStatsSummary?>(null) }

@@ -74,6 +74,7 @@ import chromahub.rhythm.app.R
 import chromahub.rhythm.app.shared.presentation.components.common.MediaScanningLoader
 import chromahub.rhythm.app.shared.presentation.components.icons.RhythmIcons
 import chromahub.rhythm.app.features.local.presentation.viewmodel.MusicViewModel
+import chromahub.rhythm.app.shared.presentation.viewmodel.rememberMusicViewModel
 import kotlinx.coroutines.delay
 import android.util.Log
 import kotlin.math.PI
@@ -88,7 +89,7 @@ import androidx.compose.ui.res.stringResource
  */
 @Composable
 fun MediaScanLoader(
-    musicViewModel: MusicViewModel = viewModel(),
+    musicViewModel: MusicViewModel = rememberMusicViewModel(),
     onScanComplete: () -> Unit
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current

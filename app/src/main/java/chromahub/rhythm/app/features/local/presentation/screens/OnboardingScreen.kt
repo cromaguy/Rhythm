@@ -182,6 +182,8 @@ import chromahub.rhythm.app.features.local.presentation.screens.onboarding.TourP
 import chromahub.rhythm.app.features.local.presentation.screens.onboarding.triStateToString
 import chromahub.rhythm.app.shared.presentation.viewmodel.AppUpdaterViewModel
 import chromahub.rhythm.app.shared.presentation.viewmodel.rememberAppUpdaterViewModel
+import chromahub.rhythm.app.shared.presentation.viewmodel.rememberMusicViewModel
+import chromahub.rhythm.app.shared.presentation.viewmodel.rememberStreamingMusicViewModel
 import chromahub.rhythm.app.shared.presentation.viewmodel.AppVersion
 import chromahub.rhythm.app.features.local.presentation.viewmodel.MusicViewModel
 import chromahub.rhythm.app.features.streaming.presentation.viewmodel.StreamingMusicViewModel
@@ -270,7 +272,7 @@ fun OnboardingScreen(
     tourAnswers: TourAnswers,
     chosenTourPath: TourPath? = null,
     updaterViewModel: AppUpdaterViewModel = rememberAppUpdaterViewModel(),
-    streamingViewModel: StreamingMusicViewModel = viewModel(),
+    streamingViewModel: StreamingMusicViewModel = rememberStreamingMusicViewModel(),
     onFinish: () -> Unit = {}
 ) {
     val context = LocalContext.current
@@ -2067,7 +2069,7 @@ fun EnhancedBackupRestoreContent(
     val context = LocalContext.current
     val hapticFeedback = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()
-    val musicViewModel: MusicViewModel = viewModel()
+    val musicViewModel: MusicViewModel = rememberMusicViewModel()
     val scrollState = rememberScrollState()
 
     // State for backup settings
@@ -5352,7 +5354,7 @@ fun EnhancedProfileContent(
 fun EnhancedUpdaterContent(
     onNextStep: () -> Unit,
     appSettings: AppSettings,
-    updaterViewModel: AppUpdaterViewModel = viewModel(),
+    updaterViewModel: AppUpdaterViewModel = rememberAppUpdaterViewModel(),
     isTablet: Boolean = false,
     backButton: @Composable (() -> Unit)? = null,
     nextButton: @Composable () -> Unit

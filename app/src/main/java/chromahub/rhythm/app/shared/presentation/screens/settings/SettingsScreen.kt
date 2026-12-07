@@ -16,6 +16,8 @@ import androidx.compose.foundation.verticalScroll
 import chromahub.rhythm.app.shared.presentation.components.icons.RhythmIcons
 import chromahub.rhythm.app.shared.presentation.components.icons.MaterialSymbolIcon
 import chromahub.rhythm.app.shared.presentation.components.icons.Icon
+import chromahub.rhythm.app.shared.presentation.theme.dynamic.RhythmThemeEffectTrigger
+import chromahub.rhythm.app.shared.presentation.theme.dynamic.RhythmThemeGlitchAction
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
@@ -197,6 +199,7 @@ object SettingsRoutes {
     const val REPLAY_GAIN = "replay_gain_settings"
     const val CROSSFADE = "crossfade_settings"
     const val RHYTHM_HAPTICS = "rhythm_haptics_settings"
+    const val RHYTHM_THEMES = "rhythm_themes_settings"
     const val NATIVE_CAPABILITIES = "tuner_native_capabilities_settings"
     const val EXTERNAL_CAPABILITIES = "tuner_external_capabilities_settings"
     const val DECODER_EXTENSIONS = "tuner_decoder_extensions_settings"
@@ -1059,6 +1062,7 @@ fun SettingsScreenWrapper(
         } else {
             if (routeStack.lastOrNull() != route) {
                 routeStack = routeStack + route
+                RhythmThemeEffectTrigger.onPlaybackAction(RhythmThemeGlitchAction.UI_NAVIGATION)
             }
         }
     }
@@ -1214,6 +1218,10 @@ fun SettingsScreenWrapper(
                             onNavigateTo = onNavigateToSubsetting
                         )
                         SettingsRoutes.RHYTHM_HAPTICS -> RhythmHapticsSettingsScreen(
+                            onBackClick = handleBack,
+                            onNavigateTo = onNavigateToSubsetting
+                        )
+                        SettingsRoutes.RHYTHM_THEMES -> RhythmThemesSettingsScreen(
                             onBackClick = handleBack,
                             onNavigateTo = onNavigateToSubsetting
                         )
@@ -1374,6 +1382,10 @@ fun SettingsScreenWrapper(
                     onNavigateTo = onNavigateToSubsetting
                 )
                 SettingsRoutes.RHYTHM_HAPTICS -> RhythmHapticsSettingsScreen(
+                    onBackClick = handleBack,
+                    onNavigateTo = onNavigateToSubsetting
+                )
+                SettingsRoutes.RHYTHM_THEMES -> RhythmThemesSettingsScreen(
                     onBackClick = handleBack,
                     onNavigateTo = onNavigateToSubsetting
                 )

@@ -69,13 +69,14 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import chromahub.rhythm.app.R
 import chromahub.rhythm.app.ui.LocalMiniPlayerPadding
+import chromahub.rhythm.app.shared.presentation.viewmodel.rememberStreamingMusicViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun GoSettingsScreen(
     onBackClick: () -> Unit,
     onConfigureCurrentProvider: (String) -> Unit = {},
-    viewModel: StreamingMusicViewModel = viewModel()
+    viewModel: StreamingMusicViewModel = rememberStreamingMusicViewModel()
 ) {
     val context = LocalContext.current
     val haptics = LocalHapticFeedback.current

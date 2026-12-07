@@ -346,7 +346,8 @@ class AppSettings private constructor(context: Context) {
         private const val KEY_RECENTLY_PLAYED_SONG_CACHE = "recently_played_song_cache"
         private const val KEY_LAST_PLAYED_TIMESTAMP = "last_played_timestamp"
         
-        // API Integration
+        private const val DEFAULT_INTEGRATIONS_ENABLED = false
+        private const val DEFAULT_AUTO_FETCH_ARTWORK = DEFAULT_INTEGRATIONS_ENABLED
         private const val KEY_INTEGRATIONS_ENABLED = "integrations_enabled"
         private const val KEY_DEEZER_API_ENABLED = "deezer_api_enabled"
         private const val KEY_LRCLIB_API_ENABLED = "lrclib_api_enabled"
@@ -1835,7 +1836,7 @@ class AppSettings private constructor(context: Context) {
     private val _lastPlayedTimestamp = MutableStateFlow(safeLong(KEY_LAST_PLAYED_TIMESTAMP, 0L))
     val lastPlayedTimestamp: StateFlow<Long> = _lastPlayedTimestamp.asStateFlow()
     
-    private val _integrationsEnabled = MutableStateFlow(prefs.getBoolean(KEY_INTEGRATIONS_ENABLED, false))
+    private val _integrationsEnabled = MutableStateFlow(prefs.getBoolean(KEY_INTEGRATIONS_ENABLED, DEFAULT_INTEGRATIONS_ENABLED))
     val integrationsEnabled: StateFlow<Boolean> = _integrationsEnabled.asStateFlow()
 
     // API Enable/Disable States
@@ -1860,7 +1861,7 @@ class AppSettings private constructor(context: Context) {
     private val _wikipediaApiEnabled = MutableStateFlow(prefs.getBoolean(KEY_WIKIPEDIA_API_ENABLED, false))
     val wikipediaApiEnabled: StateFlow<Boolean> = _wikipediaApiEnabled.asStateFlow()
     
-    private val _autoFetchArtwork = MutableStateFlow(prefs.getBoolean(KEY_AUTO_FETCH_ARTWORK, true))
+    private val _autoFetchArtwork = MutableStateFlow(prefs.getBoolean(KEY_AUTO_FETCH_ARTWORK, DEFAULT_AUTO_FETCH_ARTWORK))
     val autoFetchArtwork: StateFlow<Boolean> = _autoFetchArtwork.asStateFlow()
 
     private val _artistArtworkSource = MutableStateFlow(
@@ -2236,7 +2237,9 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
         val disableAutoFetchInManual = _batterySaverDisableAutoFetchArtwork.value
         val baseAutoFetch = _autoFetchArtwork.value
         
-        return baseAutoFetch && !(masterEnabled && (mode == "auto" || disableAutoFetchInManual))
+        return _integrationsEnabled.value &&
+            baseAutoFetch &&
+            !(masterEnabled && (mode == "auto" || disableAutoFetchInManual))
     }
 
     fun updateDerivedSettings() {
@@ -4098,6 +4101,7 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
     fun setIntegrationsEnabled(enabled: Boolean) {
         prefs.edit { putBoolean(KEY_INTEGRATIONS_ENABLED, enabled) }
         _integrationsEnabled.value = enabled
+        updateDerivedSettings()
     }
 
     fun setDeezerApiEnabled(enabled: Boolean) {
@@ -5920,7 +5924,7 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
         _lastPlayedTimestamp.value = safeLong(KEY_LAST_PLAYED_TIMESTAMP, 0L)
         
         // API Enable/Disable States
-        _integrationsEnabled.value = prefs.getBoolean(KEY_INTEGRATIONS_ENABLED, false)
+        _integrationsEnabled.value = prefs.getBoolean(KEY_INTEGRATIONS_ENABLED, DEFAULT_INTEGRATIONS_ENABLED)
         _deezerApiEnabled.value = prefs.getBoolean(KEY_DEEZER_API_ENABLED, false)
         _lrclibApiEnabled.value = prefs.getBoolean(KEY_LRCLIB_API_ENABLED, false)
         _betterLyricsApiEnabled.value = prefs.getBoolean(KEY_BETTERLYRICS_API_ENABLED, false)
@@ -5942,7 +5946,7 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
             ?.filter { it.isNotBlank() && it in defaultLyricallySources }
             ?.toSet()
             ?: defaultDisabledLyricallySources
-        _autoFetchArtwork.value = prefs.getBoolean(KEY_AUTO_FETCH_ARTWORK, true)
+        _autoFetchArtwork.value = prefs.getBoolean(KEY_AUTO_FETCH_ARTWORK, DEFAULT_AUTO_FETCH_ARTWORK)
         _spotifyClientId.value = prefs.getString(KEY_SPOTIFY_CLIENT_ID, "") ?: ""
         _spotifyClientSecret.value = prefs.getString(KEY_SPOTIFY_CLIENT_SECRET, "") ?: ""
 
@@ -6137,6 +6141,8 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
             val json = prefs.getString(KEY_SONG_CUSTOM_LRC_FILES, null)
             if (json != null) Gson().fromJson(json, object : TypeToken<Map<String, String>>() {}.type) else emptyMap()
         } catch (e: Exception) { emptyMap() }
+
+        uiPrefs.reload()
     }
 
     fun getSongLyricsPreference(songId: String): String? {

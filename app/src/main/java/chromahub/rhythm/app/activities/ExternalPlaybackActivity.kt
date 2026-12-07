@@ -121,6 +121,7 @@ class ExternalPlaybackActivity : ComponentActivity() {
         enableEdgeToEdge()
 
         val appSettings = chromahub.rhythm.app.shared.data.model.AppSettings.getInstance(this)
+        musicViewModel.suppressStartupAutoPlay()
         val preview = chromahub.rhythm.app.infrastructure.service.player.ExternalPreviewPlayerController(
             context = applicationContext,
             scope = lifecycleScope
@@ -146,6 +147,9 @@ class ExternalPlaybackActivity : ComponentActivity() {
             val extractedAlbumColors by appSettings.extractedAlbumColors.collectAsState()
             val expressiveColors by appSettings.expressiveColors.collectAsState()
             val themeIntensity by appSettings.themeIntensity.collectAsState()
+            val rhythmThemesMode by appSettings.uiPrefs.rhythmThemesMode.collectAsState()
+            val rhythmThemesSelectedId by appSettings.uiPrefs.rhythmThemesSelectedId.collectAsState()
+            val rhythmThemesBlendMode by appSettings.uiPrefs.rhythmThemesBlendMode.collectAsState()
             val isDarkTheme = if (useSystemTheme) isSystemInDarkTheme() else darkMode
 
             RhythmTheme(
@@ -159,7 +163,12 @@ class ExternalPlaybackActivity : ComponentActivity() {
                 colorSource = colorSource,
                 extractedAlbumColorsJson = extractedAlbumColors,
                 expressiveColors = expressiveColors,
-                themeIntensity = themeIntensity
+                themeIntensity = themeIntensity,
+                enableDynamicEventTheme = true,
+                enableThemeEffects = false,
+                dynamicThemeMode = rhythmThemesMode,
+                dynamicThemeSelectedId = rhythmThemesSelectedId,
+                dynamicThemeBlendMode = rhythmThemesBlendMode
             ) {
                 ExternalPlaybackBottomSheet(
                     musicViewModel = musicViewModel,
@@ -200,6 +209,7 @@ class ExternalPlaybackActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        musicViewModel.suppressStartupAutoPlay()
         val appSettings = chromahub.rhythm.app.shared.data.model.AppSettings.getInstance(this)
         if (!appSettings.externalPlayerIsolatePreview.value) {
             musicViewModel.connectToMediaService()

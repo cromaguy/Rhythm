@@ -109,6 +109,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import chromahub.rhythm.app.features.local.presentation.viewmodel.MusicViewModel
+import chromahub.rhythm.app.shared.presentation.viewmodel.rememberMusicViewModel
 import chromahub.rhythm.app.shared.presentation.components.bottomsheets.SongPickerBottomSheet
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -239,7 +240,7 @@ fun PlaylistDetailScreen(
     onGoToAlbum: (Song) -> Unit = {},
     onGoToArtist: (Song) -> Unit = {},
     onShare: (Song) -> Unit = {},
-    musicViewModel: MusicViewModel = viewModel()
+    musicViewModel: MusicViewModel = rememberMusicViewModel()
 ) {
     // Screen size detection for responsive UI
     val configuration = LocalConfiguration.current
