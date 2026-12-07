@@ -214,6 +214,5 @@
     <string name="settings_smart_playlist_recently_played">Hiljuti esitatud</string>
     <string name="settings_smart_playlist_recently_played_desc">Hiljuti esitatud lood esituse järjekorras</string>
     <string name="settings_smart_playlists">Nutikad esitusloendid</string>
-    <string name="settings_active_smart_playlists">Aktiivsed esitusloendid</string>
     <string name="settings_save_top_songs_as_playlist">Salvesta esitusloendina</string>
 </resources>
