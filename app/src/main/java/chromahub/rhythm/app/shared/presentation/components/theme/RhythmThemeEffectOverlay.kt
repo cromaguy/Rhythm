@@ -55,6 +55,9 @@ import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.random.Random
 
+private const val MIN_TAKEOVER_SEC = 1.0f
+private const val MAX_TAKEOVER_SEC = 2.2f
+
 private const val DOOM_GLITCH_AGSL = """
 uniform float2 viewSize;
 uniform float timeSec;
@@ -324,8 +327,9 @@ private fun DoomGlitchOverlay(
             handledBurstToken = activeBurstToken
 
             val burstRng = Random(seedForBurst)
+            val stingDurationMs = RhythmThemeGlitchAudio.playNextTurn(context, fullTakeover = isFullTakeover)
             val burstDurationSec = if (isFullTakeover) {
-                1.08f + burstRng.nextFloat() * 0.72f
+                (stingDurationMs / 1000f).coerceIn(MIN_TAKEOVER_SEC, MAX_TAKEOVER_SEC)
             } else {
                 0.42f + burstRng.nextFloat() * 0.24f
             }
@@ -350,10 +354,8 @@ private fun DoomGlitchOverlay(
                     gasClouds.clear()
                     doomParticles.clear()
                     burstIntensity = 0f
-                    RhythmThemeEffectTrigger.setDoomTakeoverActive(false)
+                                        RhythmThemeEffectTrigger.setDoomTakeoverActive(false)
                 }
-
-                RhythmThemeGlitchAudio.playNextTurn(context)
 
                 while (burstTime < burstDurationSec) {
                     withFrameNanos { now ->

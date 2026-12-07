@@ -620,16 +620,6 @@ fun ArtistDetailScreen(
                                 }
                             }
 
-                            if (artistDescription != null) {
-                                item {
-                                    Spacer(modifier = Modifier.height(16.dp))
-                                    AboutArtistSection(
-                                        description = artistDescription!!,
-                                        modifier = Modifier.padding(horizontal = 24.dp)
-                                    )
-                                }
-                            }
-
                             if (!isArtistContentLoading && artistAlbums.isNotEmpty()) {
                                 item {
                                     Spacer(modifier = Modifier.height(24.dp))
@@ -696,6 +686,16 @@ fun ArtistDetailScreen(
                                             haptics = haptics
                                         )
                                     }
+                                }
+                            }
+
+                            if (artistDescription != null) {
+                                item {
+                                    Spacer(modifier = Modifier.height(24.dp))
+                                    AboutArtistSection(
+                                        description = artistDescription!!,
+                                        modifier = Modifier.padding(horizontal = 24.dp)
+                                    )
                                 }
                             }
                         }
@@ -1027,17 +1027,6 @@ fun ArtistDetailScreen(
                                 }
                             }
 
-                            // About Artist Section
-                            if (artistDescription != null) {
-                                item {
-                                    Spacer(modifier = Modifier.height(12.dp))
-                                    AboutArtistSection(
-                                        description = artistDescription!!,
-                                        modifier = Modifier.padding(horizontal = 24.dp)
-                                    )
-                                }
-                            }
-
                             // Albums Section
                             if (artistAlbums.isNotEmpty()) {
                                 item {
@@ -1109,6 +1098,16 @@ fun ArtistDetailScreen(
                                 }
                             }
                         }
+
+                        if (artistDescription != null) {
+                            item {
+                                Spacer(modifier = Modifier.height(24.dp))
+                                AboutArtistSection(
+                                    description = artistDescription!!,
+                                    modifier = Modifier.padding(horizontal = 24.dp)
+                                )
+                            }
+                        }
                     }
 
                     val headerBlendAlpha by animateFloatAsState(
@@ -1145,42 +1144,37 @@ private fun AboutArtistSection(
     modifier: Modifier = Modifier
 ) {
     var expanded by remember { mutableStateOf(false) }
+    val aboutLabel = stringResource(R.string.artistdetail_about_artist)
 
-    Card(
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
-        ),
-        modifier = modifier.fillMaxWidth()
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
+    Column(modifier = modifier.fillMaxWidth()) {
+        Icon(
+            icon = RhythmIcons.Info,
+            contentDescription = aboutLabel,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(24.dp)
+        )
+        Spacer(modifier = Modifier.height(10.dp))
+        Text(
+            text = description,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = if (expanded) Int.MAX_VALUE else 3,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable { expanded = !expanded }
+        )
+        if (description.length > 150) {
+            Spacer(modifier = Modifier.height(6.dp))
             Text(
-                text = stringResource(R.string.artistdetail_about_artist),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary
+                text = if (expanded) "Show Less" else "Show More",
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier
+                    .clickable { expanded = !expanded }
+                    .align(Alignment.End)
             )
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = description,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = if (expanded) Int.MAX_VALUE else 3,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.clickable { expanded = !expanded }
-            )
-            if (description.length > 150) {
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = if (expanded) "Show Less" else "Show More",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.primary,
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier
-                        .clickable { expanded = !expanded }
-                        .align(Alignment.End)
-                )
-            }
         }
     }
 }

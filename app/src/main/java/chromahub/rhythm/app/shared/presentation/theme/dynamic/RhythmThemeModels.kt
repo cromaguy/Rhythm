@@ -172,6 +172,9 @@ val LocalRhythmDynamicTheme = staticCompositionLocalOf<ActiveRhythmTheme?> { nul
 object RhythmThemeEffectTrigger {
     private const val ACTION_COOLDOWN_MS = 3_800L
 
+    /** Chance a triggered glitch escalates to a full green takeover instead of a glitch-only flicker. */
+    private const val FULL_TAKEOVER_CHANCE = 0.45f
+
     private val _previewTick = MutableStateFlow(0)
     val previewTick: StateFlow<Int> = _previewTick.asStateFlow()
 
@@ -226,12 +229,13 @@ object RhythmThemeEffectTrigger {
     }
 
     /**
-     * Randomly fires either a full Doom green takeover burst (playback actions) or a
-     * sound-and-glitch-only flicker without theme/gas/particle changes ([RhythmThemeGlitchAction.UI_NAVIGATION]).
+     * Randomly fires a Doom burst for any [action], then independently picks a full green takeover
+     * or a sound-and-glitch-only flicker, so neither is tied to the action type.
      */
     fun onPlaybackAction(
         action: RhythmThemeGlitchAction,
         randomRoll: Float = Random.nextFloat(),
+        modeRoll: Float = Random.nextFloat(),
         nowMs: Long = System.currentTimeMillis()
     ): Boolean {
         if (!isDoomArmed || _isDoomTakeoverActive.value) return false
@@ -239,10 +243,10 @@ object RhythmThemeEffectTrigger {
         if (randomRoll >= action.probability) return false
 
         lastActionGlitchTimeMs = nowMs
-        if (action == RhythmThemeGlitchAction.UI_NAVIGATION) {
-            _navGlitchTick.value = _navGlitchTick.value + 1
-        } else {
+        if (modeRoll < FULL_TAKEOVER_CHANCE) {
             _doomGlitchTick.value = _doomGlitchTick.value + 1
+        } else {
+            _navGlitchTick.value = _navGlitchTick.value + 1
         }
         return true
     }

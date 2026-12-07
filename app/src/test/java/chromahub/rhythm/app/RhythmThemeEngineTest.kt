@@ -191,26 +191,52 @@ class RhythmThemeEngineTest {
                 )
             )
 
-            val doomTickBeforeNav = RhythmThemeEffectTrigger.doomGlitchTick.value
+            val doomTickBefore = RhythmThemeEffectTrigger.doomGlitchTick.value
             val navTickBefore = RhythmThemeEffectTrigger.navGlitchTick.value
+
             assertTrue(
                 RhythmThemeEffectTrigger.onPlaybackAction(
                     action = RhythmThemeGlitchAction.PLAY_PAUSE,
                     randomRoll = 0.05f,
+                    modeRoll = 0.95f,
                     nowMs = 26_000L
                 )
             )
-            assertEquals(doomTickBeforeNav + 1, RhythmThemeEffectTrigger.doomGlitchTick.value)
+            assertEquals(doomTickBefore, RhythmThemeEffectTrigger.doomGlitchTick.value)
+            assertEquals(navTickBefore + 1, RhythmThemeEffectTrigger.navGlitchTick.value)
+
+            assertTrue(
+                RhythmThemeEffectTrigger.onPlaybackAction(
+                    action = RhythmThemeGlitchAction.PLAY_PAUSE,
+                    randomRoll = 0.05f,
+                    modeRoll = 0.0f,
+                    nowMs = 31_000L
+                )
+            )
+            assertEquals(doomTickBefore + 1, RhythmThemeEffectTrigger.doomGlitchTick.value)
+            assertEquals(navTickBefore + 1, RhythmThemeEffectTrigger.navGlitchTick.value)
 
             assertTrue(
                 RhythmThemeEffectTrigger.onPlaybackAction(
                     action = RhythmThemeGlitchAction.UI_NAVIGATION,
                     randomRoll = 0.05f,
-                    nowMs = 31_000L
+                    modeRoll = 0.0f,
+                    nowMs = 36_000L
                 )
             )
-            assertEquals(doomTickBeforeNav + 1, RhythmThemeEffectTrigger.doomGlitchTick.value)
+            assertEquals(doomTickBefore + 2, RhythmThemeEffectTrigger.doomGlitchTick.value)
             assertEquals(navTickBefore + 1, RhythmThemeEffectTrigger.navGlitchTick.value)
+
+            assertTrue(
+                RhythmThemeEffectTrigger.onPlaybackAction(
+                    action = RhythmThemeGlitchAction.UI_NAVIGATION,
+                    randomRoll = 0.05f,
+                    modeRoll = 0.95f,
+                    nowMs = 41_000L
+                )
+            )
+            assertEquals(doomTickBefore + 2, RhythmThemeEffectTrigger.doomGlitchTick.value)
+            assertEquals(navTickBefore + 2, RhythmThemeEffectTrigger.navGlitchTick.value)
         } finally {
             RhythmThemeEffectTrigger.setDoomArmed(false)
             RhythmThemeEffectTrigger.setDoomTakeoverActive(false)
