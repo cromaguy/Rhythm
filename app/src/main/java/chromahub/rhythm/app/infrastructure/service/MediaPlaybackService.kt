@@ -1266,12 +1266,17 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
             }
             
             override fun onIsPlayingChanged(isPlaying: Boolean) {
-                musicHapticsController?.isPlaybackActive = isPlaying
+                val resolvedIsPlaying = isPlaying || (
+                    player.playWhenReady &&
+                        player.playbackState != Player.STATE_IDLE &&
+                        player.playbackState != Player.STATE_ENDED
+                    )
+                musicHapticsController?.isPlaybackActive = resolvedIsPlaying
                 SessionMarker.updateBreadcrumb(
                     applicationContext,
-                    if (isPlaying) "playback_playing" else "playback_paused"
+                    if (resolvedIsPlaying) "playback_playing" else "playback_paused"
                 )
-                if (isPlaying) {
+                if (resolvedIsPlaying) {
                     cancelIdleShutdown()
                     rhythmGuardTimeoutResumeJob?.cancel()
                     startPlaybackMonitorLoop()
@@ -1283,12 +1288,12 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
                         scheduleIdleShutdownIfNeeded()
                     }
                 }
-                syncDiscordPresence(isPlaying = isPlaying, mediaItem = player.currentMediaItem)
+                syncDiscordPresence(isPlaying = resolvedIsPlaying, mediaItem = player.currentMediaItem)
                 
                 // Broadcast status for Tasker/KWGT/automation apps
                 if (appSettings.broadcastStatusEnabled.value) {
                     statusBroadcaster.broadcastPlaystateChanged(
-                        isPlaying = isPlaying,
+                        isPlaying = resolvedIsPlaying,
                         position = player.currentPosition,
                         song = player.currentMediaItem?.let(::convertMediaItemToSong),
                         queueSize = player.mediaItemCount,
@@ -1298,7 +1303,7 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
                 }
 
                 // Persist playback position when paused and queue persistence is enabled
-                if (!isPlaying && appSettings.queuePersistenceEnabled.value) {
+                if (!resolvedIsPlaying && appSettings.queuePersistenceEnabled.value) {
                     val currentIndex = player.currentMediaItemIndex
                     if (currentIndex != androidx.media3.common.C.INDEX_UNSET) {
                         appSettings.setSavedQueueIndex(currentIndex)

@@ -4664,18 +4664,24 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
                 enforceRhythmGuardTimeout(reason = "onIsPlayingChanged")
                 return
             }
-            
-            // Only update if the value is different to avoid unnecessary UI updates
-            if (_isPlaying.value != isPlaying) {
-                Log.d(TAG, "Updating isPlaying state from ${_isPlaying.value} to $isPlaying")
-                _isPlaying.value = isPlaying
+
+            val controller = mediaController
+            val playIntentActive = controller != null &&
+                controller.playWhenReady &&
+                controller.playbackState != Player.STATE_IDLE &&
+                controller.playbackState != Player.STATE_ENDED
+            val resolvedIsPlaying = isPlaying || playIntentActive
+
+            if (_isPlaying.value != resolvedIsPlaying) {
+                Log.d(TAG, "Updating isPlaying state from ${_isPlaying.value} to $resolvedIsPlaying")
+                _isPlaying.value = resolvedIsPlaying
             }
 
             // Check watchdog state when isPlaying changes
             checkPlaybackWatchdogState()
-            
+
             // Track play/pause for accurate stats
-            if (isPlaying) {
+            if (resolvedIsPlaying) {
                 resumePlaybackTracking()
                 startProgressUpdates()
             } else {
@@ -4688,6 +4694,16 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
                     saveQueueToPersistence()
                 }
             }
+        }
+
+        override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+            if (playWhenReady) return
+            if (_isPlaying.value) {
+                Log.d(TAG, "Updating isPlaying to false because playWhenReady turned off")
+                _isPlaying.value = false
+            }
+            pausePlaybackTracking()
+            progressUpdateJob?.cancel()
         }
         
         override fun onShuffleModeEnabledChanged(shuffleModeEnabled: Boolean) {
