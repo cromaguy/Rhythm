@@ -77,4 +77,49 @@ object AudioEffectsCoordinator {
 
     fun clampMillibel(levelMb: Int, minMb: Short, maxMb: Short): Short =
         levelMb.coerceIn(minMb.toInt(), maxMb.toInt()).toShort()
+
+    enum class PlatformEqualizerAction {
+        ATTACH_AND_ENABLE,
+        KEEP_ENABLED,
+        DETACH
+    }
+
+    fun shouldAttachPlatformEqualizer(
+        audioRoutingMode: String,
+        doublePrecisionPeqEnabled: Boolean,
+        equalizerEnabled: Boolean
+    ): Boolean {
+        return audioRoutingMode != "app" && !doublePrecisionPeqEnabled && equalizerEnabled
+    }
+
+    fun resolvePlatformEqualizerAction(
+        shouldAttach: Boolean,
+        targetSessionId: Int,
+        attachedSessionId: Int,
+        hasAttachedEffect: Boolean
+    ): PlatformEqualizerAction {
+        if (!shouldAttach || targetSessionId <= 0) {
+            return PlatformEqualizerAction.DETACH
+        }
+        if (!hasAttachedEffect || attachedSessionId != targetSessionId) {
+            return PlatformEqualizerAction.ATTACH_AND_ENABLE
+        }
+        return PlatformEqualizerAction.KEEP_ENABLED
+    }
+
+    fun resolveVolumeGuardRestoreTarget(
+        pendingRestoreTarget: Float?,
+        engineUserVolume: Float,
+        livePlayerVolume: Float
+    ): Float {
+        return pendingRestoreTarget?.takeIf { it > 0f }
+            ?: engineUserVolume.takeIf { it > 0f }
+            ?: livePlayerVolume
+    }
+
+    fun parseBandLevels(bandLevelsString: String): FloatArray? {
+        if (bandLevelsString.isBlank()) return null
+        val parsed = bandLevelsString.split(",").mapNotNull { it.trim().toFloatOrNull() }
+        return if (parsed.isEmpty()) null else parsed.toFloatArray()
+    }
 }

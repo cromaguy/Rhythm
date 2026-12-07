@@ -91,6 +91,7 @@ import chromahub.rhythm.app.util.diagnostics.SessionMarker
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 
 @OptIn(UnstableApi::class)
@@ -137,7 +138,14 @@ class MediaPlaybackService : MediaLibraryService(), Player.Listener {
     private var pausedByZeroVolume: Boolean = false
     
     // Audio effects (for equalizer integration)
+    @Volatile
     private var equalizer: android.media.audiofx.Equalizer? = null
+    private val equalizerHandleLock = Any()
+    private val effectsQueueLock = Any()
+    @Volatile
+    private var attachedEqualizerSessionId: Int = 0
+    @Volatile
+    private var isServiceDestroyed: Boolean = false
     
     // Rhythm audio processors (replaced Android BassBoost and Spatializer for better quality)
     private var rhythmBassBoostProcessor: chromahub.rhythm.app.infrastructure.audio.RhythmBassBoostProcessor? = null
@@ -160,12 +168,25 @@ class MediaPlaybackService : MediaLibraryService(), Player.Listener {
     private var audioEffectsInitJob: Job? = null
     private var equalizerVolumeTransitionJob: Job? = null
     private var equalizerVolumeRestoreTarget: Float? = null
+    private var equalizerVolumeGuardGeneration: Int = 0
+    @Volatile
+    private var activeVolumeGuardEnableTarget: Boolean? = null
     @Volatile
     private var pendingAudioEffectsSessionId: Int = 0
+    @Volatile
+    private var pendingEffectsSyncRequested: Boolean = false
+    @Volatile
+    private var pendingEffectsFullSync: Boolean = false
+    @Volatile
+    private var pendingEffectsApplyBands: Boolean = false
+    @Volatile
+    private var pendingEffectsUseVolumeGuard: Boolean = false
     @Volatile
     private var currentAudioEffectsSessionId: Int = 0
     @Volatile
     private var pendingEqualizerLevels: FloatArray? = null
+    @Volatile
+    private var pendingDirectBandLevel: Pair<Short, Short>? = null
     
     // Player listener reference for proper cleanup
     private var playerListener: Player.Listener? = null
@@ -1200,44 +1221,18 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
                     val currentSessionId = getPlayerAudioSessionId()
                     val needsInit = !audioEffectsInitialized || currentAudioEffectsSessionId != currentSessionId
                     if (needsInit) {
-                        val previouslyEnabled = getEqualizerEnabledSafe()
-                        Log.d(TAG, "Player ready with new session ID $currentSessionId, initializing effects (EQ was: $previouslyEnabled)")
+                        Log.d(TAG, "Player ready with new session ID $currentSessionId, initializing effects")
                         initializeAudioEffects()
-                        
-                        // Reload effects settings and re-apply processors after audio pipeline is ready
+
                         serviceScope.launch {
                             delay(200)
-                            Log.d(TAG, "Force-reloading audio effects settings after player ready")
-                            loadSavedAudioEffects()
-                            
-                            delay(100)
-                            Log.d(TAG, "Re-applying Rhythm processor settings for cold boot fix")
-                            
-                            if (appSettings.bassBoostEnabled.value && rhythmBassBoostProcessor != null) {
-                                rhythmBassBoostProcessor?.setEnabled(true)
-                                rhythmBassBoostProcessor?.setStrength(appSettings.bassBoostStrength.value.toShort())
-                                Log.d(TAG, "Cold boot: Re-applied bass boost - enabled=true, strength=${appSettings.bassBoostStrength.value}")
-                            }
-                            
-                            if (appSettings.virtualizerEnabled.value && rhythmSpatializationProcessor != null) {
-                                rhythmSpatializationProcessor?.setEnabled(true)
-                                rhythmSpatializationProcessor?.setStrength(appSettings.virtualizerStrength.value.toShort())
-                                Log.d(TAG, "Cold boot: Re-applied spatial audio - enabled=true, strength=${appSettings.virtualizerStrength.value}")
-                            }
+                            if (isServiceDestroyed) return@launch
+                            syncRhythmProcessorsFromSettings()
 
-                            if (appSettings.monoAudioEnabled.value && rhythmMonoAudioProcessor != null) {
-                                rhythmMonoAudioProcessor?.setEnabled(true)
-                                Log.d(TAG, "Cold boot: Re-applied mono audio - enabled=true")
-                            }
-                        }
-                        
-                        // Verify equalizer state was preserved after reinitialization
-                        if (appSettings.equalizerEnabled.value) {
-                            val currentlyEnabled = getEqualizerEnabledSafe()
-                            if (previouslyEnabled != currentlyEnabled) {
-                                Log.w(TAG, "Equalizer state changed after reinitialization! Was: $previouslyEnabled, Now: $currentlyEnabled, Expected: true")
-                                setEqualizerEnabled(true)
-                            }
+                            delay(100)
+                            if (isServiceDestroyed) return@launch
+                            Log.d(TAG, "Re-applying Rhythm processor settings for cold boot fix")
+                            syncRhythmProcessorsFromSettings()
                         }
                     }
                 }
@@ -1426,31 +1421,30 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
         // Try to initialize audio effects (might fail if session ID not ready)
         initializeAudioEffects()
         serviceScope.launch {
-            appSettings.audioRoutingMode.collect { routingMode ->
+            appSettings.audioRoutingMode.drop(1).collect { routingMode ->
                 applyUsbExclusiveRoutingPreference()
                 if (routingMode == "app") {
                     Log.i(TAG, "Bit-Perfect audio routing activated: disabling audio DSP effects")
-                    withEqualizerSafe("bit-perfect flat EQ", Unit) { eq ->
-                        val numberOfBands = eq.numberOfBands.toInt()
-                        for (i in 0 until numberOfBands) {
-                            eq.setBandLevel(i.toShort(), 0)
-                        }
-                    }
-                    setEqualizerEnabledSafe(false)
-                    rhythmBassBoostProcessor?.setEnabled(false)
-                    rhythmSpatializationProcessor?.setEnabled(false)
-                    rhythmMonoAudioProcessor?.setEnabled(false)
                     if (::rhythmPlayerEngine.isInitialized) {
                         rhythmPlayerEngine.applyReplayGainSettings(false)
                         rhythmPlayerEngine.setSkipSilenceEnabled(false)
                     }
+                    scheduleAudioEffectsSync(
+                        fullSessionSync = true,
+                        applyBands = false,
+                        useVolumeGuard = true
+                    )
                 } else {
                     Log.i(TAG, "Standard audio routing restored: re-applying user audio effects")
-                    loadSavedAudioEffects()
                     if (::rhythmPlayerEngine.isInitialized) {
                         rhythmPlayerEngine.applyReplayGainSettings(appSettings.replayGain.value)
                         rhythmPlayerEngine.setSkipSilenceEnabled(appSettings.skipSilenceEnabled.value)
                     }
+                    scheduleAudioEffectsSync(
+                        fullSessionSync = true,
+                        applyBands = true,
+                        useVolumeGuard = true
+                    )
                 }
                 updatePlaybackQuality()
             }
@@ -1483,14 +1477,31 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
         }
 
         serviceScope.launch {
+            var previousDoublePeq = appSettings.presetsPrefs.doublePrecisionPeqEnabled.value
+            var previousEqEnabled = appSettings.equalizerEnabled.value
             kotlinx.coroutines.flow.combine(
                 appSettings.equalizerEnabled,
                 appSettings.equalizerBandLevels,
                 appSettings.presetsPrefs.parametricEqJson,
                 appSettings.presetsPrefs.doublePrecisionPeqEnabled,
                 appSettings.audioRoutingMode
-            ) { _, _, _, _, _ -> }.collect {
+            ) { eqEnabled, _, _, doublePeq, routingMode ->
+                Triple(eqEnabled, doublePeq, routingMode)
+            }.drop(1).collect { (eqEnabled, doublePeq, routingMode) ->
                 syncParametricEqFromSettings()
+                if (doublePeq != previousDoublePeq || eqEnabled != previousEqEnabled) {
+                    previousDoublePeq = doublePeq
+                    previousEqEnabled = eqEnabled
+                    val shouldAttach = AudioEffectsCoordinator.shouldAttachPlatformEqualizer(
+                        audioRoutingMode = routingMode,
+                        doublePrecisionPeqEnabled = doublePeq,
+                        equalizerEnabled = eqEnabled
+                    )
+                    scheduleAudioEffectsSync(
+                        applyBands = shouldAttach,
+                        useVolumeGuard = true
+                    )
+                }
             }
         }
 
@@ -1516,7 +1527,7 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
         defaultValue: T,
         block: (android.media.audiofx.Equalizer) -> T
     ): T {
-        val eq = equalizer ?: return defaultValue
+        val eq = synchronized(equalizerHandleLock) { equalizer } ?: return defaultValue
         return try {
             block(eq)
         } catch (e: IllegalStateException) {
@@ -1539,92 +1550,209 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
         }
     }
 
-    private fun setEqualizerEnabledWithVolumeGuard(enabled: Boolean): Boolean {
-        if (!::player.isInitialized || !player.isPlaying) {
-            if (!enabled) {
-                // When disabling: just zero bands — don't toggle hardware EQ to avoid DSP burst
-                withEqualizerSafe("set flat bands on disable", Unit) { eq ->
-                    val numberOfBands = eq.numberOfBands.toInt()
-                    for (i in 0 until numberOfBands) {
-                        eq.setBandLevel(i.toShort(), 0)
-                    }
+    private fun shouldAttachPlatformEqualizer(): Boolean {
+        if (!::appSettings.isInitialized) return false
+        return AudioEffectsCoordinator.shouldAttachPlatformEqualizer(
+            audioRoutingMode = appSettings.audioRoutingMode.value,
+            doublePrecisionPeqEnabled = appSettings.presetsPrefs.doublePrecisionPeqEnabled.value,
+            equalizerEnabled = appSettings.equalizerEnabled.value
+        )
+    }
+
+    private fun zeroAttachedEqualizerBands() {
+        withEqualizerSafe("zero bands", Unit) { eq ->
+            val numberOfBands = eq.numberOfBands.toInt()
+            for (i in 0 until numberOfBands) {
+                eq.setBandLevel(i.toShort(), 0)
+            }
+        }
+    }
+
+    private fun releasePlatformEqualizerNow(reason: String): Boolean {
+        val (eqToRelease, previousSessionId) = synchronized(equalizerHandleLock) {
+            val current = equalizer
+            val prevSession = attachedEqualizerSessionId
+            equalizer = null
+            attachedEqualizerSessionId = 0
+            current to prevSession
+        }
+        if (eqToRelease == null) return false
+        try {
+            try {
+                eqToRelease.enabled = false
+            } catch (_: Exception) {
+            }
+            eqToRelease.release()
+            Log.d(TAG, "Platform equalizer detached from session $previousSessionId ($reason)")
+        } catch (e: Exception) {
+            Log.w(TAG, "Failed to release platform equalizer ($reason)", e)
+        }
+        return true
+    }
+
+    private fun attachPlatformEqualizerLocked(sessionId: Int): Boolean {
+        if (sessionId <= 0 || isServiceDestroyed) return false
+        return try {
+            val created = android.media.audiofx.Equalizer(0, sessionId).apply {
+                enabled = false
+            }
+            val keep = synchronized(equalizerHandleLock) {
+                if (isServiceDestroyed) {
+                    false
+                } else {
+                    equalizer = created
+                    attachedEqualizerSessionId = sessionId
+                    true
+                }
+            }
+            if (!keep) {
+                try {
+                    created.release()
+                } catch (_: Exception) {
                 }
                 return false
             }
-            return setEqualizerEnabledSafe(true)
+            Log.d(TAG, "Platform equalizer attached for session $sessionId (${created.numberOfBands} bands, enabled=false)")
+            true
+        } catch (e: Exception) {
+            Log.w(TAG, "Equalizer is not available on this device for session $sessionId: ${e.message}")
+            synchronized(equalizerHandleLock) {
+                equalizer = null
+                attachedEqualizerSessionId = 0
+            }
+            false
+        }
+    }
+
+    private fun resolveEqualizerGuardRestoreVolume(): Float {
+        val engineUserVolume = if (::rhythmPlayerEngine.isInitialized) rhythmPlayerEngine.getUserVolume() else 0f
+        return AudioEffectsCoordinator.resolveVolumeGuardRestoreTarget(
+            pendingRestoreTarget = equalizerVolumeRestoreTarget,
+            engineUserVolume = engineUserVolume,
+            livePlayerVolume = if (::player.isInitialized) player.volume else 0f
+        )
+    }
+
+    private fun canUseEqualizerVolumeGuard(): Boolean {
+        if (isServiceDestroyed || !::player.isInitialized || !::rhythmPlayerEngine.isInitialized) return false
+        if (!player.isPlaying || rhythmPlayerEngine.isTransitionRunning()) return false
+        return resolveEqualizerGuardRestoreVolume() > 0f
+    }
+
+    private fun cancelActiveVolumeGuardOnMain() {
+        val restoreVolume = equalizerVolumeRestoreTarget
+        equalizerVolumeGuardGeneration++
+        equalizerVolumeTransitionJob?.cancel()
+        equalizerVolumeTransitionJob = null
+        equalizerVolumeRestoreTarget = null
+        activeVolumeGuardEnableTarget = null
+        if (!isServiceDestroyed && restoreVolume != null && ::player.isInitialized && ::rhythmPlayerEngine.isInitialized) {
+            if (!rhythmPlayerEngine.isTransitionRunning() && player.volume < restoreVolume) {
+                try {
+                    player.volume = restoreVolume
+                } catch (_: Exception) {
+                }
+            }
+            rhythmPlayerEngine.isInternalVolumeAdjustment = false
+        }
+    }
+
+    private fun transitionPlatformEqualizerWithVolumeGuard(
+        enable: Boolean,
+        detachOnDisable: Boolean,
+        forceRestart: Boolean = false
+    ) {
+        if (!forceRestart && activeVolumeGuardEnableTarget == enable && equalizerVolumeTransitionJob?.isActive == true) {
+            return
         }
 
-        val restoreVolume = equalizerVolumeRestoreTarget ?: player.volume
+        val restoreVolume = if (canUseEqualizerVolumeGuard()) resolveEqualizerGuardRestoreVolume() else 0f
         if (restoreVolume <= 0f) {
-            if (!enabled) {
-                withEqualizerSafe("set flat bands on disable", Unit) { eq ->
-                    val numberOfBands = eq.numberOfBands.toInt()
-                    for (i in 0 until numberOfBands) {
-                        eq.setBandLevel(i.toShort(), 0)
+            if (detachOnDisable) {
+                serviceScope.launch(Dispatchers.Default) {
+                    audioEffectsInitMutex.withLock {
+                        if (!shouldAttachPlatformEqualizer()) {
+                            releasePlatformEqualizerNow("volume guard skipped")
+                        }
                     }
                 }
-                return false
+            } else if (enable) {
+                setEqualizerEnabledSafe(true)
             }
-            return setEqualizerEnabledSafe(true)
+            return
         }
 
+        val guardGeneration = ++equalizerVolumeGuardGeneration
         equalizerVolumeTransitionJob?.cancel()
         equalizerVolumeRestoreTarget = restoreVolume
+        activeVolumeGuardEnableTarget = enable
 
-        // Flag internal volume adjustment so engine doesn't overwrite userVolume with ducked values
+        val guardedPlayer = player
         rhythmPlayerEngine.isInternalVolumeAdjustment = true
-
-        // 1. Duck the player volume to 0.0f to completely silence any transient audio during the hardware transition
-        player.volume = 0.0f
-        var actualState = enabled
+        guardedPlayer.volume = 0.0f
 
         equalizerVolumeTransitionJob = serviceScope.launch(Dispatchers.Main.immediate) {
             try {
-                // If disabling, set the band levels to 0 (flat) first before waiting,
-                // so the DSP coefficients transition smoothly in the background.
-                if (!enabled) {
-                    withEqualizerSafe("set flat bands on disable", Unit) { eq ->
-                        val numberOfBands = eq.numberOfBands.toInt()
-                        for (i in 0 until numberOfBands) {
-                            eq.setBandLevel(i.toShort(), 0)
+                if (!enable) {
+                    withContext(Dispatchers.Default) {
+                        audioEffectsInitMutex.withLock {
+                            if (guardGeneration == equalizerVolumeGuardGeneration && !isServiceDestroyed) {
+                                zeroAttachedEqualizerBands()
+                            }
                         }
                     }
                 }
 
-                // 2. Wait for the silent/ducked volume state to propagate and the audio track's buffer to clear
-                // Use a longer delay (300ms) when disabling to ensure the audio buffer is completely drained
-                val drainDelay = if (enabled) 120L else 300L
+                val drainDelay = if (enable) 120L else 300L
                 delay(drainDelay)
-                
-                // 3. Safely toggle the hardware equalizer enabled state while fully silent
-                // When disabling: don't toggle hardware EQ — zeroing bands avoids AudioFlinger DSP reset bursts
-                if (enabled) {
-                    actualState = setEqualizerEnabledSafe(true)
-                } else {
-                    actualState = false
+
+                withContext(Dispatchers.Default) {
+                    audioEffectsInitMutex.withLock {
+                        if (guardGeneration != equalizerVolumeGuardGeneration || isServiceDestroyed) {
+                            return@withLock
+                        }
+                        if (enable) {
+                            if (shouldAttachPlatformEqualizer()) {
+                                setEqualizerEnabledSafe(true)
+                            }
+                        } else if (detachOnDisable && !shouldAttachPlatformEqualizer()) {
+                            releasePlatformEqualizerNow("equalizer disabled after volume guard drain")
+                        } else {
+                            setEqualizerEnabledSafe(false)
+                        }
+                    }
                 }
-                
-                // 4. Settle delay to allow Android AudioFlinger / hardware DSP to fully transition
-                // Extend deactivation settle delay to 550ms so driver pops finish in complete silence before volume ramps up
-                val settleDelay = if (enabled) 45L else 550L
+
+                val settleDelay = if (enable) 45L else 550L
                 delay(settleDelay)
-                
-                // 5. Smoothly ramp the volume back up to the original target from 0.0f
-                val startVolume = player.volume
-                repeat(EQ_TOGGLE_RAMP_STEPS) { step ->
-                    val fraction = (step + 1).toFloat() / EQ_TOGGLE_RAMP_STEPS.toFloat()
-                    player.volume = startVolume + (restoreVolume - startVolume) * fraction
-                    delay(EQ_TOGGLE_RAMP_STEP_DELAY_MS)
+
+                if (!isServiceDestroyed && guardedPlayer === player && !rhythmPlayerEngine.isTransitionRunning()) {
+                    val startVolume = guardedPlayer.volume
+                    repeat(EQ_TOGGLE_RAMP_STEPS) { step ->
+                        if (isServiceDestroyed || guardedPlayer !== player || rhythmPlayerEngine.isTransitionRunning()) {
+                            return@repeat
+                        }
+                        val fraction = (step + 1).toFloat() / EQ_TOGGLE_RAMP_STEPS.toFloat()
+                        guardedPlayer.volume = startVolume + (restoreVolume - startVolume) * fraction
+                        delay(EQ_TOGGLE_RAMP_STEP_DELAY_MS)
+                    }
                 }
             } finally {
-                if (equalizerVolumeRestoreTarget == restoreVolume) {
+                if (guardGeneration == equalizerVolumeGuardGeneration) {
                     equalizerVolumeRestoreTarget = null
+                    activeVolumeGuardEnableTarget = null
+                    if (!isServiceDestroyed && guardedPlayer === player && !rhythmPlayerEngine.isTransitionRunning()) {
+                        try {
+                            if (guardedPlayer.volume < restoreVolume) {
+                                guardedPlayer.volume = restoreVolume
+                            }
+                        } catch (_: Exception) {
+                        }
+                    }
+                    rhythmPlayerEngine.isInternalVolumeAdjustment = false
                 }
-                rhythmPlayerEngine.isInternalVolumeAdjustment = false
             }
         }
-
-        return actualState
     }
     
     private fun handlePlaybackError(error: PlaybackException) {
@@ -2229,16 +2357,6 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
                 val enabled = intent.getBooleanExtra("enabled", false)
                 Log.d(TAG, "Received intent to set equalizer enabled: $enabled")
                 setEqualizerEnabled(enabled)
-                
-                // Broadcast current state back for UI verification
-                val actualState = getEqualizerEnabledSafe()
-                if (actualState != enabled) {
-                    if (enabled) {
-                        Log.w(TAG, "Equalizer state verification failed. Requested: $enabled, Actual: $actualState")
-                    } else {
-                        Log.d(TAG, "Equalizer hardware kept enabled (software off) to avoid DSP burst")
-                    }
-                }
             }
             ACTION_SET_EQUALIZER_BAND -> {
                 val band = intent.getShortExtra("band", 0)
@@ -2791,6 +2909,8 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
         }
         
         // Cancel all coroutines and pending jobs
+        isServiceDestroyed = true
+        equalizerVolumeGuardGeneration++
         SessionMarker.updateBreadcrumb(applicationContext, "service_destroyed")
         stopPlaybackMonitorLoop()
         rhythmGuardTimeoutResumeJob?.cancel()
@@ -2800,6 +2920,8 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
         sleepTimerJob?.cancel()
         audioEffectsInitJob?.cancel()
         equalizerVolumeTransitionJob?.cancel()
+        equalizerVolumeRestoreTarget = null
+        activeVolumeGuardEnableTarget = null
         cancelSleepTimerProgressNotification()
         serviceScope.cancel()
         
@@ -4000,8 +4122,8 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
         val storedPeq = chromahub.rhythm.app.infrastructure.audio.peq.PeqSettings.fromJson(
             appSettings.presetsPrefs.parametricEqJson.value
         ) ?: run {
-            val bands = appSettings.equalizerBandLevels.value
-                .split(",").mapNotNull { it.toFloatOrNull() }
+            val bands = AudioEffectsCoordinator.parseBandLevels(appSettings.equalizerBandLevels.value)
+                ?.toList().orEmpty()
             if (bands.any { kotlin.math.abs(it) >= 0.01f }) {
                 chromahub.rhythm.app.infrastructure.audio.peq.PeqFitter.from10BandDirect(bands)
             } else {
@@ -4028,245 +4150,332 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
             return
         }
 
-        pendingAudioEffectsSessionId = requestedSessionId
+        scheduleAudioEffectsSync(
+            sessionId = requestedSessionId,
+            fullSessionSync = true,
+            applyBands = true,
+            useVolumeGuard = false
+        )
+    }
 
-        if (audioEffectsInitJob?.isActive == true) {
-            Log.d(TAG, "Audio effects initialization already in progress; queued latest session: $requestedSessionId")
-            return
-        }
+    private fun scheduleAudioEffectsSync(
+        sessionId: Int = runCatching { getPlayerAudioSessionId() }.getOrDefault(0),
+        fullSessionSync: Boolean = false,
+        applyBands: Boolean = false,
+        useVolumeGuard: Boolean = false
+    ) {
+        if (isServiceDestroyed) return
+        synchronized(effectsQueueLock) {
+            if (sessionId != 0) {
+                pendingAudioEffectsSessionId = sessionId
+            }
+            pendingEffectsSyncRequested = true
+            if (fullSessionSync) pendingEffectsFullSync = true
+            if (applyBands) pendingEffectsApplyBands = true
+            if (useVolumeGuard) pendingEffectsUseVolumeGuard = true
 
-        audioEffectsInitJob = serviceScope.launch(Dispatchers.Default) {
-            while (isActive) {
-                val audioSessionId = pendingAudioEffectsSessionId
-                pendingAudioEffectsSessionId = 0
-                if (audioSessionId == 0) {
-                    break
-                }
+            if (audioEffectsInitJob?.isActive == true) {
+                return
+            }
 
-                audioEffectsInitMutex.withLock {
-                    initializeAudioEffectsInternal(audioSessionId)
+            audioEffectsInitJob = serviceScope.launch(Dispatchers.Default) {
+                while (isActive && !isServiceDestroyed) {
+                    val requestedSession: Int
+                    val doFullSync: Boolean
+                    val doApplyBands: Boolean
+                    val doVolumeGuard: Boolean
+                    synchronized(effectsQueueLock) {
+                        if (!pendingEffectsSyncRequested) {
+                            audioEffectsInitJob = null
+                            return@launch
+                        }
+                        pendingEffectsSyncRequested = false
+                        requestedSession = pendingAudioEffectsSessionId
+                        pendingAudioEffectsSessionId = 0
+                        doFullSync = pendingEffectsFullSync
+                        pendingEffectsFullSync = false
+                        doApplyBands = pendingEffectsApplyBands
+                        pendingEffectsApplyBands = false
+                        doVolumeGuard = pendingEffectsUseVolumeGuard
+                        pendingEffectsUseVolumeGuard = false
+                    }
+
+                    audioEffectsInitMutex.withLock {
+                        reconcileAudioEffectsInternal(
+                            requestedSessionId = requestedSession,
+                            fullSessionSync = doFullSync,
+                            applyBands = doApplyBands,
+                            useVolumeGuard = doVolumeGuard
+                        )
+                    }
                 }
             }
         }
     }
 
-    private suspend fun initializeAudioEffectsInternal(audioSessionId: Int) {
+    private suspend fun reconcileAudioEffectsInternal(
+        requestedSessionId: Int,
+        fullSessionSync: Boolean,
+        applyBands: Boolean,
+        useVolumeGuard: Boolean
+    ) {
+        if (isServiceDestroyed) return
         try {
             isInitializingAudioEffects = true
-            val shouldEnableEqualizer = appSettings.equalizerEnabled.value
-            Log.d(TAG, "Initializing audio effects with session ID: $audioSessionId (current: $currentAudioEffectsSessionId, EQ enabled: $shouldEnableEqualizer)")
+            val resolvedSessionId = withContext(Dispatchers.Main.immediate) {
+                getPlayerAudioSessionId()
+            }.takeIf { it > 0 } ?: requestedSessionId
 
-            if (equalizer == null || currentAudioEffectsSessionId != audioSessionId) {
-                try {
-                    equalizer?.release()
-                    equalizer = null
-                    currentAudioEffectsSessionId = 0
-                    delay(50)
-                } catch (e: Exception) {
-                    Log.w(TAG, "Error releasing existing equalizer: ${e.message}")
-                }
+            syncRhythmProcessorsFromSettings()
 
-                try {
-                    equalizer = android.media.audiofx.Equalizer(0, audioSessionId).apply {
-                        enabled = true
+            val shouldAttach = shouldAttachPlatformEqualizer()
+            val (hasEffect, currentAttachedSession) = synchronized(equalizerHandleLock) {
+                (equalizer != null) to attachedEqualizerSessionId
+            }
+            val action = AudioEffectsCoordinator.resolvePlatformEqualizerAction(
+                shouldAttach = shouldAttach,
+                targetSessionId = resolvedSessionId,
+                attachedSessionId = currentAttachedSession,
+                hasAttachedEffect = hasEffect
+            )
+
+            Log.d(
+                TAG,
+                "Reconciling audio effects: session=$resolvedSessionId attachedSession=$currentAttachedSession " +
+                    "shouldAttach=$shouldAttach action=$action fullSync=$fullSessionSync"
+            )
+
+            when (action) {
+                AudioEffectsCoordinator.PlatformEqualizerAction.DETACH -> {
+                    pendingEqualizerLevels = null
+                    pendingDirectBandLevel = null
+                    if (hasEffect) {
+                        val shouldGuard = useVolumeGuard && withContext(Dispatchers.Main.immediate) {
+                            canUseEqualizerVolumeGuard()
+                        }
+                        if (shouldGuard) {
+                            withContext(Dispatchers.Main.immediate) {
+                                transitionPlatformEqualizerWithVolumeGuard(
+                                    enable = false,
+                                    detachOnDisable = true,
+                                    forceRestart = false
+                                )
+                            }
+                        } else {
+                            withContext(Dispatchers.Main.immediate) {
+                                cancelActiveVolumeGuardOnMain()
+                            }
+                            releasePlatformEqualizerNow("not needed by current settings")
+                        }
                     }
-                    currentAudioEffectsSessionId = audioSessionId
-                    Log.d(TAG, "Equalizer initialized with ${equalizer?.numberOfBands} bands for session $audioSessionId")
-                } catch (e: Exception) {
-                    Log.w(TAG, "Equalizer is not available on this device: ${e.message}")
-                    equalizer = null
-                    currentAudioEffectsSessionId = 0
                 }
-            } else {
-                Log.d(TAG, "Equalizer already active for session $audioSessionId, skipping recreation")
+                AudioEffectsCoordinator.PlatformEqualizerAction.ATTACH_AND_ENABLE -> {
+                    if (releasePlatformEqualizerNow("reattaching for session $resolvedSessionId")) {
+                        delay(50)
+                    }
+                    if (isServiceDestroyed || !shouldAttachPlatformEqualizer()) {
+                        return
+                    }
+                    val liveSessionId = withContext(Dispatchers.Main.immediate) {
+                        getPlayerAudioSessionId()
+                    }.takeIf { it > 0 } ?: resolvedSessionId
+                    if (liveSessionId <= 0 || !attachPlatformEqualizerLocked(liveSessionId)) {
+                        return
+                    }
+                    pendingDirectBandLevel = null
+                    applySavedOrPendingLevelsToAttachedEqualizer()
+
+                    val shouldGuard = useVolumeGuard && withContext(Dispatchers.Main.immediate) {
+                        canUseEqualizerVolumeGuard()
+                    }
+                    if (shouldGuard) {
+                        withContext(Dispatchers.Main.immediate) {
+                            transitionPlatformEqualizerWithVolumeGuard(
+                                enable = true,
+                                detachOnDisable = false,
+                                forceRestart = true
+                            )
+                        }
+                    } else {
+                        withContext(Dispatchers.Main.immediate) {
+                            cancelActiveVolumeGuardOnMain()
+                        }
+                        setEqualizerEnabledSafe(true)
+                    }
+                }
+                AudioEffectsCoordinator.PlatformEqualizerAction.KEEP_ENABLED -> {
+                    val directBand = pendingDirectBandLevel
+                    pendingDirectBandLevel = null
+                    if (applyBands || pendingEqualizerLevels != null) {
+                        applySavedOrPendingLevelsToAttachedEqualizer()
+                    } else if (directBand != null) {
+                        applyDirectBandToAttachedEqualizer(directBand.first, directBand.second)
+                    }
+
+                    val needsEnableOrRestore = !getEqualizerEnabledSafe() || withContext(Dispatchers.Main.immediate) {
+                        activeVolumeGuardEnableTarget == false || equalizerVolumeRestoreTarget != null
+                    }
+                    if (needsEnableOrRestore) {
+                        val shouldGuard = useVolumeGuard && withContext(Dispatchers.Main.immediate) {
+                            canUseEqualizerVolumeGuard()
+                        }
+                        if (shouldGuard) {
+                            withContext(Dispatchers.Main.immediate) {
+                                transitionPlatformEqualizerWithVolumeGuard(
+                                    enable = true,
+                                    detachOnDisable = false,
+                                    forceRestart = false
+                                )
+                            }
+                        } else {
+                            withContext(Dispatchers.Main.immediate) {
+                                cancelActiveVolumeGuardOnMain()
+                            }
+                            setEqualizerEnabledSafe(true)
+                        }
+                    }
+                }
             }
 
-            loadSavedAudioEffects()
-
-            audioEffectsInitialized = true
-            musicHapticsController?.syncAudioSession(audioSessionId)
-            Log.d(TAG, "Audio effects initialization completed successfully")
-
+            if (resolvedSessionId > 0) {
+                val sessionChanged = currentAudioEffectsSessionId != resolvedSessionId
+                currentAudioEffectsSessionId = resolvedSessionId
+                audioEffectsInitialized = true
+                if (fullSessionSync || sessionChanged) {
+                    musicHapticsController?.syncAudioSession(resolvedSessionId)
+                }
+            }
         } catch (e: Exception) {
-            Log.e(TAG, "Error initializing audio effects", e)
+            Log.e(TAG, "Error reconciling audio effects", e)
             audioEffectsInitialized = false
         } finally {
             isInitializingAudioEffects = false
         }
     }
-    
-    private fun loadSavedAudioEffects() {
+
+    private fun syncRhythmProcessorsFromSettings() {
         try {
             if (appSettings.audioRoutingMode.value == "app") {
-                Log.i(TAG, "Bit-perfect mode active, setting flat EQ and bypassing DSP audio effects")
-                withEqualizerSafe("bit-perfect flat EQ", Unit) { eq ->
-                    val numberOfBands = eq.numberOfBands.toInt()
-                    for (i in 0 until numberOfBands) {
-                        eq.setBandLevel(i.toShort(), 0)
-                    }
-                }
-                setEqualizerEnabledSafe(false)
                 rhythmBassBoostProcessor?.setEnabled(false)
                 rhythmSpatializationProcessor?.setEnabled(false)
                 rhythmMonoAudioProcessor?.setEnabled(false)
                 rhythmParametricEqProcessor?.setEnabled(false)
                 rhythmViperProcessor?.setForcedBypass(true)
+                if (::rhythmPlayerEngine.isInitialized) {
+                    rhythmPlayerEngine.updateTrackSelectionParameters()
+                }
                 return
             }
 
             rhythmViperProcessor?.setForcedBypass(false)
             syncParametricEqFromSettings()
 
-            if (equalizer != null) {
-                val shouldBeEnabled = appSettings.equalizerEnabled.value
-                Log.d(TAG, "Loading saved effects - EQ should be enabled: $shouldBeEnabled")
-                
-                if (shouldBeEnabled) {
-                    val pending = pendingEqualizerLevels
-                    if (pending != null) {
-                        pendingEqualizerLevels = null
-                        applyEqualizerPreset(pending)
-                    } else {
-                        val bandLevelsString = appSettings.equalizerBandLevels.value
-                        val bandLevels = bandLevelsString.split(",").mapNotNull { it.toFloatOrNull() }
-                        if (bandLevels.isNotEmpty()) {
-                            applyEqualizerPreset(bandLevels.toFloatArray())
-                        }
-                    }
-                    // Enable equalizer AFTER applying levels to avoid audio glitches
-                    setEqualizerEnabledSafe(true)
-                } else {
-                    pendingEqualizerLevels = null
-                    // Zero all bands — don't disable hardware EQ to avoid AudioFlinger DSP burst
-                    withEqualizerSafe("set flat bands on load", Unit) { eq ->
-                        val numberOfBands = eq.numberOfBands.toInt()
-                        for (i in 0 until numberOfBands) {
-                            eq.setBandLevel(i.toShort(), 0)
-                        }
-                    }
-                    // Keep hardware EQ enabled — software controls the "off" state via flat bands
-                    setEqualizerEnabledSafe(true)
-                }
-                
-                val actualState = getEqualizerEnabledSafe()
-                if (!actualState) {
-                    Log.w(TAG, "EQ was unexpectedly disabled after load, re-enabling")
-                    setEqualizerEnabledSafe(true)
-                }
-            } else {
-                Log.w(TAG, "Cannot load saved equalizer settings: equalizer is null")
-            }
-            
-            // Load Rhythm bass boost settings
             val bassBoostShouldBeEnabled = appSettings.bassBoostEnabled.value
-            if (rhythmBassBoostProcessor != null) {
-                rhythmBassBoostProcessor?.setEnabled(bassBoostShouldBeEnabled)
+            rhythmBassBoostProcessor?.let { processor ->
+                processor.setEnabled(bassBoostShouldBeEnabled)
                 if (bassBoostShouldBeEnabled) {
-                    rhythmBassBoostProcessor?.setStrength(appSettings.bassBoostStrength.value.toShort())
+                    processor.setStrength(appSettings.bassBoostStrength.value.toShort())
                 }
-                Log.d(TAG, "Rhythm bass boost loaded: enabled=$bassBoostShouldBeEnabled, strength=${rhythmBassBoostProcessor?.getStrength()}")
-            } else {
-                Log.w(TAG, "Cannot load bass boost settings: Rhythm processor is null")
-            }
-            
-            // Load Rhythm spatialization settings
-            val virtualizerEnabled = appSettings.virtualizerEnabled.value
-            virtualizerStrength = appSettings.virtualizerStrength.value.toShort()
-            if (rhythmSpatializationProcessor != null) {
-                rhythmSpatializationProcessor?.setEnabled(virtualizerEnabled)
-                rhythmSpatializationProcessor?.setStrength(virtualizerStrength)
-                Log.d(TAG, "Rhythm spatialization loaded: enabled=$virtualizerEnabled, strength=$virtualizerStrength")
-            } else {
-                Log.d(TAG, "Cannot load spatialization settings: Rhythm processor is null")
             }
 
-            // Load Rhythm mono audio settings
-            val monoAudioEnabled = appSettings.monoAudioEnabled.value
-            if (rhythmMonoAudioProcessor != null) {
-                rhythmMonoAudioProcessor?.setEnabled(monoAudioEnabled)
-                Log.d(TAG, "Rhythm mono audio loaded: enabled=$monoAudioEnabled")
+            val virtualizerEnabled = appSettings.virtualizerEnabled.value
+            virtualizerStrength = appSettings.virtualizerStrength.value.toShort()
+            rhythmSpatializationProcessor?.let { processor ->
+                processor.setEnabled(virtualizerEnabled)
+                processor.setStrength(virtualizerStrength)
             }
-            
-            Log.d(TAG, "Loaded saved audio effects - EQ: ${appSettings.equalizerEnabled.value}, Bass: ${appSettings.bassBoostEnabled.value}, Virtualizer: ${appSettings.virtualizerEnabled.value}, Mono: ${appSettings.monoAudioEnabled.value}")
+
+            val monoAudioEnabled = appSettings.monoAudioEnabled.value
+            rhythmMonoAudioProcessor?.setEnabled(monoAudioEnabled)
+
             if (::rhythmPlayerEngine.isInitialized) {
                 rhythmPlayerEngine.updateTrackSelectionParameters()
             }
         } catch (e: Exception) {
-            Log.e(TAG, "Error loading saved audio effects", e)
+            Log.e(TAG, "Error syncing Rhythm processors from settings", e)
         }
     }
-    
+
+    private fun applySavedOrPendingLevelsToAttachedEqualizer() {
+        val pending = pendingEqualizerLevels
+        pendingEqualizerLevels = null
+        val levels = pending ?: AudioEffectsCoordinator.parseBandLevels(appSettings.equalizerBandLevels.value)
+        if (levels != null && levels.isNotEmpty()) {
+            applyEqualizerLevelsInternal(levels)
+        }
+    }
+
+    private fun applyDirectBandToAttachedEqualizer(band: Short, level: Short) {
+        withEqualizerSafe("setBandLevel", Unit) { eq ->
+            val range = eq.bandLevelRange
+            val clamped = level.coerceIn(range[0], range[1])
+            eq.setBandLevel(band, clamped)
+            Log.d(TAG, "Set equalizer band $band to level $clamped")
+        }
+    }
+
+    private fun applyEqualizerLevelsInternal(levels: FloatArray) {
+        withEqualizerSafe("apply preset levels", Unit) { eq ->
+            val numberOfBands = eq.numberOfBands.toInt()
+            val inputBands = levels.size
+            val bandRange = eq.bandLevelRange
+
+            val interpolatedLevels = if (inputBands == numberOfBands) {
+                levels.copyOf()
+            } else {
+                interpolateBands(levels, numberOfBands, eq)
+            }
+
+            val maxGain = interpolatedLevels.maxOrNull() ?: 0f
+            val headroom = if (maxGain > 0f) maxGain else 0f
+
+            for (i in 0 until numberOfBands) {
+                val effectiveLevelDb = interpolatedLevels[i] - headroom
+                val rawLevel = (effectiveLevelDb * 100).toInt().toShort()
+                val clamped = rawLevel.coerceIn(bandRange[0], bandRange[1])
+                eq.setBandLevel(i.toShort(), clamped)
+            }
+            Log.d(TAG, "Applied equalizer preset: ${levels.size} UI bands -> $numberOfBands hardware bands (headroom: -${headroom}dB)")
+        }
+    }
+
     fun setEqualizerEnabled(enabled: Boolean) {
         if (enabled && appSettings.audioRoutingMode.value == "app") {
             Log.i(TAG, "Cannot enable equalizer: Bit-Perfect mode is active")
             return
         }
 
+        if (appSettings.equalizerEnabled.value != enabled) {
+            appSettings.setEqualizerEnabled(enabled)
+        }
         syncParametricEqFromSettings()
-        if (appSettings.presetsPrefs.doublePrecisionPeqEnabled.value) {
-            withEqualizerSafe("zero hardware bands for Double PEQ", Unit) { eq ->
-                val numberOfBands = eq.numberOfBands.toInt()
-                for (i in 0 until numberOfBands) {
-                    eq.setBandLevel(i.toShort(), 0)
-                }
-            }
-            if (::rhythmPlayerEngine.isInitialized) {
-                rhythmPlayerEngine.updateTrackSelectionParameters()
+        if (::rhythmPlayerEngine.isInitialized) {
+            rhythmPlayerEngine.updateTrackSelectionParameters()
+        }
+
+        scheduleAudioEffectsSync(
+            applyBands = enabled && shouldAttachPlatformEqualizer(),
+            useVolumeGuard = true
+        )
+    }
+
+    fun setEqualizerBandLevel(band: Short, level: Short) {
+        syncParametricEqFromSettings()
+        if (!shouldAttachPlatformEqualizer()) {
+            if (synchronized(equalizerHandleLock) { equalizer != null }) {
+                scheduleAudioEffectsSync(applyBands = false, useVolumeGuard = false)
             }
             return
         }
 
-        if (enabled && equalizer == null) {
-            Log.w(TAG, "Attempting to enable equalizer but equalizer is null. Will reinitialize.")
-            // Try to initialize if we have a valid session ID
-            if (getPlayerAudioSessionId() != 0) {
-                initializeAudioEffects()
-            } else {
-                Log.e(TAG, "Cannot enable equalizer: invalid audio session ID")
-                return
-            }
-        }
-        
-        if (enabled) {
-            // Restore saved band levels first before enabling to avoid dynamic transition glitch
-            val bandLevelsString = appSettings.equalizerBandLevels.value
-            val bandLevels = bandLevelsString.split(",").mapNotNull { it.toFloatOrNull() }
-            if (bandLevels.isNotEmpty()) {
-                applyEqualizerPreset(bandLevels.toFloatArray())
-            }
-            
-            val actualState = setEqualizerEnabledWithVolumeGuard(true)
-            Log.d(TAG, "Equalizer enabled: true, actual state: $actualState")
-            if (!actualState) {
-                Log.e(TAG, "Equalizer state mismatch! Requested: true, Actual: false")
-            }
+        val bandLevels = AudioEffectsCoordinator.parseBandLevels(appSettings.equalizerBandLevels.value)
+        if (bandLevels != null) {
+            pendingEqualizerLevels = bandLevels
+            pendingDirectBandLevel = null
         } else {
-            val actualState = setEqualizerEnabledWithVolumeGuard(false)
-            Log.d(TAG, "Equalizer disabled (hardware kept enabled with flat bands to avoid DSP burst)")
+            pendingDirectBandLevel = band to level
         }
-    }
-    
-    fun setEqualizerBandLevel(band: Short, level: Short) {
-        try {
-            val bandLevelsString = appSettings.equalizerBandLevels.value
-            val bandLevels = bandLevelsString.split(",").mapNotNull { it.toFloatOrNull() }
-            
-            if (bandLevels.isNotEmpty()) {
-                applyEqualizerPreset(bandLevels.toFloatArray())
-                Log.d(TAG, "Re-applied equalizer preset with headroom after band $band change")
-            } else {
-                equalizer?.let { eq ->
-                    val range = eq.bandLevelRange
-                    val clamped = level.coerceIn(range[0], range[1])
-                    withEqualizerSafe("setBandLevel", Unit) {
-                        it.setBandLevel(band, clamped)
-                    }
-                    Log.d(TAG, "Set equalizer band $band to level $clamped")
-                }
-            }
-        } catch (e: Exception) {
-            Log.e(TAG, "Error setting equalizer band level", e)
-        }
+        scheduleAudioEffectsSync(applyBands = bandLevels != null, useVolumeGuard = false)
     }
     
     fun getEqualizerBandLevel(band: Short): Short {
@@ -4297,12 +4506,14 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
             appendLine("Audio session ID: ${getPlayerAudioSessionId()}")
             appendLine("")
             appendLine("--- Equalizer ---")
-            appendLine("Equalizer object: ${if (equalizer != null) "initialized" else "null"}")
-            equalizer?.let { eq ->
-                appendLine("Enabled state: ${withEqualizerSafe("diagnostics enabled read", false) { it.enabled }}")
-                val bandCount = withEqualizerSafe("diagnostics band count read", 0) { it.numberOfBands.toInt() }
+            val eqSnapshot = synchronized(equalizerHandleLock) { equalizer }
+            appendLine("Equalizer object: ${if (eqSnapshot != null) "initialized (session $attachedEqualizerSessionId)" else "null"}")
+            appendLine("Should attach platform EQ: ${shouldAttachPlatformEqualizer()} (routing=${appSettings.audioRoutingMode.value}, 64-bit PEQ=${appSettings.presetsPrefs.doublePrecisionPeqEnabled.value})")
+            eqSnapshot?.let { eq ->
+                appendLine("Enabled state: ${withEqualizerSafe("diagnostics enabled read", false) { eq.enabled }}")
+                val bandCount = withEqualizerSafe("diagnostics band count read", 0) { eq.numberOfBands.toInt() }
                 appendLine("Number of bands: $bandCount")
-                appendLine("Band levels: ${(0 until bandCount).map { bandIndex -> withEqualizerSafe("diagnostics band level read", 0) { it.getBandLevel(bandIndex.toShort()) } }}")
+                appendLine("Band levels: ${(0 until bandCount).map { bandIndex -> withEqualizerSafe("diagnostics band level read", 0) { eq.getBandLevel(bandIndex.toShort()) } }}")
             }
             appendLine("Settings - Enabled: ${appSettings.equalizerEnabled.value}")
             appendLine("Settings - Preset: ${appSettings.equalizerPreset.value}")
@@ -4336,52 +4547,15 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
     
     fun applyEqualizerPreset(levels: FloatArray) {
         syncParametricEqFromSettings()
-        val useDoublePeq = appSettings.presetsPrefs.doublePrecisionPeqEnabled.value
-        try {
-            if (useDoublePeq) {
-                // Keep platform hardware Equalizer flat when Double-precision software PEQ handles the curve
-                withEqualizerSafe("zero hardware bands for Double PEQ", Unit) { eq ->
-                    val numberOfBands = eq.numberOfBands.toInt()
-                    for (i in 0 until numberOfBands) {
-                        eq.setBandLevel(i.toShort(), 0)
-                    }
-                }
-                return
+        if (!shouldAttachPlatformEqualizer()) {
+            if (synchronized(equalizerHandleLock) { equalizer != null }) {
+                scheduleAudioEffectsSync(applyBands = false, useVolumeGuard = false)
             }
-            if (equalizer == null) {
-                Log.w(TAG, "Equalizer is null when applying preset, queuing pending levels and ensuring init")
-                pendingEqualizerLevels = levels.copyOf()
-                if (getPlayerAudioSessionId() != 0) {
-                    initializeAudioEffects()
-                }
-                return
-            }
-            
-            equalizer?.let { eq ->
-                val numberOfBands = eq.numberOfBands.toInt()
-                val inputBands = levels.size
-                val bandRange = eq.bandLevelRange
-                
-                val interpolatedLevels = if (inputBands == numberOfBands) {
-                    levels.copyOf()
-                } else {
-                    interpolateBands(levels, numberOfBands, eq)
-                }
-
-                val maxGain = interpolatedLevels.maxOrNull() ?: 0f
-                val headroom = if (maxGain > 0f) maxGain else 0f
-
-                for (i in 0 until numberOfBands) {
-                    val effectiveLevelDb = interpolatedLevels[i] - headroom
-                    val rawLevel = (effectiveLevelDb * 100).toInt().toShort()
-                    val level = rawLevel.coerceIn(bandRange[0], bandRange[1])
-                    eq.setBandLevel(i.toShort(), level)
-                }
-                Log.d(TAG, "Applied equalizer preset: ${levels.size} UI bands -> $numberOfBands hardware bands (headroom: -${headroom}dB)")
-            }
-        } catch (e: Exception) {
-            Log.e(TAG, "Error applying equalizer preset", e)
+            return
         }
+        pendingEqualizerLevels = levels.copyOf()
+        pendingDirectBandLevel = null
+        scheduleAudioEffectsSync(applyBands = true, useVolumeGuard = false)
     }
     
     /**
@@ -4495,8 +4669,9 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
     
     private fun releaseAudioEffects() {
         try {
-            equalizer?.release()
-            equalizer = null
+            pendingEqualizerLevels = null
+            pendingDirectBandLevel = null
+            releasePlatformEqualizerNow("releaseAudioEffects")
             currentAudioEffectsSessionId = 0
             audioEffectsInitialized = false
             

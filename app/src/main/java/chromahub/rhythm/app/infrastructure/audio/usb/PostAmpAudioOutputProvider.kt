@@ -111,12 +111,13 @@ class PostAmpAudioOutputProvider(
         } else 0f
 
         if (boostDb <= 0.05f || isBitPerfectActive()) {
-            if (dpe != null && dpeSessionId == sessionId) {
+            if (dpe != null) {
                 try {
                     dpe?.enabled = false
                 } catch (t: Throwable) {
                     Log.w(TAG, "Failed to disable DynamicsProcessing on session $sessionId", t)
                 }
+                releaseDpe()
             }
             return
         }

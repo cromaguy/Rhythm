@@ -98,6 +98,12 @@ class RhythmAudioSinkCoordinator(
             bitPerfectMode = isBitPerfectActive()
         )
         telemetry = next
+        Log.d(
+            TAG,
+            "Sink configured: inEnc=${inputFormat.pcmEncoding} outEnc=${next.outputEncoding} " +
+                "rate=${inputFormat.sampleRate} ch=${inputFormat.channelCount} fallback=$fallback " +
+                "float=${next.floatOutputEnabled} bitPerfect=${next.bitPerfectMode}"
+        )
         onTelemetryChanged?.invoke(next)
     }
 
