@@ -6,6 +6,7 @@
 package chromahub.rhythm.app.features.local.presentation.screens
 
 import chromahub.rhythm.app.shared.presentation.components.icons.RhythmIcons
+import chromahub.rhythm.app.ui.theme.ActiveItemShape
 import chromahub.rhythm.app.shared.presentation.components.icons.Icon
 import androidx.activity.compose.BackHandler
 import android.net.Uri
@@ -1568,7 +1569,7 @@ private fun AlbumSongItem(
     Surface(
         onClick = onClick,
         color = containerColor,
-        shape = itemShape ?: groupedAlbumItemShape(index, totalCount),
+        shape = if (isCurrentSong) ActiveItemShape else itemShape ?: groupedAlbumItemShape(index, totalCount),
         tonalElevation = 0.dp,
         shadowElevation = 0.dp,
         modifier = modifier

@@ -20,6 +20,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import chromahub.rhythm.app.R
+import chromahub.rhythm.app.ui.theme.ActiveItemShape
 import chromahub.rhythm.app.shared.data.model.AppSettings
 import chromahub.rhythm.app.shared.presentation.components.bottomsheets.AdaptiveSheetScrollContainer
 import chromahub.rhythm.app.shared.presentation.components.bottomsheets.RhythmAdaptiveModalSheet
@@ -109,7 +110,7 @@ fun AudioRoutingDialog(
                             else
                                 MaterialTheme.colorScheme.surfaceContainerHigh
                         ),
-                        shape = groupedBottomSheetItemShape(index, routingOptions.size),
+                        shape = if (isSelected) ActiveItemShape else groupedBottomSheetItemShape(index, routingOptions.size),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Row(

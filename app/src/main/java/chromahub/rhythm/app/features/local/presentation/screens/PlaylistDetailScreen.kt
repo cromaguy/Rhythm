@@ -16,6 +16,7 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import android.widget.Toast
 import chromahub.rhythm.app.shared.presentation.screens.settings.SettingsSearchBar
+import chromahub.rhythm.app.ui.theme.ActiveItemShape
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
@@ -2886,7 +2887,11 @@ fun PlaylistSongItem(
     Surface(
         onClick = onClick,
         color = selectionContainerColor,
-        shape = groupedPlaylistDetailItemShape(index, totalCount),
+        shape = if (isCurrentSong || isSelected || isDragging) {
+            ActiveItemShape
+        } else {
+            groupedPlaylistDetailItemShape(index, totalCount)
+        },
         tonalElevation = itemElevation,
         shadowElevation = 0.dp,
         modifier = modifier

@@ -6,6 +6,7 @@
 package chromahub.rhythm.app.features.streaming.presentation.screens
 
 import chromahub.rhythm.app.shared.presentation.components.bottomsheets.AdaptiveSheetScrollContainer
+import chromahub.rhythm.app.ui.theme.ActiveItemShape
 import chromahub.rhythm.app.shared.presentation.components.bottomsheets.RhythmAdaptiveModalSheet
 import chromahub.rhythm.app.shared.presentation.components.bottomsheets.SheetAdaptiveType
 import chromahub.rhythm.app.shared.presentation.components.bottomsheets.StandardBottomSheetHeader
@@ -537,7 +538,7 @@ private fun ServiceSelectionBottomSheet(
 
                     Card(
                         modifier = Modifier.fillMaxWidth(),
-                        shape = groupedBottomSheetItemShape(index, StreamingServiceOptions.defaults.size),
+                        shape = if (isSelected) ActiveItemShape else groupedBottomSheetItemShape(index, StreamingServiceOptions.defaults.size),
                         colors = CardDefaults.cardColors(
                             containerColor = if (isSelected) {
                                 MaterialTheme.colorScheme.primaryContainer
@@ -650,7 +651,7 @@ private fun QualitySelectionBottomSheet(
 
                     Card(
                         modifier = Modifier.fillMaxWidth(),
-                        shape = groupedBottomSheetItemShape(index, streamingQualityOptions.size),
+                        shape = if (isSelected) ActiveItemShape else groupedBottomSheetItemShape(index, streamingQualityOptions.size),
                         colors = CardDefaults.cardColors(
                             containerColor = if (isSelected) {
                                 MaterialTheme.colorScheme.primaryContainer

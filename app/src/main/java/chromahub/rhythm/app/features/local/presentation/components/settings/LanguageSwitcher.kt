@@ -6,6 +6,7 @@
 package chromahub.rhythm.app.features.local.presentation.components.settings
 
 import chromahub.rhythm.app.shared.presentation.components.icons.RhythmIcons
+import chromahub.rhythm.app.ui.theme.ActiveItemShape
 import chromahub.rhythm.app.shared.presentation.components.icons.Icon
 
 import android.app.LocaleManager
@@ -214,7 +215,7 @@ fun LanguageSwitcherBottomSheet(
                             else
                                 MaterialTheme.colorScheme.surfaceContainerHigh
                         ),
-                        shape = groupedBottomSheetItemShape(index, filteredLanguages.size),
+                        shape = if (isSelected) ActiveItemShape else groupedBottomSheetItemShape(index, filteredLanguages.size),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Row(

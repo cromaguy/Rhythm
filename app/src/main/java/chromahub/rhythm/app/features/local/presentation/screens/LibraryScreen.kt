@@ -146,6 +146,7 @@ import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.ToggleFloatingActionButton
 import androidx.compose.material3.ToggleFloatingActionButtonDefaults.animateIcon
 import chromahub.rhythm.app.ui.UiConstants
+import chromahub.rhythm.app.ui.theme.ActiveItemShape
 import chromahub.rhythm.app.ui.theme.MusicDimensions
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -3999,7 +4000,7 @@ fun LibrarySongItemWrapper(
                     onLongPress()
                 }
             ),
-        shape = itemShape,
+        shape = if (isCurrentSong || isSelected) ActiveItemShape else itemShape,
         color = containerColor,
         tonalElevation = 0.dp,
         shadowElevation = 0.dp

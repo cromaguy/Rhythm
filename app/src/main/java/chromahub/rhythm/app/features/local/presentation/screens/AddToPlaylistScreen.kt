@@ -6,6 +6,7 @@
 package chromahub.rhythm.app.features.local.presentation.screens
 
 import chromahub.rhythm.app.shared.presentation.components.icons.RhythmIcons
+import chromahub.rhythm.app.ui.theme.ActiveItemShape
 import chromahub.rhythm.app.shared.presentation.components.icons.MaterialSymbolIcon
 import chromahub.rhythm.app.shared.presentation.components.icons.Icon
 
@@ -351,7 +352,7 @@ private fun SongSelectionItem(
         } else {
             MaterialTheme.colorScheme.surfaceContainer
         },
-        shape = groupedSongItemShape(index, totalCount),
+        shape = if (isSelected) ActiveItemShape else groupedSongItemShape(index, totalCount),
         tonalElevation = if (isSelected) 2.dp else 1.dp
     ) {
         Row(

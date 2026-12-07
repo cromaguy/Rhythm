@@ -8,6 +8,7 @@
 package chromahub.rhythm.app.shared.presentation.screens.settings
 
 import chromahub.rhythm.app.shared.presentation.components.bottomsheets.AdaptiveSheetScrollContainer
+import chromahub.rhythm.app.ui.theme.ActiveItemShape
 import chromahub.rhythm.app.shared.presentation.components.bottomsheets.RhythmAdaptiveModalSheet
 import chromahub.rhythm.app.shared.presentation.components.bottomsheets.SheetAdaptiveType
 import chromahub.rhythm.app.shared.presentation.components.bottomsheets.groupedBottomSheetItemShape
@@ -1197,7 +1198,7 @@ fun UpdatesSettingsScreen(onBackClick: () -> Unit) {
                                 else
                                     MaterialTheme.colorScheme.surfaceContainerHigh
                             ),
-                            shape = groupedBottomSheetItemShape(index, channels.size),
+                            shape = if (isSelected) ActiveItemShape else groupedBottomSheetItemShape(index, channels.size),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Row(
@@ -1305,7 +1306,7 @@ fun UpdatesSettingsScreen(onBackClick: () -> Unit) {
                                 else
                                     MaterialTheme.colorScheme.surfaceContainerHigh
                             ),
-                            shape = groupedBottomSheetItemShape(index, intervalOptions.size),
+                            shape = if (isSelected) ActiveItemShape else groupedBottomSheetItemShape(index, intervalOptions.size),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Row(
@@ -1415,7 +1416,7 @@ fun UpdatesSettingsScreen(onBackClick: () -> Unit) {
                                 else
                                     MaterialTheme.colorScheme.surfaceContainerHigh
                             ),
-                            shape = groupedBottomSheetItemShape(index, sources.size),
+                            shape = if (isSelected) ActiveItemShape else groupedBottomSheetItemShape(index, sources.size),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Row(

@@ -8,6 +8,7 @@ import chromahub.rhythm.app.shared.presentation.components.bottomsheets.Adaptive
 import chromahub.rhythm.app.shared.presentation.components.bottomsheets.SheetAdaptiveType
 
 import chromahub.rhythm.app.shared.presentation.components.icons.RhythmIcons
+import chromahub.rhythm.app.ui.theme.ActiveItemShape
 import chromahub.rhythm.app.shared.presentation.components.icons.MaterialSymbolIcon
 import chromahub.rhythm.app.shared.presentation.components.icons.Icon
 
@@ -312,7 +313,7 @@ private fun SongSelectionItem(
             .graphicsLayer { scaleX = scale; scaleY = scale }
             .combinedClickable(onClick = onSongClick, onLongClick = onLongClick),
         color = if (isSelected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f) else MaterialTheme.colorScheme.surface,
-        shape = groupedSongItemShape(index, totalCount),
+        shape = if (isSelected) ActiveItemShape else groupedSongItemShape(index, totalCount),
         tonalElevation = if (isSelected) 2.dp else 1.dp
     ) {
         Row(modifier = Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {

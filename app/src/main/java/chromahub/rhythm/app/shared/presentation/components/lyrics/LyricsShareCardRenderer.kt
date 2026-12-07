@@ -162,7 +162,8 @@ object LyricsShareCardRenderer {
 
     fun defaultSelectionRange(totalLines: Int, currentPositionMs: Long, lines: List<LyricShareLine>): IntRange {
         if (totalLines <= 0) return IntRange.EMPTY
-        val activeIdx = lines.indexOfLast { it.timestampMs in 0L..currentPositionMs }.takeIf { it >= 0 } ?: 0
+        val activeIdx = lines.indexOfLast { it.timestampMs in 0L until currentPositionMs }
+        if (activeIdx < 0) return IntRange.EMPTY
         val end = (activeIdx + 2).coerceAtMost(totalLines - 1)
         val start = (end - 2).coerceAtLeast(0)
         return start..end

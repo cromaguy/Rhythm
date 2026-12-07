@@ -60,6 +60,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import chromahub.rhythm.app.R
 import chromahub.rhythm.app.shared.data.model.LyricsData
+import chromahub.rhythm.app.ui.theme.ActiveItemShape
 import chromahub.rhythm.app.shared.data.model.Song
 import chromahub.rhythm.app.shared.presentation.components.bottomsheets.AdaptiveSheetScrollContainer
 import chromahub.rhythm.app.shared.presentation.components.bottomsheets.RhythmAdaptiveModalSheet
@@ -306,7 +307,7 @@ fun LyricsShareCardSheet(
                 ) {
                     itemsIndexed(shareableLines) { idx, item ->
                         val isSelected = selectedIndices.contains(idx)
-                        val shape = groupedBottomSheetItemShape(idx, shareableLines.size)
+                        val shape = if (isSelected) ActiveItemShape else groupedBottomSheetItemShape(idx, shareableLines.size)
                         Card(
                             onClick = {
                                 HapticUtils.performHapticFeedback(context, haptic, HapticType.LIGHT)

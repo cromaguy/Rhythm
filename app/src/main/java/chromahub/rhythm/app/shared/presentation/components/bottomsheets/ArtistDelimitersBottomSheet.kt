@@ -7,6 +7,7 @@
 
 package chromahub.rhythm.app.shared.presentation.components.bottomsheets
 import chromahub.rhythm.app.shared.presentation.components.bottomsheets.SheetAdaptiveType
+import chromahub.rhythm.app.ui.theme.ActiveItemShape
 
 import android.content.Context
 import androidx.compose.animation.*
@@ -755,7 +756,7 @@ private fun DelimiterGridCard(
 ) {
     Card(
         modifier = modifier.height(120.dp),
-        shape = RoundedCornerShape(24.dp),
+        shape = if (isSelected) ActiveItemShape else RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(
             containerColor = if (isSelected)
                 MaterialTheme.colorScheme.primaryContainer

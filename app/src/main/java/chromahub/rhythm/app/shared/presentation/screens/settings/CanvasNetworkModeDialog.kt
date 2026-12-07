@@ -8,6 +8,7 @@
 package chromahub.rhythm.app.shared.presentation.screens.settings
 
 import chromahub.rhythm.app.shared.presentation.components.bottomsheets.AdaptiveSheetScrollContainer
+import chromahub.rhythm.app.ui.theme.ActiveItemShape
 import chromahub.rhythm.app.shared.presentation.components.bottomsheets.RhythmAdaptiveModalSheet
 import chromahub.rhythm.app.shared.presentation.components.bottomsheets.SheetAdaptiveType
 import chromahub.rhythm.app.shared.presentation.components.bottomsheets.StandardBottomSheetHeader
@@ -108,7 +109,7 @@ fun CanvasNetworkModeDialog(
                             else
                                 MaterialTheme.colorScheme.surfaceContainerHigh
                         ),
-                        shape = groupedBottomSheetItemShape(index, sourceOptions.size),
+                        shape = if (isSelected) ActiveItemShape else groupedBottomSheetItemShape(index, sourceOptions.size),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Row(

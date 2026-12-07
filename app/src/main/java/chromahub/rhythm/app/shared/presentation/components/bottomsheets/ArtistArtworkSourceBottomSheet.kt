@@ -5,6 +5,7 @@
 
 package chromahub.rhythm.app.shared.presentation.components.bottomsheets
 import chromahub.rhythm.app.shared.presentation.components.bottomsheets.SheetAdaptiveType
+import chromahub.rhythm.app.ui.theme.ActiveItemShape
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -119,7 +120,7 @@ fun ArtistArtworkSourceBottomSheet(
                             else
                                 MaterialTheme.colorScheme.surfaceContainerHigh
                         ),
-                        shape = groupedBottomSheetItemShape(index, options.size),
+                        shape = if (isSelected) ActiveItemShape else groupedBottomSheetItemShape(index, options.size),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Row(

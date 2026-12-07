@@ -5,6 +5,7 @@
 
 package chromahub.rhythm.app.shared.presentation.components.bottomsheets
 import chromahub.rhythm.app.shared.presentation.components.bottomsheets.SheetAdaptiveType
+import chromahub.rhythm.app.ui.theme.ActiveItemShape
 
 import android.content.Context
 import androidx.compose.foundation.background
@@ -109,7 +110,7 @@ fun LyricsApiPriorityBottomSheet(
                         else
                             MaterialTheme.colorScheme.surfaceContainerHigh
                     ),
-                    shape = groupedBottomSheetItemShape(index, priorityOptions.size),
+                    shape = if (isSelected) ActiveItemShape else groupedBottomSheetItemShape(index, priorityOptions.size),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(

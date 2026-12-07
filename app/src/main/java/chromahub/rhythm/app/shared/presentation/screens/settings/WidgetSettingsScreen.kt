@@ -6,6 +6,7 @@
 package chromahub.rhythm.app.shared.presentation.screens.settings
 
 import chromahub.rhythm.app.shared.presentation.components.bottomsheets.AdaptiveSheetScrollContainer
+import chromahub.rhythm.app.ui.theme.ActiveItemShape
 import chromahub.rhythm.app.shared.presentation.components.bottomsheets.RhythmAdaptiveModalSheet
 import chromahub.rhythm.app.shared.presentation.components.bottomsheets.SheetAdaptiveType
 import chromahub.rhythm.app.shared.presentation.components.bottomsheets.StandardBottomSheetHeader
@@ -596,7 +597,7 @@ fun ActionPickerSheet(
                             else
                                 MaterialTheme.colorScheme.surfaceContainerHigh
                         ),
-                        shape = groupedBottomSheetItemShape(index, options.size),
+                        shape = if (isSelected) ActiveItemShape else groupedBottomSheetItemShape(index, options.size),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Row(
@@ -850,7 +851,7 @@ fun WidgetThemeSheet(
                             else
                                 MaterialTheme.colorScheme.surfaceContainerHigh
                         ),
-                        shape = groupedBottomSheetItemShape(index, themes.size),
+                        shape = if (isSelected) ActiveItemShape else groupedBottomSheetItemShape(index, themes.size),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Row(

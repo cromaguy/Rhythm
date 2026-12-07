@@ -7,6 +7,7 @@ package chromahub.rhythm.app.shared.presentation.components.bottomsheets
 
 import chromahub.rhythm.app.shared.presentation.components.bottomsheets.RhythmAdaptiveModalSheet
 import chromahub.rhythm.app.shared.presentation.components.bottomsheets.SheetAdaptiveType
+import chromahub.rhythm.app.ui.theme.ActiveItemShape
 
 import chromahub.rhythm.app.shared.presentation.components.icons.RhythmIcons
 import chromahub.rhythm.app.shared.presentation.components.icons.Icon
@@ -423,7 +424,7 @@ fun AutoEQPresetPickerBottomSheet(
                                     MaterialTheme.colorScheme.primaryContainer
                                 else
                                     MaterialTheme.colorScheme.surfaceContainerHigh,
-                                shape = groupedPresetItemShape(0, filtered.size + 1),
+                                shape = if (isCurrentlyActive) ActiveItemShape else groupedPresetItemShape(0, filtered.size + 1),
                                 tonalElevation = 0.dp
                             ) {
                                 ListItem(
@@ -589,7 +590,7 @@ fun AutoEQPresetPickerBottomSheet(
                                         MaterialTheme.colorScheme.primaryContainer
                                     else
                                         MaterialTheme.colorScheme.surfaceContainerHigh,
-                                    shape = groupedPresetItemShape(index + 1, filtered.size + 1),
+                                    shape = if (isCurrentlyActive) ActiveItemShape else groupedPresetItemShape(index + 1, filtered.size + 1),
                                     tonalElevation = 0.dp
                                 ) {
                                     ListItem(
