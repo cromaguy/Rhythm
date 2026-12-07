@@ -41,6 +41,7 @@ import androidx.media3.session.SessionCommand
 import androidx.media3.session.SessionToken
 import chromahub.rhythm.app.infrastructure.service.player.QueueTimelinePolicy
 import chromahub.rhythm.app.R
+import chromahub.rhythm.app.RhythmApplication
 import chromahub.rhythm.app.activities.MainActivity
 import chromahub.rhythm.app.activities.RhythmGuardTimeoutActivity
 import chromahub.rhythm.app.shared.data.model.Album
@@ -4196,7 +4197,20 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
         )
 
         try {
-            controllerFuture = MediaController.Builder(context, sessionToken).buildAsync()
+            controllerFuture = MediaController.Builder(context, sessionToken)
+                .setListener(object : MediaController.Listener {
+                    override fun onDisconnected(controller: MediaController) {
+                        Log.d(TAG, "MediaController disconnected from service")
+                        if (mediaController === controller) {
+                            mediaController?.removeListener(playerListener)
+                            mediaController = null
+                            progressUpdateJob?.cancel()
+                            stopPlaybackWatchdog()
+                            _serviceConnected.value = false
+                        }
+                    }
+                })
+                .buildAsync()
             controllerFuture?.addListener({
                 try {
                     mediaController = controllerFuture?.get()
@@ -4732,6 +4746,14 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
             isPlaying.collectLatest { playing ->
                 if (playing) {
                     while (isActive) {
+                        val needsBackgroundTicks =
+                            !RhythmApplication.isForegroundTrackingActive ||
+                                RhythmApplication.isUiForeground.value ||
+                                !_currentLyrics.value?.syncedLyrics.isNullOrBlank() ||
+                                (appSettings.broadcastStatusEnabled.value && appSettings.bluetoothLyricsEnabled.value)
+                        if (!needsBackgroundTicks) {
+                            RhythmApplication.isUiForeground.first { it }
+                        }
                         updateProgress()
                         delay(100) // Update every 100ms for smooth progress
                     }
@@ -7090,8 +7112,9 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
         Log.d(TAG, "Starting on-demand device monitoring")
         deviceMonitoringJob = viewModelScope.launch {
             while (isActive) {
-                // Refresh devices every 5 seconds when actively monitoring
-                // AudioNoisyReceiver handles urgent changes (e.g., headphones unplugged)
+                if (RhythmApplication.isForegroundTrackingActive && !RhythmApplication.isUiForeground.value) {
+                    RhythmApplication.isUiForeground.first { it }
+                }
                 audioDeviceManager.refreshDevices()
                 delay(5000)
             }
@@ -11144,8 +11167,8 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
         lyricsFetchJob?.cancel()
         clearOperationNotifications()
         
-        // Cancel progress updates
         progressUpdateJob?.cancel()
+        stopDeviceMonitoringOnDemand()
         stopPlaybackWatchdog()
         
         // Remove player listener before releasing MediaController

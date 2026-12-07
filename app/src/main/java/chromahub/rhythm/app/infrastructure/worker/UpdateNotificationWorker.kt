@@ -21,6 +21,7 @@ import chromahub.rhythm.app.R
 import chromahub.rhythm.app.shared.data.model.AppSettings
 import chromahub.rhythm.app.network.NetworkManager
 import chromahub.rhythm.app.util.VersionComparator
+import chromahub.rhythm.app.util.diagnostics.SessionMarker
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.util.concurrent.TimeUnit
@@ -117,8 +118,9 @@ class UpdateNotificationWorker(
     private val prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
     private var lastCheckErrorMessage: String? = null
     
-    override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
-        return@withContext try {
+    override suspend fun doWork(): Result = SessionMarker.traceWorker(applicationContext, "update_check") {
+        withContext(Dispatchers.IO) {
+            return@withContext try {
             Log.d(TAG, "Starting update check via webhook worker...")
             
             // Check if updates are enabled
@@ -182,6 +184,7 @@ class UpdateNotificationWorker(
                 text = e.message ?: applicationContext.getString(R.string.updates_unknown_error)
             )
             Result.retry()
+        }
         }
     }
     

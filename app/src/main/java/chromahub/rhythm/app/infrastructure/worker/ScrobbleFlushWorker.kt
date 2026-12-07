@@ -9,6 +9,7 @@ import android.content.Context
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import chromahub.rhythm.app.infrastructure.network.scrobble.MultiScrobblerManager
+import chromahub.rhythm.app.util.diagnostics.SessionMarker
 
 /**
  * WorkManager worker draining queued offline ListenBrainz, Libre.fm, and Maloja
@@ -19,8 +20,8 @@ class ScrobbleFlushWorker(
     params: WorkerParameters
 ) : CoroutineWorker(appContext, params) {
 
-    override suspend fun doWork(): Result {
+    override suspend fun doWork(): Result = SessionMarker.traceWorker(applicationContext, "scrobble_flush") {
         val allDelivered = MultiScrobblerManager.getInstance(applicationContext).flushPending()
-        return if (allDelivered) Result.success() else Result.retry()
+        if (allDelivered) Result.success() else Result.retry()
     }
 }

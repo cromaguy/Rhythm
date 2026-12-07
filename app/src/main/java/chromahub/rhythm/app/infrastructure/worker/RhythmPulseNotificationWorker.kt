@@ -18,6 +18,7 @@ import androidx.work.WorkerParameters
 import chromahub.rhythm.app.R
 import chromahub.rhythm.app.activities.MainActivity
 import chromahub.rhythm.app.shared.data.model.AppSettings
+import chromahub.rhythm.app.util.diagnostics.SessionMarker
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.util.Calendar
@@ -43,20 +44,22 @@ class RhythmPulseNotificationWorker(
 
     private val prefs = applicationContext.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
 
-    override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
-        return@withContext try {
-            val appSettings = AppSettings.getInstance(applicationContext)
-            if (!appSettings.rhythmPulseNotificationsEnabled.value) {
-                Log.d(TAG, "Rhythm tips notifications disabled, skipping")
-                return@withContext Result.success()
-            }
+    override suspend fun doWork(): Result = SessionMarker.traceWorker(applicationContext, "pulse_notif") {
+        withContext(Dispatchers.IO) {
+            return@withContext try {
+                val appSettings = AppSettings.getInstance(applicationContext)
+                if (!appSettings.rhythmPulseNotificationsEnabled.value) {
+                    Log.d(TAG, "Rhythm tips notifications disabled, skipping")
+                    return@withContext Result.success()
+                }
 
-            val message = choosePulseMessage()
-            sendPulseNotification(message)
-            Result.success()
-        } catch (e: Exception) {
-            Log.e(TAG, "Failed to send Rhythm tips notification", e)
-            Result.retry()
+                val message = choosePulseMessage()
+                sendPulseNotification(message)
+                Result.success()
+            } catch (e: Exception) {
+                Log.e(TAG, "Failed to send Rhythm tips notification", e)
+                Result.retry()
+            }
         }
     }
 

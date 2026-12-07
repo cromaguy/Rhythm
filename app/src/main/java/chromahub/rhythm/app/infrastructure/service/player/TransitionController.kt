@@ -28,6 +28,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -113,8 +114,8 @@ class TransitionController(
     private fun watchForTransitionCompletion(generation: Long) {
         transitionCompletionWatchJob?.cancel()
         transitionCompletionWatchJob = scope.launch {
-            while (isActive && engine.isTransitionRunning()) {
-                delay(100)
+            if (engine.isTransitionRunning()) {
+                engine.transitionRunningFlow.first { !it }
             }
 
             if (isActive) {
@@ -122,12 +123,19 @@ class TransitionController(
                 val itemToSchedule = pendingScheduleMediaItem ?: engine.masterPlayer.currentMediaItem
                 pendingScheduleMediaItem = null
                 val player = engine.masterPlayer
-                if (itemToSchedule != null && (player.isPlaying || player.playWhenReady)) {
+                if (itemToSchedule != null && canSchedule(player)) {
                     Log.d(TAG, "Transition finished. Rescheduling transition for track: ${itemToSchedule.mediaId}")
                     scheduleTransitionFor(itemToSchedule)
                 }
             }
         }
+    }
+
+    private fun canSchedule(player: Player = engine.masterPlayer): Boolean {
+        return TransitionSchedulingPolicy.shouldSchedule(
+            isPlaying = player.isPlaying,
+            crossfadeEnabled = appSettings.crossfade.value
+        )
     }
 
     private fun invalidateScheduledTransitions() {
@@ -154,7 +162,7 @@ class TransitionController(
             if (currentItem != null) {
                 if (currentState == TransitionState.TRANSITIONING) {
                     pendingScheduleMediaItem = currentItem
-                } else if (newPlayer.isPlaying || newPlayer.playWhenReady) {
+                } else if (canSchedule(newPlayer)) {
                     scheduleTransitionFor(currentItem)
                 }
             }
@@ -184,16 +192,23 @@ class TransitionController(
                 Log.d(TAG, "onMediaItemTransition: ${mediaItem?.mediaId} (reason=$reason)")
                 engine.setPauseAtEndOfMediaItems(false)
 
-                if (mediaItem != null) {
+                if (mediaItem != null && canSchedule(engine.masterPlayer)) {
                     scheduleTransitionFor(mediaItem)
+                } else if (!isInDestructiveState()) {
+                    cancelPendingTransition()
                 }
             }
 
             override fun onIsPlayingChanged(isPlaying: Boolean) {
                 val job = transitionSchedulerJob
-                if (isPlaying && (job == null || job.isCompleted)) {
-                    Log.d(TAG, "Playback resumed. Checking if transition needs scheduling.")
-                    engine.masterPlayer.currentMediaItem?.let { scheduleTransitionFor(it) }
+                if (isPlaying) {
+                    if ((job == null || job.isCompleted) && canSchedule(engine.masterPlayer)) {
+                        Log.d(TAG, "Playback resumed. Checking if transition needs scheduling.")
+                        engine.masterPlayer.currentMediaItem?.let { scheduleTransitionFor(it) }
+                    }
+                } else if (!isInDestructiveState()) {
+                    Log.d(TAG, "Playback paused/stopped. Cancelling pending transition polling.")
+                    cancelPendingTransition()
                 }
             }
 
@@ -210,10 +225,10 @@ class TransitionController(
                     }
                     lastScheduledQueueSnapshot = null
                     Log.d(TAG, "Timeline changed (reason=$reason). Cancelling pending transition.")
-                    invalidateScheduledTransitions()
-                    transitionSchedulerJob?.cancel()
-                    engine.cancelNext()
-                    engine.masterPlayer.currentMediaItem?.let { scheduleTransitionFor(it) }
+                    cancelPendingTransition()
+                    if (canSchedule(engine.masterPlayer)) {
+                        engine.masterPlayer.currentMediaItem?.let { scheduleTransitionFor(it) }
+                    }
                 }
             }
 
@@ -224,10 +239,10 @@ class TransitionController(
                 }
                 lastScheduledQueueSnapshot = null
                 Log.d(TAG, "Repeat mode changed to $repeatMode. Rescheduling transition.")
-                invalidateScheduledTransitions()
-                transitionSchedulerJob?.cancel()
-                engine.cancelNext()
-                engine.masterPlayer.currentMediaItem?.let { scheduleTransitionFor(it) }
+                cancelPendingTransition()
+                if (canSchedule(engine.masterPlayer)) {
+                    engine.masterPlayer.currentMediaItem?.let { scheduleTransitionFor(it) }
+                }
             }
 
             override fun onPositionDiscontinuity(
@@ -250,7 +265,7 @@ class TransitionController(
             appSettings.crossfade.collect { enabled ->
                 Log.d(TAG, "Crossfade setting changed: $enabled")
                 if (!isInDestructiveState()) {
-                    if (enabled) {
+                    if (enabled && canSchedule(engine.masterPlayer)) {
                         engine.masterPlayer.currentMediaItem?.let { scheduleTransitionFor(it) }
                     } else {
                         cancelPendingTransition()
@@ -262,7 +277,7 @@ class TransitionController(
         scope.launch {
             appSettings.crossfadeDuration.collect { duration ->
                 Log.d(TAG, "Crossfade duration changed: $duration s")
-                if (!isInDestructiveState() && appSettings.crossfade.value) {
+                if (!isInDestructiveState() && canSchedule(engine.masterPlayer)) {
                     engine.masterPlayer.currentMediaItem?.let { scheduleTransitionFor(it) }
                 }
             }
@@ -270,7 +285,7 @@ class TransitionController(
         scope.launch {
             appSettings.crossfadeRepeatOne.collect { repeatOne ->
                 Log.d(TAG, "Crossfade repeat-one setting changed: $repeatOne")
-                if (!isInDestructiveState() && appSettings.crossfade.value) {
+                if (!isInDestructiveState() && canSchedule(engine.masterPlayer)) {
                     engine.masterPlayer.currentMediaItem?.let { scheduleTransitionFor(it) }
                 }
             }
@@ -295,25 +310,24 @@ class TransitionController(
             return
         }
 
+        if (!canSchedule(engine.masterPlayer)) {
+            Log.d(TAG, "Skipping transition schedule for ${currentMediaItem.mediaId}: playback inactive or crossfade disabled.")
+            return
+        }
+
         val expectedMediaId = currentMediaItem.mediaId
         val generation = nextScheduleGeneration()
         transitionSchedulerJob?.cancel()
 
         setState(TransitionState.SCHEDULED)
         transitionSchedulerJob = scope.launch {
-            // Wait for any active transition to finish
-            while (engine.isTransitionRunning()) {
-                if (!isActive || !isLatestSchedule(generation, expectedMediaId)) {
-                    Log.d(TAG, "Aborting stale schedule while waiting for active transition to finish.")
-                    return@launch
-                }
-                Log.d(TAG, "Waiting for active transition to finish...")
-                delay(500)
+            if (engine.isTransitionRunning()) {
+                engine.transitionRunningFlow.first { !it }
             }
 
             val player = engine.masterPlayer
-            if (!isLatestSchedule(generation, expectedMediaId, player)) {
-                Log.d(TAG, "Aborting stale schedule before transition preparation.")
+            if (!isActive || !isLatestSchedule(generation, expectedMediaId, player) || !canSchedule(player)) {
+                Log.d(TAG, "Aborting stale/inactive schedule before transition preparation.")
                 return@launch
             }
             lastScheduledQueueSnapshot = QueueTimelinePolicy.captureQueueStructure(player)
@@ -339,6 +353,7 @@ class TransitionController(
             if (timeline.isEmpty || currentWindowIndex == C.INDEX_UNSET) {
                 Log.d(TAG, "Timeline is empty or current index is unset. No transition.")
                 engine.cancelNext()
+                setState(TransitionState.IDLE)
                 return@launch
             }
             
@@ -368,16 +383,88 @@ class TransitionController(
                 return@launch
             }
 
-            if (!isLatestSchedule(generation, expectedMediaId, player)) {
-                Log.d(TAG, "Aborting stale schedule before preparing next track.")
+            if (!isLatestSchedule(generation, expectedMediaId, player) || !canSchedule(player)) {
+                Log.d(TAG, "Aborting stale schedule before resolving transition plan.")
                 return@launch
             }
 
-            // Check if crossfade is globally enabled
-            val isCrossfadeEnabled = appSettings.crossfade.value
-            if (!isCrossfadeEnabled) {
-                Log.d(TAG, "Crossfade globally disabled. Using default gap.")
+            var duration = player.duration
+            while ((duration == C.TIME_UNSET || duration <= 0) && isActive) {
+                if (!isLatestSchedule(generation, expectedMediaId, player) || !canSchedule(player)) {
+                    Log.d(TAG, "Aborting schedule while waiting for duration.")
+                    return@launch
+                }
+                delay(500)
+                duration = player.duration
+            }
+
+            if (!isActive || !isLatestSchedule(generation, expectedMediaId, player) || !canSchedule(player)) {
+                return@launch
+            }
+
+            val crossfadeDurationMs = (appSettings.crossfadeDuration.value * 1000).toInt()
+            val settings = TransitionSettings(
+                mode = TransitionMode.OVERLAP,
+                durationMs = crossfadeDurationMs,
+            )
+
+            if (settings.mode == TransitionMode.NONE || settings.durationMs <= 0) {
+                Log.d(TAG, "Transition disabled or zero duration.")
                 engine.setPauseAtEndOfMediaItems(false)
+                setState(TransitionState.IDLE)
+                return@launch
+            }
+
+            val smartPlan = resolveSmartMixPlan(
+                outgoingItem = currentMediaItem,
+                incomingItem = nextMediaItem,
+                outgoingDurationMs = duration,
+                baseDurationMs = settings.durationMs,
+                baseMode = settings.mode
+            )
+            val resolvedSettings = smartPlan.settings
+            if (resolvedSettings.mode == TransitionMode.NONE || resolvedSettings.durationMs <= 0) {
+                Log.d(TAG, "Smart AutoMix preserved gapless playback.")
+                engine.setPauseAtEndOfMediaItems(false)
+                setState(TransitionState.IDLE)
+                return@launch
+            }
+
+            val minFade = 500L
+            val guardWindow = 150L
+            val leadTimeMs = 50L
+
+            if (duration < minFade * 2) {
+                Log.w(TAG, "Track too short for crossfade (duration=$duration).")
+                engine.setPauseAtEndOfMediaItems(false)
+                setState(TransitionState.IDLE)
+                return@launch
+            }
+
+            val maxAllowedFade = (duration * 0.45f).toLong().coerceAtLeast(minFade)
+            val effectiveDuration = resolvedSettings.durationMs.toLong()
+                .coerceIn(minFade, maxAllowedFade)
+                .coerceAtMost((duration - guardWindow).coerceAtLeast(minFade))
+
+            val transitionPoint = (duration - effectiveDuration - leadTimeMs).coerceAtLeast(0L)
+            val preBufferPoint = TransitionSchedulingPolicy.computePreBufferPointMs(transitionPoint)
+
+            Log.d(TAG, "Scheduled crossfade at ${transitionPoint}ms (preBufferAt=${preBufferPoint}ms, trackDur=$duration, leadTime=${leadTimeMs}ms, bpmRatio=${smartPlan.tempoRatio}, bassSwap=${smartPlan.useBassSwap}). Fade: ${effectiveDuration}ms")
+
+            while (TransitionSchedulingPolicy.shouldKeepPolling(player.isPlaying, player.currentPosition, preBufferPoint) && isActive) {
+                if (!isLatestSchedule(generation, expectedMediaId, player) || !canSchedule(player)) {
+                    Log.d(TAG, "Aborting schedule before pre-buffer window.")
+                    return@launch
+                }
+                val sleepMs = TransitionSchedulingPolicy.computeSleepMs(
+                    remainingToTargetMs = preBufferPoint - player.currentPosition,
+                    speed = player.playbackParameters.speed,
+                    inPreBufferWindow = false
+                )
+                delay(sleepMs)
+            }
+
+            if (!isActive || !isLatestSchedule(generation, expectedMediaId, player) || !canSchedule(player)) {
                 return@launch
             }
 
@@ -406,104 +493,46 @@ class TransitionController(
                 shuffleIndices = shuffleIndices
             )
 
-            // Build transition settings from global preferences
-            val crossfadeDurationMs = (appSettings.crossfadeDuration.value * 1000).toInt()
-            val settings = TransitionSettings(
-                mode = TransitionMode.OVERLAP,
-                durationMs = crossfadeDurationMs,
-            )
-
-            if (settings.mode == TransitionMode.NONE || settings.durationMs <= 0) {
-                Log.d(TAG, "Transition disabled or zero duration.")
-                engine.setPauseAtEndOfMediaItems(false)
-                return@launch
-            }
-
-            // Wait for track duration to become available
-            var duration = player.duration
-            while ((duration == C.TIME_UNSET || duration <= 0) && isActive) {
-                if (!isLatestSchedule(generation, expectedMediaId, player)) {
-                    Log.d(TAG, "Aborting stale schedule while waiting for duration.")
-                    return@launch
-                }
-                delay(500)
-                duration = player.duration
-            }
-
-            if (!isActive || !isLatestSchedule(generation, expectedMediaId, player)) return@launch
-
-            val smartPlan = resolveSmartMixPlan(
-                outgoingItem = currentMediaItem,
-                incomingItem = nextMediaItem,
-                outgoingDurationMs = duration,
-                baseDurationMs = settings.durationMs,
-                baseMode = settings.mode
-            )
-            val resolvedSettings = smartPlan.settings
-            if (resolvedSettings.mode == TransitionMode.NONE || resolvedSettings.durationMs <= 0) {
-                Log.d(TAG, "Smart AutoMix preserved gapless playback.")
-                engine.setPauseAtEndOfMediaItems(false)
-                return@launch
-            }
-
-            val minFade = 500L
-            val guardWindow = 150L
-            val leadTimeMs = 50L
-
-            if (duration < minFade * 2) {
-                Log.w(TAG, "Track too short for crossfade (duration=$duration).")
-                engine.setPauseAtEndOfMediaItems(false)
-                return@launch
-            }
-
-            val maxAllowedFade = (duration * 0.45f).toLong().coerceAtLeast(minFade)
-            val effectiveDuration = resolvedSettings.durationMs.toLong()
-                .coerceIn(minFade, maxAllowedFade)
-                .coerceAtMost((duration - guardWindow).coerceAtLeast(minFade))
-
-            val transitionPoint = (duration - effectiveDuration - leadTimeMs).coerceAtLeast(0L)
-
-            Log.d(TAG, "Scheduled crossfade at ${transitionPoint}ms (trackDur: $duration, leadTime: ${leadTimeMs}ms, bpmRatio=${smartPlan.tempoRatio}, bassSwap=${smartPlan.useBassSwap}). Fade: ${effectiveDuration}ms")
-
-            // Handle case where we're already past the transition point
             if (transitionPoint <= player.currentPosition) {
                 val remaining = duration - player.currentPosition
                 val adjustedDuration = (remaining - guardWindow).coerceAtLeast(minFade)
                 if (remaining > guardWindow + minFade / 2) {
-                    if (isLatestSchedule(generation, expectedMediaId, player)) {
+                    if (isLatestSchedule(generation, expectedMediaId, player) && canSchedule(player)) {
                         Log.w(TAG, "Already past transition point! Triggering immediately.")
+                        setState(TransitionState.TRANSITIONING)
                         engine.setPauseAtEndOfMediaItems(true)
                         engine.performTransition(resolvedSettings.copy(durationMs = adjustedDuration.toInt()))
+                        watchForTransitionCompletion(generation)
                     } else {
-                        Log.d(TAG, "Skipping immediate trigger for stale schedule.")
+                        Log.d(TAG, "Skipping immediate trigger for stale/inactive schedule.")
                     }
                 } else {
                     Log.w(TAG, "Too close to end (${remaining}ms left). Skipping to avoid glitch.")
+                    engine.cancelNext()
                     engine.setPauseAtEndOfMediaItems(false)
+                    setState(TransitionState.IDLE)
                 }
                 return@launch
             }
 
-            // Adaptive polling — sleep longer when far from transition point
-            while (player.currentPosition < transitionPoint && isActive) {
-                if (!isLatestSchedule(generation, expectedMediaId, player)) {
-                    Log.d(TAG, "Aborting stale schedule while polling transition point.")
+            while (TransitionSchedulingPolicy.shouldKeepPolling(player.isPlaying, player.currentPosition, transitionPoint) && isActive) {
+                if (!isLatestSchedule(generation, expectedMediaId, player) || !canSchedule(player)) {
+                    Log.d(TAG, "Aborting stale/paused schedule while polling transition point.")
                     return@launch
                 }
                 val remaining = transitionPoint - player.currentPosition
                 if (remaining <= 2000L) {
                     engine.setPauseAtEndOfMediaItems(true)
                 }
-                val sleep = when {
-                    remaining > 5000 -> 1000L
-                    remaining > 2000 -> 250L
-                    remaining > 500 -> 50L
-                    else -> 20L
-                }
+                val sleep = TransitionSchedulingPolicy.computeSleepMs(
+                    remainingToTargetMs = remaining,
+                    speed = player.playbackParameters.speed,
+                    inPreBufferWindow = true
+                )
                 delay(sleep)
             }
 
-            if (isActive && isLatestSchedule(generation, expectedMediaId, player)) {
+            if (isActive && isLatestSchedule(generation, expectedMediaId, player) && canSchedule(player)) {
                 engine.setPauseAtEndOfMediaItems(true)
                 val preFireDelayMs = ((transitionPoint + leadTimeMs) - player.currentPosition)
                     .coerceIn(0L, leadTimeMs)
@@ -512,14 +541,14 @@ class TransitionController(
                 }
             }
 
-            if (isActive && isLatestSchedule(generation, expectedMediaId, player)) {
+            if (isActive && isLatestSchedule(generation, expectedMediaId, player) && canSchedule(player)) {
                 setState(TransitionState.TRANSITIONING)
                 Log.d(TAG, "FIRING TRANSITION NOW!")
                 engine.setPauseAtEndOfMediaItems(true)
                 engine.performTransition(resolvedSettings.copy(durationMs = effectiveDuration.toInt()))
                 watchForTransitionCompletion(generation)
             } else {
-                Log.d(TAG, "Job cancelled before firing.")
+                Log.d(TAG, "Job cancelled or paused before firing.")
                 engine.setPauseAtEndOfMediaItems(false)
             }
         }
@@ -637,10 +666,8 @@ class TransitionController(
         invalidateScheduledTransitions()
         transitionSchedulerJob?.cancel()
 
-        // Check if crossfade is globally enabled
-        val isCrossfadeEnabled = appSettings.crossfade.value
-        if (!isCrossfadeEnabled) {
-            Log.d(TAG, "Crossfade globally disabled. Skipping seek transition handling.")
+        if (!canSchedule(player)) {
+            Log.d(TAG, "Skipping seek transition scheduling while paused or crossfade disabled.")
             engine.cancelNext()
             engine.setPauseAtEndOfMediaItems(false)
             setState(TransitionState.IDLE)

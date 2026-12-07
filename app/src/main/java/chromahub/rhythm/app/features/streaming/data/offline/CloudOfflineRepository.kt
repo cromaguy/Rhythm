@@ -20,6 +20,7 @@ import chromahub.rhythm.app.features.local.data.database.RhythmDatabase
 import chromahub.rhythm.app.features.local.data.database.entity.OfflineTrackEntity
 import chromahub.rhythm.app.features.streaming.di.StreamingMusicModule
 import chromahub.rhythm.app.features.streaming.domain.model.StreamingSong
+import chromahub.rhythm.app.util.diagnostics.SessionMarker
 import kotlinx.coroutines.flow.Flow
 import java.io.File
 import java.util.concurrent.TimeUnit
@@ -231,12 +232,12 @@ class CloudOfflineDownloadWorker(
     params: WorkerParameters
 ) : CoroutineWorker(appContext, params) {
 
-    override suspend fun doWork(): Result {
+    override suspend fun doWork(): Result = SessionMarker.traceWorker(applicationContext, "cloud_offline_download") {
         val songId = inputData.getString(KEY_SONG_ID)?.takeIf { it.isNotBlank() }
-            ?: return Result.failure()
+            ?: return@traceWorker Result.failure()
 
         val dao = RhythmDatabase.getInstance(applicationContext).offlineTrackDao()
-        return try {
+        try {
             dao.updateProgress(songId, OfflineDownloadStatus.DOWNLOADING, 0.1f, null)
             val repository = StreamingMusicModule.provideStreamingMusicRepository(applicationContext)
             val success = repository.downloadSong(songId)

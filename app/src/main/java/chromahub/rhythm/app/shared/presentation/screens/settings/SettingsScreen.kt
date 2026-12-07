@@ -1485,30 +1485,33 @@ fun SettingsTipsRow(
     val gesturePlayerSwipeTracks by appSettings.gesturePlayerSwipeTracks.collectAsState()
     val gestureArtworkDoubleTap by appSettings.gestureArtworkDoubleTap.collectAsState()
     val manualLibraryScanOnly by appSettings.manualLibraryScanOnly.collectAsState()
+    val lifecycleOwner = LocalLifecycleOwner.current
 
-    LaunchedEffect(limitMinutes, manualVolumeFloat) {
+    LaunchedEffect(limitMinutes, manualVolumeFloat, lifecycleOwner) {
         val statsRepo = chromahub.rhythm.app.shared.data.repository.PlaybackStatsRepository.getInstance(context)
         val audioManager = context.getSystemService(android.content.Context.AUDIO_SERVICE) as android.media.AudioManager
 
-        while (true) {
-            val stats = statsRepo.loadSummary(chromahub.rhythm.app.shared.data.repository.StatsTimeRange.TODAY)
-            todayExposureMinutes = (stats.totalDurationMs / 60000).toInt()
+        lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                val stats = statsRepo.loadSummary(chromahub.rhythm.app.shared.data.repository.StatsTimeRange.TODAY)
+                todayExposureMinutes = (stats.totalDurationMs / 60000).toInt()
 
-            val maxVol = audioManager.getStreamMaxVolume(android.media.AudioManager.STREAM_MUSIC)
-            val currentVol = audioManager.getStreamVolume(android.media.AudioManager.STREAM_MUSIC)
-            val volumePercent = if (maxVol > 0) ((currentVol.toFloat() / maxVol) * 100).toInt() else 0
-            currentVolumePercent = volumePercent
+                val maxVol = audioManager.getStreamMaxVolume(android.media.AudioManager.STREAM_MUSIC)
+                val currentVol = audioManager.getStreamVolume(android.media.AudioManager.STREAM_MUSIC)
+                val volumePercent = if (maxVol > 0) ((currentVol.toFloat() / maxVol) * 100).toInt() else 0
+                currentVolumePercent = volumePercent
 
-            val safeLimit = if (limitMinutes > 0) limitMinutes else 90
-            val safeThreshold = (manualVolumeFloat * 100).toInt().coerceAtLeast(1)
+                val safeLimit = if (limitMinutes > 0) limitMinutes else 90
+                val safeThreshold = (manualVolumeFloat * 100).toInt().coerceAtLeast(1)
 
-            currentRiskLevel = chromahub.rhythm.app.shared.presentation.navigation.rhythmGuardResolveRiskLevel(
-                currentVolumePercent = volumePercent,
-                safeThresholdPercent = safeThreshold,
-                exposureMinutes = todayExposureMinutes,
-                exposureLimitMinutes = safeLimit
-            )
-            kotlinx.coroutines.delay(2000)
+                currentRiskLevel = chromahub.rhythm.app.shared.presentation.navigation.rhythmGuardResolveRiskLevel(
+                    currentVolumePercent = volumePercent,
+                    safeThresholdPercent = safeThreshold,
+                    exposureMinutes = todayExposureMinutes,
+                    exposureLimitMinutes = safeLimit
+                )
+                kotlinx.coroutines.delay(5000)
+            }
         }
     }
 

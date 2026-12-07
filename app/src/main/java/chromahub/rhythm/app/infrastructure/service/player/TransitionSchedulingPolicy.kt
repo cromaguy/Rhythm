@@ -1,0 +1,68 @@
+/*
+ * SPDX-FileCopyrightText: 2024-2026 Anjishnu Nandi <https://github.com/cromaguy>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+package chromahub.rhythm.app.infrastructure.service.player
+
+/**
+ * Pure gating and sleep-interval rules for [TransitionController] so crossfade scheduling,
+ * standby deck preparation, and polling only run while audio is actively playing.
+ */
+internal object TransitionSchedulingPolicy {
+    const val PRE_BUFFER_LEAD_MS = 15_000L
+    private const val MIN_COARSE_SLEEP_MS = 250L
+    private const val MAX_COARSE_SLEEP_MS = 3_000L
+    private const val MIN_SPEED = 0.25f
+
+    /**
+     * Returns true only when crossfade is enabled and playback is actively outputting audio.
+     */
+    fun shouldSchedule(isPlaying: Boolean, crossfadeEnabled: Boolean): Boolean {
+        return crossfadeEnabled && isPlaying
+    }
+
+    /**
+     * Returns true when a position-wait loop should keep advancing toward [targetPositionMs].
+     */
+    fun shouldKeepPolling(
+        isPlaying: Boolean,
+        currentPositionMs: Long,
+        targetPositionMs: Long
+    ): Boolean {
+        return isPlaying && currentPositionMs < targetPositionMs
+    }
+
+    /**
+     * Computes when secondary deck (`playerB`) pre-buffering may start ahead of [transitionPointMs].
+     */
+    fun computePreBufferPointMs(
+        transitionPointMs: Long,
+        preBufferLeadMs: Long = PRE_BUFFER_LEAD_MS
+    ): Long {
+        return (transitionPointMs - preBufferLeadMs).coerceAtLeast(0L)
+    }
+
+    /**
+     * Computes the sleep duration for either the coarse pre-buffer wait stage or the fine
+     * transition-firing window, scaled cleanly by playback speed.
+     */
+    fun computeSleepMs(
+        remainingToTargetMs: Long,
+        speed: Float,
+        inPreBufferWindow: Boolean
+    ): Long {
+        val safeRemaining = remainingToTargetMs.coerceAtLeast(0L)
+        if (!inPreBufferWindow) {
+            val safeSpeed = speed.coerceAtLeast(MIN_SPEED)
+            val wallMs = (safeRemaining / safeSpeed).toLong()
+            return wallMs.coerceIn(MIN_COARSE_SLEEP_MS, MAX_COARSE_SLEEP_MS)
+        }
+        return when {
+            safeRemaining > 5_000L -> 1_000L
+            safeRemaining > 2_000L -> 250L
+            safeRemaining > 500L -> 50L
+            else -> 20L
+        }
+    }
+}

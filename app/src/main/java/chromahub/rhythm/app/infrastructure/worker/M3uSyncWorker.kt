@@ -24,6 +24,7 @@ import chromahub.rhythm.app.shared.data.model.Playlist
 import chromahub.rhythm.app.shared.data.model.Song
 import chromahub.rhythm.app.util.PlaylistImportExportUtils
 import chromahub.rhythm.app.util.PlaylistSerializer
+import chromahub.rhythm.app.util.diagnostics.SessionMarker
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.util.UUID
@@ -38,9 +39,10 @@ class M3uSyncWorker(
     params: WorkerParameters
 ) : CoroutineWorker(appContext, params) {
 
-    override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
-        val syncUriRaw = AppSettings.getInstance(applicationContext).playlistSyncUri.value
-            ?.takeIf { it.isNotBlank() } ?: return@withContext Result.success()
+    override suspend fun doWork(): Result = SessionMarker.traceWorker(applicationContext, "m3u_sync") {
+        withContext(Dispatchers.IO) {
+            val syncUriRaw = AppSettings.getInstance(applicationContext).playlistSyncUri.value
+                ?.takeIf { it.isNotBlank() } ?: return@withContext Result.success()
 
         return@withContext try {
             val treeUri = Uri.parse(syncUriRaw)
@@ -182,6 +184,7 @@ class M3uSyncWorker(
         } catch (e: Exception) {
             Log.e(TAG, "SAF .m3u8 playlist sync failed", e)
             Result.retry()
+        }
         }
     }
 

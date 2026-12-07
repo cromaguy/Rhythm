@@ -1194,6 +1194,9 @@ class MainActivity : AppCompatActivity() {
             Log.w(TAG, "Failed to register MediaRouter callback", e)
         }
         musicViewModel.refreshAudioDevices()
+        if (!musicViewModel.isServiceConnected()) {
+            musicViewModel.connectToMediaService()
+        }
     }
 
     override fun onResume() {

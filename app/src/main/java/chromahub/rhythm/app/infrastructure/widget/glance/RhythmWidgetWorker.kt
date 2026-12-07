@@ -13,6 +13,7 @@ import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.booleanPreferencesKey
+import chromahub.rhythm.app.util.diagnostics.SessionMarker
 
 /**
  * Worker to update Glance widgets
@@ -23,8 +24,8 @@ class RhythmWidgetWorker(
     workerParameters: WorkerParameters
 ) : CoroutineWorker(context, workerParameters) {
 
-    override suspend fun doWork(): Result {
-        return try {
+    override suspend fun doWork(): Result = SessionMarker.traceWorker(applicationContext, "widget_update") {
+        try {
             // Get the current widget state from SharedPreferences
             val prefs = context.getSharedPreferences("widget_prefs", Context.MODE_PRIVATE)
             

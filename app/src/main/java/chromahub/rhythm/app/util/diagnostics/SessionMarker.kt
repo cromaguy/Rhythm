@@ -59,6 +59,15 @@ object SessionMarker {
         }
     }
 
+    inline fun <T> traceWorker(context: Context, workerName: String, block: () -> T): T {
+        updateBreadcrumb(context, "worker_$workerName")
+        return try {
+            block()
+        } finally {
+            updateBreadcrumb(context, "worker_${workerName}_done")
+        }
+    }
+
     fun readPreviousSession(context: Context): PreviousSession? {
         val store = prefs(context)
         val launchedAtMs = store.getLong(KEY_PREV_LAUNCH_MS, 0L)

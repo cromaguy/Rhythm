@@ -69,6 +69,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import androidx.core.net.toUri
 
@@ -107,6 +109,9 @@ class RhythmPlayerEngine(
     private var transitionJob: Job? = null
     @Volatile
     private var transitionRunning = false
+    private val _transitionRunningFlow = MutableStateFlow(false)
+    val transitionRunningFlow: StateFlow<Boolean> = _transitionRunningFlow.asStateFlow()
+    private val _playWhenReadyFlow = MutableStateFlow(false)
 
     private lateinit var playerA: ExoPlayer
     private lateinit var playerB: ExoPlayer
@@ -225,6 +230,10 @@ class RhythmPlayerEngine(
     // Listener attached to the active master player (playerA) for audio focus management
     private val masterPlayerListener = object : Player.Listener {
         override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+            _playWhenReadyFlow.value = playWhenReady
+            if (::playerA.isInitialized) {
+                playerA.setWakeMode(if (playWhenReady) C.WAKE_MODE_LOCAL else C.WAKE_MODE_NONE)
+            }
             if (playWhenReady) {
                 requestAudioFocus()
                 if (transitionRunning && ::playerB.isInitialized && playerB.playbackState != Player.STATE_ENDED) {
@@ -721,7 +730,7 @@ class RhythmPlayerEngine(
                 this.trackSelectionParameters = trackSelectionParameters
                 setAudioAttributes(audioAttributes, handleAudioFocus)
                 setHandleAudioBecomingNoisy(true)
-                setWakeMode(C.WAKE_MODE_LOCAL)
+                setWakeMode(C.WAKE_MODE_NONE)
                 setSkipSilenceEnabled(if (isBitPerfectRouting) false else appSettings.skipSilenceEnabled.value)
                 setSeekParameters(SeekParameters.EXACT)
                 playWhenReady = false
@@ -861,8 +870,10 @@ class RhythmPlayerEngine(
         if (!transitionRunning) return
         Log.d(TAG, "snapCompleteTransition: force-completing active transition")
         transitionRunning = false
+        _transitionRunningFlow.value = false
         transitionJob?.cancel()
         if (::playerB.isInitialized) {
+            playerB.setWakeMode(C.WAKE_MODE_NONE)
             playerB.volume = 0f
             playerB.stop()
             playerB.clearMediaItems()
@@ -880,8 +891,10 @@ class RhythmPlayerEngine(
         transitionJob?.cancel()
         val wasTransitioning = transitionRunning
         transitionRunning = false
+        _transitionRunningFlow.value = false
         if (::playerB.isInitialized && playerB.mediaItemCount > 0) {
             Log.d(TAG, "Cancelling next player")
+            playerB.setWakeMode(C.WAKE_MODE_NONE)
             playerB.stop()
             playerB.clearMediaItems()
         }
@@ -904,6 +917,7 @@ class RhythmPlayerEngine(
         }
 
         transitionRunning = true
+        _transitionRunningFlow.value = true
         transitionJob = scope.launch {
             try {
                 performOverlapTransition(settings)
@@ -916,6 +930,7 @@ class RhythmPlayerEngine(
                 playerB.stop()
             } finally {
                 transitionRunning = false
+                _transitionRunningFlow.value = false
             }
         }
     }
@@ -1034,6 +1049,9 @@ class RhythmPlayerEngine(
         playerA.pauseAtEndOfMediaItems = false
 
         playerA.addListener(masterPlayerListener)
+        _playWhenReadyFlow.value = playerA.playWhenReady
+        playerA.setWakeMode(if (playerA.playWhenReady) C.WAKE_MODE_LOCAL else C.WAKE_MODE_NONE)
+        playerB.setWakeMode(C.WAKE_MODE_NONE)
         if (playerA.playWhenReady) {
             requestAudioFocus()
         }
@@ -1111,7 +1129,10 @@ class RhythmPlayerEngine(
                     if (playerB.playWhenReady) {
                         playerB.playWhenReady = false
                     }
-                    delay(50)
+                    _playWhenReadyFlow.value = false
+                    combine(_playWhenReadyFlow, _transitionRunningFlow) { pwr, running ->
+                        pwr || !running
+                    }.first { it }
                 }
                 if (playerA.playWhenReady && !playerB.playWhenReady && playerB.playbackState != Player.STATE_ENDED) {
                     playerB.playWhenReady = true

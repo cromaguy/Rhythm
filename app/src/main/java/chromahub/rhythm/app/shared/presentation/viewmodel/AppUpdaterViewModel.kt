@@ -1837,29 +1837,18 @@ class AppUpdaterViewModel(
     fun canResumeDownload(): Boolean = activeDownload != null && !_isDownloading.value && _downloadedFile.value == null
 
     /**
-     * Start periodic update checks if auto-check is enabled and updates are enabled
+     * Trigger an initial staleness-checked update check on launch/preference enable.
+     * Periodic background checks are handled by [UpdateNotificationWorker] via WorkManager.
      */
     private fun startPeriodicUpdateChecks() {
         viewModelScope.launch {
-            // Combine both update settings
-            _appSettings.updatesEnabled.collectLatest { updatesEnabled ->
-                if (updatesEnabled) {
-                    _appSettings.autoCheckForUpdates.collectLatest { autoCheckEnabled ->
-                        if (autoCheckEnabled) {
-                            // Check immediately if it's been more than the interval
-                            val timeSinceLastCheck = System.currentTimeMillis() - lastUpdateCheck
-                            if (timeSinceLastCheck > updateCheckInterval) {
-                                checkForUpdates(force = false)
-                            }
-
-                            // Schedule periodic checks
-                            while (autoCheckEnabled && _appSettings.updatesEnabled.first()) {
-                                delay(updateCheckInterval)
-                                if (_appSettings.autoCheckForUpdates.first() && _appSettings.updatesEnabled.first()) {
-                                    checkForUpdates(force = false)
-                                }
-                            }
-                        }
+            combine(_appSettings.updatesEnabled, _appSettings.autoCheckForUpdates) { updatesEnabled, autoCheckEnabled ->
+                updatesEnabled && autoCheckEnabled
+            }.distinctUntilChanged().collectLatest { enabled ->
+                if (enabled) {
+                    val timeSinceLastCheck = System.currentTimeMillis() - lastUpdateCheck
+                    if (timeSinceLastCheck > updateCheckInterval) {
+                        checkForUpdates(force = false)
                     }
                 }
             }

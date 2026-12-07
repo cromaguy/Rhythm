@@ -11,6 +11,7 @@ import android.util.Log
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import chromahub.rhythm.app.shared.data.model.AppSettings
+import chromahub.rhythm.app.util.diagnostics.SessionMarker
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -43,8 +44,9 @@ class BackupWorker(
         return File(documentsDir, BACKUP_FOLDER)
     }
 
-    override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
-        return@withContext try {
+    override suspend fun doWork(): Result = SessionMarker.traceWorker(applicationContext, "backup") {
+        withContext(Dispatchers.IO) {
+            return@withContext try {
             Log.d(TAG, "Starting automatic backup...")
             
             val appSettings = AppSettings.getInstance(applicationContext)
@@ -97,6 +99,7 @@ class BackupWorker(
             Log.e(TAG, "Auto-backup failed: ${e.message}", e)
             e.printStackTrace()
             Result.retry()
+        }
         }
     }
     

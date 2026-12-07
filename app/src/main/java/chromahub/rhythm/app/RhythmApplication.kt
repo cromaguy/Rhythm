@@ -5,10 +5,12 @@
 
 package chromahub.rhythm.app
 
+import android.app.Activity
 import android.app.Application
 import android.content.ComponentCallbacks2
 import android.content.Context
 import android.os.Build
+import android.os.Bundle
 import android.os.StatFs
 import android.util.Log
 import androidx.appcompat.app.AppCompatDelegate
@@ -30,6 +32,9 @@ import chromahub.rhythm.app.util.CrashReporter
 import chromahub.rhythm.app.util.MediaUtils
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 /**
@@ -51,8 +56,16 @@ class RhythmApplication : Application(), ImageLoaderFactory {
         // Using a static reference is safe for Application class
         lateinit var instance: RhythmApplication
             private set
+
+        private val _isUiForeground = MutableStateFlow(false)
+        val isUiForeground: StateFlow<Boolean> = _isUiForeground.asStateFlow()
+
+        @Volatile
+        var isForegroundTrackingActive: Boolean = false
+            private set
     }
     
+    private var startedActivityCount = 0
     private var anrWatchdog: ANRWatchdog? = null
     private var previousLaunchSession: chromahub.rhythm.app.util.diagnostics.SessionMarker.PreviousSession? = null
 
@@ -68,6 +81,7 @@ class RhythmApplication : Application(), ImageLoaderFactory {
         super.onCreate()
         
         instance = this
+        registerActivityForegroundTracker()
         
         Log.d(TAG, "═══════════════════════════════════════════════════")
         Log.d(TAG, "RhythmApplication onCreate")
@@ -254,6 +268,42 @@ class RhythmApplication : Application(), ImageLoaderFactory {
         }
     }
     
+    private fun registerActivityForegroundTracker() {
+        isForegroundTrackingActive = true
+        registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {
+            override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {}
+
+            override fun onActivityStarted(activity: Activity) {
+                val wasForeground = startedActivityCount > 0
+                startedActivityCount++
+                if (!wasForeground) {
+                    _isUiForeground.value = true
+                    chromahub.rhythm.app.util.diagnostics.SessionMarker.updateBreadcrumb(
+                        applicationContext,
+                        "ui_foreground"
+                    )
+                }
+            }
+
+            override fun onActivityResumed(activity: Activity) {}
+            override fun onActivityPaused(activity: Activity) {}
+
+            override fun onActivityStopped(activity: Activity) {
+                startedActivityCount = (startedActivityCount - 1).coerceAtLeast(0)
+                if (startedActivityCount == 0 && _isUiForeground.value) {
+                    _isUiForeground.value = false
+                    chromahub.rhythm.app.util.diagnostics.SessionMarker.updateBreadcrumb(
+                        applicationContext,
+                        "ui_background"
+                    )
+                }
+            }
+
+            override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) {}
+            override fun onActivityDestroyed(activity: Activity) {}
+        })
+    }
+
     override fun onTerminate() {
         Log.d(TAG, "RhythmApplication onTerminate")
         

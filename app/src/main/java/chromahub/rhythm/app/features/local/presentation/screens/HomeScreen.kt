@@ -232,6 +232,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
@@ -1547,19 +1548,21 @@ private fun ModernScrollableContent(
         }
     }
 
-    // Auto-refresh featured content periodically every 45s (stable loop, decoupled from album list emissions)
     val latestAlbums by rememberUpdatedState(albums)
     val latestDiscoverItemCount by rememberUpdatedState(discoverItemCount)
-    LaunchedEffect(Unit) {
-        while (true) {
-            delay(45000)
-            val currentList = latestAlbums
-            val targetCount = latestDiscoverItemCount.coerceAtLeast(1)
-            if (currentList.isNotEmpty()) {
-                currentFeaturedAlbums = if (currentList.size > targetCount) {
-                    currentList.shuffled().take(targetCount)
-                } else {
-                    currentList.shuffled()
+    val lifecycleOwner = LocalLifecycleOwner.current
+    LaunchedEffect(lifecycleOwner) {
+        lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                delay(45000)
+                val currentList = latestAlbums
+                val targetCount = latestDiscoverItemCount.coerceAtLeast(1)
+                if (currentList.isNotEmpty()) {
+                    currentFeaturedAlbums = if (currentList.size > targetCount) {
+                        currentList.shuffled().take(targetCount)
+                    } else {
+                        currentList.shuffled()
+                    }
                 }
             }
         }
@@ -2314,16 +2317,18 @@ private fun ModernFeaturedSection(
             }
         }
 
-        LaunchedEffect(albums.size) {
+        LaunchedEffect(albums.size, lifecycleOwner) {
             if (albums.size > 1) {
-                while (true) {
-                    delay(4500)
-                    if (!carouselState.isScrollInProgress) {
-                        val nextItem = (carouselState.currentItem + 1) % albums.size
-                        carouselState.animateScrollToItem(
-                            nextItem,
-                            animationSpec = tween(durationMillis = 800)
-                        )
+                lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                    while (true) {
+                        delay(4500)
+                        if (!carouselState.isScrollInProgress) {
+                            val nextItem = (carouselState.currentItem + 1) % albums.size
+                            carouselState.animateScrollToItem(
+                                nextItem,
+                                animationSpec = tween(durationMillis = 800)
+                            )
+                        }
                     }
                 }
             }
@@ -2501,20 +2506,22 @@ private fun ModernFeaturedSection(
             }
         }
 
-        LaunchedEffect(albums.size) {
+        LaunchedEffect(albums.size, lifecycleOwner) {
             if (albums.size > 1) {
-                if (!carouselState.isScrollInProgress) {
-                    carouselState.scrollToItem(carouselState.currentItem.coerceIn(0, albums.lastIndex))
-                }
-                while (true) {
-                    delay(4500)
+                lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
                     if (!carouselState.isScrollInProgress) {
-                        val currentItem = carouselState.currentItem
-                        val nextItem = (currentItem + 1) % albums.size
-                        carouselState.animateScrollToItem(
-                            nextItem,
-                            animationSpec = tween(durationMillis = 900)
-                        )
+                        carouselState.scrollToItem(carouselState.currentItem.coerceIn(0, albums.lastIndex))
+                    }
+                    while (true) {
+                        delay(4500)
+                        if (!carouselState.isScrollInProgress) {
+                            val currentItem = carouselState.currentItem
+                            val nextItem = (currentItem + 1) % albums.size
+                            carouselState.animateScrollToItem(
+                                nextItem,
+                                animationSpec = tween(durationMillis = 900)
+                            )
+                        }
                     }
                 }
             }
