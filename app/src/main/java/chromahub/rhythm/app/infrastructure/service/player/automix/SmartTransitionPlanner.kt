@@ -42,7 +42,7 @@ data class SmartMixPlan(
  * [WindowAnalysis] (Tier 2) into an overlap duration, tempo lock ratio (within +-6%), and bass swap schedule.
  */
 object SmartTransitionPlanner {
-    private const val MIN_TRACK_MS = 20_000L
+    private const val MIN_TRACK_MS = 1_000L
     private const val MAX_TEMPO_STRETCH = 0.06f
 
     fun plan(input: SmartMixInput): SmartMixPlan {
@@ -83,7 +83,13 @@ object SmartTransitionPlanner {
             overlapMs = minOf(overlapMs, 2_000L)
         }
 
-        val maxSafe = ((input.outgoingDurationMs * 0.4f).toLong()).coerceAtLeast(1_000L)
+        val maxSafeOutgoing = (input.outgoingDurationMs * 0.4f).toLong().coerceAtLeast(1_000L)
+        val maxSafeIncoming = if (input.incomingDurationMs > 0L) {
+            (input.incomingDurationMs * 0.9f).toLong().coerceAtLeast(1_000L)
+        } else {
+            maxSafeOutgoing
+        }
+        val maxSafe = minOf(maxSafeOutgoing, maxSafeIncoming)
         val finalDuration = overlapMs.coerceIn(500L, minOf(12_000L, maxSafe)).toInt()
         val useBassSwap = input.bpmSyncEnabled && finalDuration >= 3_500 && outEnding != EndingStyle.COLD && !vocalClashAvoided
 

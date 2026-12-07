@@ -1165,6 +1165,11 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
             // Update widget with current song info
             updateWidgetFromMediaItem(newPlayer.currentMediaItem)
 
+            handleActiveTrackChanged(
+                mediaItem = newPlayer.currentMediaItem,
+                reason = Player.MEDIA_ITEM_TRANSITION_REASON_PLAYLIST_CHANGED
+            )
+
             updatePlaybackQuality()
             
             // Reinitialize audio effects with new session ID if session changed
@@ -1304,79 +1309,18 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
             }
             
             override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
-                val transitionMediaId = mediaItem?.mediaId
                 if (
                     QueueTimelinePolicy.shouldIgnoreMetadataOnlyTransition(
                         reason = reason,
-                        currentMediaId = transitionMediaId,
+                        currentMediaId = mediaItem?.mediaId,
                         lastHandledMediaId = lastHandledPlayerTransitionMediaId
                     )
                 ) {
-                    Log.d(TAG, "Ignoring metadata-only player transition for mediaId=$transitionMediaId")
+                    Log.d(TAG, "Ignoring metadata-only player transition for mediaId=${mediaItem?.mediaId}")
                     return
                 }
 
-                rhythmGuardInFlightElapsedMs = 0L
-                rhythmGuardTrackedMediaId = mediaItem?.mediaId
-                rhythmGuardLastTickMs = android.os.SystemClock.elapsedRealtime()
-                if (::rhythmPlayerEngine.isInitialized) {
-                    rhythmPlayerEngine.resetStreamHealth()
-                }
-                if (::preloadController.isInitialized) {
-                    val currentIndex = player.currentMediaItemIndex
-                    if (currentIndex != androidx.media3.common.C.INDEX_UNSET) {
-                        preloadController.setPlayingIndex(currentIndex)
-                    }
-                }
-
-                if (appSettings.queuePersistenceEnabled.value) {
-                    val currentIndex = player.currentMediaItemIndex
-                    if (currentIndex != androidx.media3.common.C.INDEX_UNSET) {
-                        appSettings.setSavedQueueIndex(currentIndex)
-                        // Reset position to 0L only when transitioning automatically to the next track.
-                        // Do NOT wipe saved position on playlist change or seek (e.g. queue restoration).
-                        if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO) {
-                            appSettings.setSavedPlaybackPosition(0L)
-                        }
-                        Log.d(TAG, "Persisted queue index $currentIndex on track transition (reason=$reason)")
-                    }
-                }
-
-                if (transitionMediaId != null && ::rhythmPlayerEngine.isInitialized) {
-                    val cachedTags = ReplayGainCache.get(transitionMediaId)
-                    if (cachedTags != null) {
-                        rhythmPlayerEngine.getActiveReplayGainProcessor()?.setTags(cachedTags)
-                    }
-                }
-
-
-                
-                // Broadcast status for Tasker/KWGT/automation apps
-                if (appSettings.broadcastStatusEnabled.value && mediaItem != null) {
-                    try {
-                        val song = convertMediaItemToSong(mediaItem)
-                        if (song != null) {
-                            statusBroadcaster.broadcastNowPlaying(
-                                song = song,
-                                isPlaying = isPlaybackActiveForBroadcast(player),
-                                position = player.currentPosition,
-                                queueSize = player.mediaItemCount,
-                                queuePosition = player.currentMediaItemIndex,
-                                bluetoothLyricsMode = appSettings.bluetoothLyricsEnabled.value
-                            )
-                        }
-                    } catch (e: Exception) {
-                        Log.e(TAG, "Error broadcasting status on track change", e)
-                    }
-                }
-                
-                // Update widget when media item changes
-                syncDiscordPresence(isPlaying = player.isPlaying, mediaItem = mediaItem)
-                serviceScope.launch {
-                    updateWidgetFromMediaItem(mediaItem)
-                }
-
-                lastHandledPlayerTransitionMediaId = transitionMediaId
+                handleActiveTrackChanged(mediaItem, reason)
             }
             
             // NEW in Media3 1.9.0: Monitor audio capabilities changes
@@ -2635,6 +2579,7 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
 
     private var lastGlobalSkipTime = 0L
     private val GLOBAL_SKIP_DEBOUNCE_MS = 600L
+    private val SKIP_PREVIOUS_REWIND_THRESHOLD_MS = 3000L
 
     private fun skipWithCrossfadeToIndex(
         targetIndex: Int,
@@ -2643,6 +2588,10 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
     ): Boolean {
         try {
             if (!appSettings.crossfade.value || !appSettings.crossfadeOnSkip.value) {
+                return false
+            }
+            if (isCrossfadeBlockedByRouting()) {
+                Log.d(TAG, "Crossfade skip blocked by Bit-Perfect routing or enforced audio offload")
                 return false
             }
 
@@ -2699,7 +2648,8 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
                 startPositionMs = startPos
             )
 
-            val computedSkipPrevious = if (isSkipPrevious) true else targetIndex < currentWindowIndex
+            val computedSkipPrevious = isSkipPrevious ||
+                (!playerToUse.shuffleModeEnabled && targetIndex < currentWindowIndex)
             val skipDuration = (appSettings.crossfadeDuration.value * 1000).toInt().coerceIn(500, 2000)
             val settings = TransitionSettings(
                 mode = TransitionMode.OVERLAP,
@@ -2726,30 +2676,20 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
             return false
         }
 
-        if (!toNext && playerToUse.currentPosition > 5000) {
-            Log.d(TAG, "Previous skip past 5s, restarting track")
+        if (!toNext && playerToUse.currentPosition > SKIP_PREVIOUS_REWIND_THRESHOLD_MS) {
+            Log.d(TAG, "Previous skip past ${SKIP_PREVIOUS_REWIND_THRESHOLD_MS}ms, restarting track")
             return false
         }
 
-        val repeatMode = playerToUse.repeatMode
         val currentWindowIndex = playerToUse.currentMediaItemIndex
-        val timeline = playerToUse.currentTimeline
-        if (timeline.isEmpty || currentWindowIndex == C.INDEX_UNSET) {
+        if (playerToUse.currentTimeline.isEmpty || currentWindowIndex == C.INDEX_UNSET) {
             return false
         }
 
         val nextIndex = if (toNext) {
-            timeline.getNextWindowIndex(
-                currentWindowIndex,
-                repeatMode,
-                playerToUse.shuffleModeEnabled
-            )
+            playerToUse.nextMediaItemIndex
         } else {
-            timeline.getPreviousWindowIndex(
-                currentWindowIndex,
-                repeatMode,
-                playerToUse.shuffleModeEnabled
-            )
+            playerToUse.previousMediaItemIndex
         }
 
         if (nextIndex == C.INDEX_UNSET) {
@@ -2757,6 +2697,16 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
         }
 
         return skipWithCrossfadeToIndex(nextIndex, isSkipPrevious = !toNext)
+    }
+
+    private fun isCrossfadeBlockedByRouting(): Boolean {
+        if (appSettings.audioRoutingMode.value == "app") return true
+        if (!appSettings.batterySaverEnabled.value) return false
+        return when (appSettings.batterySaverMode.value) {
+            "auto" -> true
+            "manual" -> appSettings.batterySaverEnableOffload.value
+            else -> false
+        }
     }
 
     /**
@@ -3408,6 +3358,9 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
     override fun onPlaybackParametersChanged(playbackParameters: androidx.media3.common.PlaybackParameters) {
         super.onPlaybackParametersChanged(playbackParameters)
         Log.d(TAG, "onPlaybackParametersChanged: speed=${playbackParameters.speed}, pitch=${playbackParameters.pitch}")
+        if (::rhythmPlayerEngine.isInitialized && rhythmPlayerEngine.isInternalTempoSyncActive) {
+            return
+        }
         if (appSettings.playbackSpeed.value != playbackParameters.speed) {
             appSettings.setPlaybackSpeed(playbackParameters.speed)
         }
@@ -3416,6 +3369,70 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
         }
     }
     
+    private fun handleActiveTrackChanged(mediaItem: MediaItem?, reason: Int) {
+        val transitionMediaId = mediaItem?.mediaId
+
+        rhythmGuardInFlightElapsedMs = 0L
+        rhythmGuardTrackedMediaId = transitionMediaId
+        rhythmGuardLastTickMs = android.os.SystemClock.elapsedRealtime()
+        if (::rhythmPlayerEngine.isInitialized) {
+            rhythmPlayerEngine.resetStreamHealth()
+        }
+        if (::preloadController.isInitialized) {
+            val currentIndex = player.currentMediaItemIndex
+            if (currentIndex != C.INDEX_UNSET) {
+                preloadController.setPlayingIndex(currentIndex)
+            }
+        }
+
+        if (appSettings.queuePersistenceEnabled.value) {
+            val currentIndex = player.currentMediaItemIndex
+            if (currentIndex != C.INDEX_UNSET) {
+                appSettings.setSavedQueueIndex(currentIndex)
+                // Reset position to 0L only when transitioning automatically to the next track.
+                // Do NOT wipe saved position on playlist change or seek (e.g. queue restoration).
+                if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO) {
+                    appSettings.setSavedPlaybackPosition(0L)
+                }
+                Log.d(TAG, "Persisted queue index $currentIndex on track transition (reason=$reason)")
+            }
+        }
+
+        if (transitionMediaId != null && ::rhythmPlayerEngine.isInitialized) {
+            val cachedTags = ReplayGainCache.get(transitionMediaId)
+            if (cachedTags != null) {
+                rhythmPlayerEngine.getActiveReplayGainProcessor()?.setTags(cachedTags)
+            }
+        }
+
+        // Broadcast status for Tasker/KWGT/automation apps
+        if (appSettings.broadcastStatusEnabled.value && mediaItem != null) {
+            try {
+                val song = convertMediaItemToSong(mediaItem)
+                if (song != null) {
+                    statusBroadcaster.broadcastNowPlaying(
+                        song = song,
+                        isPlaying = isPlaybackActiveForBroadcast(player),
+                        position = player.currentPosition,
+                        queueSize = player.mediaItemCount,
+                        queuePosition = player.currentMediaItemIndex,
+                        bluetoothLyricsMode = appSettings.bluetoothLyricsEnabled.value
+                    )
+                }
+            } catch (e: Exception) {
+                Log.e(TAG, "Error broadcasting status on track change", e)
+            }
+        }
+
+        // Update widget when media item changes
+        syncDiscordPresence(isPlaying = player.isPlaying, mediaItem = mediaItem)
+        serviceScope.launch {
+            updateWidgetFromMediaItem(mediaItem)
+        }
+
+        lastHandledPlayerTransitionMediaId = transitionMediaId
+    }
+
     private fun isPlaybackActiveForBroadcast(targetPlayer: Player = player): Boolean {
         return targetPlayer.isPlaying ||
             (targetPlayer.playWhenReady &&

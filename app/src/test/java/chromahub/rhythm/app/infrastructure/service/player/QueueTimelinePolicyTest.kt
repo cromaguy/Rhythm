@@ -72,6 +72,45 @@ class QueueTimelinePolicyTest {
     }
 
     @Test
+    fun hasQueueStructureChanged_detectsShuffleRepeatAndNextIndexChanges() {
+        val base = QueueTimelinePolicy.QueueStructureSnapshot(
+            items = listOf(
+                QueueTimelinePolicy.QueueItemIdentity("song-0", "content://media/0"),
+                QueueTimelinePolicy.QueueItemIdentity("song-1", "content://media/1")
+            ),
+            currentIndex = 0,
+            shuffleModeEnabled = false,
+            repeatMode = Player.REPEAT_MODE_OFF,
+            nextMediaItemIndex = 1
+        )
+
+        assertTrue(
+            QueueTimelinePolicy.hasQueueStructureChanged(base, base.copy(shuffleModeEnabled = true))
+        )
+        assertTrue(
+            QueueTimelinePolicy.hasQueueStructureChanged(base, base.copy(repeatMode = Player.REPEAT_MODE_ONE))
+        )
+        assertTrue(
+            QueueTimelinePolicy.hasQueueStructureChanged(
+                base.copy(currentIndex = 1, nextMediaItemIndex = 1),
+                base.copy(currentIndex = 1, nextMediaItemIndex = 0)
+            )
+        )
+        assertFalse(
+            QueueTimelinePolicy.hasQueueStructureChanged(
+                base,
+                QueueTimelinePolicy.QueueStructureSnapshot(
+                    items = base.items,
+                    currentIndex = base.currentIndex,
+                    shuffleModeEnabled = base.shuffleModeEnabled,
+                    repeatMode = base.repeatMode,
+                    nextMediaItemIndex = base.nextMediaItemIndex
+                )
+            )
+        )
+    }
+
+    @Test
     fun shouldIgnoreMetadataOnlyTransition_onlyIgnoresSameIdPlaylistChanged() {
         assertTrue(
             QueueTimelinePolicy.shouldIgnoreMetadataOnlyTransition(

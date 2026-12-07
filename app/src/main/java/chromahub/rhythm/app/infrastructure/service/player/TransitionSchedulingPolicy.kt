@@ -15,11 +15,13 @@ internal object TransitionSchedulingPolicy {
     private const val MAX_COARSE_SLEEP_MS = 3_000L
     private const val MIN_SPEED = 0.25f
 
-    /**
-     * Returns true only when crossfade is enabled and playback is actively outputting audio.
-     */
-    fun shouldSchedule(isPlaying: Boolean, crossfadeEnabled: Boolean): Boolean {
-        return crossfadeEnabled && isPlaying
+    fun shouldSchedule(
+        isPlaying: Boolean,
+        crossfadeEnabled: Boolean,
+        isBitPerfect: Boolean = false,
+        isOffloadEnforced: Boolean = false
+    ): Boolean {
+        return crossfadeEnabled && isPlaying && !isBitPerfect && !isOffloadEnforced
     }
 
     /**
@@ -53,16 +55,41 @@ internal object TransitionSchedulingPolicy {
         inPreBufferWindow: Boolean
     ): Long {
         val safeRemaining = remainingToTargetMs.coerceAtLeast(0L)
+        val wallMs = toWallClockMs(safeRemaining, speed)
         if (!inPreBufferWindow) {
-            val safeSpeed = speed.coerceAtLeast(MIN_SPEED)
-            val wallMs = (safeRemaining / safeSpeed).toLong()
             return wallMs.coerceIn(MIN_COARSE_SLEEP_MS, MAX_COARSE_SLEEP_MS)
         }
         return when {
-            safeRemaining > 5_000L -> 1_000L
-            safeRemaining > 2_000L -> 250L
-            safeRemaining > 500L -> 50L
+            wallMs > 5_000L -> 1_000L
+            wallMs > 2_000L -> 250L
+            wallMs > 500L -> 50L
             else -> 20L
         }
+    }
+
+    fun toWallClockMs(mediaMs: Long, speed: Float): Long {
+        val safeSpeed = speed.coerceAtLeast(MIN_SPEED)
+        return (mediaMs.coerceAtLeast(0L) / safeSpeed).toLong()
+    }
+
+    fun computeFadeWallDurationMs(
+        configuredMediaMs: Long,
+        outgoingRemainingMediaMs: Long,
+        incomingDurationMediaMs: Long,
+        speed: Float,
+        isManualSkip: Boolean
+    ): Long {
+        val safeSpeed = speed.coerceAtLeast(MIN_SPEED)
+        fun mediaToWall(mediaMs: Long): Long =
+            (mediaMs.coerceAtLeast(500L) / safeSpeed).toLong().coerceAtLeast(500L)
+
+        var fadeMs = mediaToWall(configuredMediaMs)
+        if (!isManualSkip) {
+            fadeMs = fadeMs.coerceAtMost(mediaToWall(outgoingRemainingMediaMs))
+        }
+        if (incomingDurationMediaMs > 0L) {
+            fadeMs = fadeMs.coerceAtMost(mediaToWall(incomingDurationMediaMs))
+        }
+        return fadeMs
     }
 }

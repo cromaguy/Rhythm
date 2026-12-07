@@ -46,7 +46,10 @@ internal object QueueTimelinePolicy {
 
     data class QueueStructureSnapshot(
         val items: List<QueueItemIdentity>,
-        val currentIndex: Int
+        val currentIndex: Int,
+        val shuffleModeEnabled: Boolean = false,
+        val repeatMode: Int = Player.REPEAT_MODE_OFF,
+        val nextMediaItemIndex: Int = C.INDEX_UNSET
     )
 
     data class MetadataUpdatePayload(
@@ -125,7 +128,14 @@ internal object QueueTimelinePolicy {
             )
         }
         val currentIdx = player.currentMediaItemIndex.takeIf { it in 0 until count } ?: C.INDEX_UNSET
-        return QueueStructureSnapshot(items = items, currentIndex = currentIdx)
+        val nextIdx = player.nextMediaItemIndex.takeIf { it in 0 until count } ?: C.INDEX_UNSET
+        return QueueStructureSnapshot(
+            items = items,
+            currentIndex = currentIdx,
+            shuffleModeEnabled = player.shuffleModeEnabled,
+            repeatMode = player.repeatMode,
+            nextMediaItemIndex = nextIdx
+        )
     }
 
     fun hasQueueStructureChanged(
@@ -135,6 +145,9 @@ internal object QueueTimelinePolicy {
     ): Boolean {
         if (previous == null) return true
         if (previous.items != current.items) return true
+        if (previous.shuffleModeEnabled != current.shuffleModeEnabled) return true
+        if (previous.repeatMode != current.repeatMode) return true
+        if (previous.nextMediaItemIndex != current.nextMediaItemIndex) return true
         return requireSameCurrentIndex && previous.currentIndex != current.currentIndex
     }
 

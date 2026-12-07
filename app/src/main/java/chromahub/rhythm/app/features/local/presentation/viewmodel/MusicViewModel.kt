@@ -4497,10 +4497,8 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
             
             // Update isPlaying based on both playbackState and controller.isPlaying
             mediaController?.let { controller ->
-                // The isPlaying value should be true only when both:
-                // 1. The player is in STATE_READY
-                // 2. controller.isPlaying is true
-                val shouldBePlaying = playbackState == Player.STATE_READY && controller.isPlaying
+                val shouldBePlaying = (playbackState == Player.STATE_READY && controller.isPlaying) ||
+                    (playbackState == Player.STATE_BUFFERING && controller.playWhenReady)
                 
                 if (_isPlaying.value != shouldBePlaying) {
                     Log.d(TAG, "Updating isPlaying from ${_isPlaying.value} to $shouldBePlaying")
@@ -4579,8 +4577,12 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
                 mediaItem?.mediaId != null &&
                 mediaItem.mediaId == _currentSong.value?.id
             ) {
-                Log.d(TAG, "Ignoring playlist change transition for same song: ${mediaItem.mediaId}")
-                return
+                val isRepeatOneSwap = mediaController?.repeatMode == Player.REPEAT_MODE_ONE &&
+                    (mediaController?.currentPosition ?: Long.MAX_VALUE) < 2000L
+                if (!isRepeatOneSwap) {
+                    Log.d(TAG, "Ignoring playlist change transition for same song: ${mediaItem.mediaId}")
+                    return
+                }
             }
 
             // Restart/reset watchdog for the new song
@@ -4613,7 +4615,10 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
                     // Apply default playback speed if enabled for new songs
                     if (appSettings.useDefaultPlaybackSpeed.value) {
                         val defaultSpeed = appSettings.defaultPlaybackSpeed.value
-                        setPlaybackSpeed(defaultSpeed)
+                        val currentSpeed = mediaController?.playbackParameters?.speed
+                        if (currentSpeed == null || kotlin.math.abs(currentSpeed - defaultSpeed) > 0.001f) {
+                            setPlaybackSpeed(defaultSpeed)
+                        }
                     }
                     
                     // Update favorite status
@@ -6546,8 +6551,12 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
                     // Update the current queue position first for immediate UI feedback
                     val currentQueue = _currentQueue.value
                     if (currentQueue.songs.isNotEmpty() && nextSong != null) {
-                        val newIndex = currentQueue.songs.indexOfFirst { it.id == nextSong.id }.takeIf { it >= 0 }
-                            ?: ((currentQueue.currentIndex + 1) % currentQueue.songs.size)
+                        val newIndex = if (!controller.shuffleModeEnabled && nextIndex in currentQueue.songs.indices) {
+                            nextIndex
+                        } else {
+                            currentQueue.songs.indexOfFirst { it.id == nextSong.id }.takeIf { it >= 0 }
+                                ?: ((currentQueue.currentIndex + 1) % currentQueue.songs.size)
+                        }
                         _currentQueue.value = currentQueue.copy(currentIndex = newIndex)
                         
                         // Reset progress to 0 for immediate UI feedback
@@ -6595,8 +6604,12 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
 
                         val currentQueue = _currentQueue.value
                         if (currentQueue.songs.isNotEmpty() && prevSong != null) {
-                            val newIndex = currentQueue.songs.indexOfFirst { it.id == prevSong.id }.takeIf { it >= 0 }
-                                ?: (if (currentQueue.currentIndex > 0) currentQueue.currentIndex - 1 else currentQueue.songs.size - 1)
+                            val newIndex = if (!controller.shuffleModeEnabled && prevIndex in currentQueue.songs.indices) {
+                                prevIndex
+                            } else {
+                                currentQueue.songs.indexOfFirst { it.id == prevSong.id }.takeIf { it >= 0 }
+                                    ?: (if (currentQueue.currentIndex > 0) currentQueue.currentIndex - 1 else currentQueue.songs.size - 1)
+                            }
                             _currentQueue.value = currentQueue.copy(currentIndex = newIndex)
 
                             _progress.value = 0f

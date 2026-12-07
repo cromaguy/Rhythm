@@ -110,6 +110,8 @@ class RhythmPlayerEngine(
     private var transitionJob: Job? = null
     @Volatile
     private var transitionRunning = false
+    @Volatile
+    private var outgoingDeckFinished = false
     private val _transitionRunningFlow = MutableStateFlow(false)
     val transitionRunningFlow: StateFlow<Boolean> = _transitionRunningFlow.asStateFlow()
     private val _playWhenReadyFlow = MutableStateFlow(false)
@@ -142,6 +144,15 @@ class RhythmPlayerEngine(
     private var userVolume: Float = 1.0f
     @Volatile
     var isInternalVolumeAdjustment: Boolean = false
+
+    @Volatile
+    private var internalTempoSyncActive: Boolean = false
+    private var preTempoSyncPlaybackParameters: PlaybackParameters? = null
+
+    val isInternalTempoSyncActive: Boolean
+        get() = internalTempoSyncActive
+
+    private var pendingTargetIndex: Int = 0
 
     private val _pipelineTelemetry = MutableStateFlow(AudioPipelineTelemetry())
     val pipelineTelemetry: StateFlow<AudioPipelineTelemetry> = _pipelineTelemetry.asStateFlow()
@@ -222,7 +233,7 @@ class RhythmPlayerEngine(
                 if (isFocusLossPause) {
                     isFocusLossPause = false
                     playerA.playWhenReady = true
-                    if (transitionRunning) playerB.playWhenReady = true
+                    if (transitionRunning && !outgoingDeckFinished) playerB.playWhenReady = true
                 }
             }
         }
@@ -237,7 +248,12 @@ class RhythmPlayerEngine(
             }
             if (playWhenReady) {
                 requestAudioFocus()
-                if (transitionRunning && ::playerB.isInitialized && playerB.playbackState != Player.STATE_ENDED) {
+                if (
+                    transitionRunning &&
+                    !outgoingDeckFinished &&
+                    ::playerB.isInitialized &&
+                    playerB.playbackState != Player.STATE_ENDED
+                ) {
                     playerB.playWhenReady = true
                 }
             } else {
@@ -833,7 +849,9 @@ class RhythmPlayerEngine(
             if (::playerA.isInitialized) {
                 playerB.playbackParameters = playerA.playbackParameters
                 playerB.repeatMode = playerA.repeatMode
+                playerB.shuffleModeEnabled = playerA.shuffleModeEnabled
             }
+            pendingTargetIndex = targetIndex
             playerB.prepare()
             playerB.volume = 0f
             playerB.pause()
@@ -873,6 +891,7 @@ class RhythmPlayerEngine(
         transitionRunning = false
         _transitionRunningFlow.value = false
         transitionJob?.cancel()
+        resetTransitionDspState()
         if (::playerB.isInitialized) {
             playerB.setWakeMode(C.WAKE_MODE_NONE)
             playerB.volume = 0f
@@ -885,6 +904,19 @@ class RhythmPlayerEngine(
         }
     }
 
+    private fun resetTransitionDspState() {
+        playerADeckEq?.resetCutImmediately()
+        playerBDeckEq?.resetCutImmediately()
+        preTempoSyncPlaybackParameters?.let { previous ->
+            if (::playerA.isInitialized) {
+                playerA.playbackParameters = previous
+            }
+        }
+        preTempoSyncPlaybackParameters = null
+        internalTempoSyncActive = false
+        outgoingDeckFinished = false
+    }
+
     /**
      * Cancels any pending transition and resets Player B.
      */
@@ -893,6 +925,7 @@ class RhythmPlayerEngine(
         val wasTransitioning = transitionRunning
         transitionRunning = false
         _transitionRunningFlow.value = false
+        resetTransitionDspState()
         if (::playerB.isInitialized && playerB.mediaItemCount > 0) {
             Log.d(TAG, "Cancelling next player")
             playerB.setWakeMode(C.WAKE_MODE_NONE)
@@ -926,6 +959,7 @@ class RhythmPlayerEngine(
                 Log.d(TAG, "Transition cancelled before completion.")
             } catch (e: Exception) {
                 Log.e(TAG, "Error performing transition", e)
+                resetTransitionDspState()
                 playerA.volume = userVolume
                 setPauseAtEndOfMediaItems(false)
                 playerB.stop()
@@ -966,9 +1000,7 @@ class RhythmPlayerEngine(
             val fullQueue = (0 until outgoingMediaItemCount).map { outgoingPlayer.getMediaItemAt(it) }
             val incomingQueueIndex = when {
                 isSelfTransition -> currentOutgoingIndex
-                incomingMediaId != null -> (0 until outgoingMediaItemCount)
-                    .firstOrNull { index -> outgoingPlayer.getMediaItemAt(index).mediaId == incomingMediaId }
-                    ?: currentOutgoingIndex
+                pendingTargetIndex in 0 until outgoingMediaItemCount -> pendingTargetIndex
                 else -> currentOutgoingIndex
             }
             incomingPlayer.setMediaItems(fullQueue, incomingQueueIndex, 0L)
@@ -982,6 +1014,74 @@ class RhythmPlayerEngine(
         incomingPlayer.repeatMode = outgoingPlayer.repeatMode
         incomingPlayer.shuffleModeEnabled = outgoingPlayer.shuffleModeEnabled
         incomingPlayer.playbackParameters = outgoingPlayer.playbackParameters
+
+        outgoingDeckFinished = false
+        val outgoingWatch = object : Player.Listener {
+            override fun onPlaybackStateChanged(playbackState: Int) {
+                if (playbackState == Player.STATE_ENDED) {
+                    outgoingDeckFinished = true
+                    outgoingPlayer.volume = 0f
+                }
+            }
+
+            override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+                if (!playWhenReady && reason == Player.PLAY_WHEN_READY_CHANGE_REASON_END_OF_MEDIA_ITEM) {
+                    outgoingDeckFinished = true
+                    outgoingPlayer.volume = 0f
+                }
+            }
+
+            override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+                if (outgoingPlayer.mediaItemCount > 0 && outgoingPlayer.currentMediaItemIndex != currentOutgoingIndex) {
+                    outgoingDeckFinished = true
+                    outgoingPlayer.volume = 0f
+                }
+            }
+        }
+        outgoingPlayer.addListener(outgoingWatch)
+
+        incomingPlayer.volume = 0f
+        incomingPlayer.pauseAtEndOfMediaItems = false
+        if (incomingPlayer.playbackState == Player.STATE_IDLE) {
+            incomingPlayer.prepare()
+        }
+        incomingPlayer.playWhenReady = true
+        incomingPlayer.play()
+
+        var readinessChecks = 0
+        val maxReadinessChecks = if (settings.isManualSkip) 16 else 60
+        while (
+            !outgoingDeckFinished &&
+            readinessChecks < maxReadinessChecks &&
+            (incomingPlayer.playbackState == Player.STATE_BUFFERING || !incomingPlayer.isPlaying) &&
+            outgoingPlayer.playWhenReady
+        ) {
+            delay(20)
+            readinessChecks++
+        }
+
+        val userPausedDuringPriming = !outgoingPlayer.playWhenReady && !outgoingDeckFinished
+        val incomingPrimed = incomingPlayer.playbackState == Player.STATE_READY &&
+            incomingPlayer.playWhenReady
+        if (userPausedDuringPriming || (!incomingPrimed && !settings.isManualSkip)) {
+            Log.d(
+                TAG,
+                "Aborting transition before swap (userPaused=$userPausedDuringPriming, primed=$incomingPrimed, " +
+                    "state=${incomingPlayer.playbackState})"
+            )
+            incomingPlayer.playWhenReady = false
+            incomingPlayer.pause()
+            incomingPlayer.volume = 0f
+            incomingPlayer.stop()
+            incomingPlayer.clearMediaItems()
+            playerADeckEq?.resetCutImmediately()
+            playerBDeckEq?.resetCutImmediately()
+            outgoingPlayer.removeListener(outgoingWatch)
+            outgoingDeckFinished = false
+            playerB.pauseAtEndOfMediaItems = false
+            playerA.volume = userVolume
+            return
+        }
 
         outgoingPlayer.removeListener(masterPlayerListener)
 
@@ -1067,165 +1167,166 @@ class RhythmPlayerEngine(
             _currentEngineFormat.value = EngineAudioFormat(swappedFormat, swappedDecoder)
         }
 
-        if (playerA.playbackState == Player.STATE_IDLE) {
-            playerA.prepare()
-        }
-
-        var readinessChecks = 0
-        val maxReadinessChecks = if (settings.isManualSkip) 16 else 60
-        while (playerA.playbackState == Player.STATE_BUFFERING && readinessChecks < maxReadinessChecks) {
-            delay(20)
-            readinessChecks++
-        }
-
-        val incomingReady = playerA.playbackState == Player.STATE_READY
-        var isFading = false
-
-        if (incomingReady || settings.isManualSkip) {
-            playerA.volume = 0f
-            playerB.volume = targetVolume
-            if (!playerB.isPlaying && playerB.playbackState == Player.STATE_READY) {
-                playerB.play()
-            }
-
-            playerA.playWhenReady = true
-            playerA.play()
-            isFading = true
-        }
+        val isFading = playerA.playWhenReady && playerA.playbackState != Player.STATE_ENDED
 
         if (isFading) {
-            val configuredDuration = settings.durationMs.toLong().coerceAtLeast(500L)
-            val remainingAudio = if (playerB.duration > 0 && playerB.currentPosition >= 0) {
-                (playerB.duration - playerB.currentPosition).coerceAtLeast(500L)
-            } else {
-                configuredDuration
+            playerA.volume = 0f
+            playerB.volume = if (outgoingDeckFinished) 0f else targetVolume
+            if (!playerB.isPlaying && playerB.playbackState == Player.STATE_READY && !outgoingDeckFinished) {
+                playerB.play()
             }
-            val fadeDuration = if (!settings.isManualSkip) {
-                configuredDuration.coerceAtMost(remainingAudio)
-            } else {
-                configuredDuration
-            }
+            playerA.play()
+        }
 
-            val stepMs = 16L
-            var elapsed = 0L
-            val useBassSwap = settings.useBassSwap
-            var bassSwapped = false
-            val basePlaybackParams = playerA.playbackParameters
-            val applyTempoSync = !settings.isManualSkip &&
-                kotlin.math.abs(settings.tempoRatio - 1.0f) in 0.002f..0.06f
-
-            if (useBassSwap) {
-                incomingDeckEq?.setBassCut(true)
-                outgoingDeckEq?.resetCutImmediately()
-            }
-            if (applyTempoSync) {
-                playerA.playbackParameters = PlaybackParameters(
-                    (basePlaybackParams.speed * settings.tempoRatio).coerceIn(0.25f, 3.0f),
-                    basePlaybackParams.pitch
+        try {
+            if (isFading) {
+                val configuredDuration = settings.durationMs.toLong().coerceAtLeast(500L)
+                val speed = playerA.playbackParameters.speed.coerceAtLeast(0.25f)
+                val remainingAudioMedia = if (playerB.duration > 0 && playerB.currentPosition >= 0) {
+                    (playerB.duration - playerB.currentPosition).coerceAtLeast(500L)
+                } else {
+                    configuredDuration
+                }
+                val fadeDuration = TransitionSchedulingPolicy.computeFadeWallDurationMs(
+                    configuredMediaMs = configuredDuration,
+                    outgoingRemainingMediaMs = remainingAudioMedia,
+                    incomingDurationMediaMs = if (isSelfTransition) -1L else playerA.duration,
+                    speed = speed,
+                    isManualSkip = settings.isManualSkip
                 )
-            }
 
-            while (elapsed <= fadeDuration && transitionRunning) {
-                while (!playerA.playWhenReady && transitionRunning) {
-                    if (playerB.playWhenReady) {
-                        playerB.playWhenReady = false
-                    }
-                    _playWhenReadyFlow.value = false
-                    combine(_playWhenReadyFlow, _transitionRunningFlow) { pwr, running ->
-                        pwr || !running
-                    }.first { it }
-                }
-                if (playerA.playWhenReady && !playerB.playWhenReady && playerB.playbackState != Player.STATE_ENDED) {
-                    playerB.playWhenReady = true
-                }
+                val stepMs = 16L
+                var elapsed = 0L
+                val useBassSwap = settings.useBassSwap
+                var bassSwapped = false
+                val basePlaybackParams = playerA.playbackParameters
+                val applyTempoSync = !settings.isManualSkip &&
+                    kotlin.math.abs(settings.tempoRatio - 1.0f) in 0.002f..0.06f
 
-                if (!transitionRunning) break
-
-                val progress = (elapsed.toFloat() / fadeDuration).coerceIn(0f, 1f)
-                if (useBassSwap && !bassSwapped && progress >= 0.48f) {
-                    outgoingDeckEq?.setBassCut(true)
-                    incomingDeckEq?.setBassCut(false)
-                    bassSwapped = true
+                if (useBassSwap) {
+                    incomingDeckEq?.setBassCut(true)
+                    outgoingDeckEq?.resetCutImmediately()
                 }
-                if (applyTempoSync && progress >= 0.5f) {
-                    val relaxT = ((progress - 0.5f) * 2f).coerceIn(0f, 1f)
-                    val blendedRatio = settings.tempoRatio + (1.0f - settings.tempoRatio) * relaxT
+                if (applyTempoSync) {
+                    preTempoSyncPlaybackParameters = basePlaybackParams
+                    internalTempoSyncActive = true
                     playerA.playbackParameters = PlaybackParameters(
-                        (basePlaybackParams.speed * blendedRatio).coerceIn(0.25f, 3.0f),
+                        (basePlaybackParams.speed * settings.tempoRatio).coerceIn(0.25f, 3.0f),
                         basePlaybackParams.pitch
                     )
                 }
-                val volIn = calculateVolumeIn(progress, settings.curveIn) * targetVolume
-                val volOut = calculateVolumeOut(progress, settings.curveOut) * targetVolume
 
-                playerA.volume = volIn.coerceIn(0f, targetVolume)
-                playerB.volume = volOut.coerceIn(0f, targetVolume)
+                while (elapsed <= fadeDuration && transitionRunning) {
+                    while (!playerA.playWhenReady && transitionRunning) {
+                        if (playerB.playWhenReady && !outgoingDeckFinished) {
+                            playerB.playWhenReady = false
+                        }
+                        _playWhenReadyFlow.value = false
+                        combine(_playWhenReadyFlow, _transitionRunningFlow) { pwr, running ->
+                            pwr || !running
+                        }.first { it }
+                    }
+                    if (
+                        playerA.playWhenReady &&
+                        !playerB.playWhenReady &&
+                        !outgoingDeckFinished &&
+                        playerB.playbackState != Player.STATE_ENDED
+                    ) {
+                        playerB.playWhenReady = true
+                    }
 
-                if (playerA.playbackState == Player.STATE_ENDED) {
-                    break
+                    if (!transitionRunning) break
+
+                    val progress = (elapsed.toFloat() / fadeDuration).coerceIn(0f, 1f)
+                    if (useBassSwap && !bassSwapped && progress >= 0.48f) {
+                        outgoingDeckEq?.setBassCut(true)
+                        incomingDeckEq?.setBassCut(false)
+                        bassSwapped = true
+                    }
+                    if (applyTempoSync && progress >= 0.5f) {
+                        val relaxT = ((progress - 0.5f) * 2f).coerceIn(0f, 1f)
+                        val blendedRatio = settings.tempoRatio + (1.0f - settings.tempoRatio) * relaxT
+                        playerA.playbackParameters = PlaybackParameters(
+                            (basePlaybackParams.speed * blendedRatio).coerceIn(0.25f, 3.0f),
+                            basePlaybackParams.pitch
+                        )
+                    }
+                    val volIn = calculateVolumeIn(progress, settings.curveIn) * targetVolume
+                    val volOut = calculateVolumeOut(progress, settings.curveOut) * targetVolume
+
+                    playerA.volume = volIn.coerceIn(0f, targetVolume)
+                    playerB.volume = if (outgoingDeckFinished) 0f else volOut.coerceIn(0f, targetVolume)
+
+                    if (playerA.playbackState == Player.STATE_ENDED) {
+                        break
+                    }
+
+                    delay(stepMs)
+                    elapsed += stepMs
                 }
-
-                delay(stepMs)
-                elapsed += stepMs
+            } else {
+                playerA.volume = targetVolume
+                if (playerA.playbackState == Player.STATE_READY && playerA.playWhenReady) {
+                    playerA.play()
+                }
             }
-
+        } finally {
             outgoingDeckEq?.resetCutImmediately()
             incomingDeckEq?.resetCutImmediately()
-            if (applyTempoSync) {
-                playerA.playbackParameters = basePlaybackParams
+            preTempoSyncPlaybackParameters?.let { previous ->
+                if (::playerA.isInitialized) {
+                    playerA.playbackParameters = previous
+                }
             }
-        } else {
+            preTempoSyncPlaybackParameters = null
+            internalTempoSyncActive = false
+            outgoingDeckFinished = false
+            outgoingPlayer.removeListener(outgoingWatch)
+
+            playerB.volume = 0f
             playerA.volume = targetVolume
-            if (playerA.playbackState == Player.STATE_READY) {
-                playerA.play()
-            } else {
-                playerA.playWhenReady = true
-            }
-        }
 
-        playerB.volume = 0f
-        playerA.volume = targetVolume
+            playerB.pause()
+            playerB.stop()
+            playerB.clearMediaItems()
 
-        playerB.pause()
-        playerB.stop()
-        playerB.clearMediaItems()
-
-        try {
-            if (!playerB.currentTimeline.isEmpty) {
-                playerB.seekTo(0)
-            }
-            playerB.playbackParameters = playerA.playbackParameters
-        } catch (e: Exception) {
-            Log.w(TAG, "Failed to reset playerB standby parameters, falling back to clean rebuild", e)
             try {
-                detachAnalyticsListener(playerB)
-                playerB.release()
-            } catch (_: Exception) {}
-            val otherReplayGain = if (incomingReplayGain === playerAReplayGain) playerBReplayGain else playerAReplayGain
-            val otherBassBoost = if (incomingReplayGain === playerAReplayGain) playerBBassBoost else playerABassBoost
-            val otherSpatial = if (incomingReplayGain === playerAReplayGain) playerBSpatialization else playerASpatialization
-            val otherMono = if (incomingReplayGain === playerAReplayGain) playerBMono else playerAMono
-            val otherViper = if (incomingReplayGain === playerAReplayGain) playerBViper else playerAViper
-            val otherPeq = if (incomingReplayGain === playerAReplayGain) playerBParametricEq else playerAParametricEq
-            val otherDownmix = if (incomingReplayGain === playerAReplayGain) playerBDownmix else playerADownmix
-            val otherRateCap = if (incomingReplayGain === playerAReplayGain) playerBSampleRateCap else playerASampleRateCap
-            val otherDeckEq = if (incomingReplayGain === playerAReplayGain) playerBDeckEq else playerADeckEq
-            val otherHapticsTap = if (incomingReplayGain === playerAReplayGain) playerBHapticsTap else playerAHapticsTap
-            playerB = buildPlayer(
-                handleAudioFocus = false,
-                bassProcessor = otherBassBoost,
-                spatialProcessor = otherSpatial,
-                monoProcessor = otherMono,
-                replayGainProcessor = otherReplayGain,
-                viperProcessor = otherViper,
-                parametricEqProcessor = otherPeq,
-                downmixProcessor = otherDownmix,
-                sampleRateCapProcessor = otherRateCap,
-                deckEqProcessor = otherDeckEq,
-                hapticsTapProcessor = otherHapticsTap
-            ).apply {
-                playbackParameters = playerA.playbackParameters
-                attachAnalyticsListener(this)
+                if (!playerB.currentTimeline.isEmpty) {
+                    playerB.seekTo(0)
+                }
+                playerB.playbackParameters = playerA.playbackParameters
+            } catch (e: Exception) {
+                Log.w(TAG, "Failed to reset playerB standby parameters, falling back to clean rebuild", e)
+                try {
+                    detachAnalyticsListener(playerB)
+                    playerB.release()
+                } catch (_: Exception) {}
+                val otherReplayGain = if (incomingReplayGain === playerAReplayGain) playerBReplayGain else playerAReplayGain
+                val otherBassBoost = if (incomingReplayGain === playerAReplayGain) playerBBassBoost else playerABassBoost
+                val otherSpatial = if (incomingReplayGain === playerAReplayGain) playerBSpatialization else playerASpatialization
+                val otherMono = if (incomingReplayGain === playerAReplayGain) playerBMono else playerAMono
+                val otherViper = if (incomingReplayGain === playerAReplayGain) playerBViper else playerAViper
+                val otherPeq = if (incomingReplayGain === playerAReplayGain) playerBParametricEq else playerAParametricEq
+                val otherDownmix = if (incomingReplayGain === playerAReplayGain) playerBDownmix else playerADownmix
+                val otherRateCap = if (incomingReplayGain === playerAReplayGain) playerBSampleRateCap else playerASampleRateCap
+                val otherDeckEq = if (incomingReplayGain === playerAReplayGain) playerBDeckEq else playerADeckEq
+                val otherHapticsTap = if (incomingReplayGain === playerAReplayGain) playerBHapticsTap else playerAHapticsTap
+                playerB = buildPlayer(
+                    handleAudioFocus = false,
+                    bassProcessor = otherBassBoost,
+                    spatialProcessor = otherSpatial,
+                    monoProcessor = otherMono,
+                    replayGainProcessor = otherReplayGain,
+                    viperProcessor = otherViper,
+                    parametricEqProcessor = otherPeq,
+                    downmixProcessor = otherDownmix,
+                    sampleRateCapProcessor = otherRateCap,
+                    deckEqProcessor = otherDeckEq,
+                    hapticsTapProcessor = otherHapticsTap
+                ).apply {
+                    playbackParameters = playerA.playbackParameters
+                    attachAnalyticsListener(this)
+                }
             }
         }
     }
@@ -1323,6 +1424,7 @@ class RhythmPlayerEngine(
 
     fun updatePlaybackParameters() {
         if (!::playerA.isInitialized || !::playerB.isInitialized) return
+        if (internalTempoSyncActive) return
         val appSettings = AppSettings.getInstance(appContext)
         val isBitPerfectRouting = appSettings.audioRoutingMode.value == "app"
         val params = if (isBitPerfectRouting) {
@@ -1345,6 +1447,7 @@ class RhythmPlayerEngine(
     fun updateTrackSelectionParameters() {
         scope.launch(Dispatchers.Main) {
             if (!::playerA.isInitialized || !::playerB.isInitialized) return@launch
+            if (internalTempoSyncActive) return@launch
             val appSettings = AppSettings.getInstance(appContext)
             val paramsA = buildTrackSelectionParameters(playerA.trackSelectionParameters, appSettings)
             val paramsB = buildTrackSelectionParameters(playerB.trackSelectionParameters, appSettings)

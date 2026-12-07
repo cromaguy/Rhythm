@@ -21,6 +21,32 @@ class TransitionSchedulingPolicyTest {
     }
 
     @Test
+    fun shouldSchedule_rejectsBitPerfectAndEnforcedOffload() {
+        assertFalse(
+            TransitionSchedulingPolicy.shouldSchedule(
+                isPlaying = true,
+                crossfadeEnabled = true,
+                isBitPerfect = true
+            )
+        )
+        assertFalse(
+            TransitionSchedulingPolicy.shouldSchedule(
+                isPlaying = true,
+                crossfadeEnabled = true,
+                isOffloadEnforced = true
+            )
+        )
+        assertTrue(
+            TransitionSchedulingPolicy.shouldSchedule(
+                isPlaying = true,
+                crossfadeEnabled = true,
+                isBitPerfect = false,
+                isOffloadEnforced = false
+            )
+        )
+    }
+
+    @Test
     fun shouldKeepPolling_exitsImmediatelyWhenPausedEvenBeforeTransitionPoint() {
         assertTrue(
             TransitionSchedulingPolicy.shouldKeepPolling(
@@ -88,5 +114,86 @@ class TransitionSchedulingPolicyTest {
         assertEquals(250L, TransitionSchedulingPolicy.computeSleepMs(3_000L, 1.0f, inPreBufferWindow = true))
         assertEquals(50L, TransitionSchedulingPolicy.computeSleepMs(1_000L, 1.0f, inPreBufferWindow = true))
         assertEquals(20L, TransitionSchedulingPolicy.computeSleepMs(300L, 1.0f, inPreBufferWindow = true))
+    }
+
+    @Test
+    fun computeSleepMs_scalesPreBufferWindowByPlaybackSpeed() {
+        assertEquals(1_000L, TransitionSchedulingPolicy.computeSleepMs(12_000L, 2.0f, inPreBufferWindow = true))
+        assertEquals(1_000L, TransitionSchedulingPolicy.computeSleepMs(3_000L, 0.5f, inPreBufferWindow = true))
+        assertEquals(50L, TransitionSchedulingPolicy.computeSleepMs(3_000L, 2.0f, inPreBufferWindow = true))
+        assertEquals(20L, TransitionSchedulingPolicy.computeSleepMs(100L, 1.5f, inPreBufferWindow = true))
+    }
+
+    @Test
+    fun computeFadeWallDurationMs_scalesSpeedAndClampsBothTracks() {
+        assertEquals(
+            6_000L,
+            TransitionSchedulingPolicy.computeFadeWallDurationMs(
+                configuredMediaMs = 6_000L,
+                outgoingRemainingMediaMs = 60_000L,
+                incomingDurationMediaMs = 60_000L,
+                speed = 1.0f,
+                isManualSkip = false
+            )
+        )
+        assertEquals(
+            3_000L,
+            TransitionSchedulingPolicy.computeFadeWallDurationMs(
+                configuredMediaMs = 6_000L,
+                outgoingRemainingMediaMs = 60_000L,
+                incomingDurationMediaMs = 60_000L,
+                speed = 2.0f,
+                isManualSkip = false
+            )
+        )
+        assertEquals(
+            2_000L,
+            TransitionSchedulingPolicy.computeFadeWallDurationMs(
+                configuredMediaMs = 6_000L,
+                outgoingRemainingMediaMs = 60_000L,
+                incomingDurationMediaMs = 2_000L,
+                speed = 1.0f,
+                isManualSkip = false
+            )
+        )
+        assertEquals(
+            1_500L,
+            TransitionSchedulingPolicy.computeFadeWallDurationMs(
+                configuredMediaMs = 6_000L,
+                outgoingRemainingMediaMs = 1_500L,
+                incomingDurationMediaMs = 60_000L,
+                speed = 1.0f,
+                isManualSkip = false
+            )
+        )
+        assertEquals(
+            2_000L,
+            TransitionSchedulingPolicy.computeFadeWallDurationMs(
+                configuredMediaMs = 2_000L,
+                outgoingRemainingMediaMs = 500L,
+                incomingDurationMediaMs = 60_000L,
+                speed = 1.0f,
+                isManualSkip = true
+            )
+        )
+        assertEquals(
+            500L,
+            TransitionSchedulingPolicy.computeFadeWallDurationMs(
+                configuredMediaMs = 2_000L,
+                outgoingRemainingMediaMs = 60_000L,
+                incomingDurationMediaMs = 100L,
+                speed = 1.0f,
+                isManualSkip = false
+            )
+        )
+    }
+
+    @Test
+    fun toWallClockMs_convertsMediaTimelineTimeAtSpeed() {
+        assertEquals(1_000L, TransitionSchedulingPolicy.toWallClockMs(1_000L, 1.0f))
+        assertEquals(500L, TransitionSchedulingPolicy.toWallClockMs(1_000L, 2.0f))
+        assertEquals(2_000L, TransitionSchedulingPolicy.toWallClockMs(1_000L, 0.5f))
+        assertEquals(4_000L, TransitionSchedulingPolicy.toWallClockMs(1_000L, 0.1f))
+        assertEquals(0L, TransitionSchedulingPolicy.toWallClockMs(-50L, 1.0f))
     }
 }
