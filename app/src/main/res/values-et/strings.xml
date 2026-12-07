@@ -202,4 +202,18 @@
     <string name="settings_clear_queue_on_new_song">Kustuta esitusjärjekord uute lugude jaoks</string>
     <string name="settings_clear_queue_on_new_song_desc">Loo esitamine, mis ei leidu esitusjärjekorras, kustutab esmalt ka selle sisu.</string>
     <string name="settings_audio_effects">Üleminekud ja väljund</string>
+    <string name="settings_context_pref_artist_first">Esitaja</string>
+    <string name="settings_context_pref_genre_first">Žanr</string>
+    <string name="settings_context_queue_preference_desc">Vali, mille alusel tuvastatakse sarnane muusika.</string>
+    <string name="settings_smart_playlist_recently_added">Hiljuti lisatud</string>
+    <string name="settings_smart_playlist_most_played">Enimesitatud</string>
+    <string name="settings_smart_playlist_most_played_desc">Sinu enimesitatud lood läbi aegade</string>
+    <string name="settings_smart_playlist_recently_added_desc">Viimase sinu kogusse lisatud lood</string>
+    <string name="settings_smart_playlist_forgotten_favorites">Unustatud lemmikud</string>
+    <string name="settings_smart_playlist_forgotten_favorites_desc">Varasemad lemmiklood, mida sa pole ammu esitanud</string>
+    <string name="settings_smart_playlist_recently_played">Hiljuti esitatud</string>
+    <string name="settings_smart_playlist_recently_played_desc">Hiljuti esitatud lood esituse järjekorras</string>
+    <string name="settings_smart_playlists">Nutikad esitusloendid</string>
+    <string name="settings_active_smart_playlists">Aktiivsed esitusloendid</string>
+    <string name="settings_save_top_songs_as_playlist">Salvesta esitusloendina</string>
 </resources>
