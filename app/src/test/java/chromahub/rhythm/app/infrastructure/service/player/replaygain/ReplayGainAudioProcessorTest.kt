@@ -5,6 +5,7 @@
 
 package chromahub.rhythm.app.infrastructure.service.player.replaygain
 
+import androidx.media3.common.AdPlaybackState
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Timeline
@@ -117,7 +118,7 @@ class ReplayGainAudioProcessorTest {
         assertEquals(expectedGain, processor.targetGain, 0.001f)
 
         // Call flush (as ExoPlayer does when starting a new track or seeking)
-        processor.flush()
+        processor.flush(AudioProcessor.StreamMetadata.DEFAULT)
 
         // currentGain MUST snap immediately to targetGain
         assertEquals(expectedGain, processor.currentGain, 0.001f)
@@ -163,7 +164,7 @@ class ReplayGainAudioProcessorTest {
             }
             override fun getPeriodCount(): Int = 1
             override fun getPeriod(periodIndex: Int, period: Period, setIds: Boolean): Period {
-                return period.set(periodUid, periodUid, 0, C.TIME_UNSET, 0L)
+                return period.set(periodUid, periodUid, 0, C.TIME_UNSET, 0L, AdPlaybackState.NONE, false)
             }
             override fun getIndexOfPeriod(uid: Any): Int {
                 return if (uid == periodUid) 0 else C.INDEX_UNSET
@@ -195,7 +196,7 @@ class ReplayGainAudioProcessorTest {
             albumPeak = null
         )
         processor.setTags(tags)
-        processor.flush() // Snaps currentGain to targetGain (~0.5)
+        processor.flush(AudioProcessor.StreamMetadata.DEFAULT) // Snaps currentGain to targetGain (~0.5)
 
         // Input 2 stereo frames: (10000, 20000), (-10000, -20000)
         val input = createByteBufferWithShorts(10000, 20000, -10000, -20000)
@@ -232,7 +233,7 @@ class ReplayGainAudioProcessorTest {
             albumPeak = null
         )
         processor.setTags(initialTags)
-        processor.flush()
+        processor.flush(AudioProcessor.StreamMetadata.DEFAULT)
         val initialGain = ReplayGainUtil.dbToAmpl(-3.0f)
         assertEquals(initialGain, processor.currentGain, 0.001f)
 

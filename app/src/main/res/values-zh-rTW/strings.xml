@@ -35,7 +35,6 @@
     <string name="settings_rhythm_pulse_notifications">聆聽精華與小撇步</string>
     <string name="settings_rhythm_pulse_notifications_desc">接收個人化音樂聆聽統計資料和播放功能提示。</string>
     <string name="settings_rhythm_pulse_interval">小撇步的提示頻率</string>
-    <string name="settings_rhythm_pulse_interval_dialog_title">選取推送頻率</string>
     <!-- Settings - Queue & Playback -->
     <!-- Settings - Queue -->
     <string name="settings_queue">佇列</string>
@@ -458,12 +457,6 @@
     <string name="onboarding_rhythm_guard_age_hint">年齡檔案有助於 Rhythm Guard 建議更安全的聽力限制。</string>
     <string name="onboarding_rhythm_guard_tip_1">自動模式透過最少的設定套用更安全的預設值。</string>
     <string name="onboarding_rhythm_guard_tip_3">手動模式可讓您完全控制警告和閾值。</string>
-    <string name="onboarding_full_tour_prompt_title">繼續完整設定之旅嗎？</string>
-    <string name="onboarding_full_tour_prompt_desc">核心設定已完成。繼續進行高級自訂，或立即完成並稍後從“設定”中探索其餘部分。</string>
-    <string name="onboarding_full_tour_prompt_tip_1">完整遊覽包括播放、主題、手勢和媒體掃描選項。</string>
-    <string name="onboarding_full_tour_prompt_tip_3">這裡沒有什麼是永久的。所有選擇都可以稍後變更。</string>
-    <string name="onboarding_continue_full_tour">繼續完整遊覽</string>
-    <string name="onboarding_finish_now">立刻完成設定</string>
     <string name="onboarding_step_progress">%1$d / %2$d</string>
     <string name="onboarding_media_scan_title">過濾您的音樂庫</string>
     <string name="onboarding_media_scan_desc">控制哪些音訊檔案出現在您的媒體庫中。使用黑名單模式隱藏不需要的檔案（鈴聲、通知），或使用白名單模式僅顯示特定的音樂資料夾。</string>
@@ -472,10 +465,6 @@
     <string name="onboarding_media_scan_whitelist">白名單模式：僅顯示選定資料夾中的歌曲</string>
     <string name="onboarding_complete_title">一切就緒！</string>
     <string name="onboarding_complete_desc">Rhythm 準備好播放了！正在背景掃描您的音樂庫。配置如下：</string>
-    <string name="onboarding_whats_next">下一步是什麼？</string>
-    <string name="onboarding_next_browse">瀏覽您的歌曲、專輯和藝人</string>
-    <string name="onboarding_next_create">建立您的第一個播放清單</string>
-    <string name="onboarding_next_finetune">使用均衡器微調音頻</string>
     <string name="onboarding_settings_change">所有設定可隨時在「設定」中更改</string>
     <!-- Onboarding Navigation -->
     <string name="onboarding_back">返回</string>
@@ -545,13 +534,6 @@
     <string name="option_library">音樂庫</string>
     <!-- Onboarding Media Scan -->
     <string name="onboarding_how_it_works">它是如何運作的</string>
-    <!-- Onboarding Setup Complete -->
-    <string name="onboarding_library_configured">庫配置</string>
-    <string name="onboarding_library_configured_desc">您的音樂庫管理偏好已設定完畢</string>
-    <string name="onboarding_theme_applied">主題應用</string>
-    <string name="onboarding_theme_applied_desc">您的自訂主題和外觀設定已準備就緒</string>
-    <string name="onboarding_backup_options">備份選項</string>
-    <string name="onboarding_backup_options_desc">已設定自動備份和復原設定</string>
     <!-- Onboarding Update Status UI -->
     <string name="onboarding_in_progress">進行中</string>
     <string name="onboarding_dismiss">駁回</string>
@@ -605,13 +587,6 @@
     <string name="miniplayer_no_song">沒有播放歌曲</string>
     <string name="badge_live">直播</string>
     <!-- Settings -->
-    <string name="settings_tip_gestures">透過直覺的滑動和點擊更快地控制播放，無需額外的選單。</string>
-    <string name="settings_tip_gestures_swipe">向上滑動迷你播放器以開啟完整播放器，然後向下滑動以在完成後關閉。</string>
-    <string name="settings_tip_gestures_artwork">滑動插圖可切換曲目，雙擊專輯插圖可快速播放或暫停。</string>
-    <string name="settings_tip_media_scan">使用媒體掃描隱藏庫中不需要的文件</string>
-    <string name="settings_tip_rhythm_guard_off">啟用 Rhythm Guard 保護您的聽力</string>
-    <string name="settings_tip_rhythm_guard_auto">Rhythm Guard 自動管理安全性聆聽限制</string>
-    <string name="settings_tip_rhythm_guard_manual">您正在手動控制 Rhythm Guard 限制</string>
     <string name="settings_default_screen">預設登陸螢幕</string>
     <string name="settings_default_screen_desc">選擇您的起始畫面</string>
     <string name="settings_home_desc">發現新音樂與推薦</string>
@@ -665,7 +640,6 @@
     <!-- Components: Licenses -->
     <string name="licenses_title">開源許可證</string>
     <string name="licenses_desc">使用令人驚嘆的開源專案構建</string>
-    <string name="licenses_apache">開源許可證</string>
     <string name="licenses_attribution">此應用程式根據 GPL-3.0 獲得許可。庫根據 Apache 2.0 或相容許可證獲得許可</string>
     <!-- Components: Player Chip Order -->
     <!-- Components: Library Tab Order -->
@@ -893,11 +867,6 @@
     <string name="cd_create_playlist">建立播放清單</string>
     <string name="cd_song_info">歌曲訊息</string>
     <string name="cd_no_song_playing">沒有播放歌曲</string>
-    <string name="cd_show_actions">顯示動作</string>
-    <string name="cd_toggle_favorite">切換收藏夾</string>
-    <string name="cd_show_album">展示專輯</string>
-    <string name="cd_show_artist">顯示藝人</string>
-    <string name="cd_reorder_chips">重新訂購晶片</string>
     <string name="cd_search">搜尋</string>
     <string name="cd_view_all">看全部</string>
     <string name="cd_rhythm_splash">Rhythm</string>
@@ -1210,7 +1179,6 @@
     <string name="player_chip_equalizer">均衡器</string>
     <string name="player_chip_album">專輯</string>
     <string name="player_chip_artist">藝人</string>
-    <string name="player_chip_one_visible">至少有一個晶片必須可見</string>
     <!-- AutoEQ & Device Configuration -->
     <string name="autoeq_manage">管理 AutoEQ</string>
     <string name="autoeq_configure_desc">使用最佳化 AutoEQ 設定檔設定您的音訊裝置來提昇聽感體驗。</string>
@@ -1493,12 +1461,6 @@
     <string name="settings_tablet_layout">手機上的平板電腦佈局</string>
     <string name="settings_tablet_layout_desc">在手機上使用平板電腦式迷你播放器</string>
     <!-- Player Customization -->
-    <string name="settings_chip_order">籌碼順序與可見性</string>
-    <string name="settings_chip_order_desc">自訂和排序播放器動作選項</string>
-    <string name="settings_artwork_overlay">藝術作品疊加</string>
-    <string name="settings_artwork_overlay_desc">在專輯插圖上顯示疊加</string>
-    <string name="settings_song_info_artwork">藝術作品的歌曲訊息</string>
-    <string name="settings_song_info_artwork_desc">在專輯封面上顯示標題和藝人疊加層</string>
     <string name="settings_audio_quality_badges">音訊品質徽章</string>
     <string name="settings_audio_quality_badges_desc">顯示編解碼器和位元率資訊</string>
     <string name="settings_show_lyrics_player">顯示歌詞</string>
@@ -1556,7 +1518,6 @@
     <!-- Expressive Shapes -->
     <string name="settings_shapes_album_art">專輯封面</string>
     <string name="settings_shapes_player_controls">播放器控制</string>
-    <string name="settings_shapes_mini_player">迷你播放器</string>
     <!-- Lyrics Source -->
 
     <!-- API Management / Integrations -->
@@ -1714,7 +1675,6 @@
     <string name="exp_cellular_streaming">允許Cellular串流</string>
     <string name="exp_codec_monitoring">編解碼器監控</string>
     <string name="exp_codec_monitoring_desc">記錄音訊編解碼器和格式資訊以進行除錯</string>
-    <string name="exp_developer_debugging">開發者與除錯</string>
     <string name="exp_test_crash">測試崩潰</string>
     <string name="exp_test_crash_desc">強制應用程式崩潰（測試崩潰處理和回報）</string>
     <string name="exp_force_player_compact_mode">強制播放器緊湊模式</string>
@@ -1747,7 +1707,6 @@
     <string name="externalplaybackactivity_unable_to_open_audio">無法開啟音訊檔</string>
     <string name="externalplaybackactivity_unsupported_or_unreadable_audio">不支援或無法讀取的音訊檔</string>
     <string name="externalplaybackactivity_failed_to_play_audio">音訊檔案播放失敗</string>
-    <string name="externalplaybackactivity_open_rhythm">開啟Rhythm</string>
     <string name="mainactivity_error_opening_file">開啟檔案時出錯</string>
     <string name="mainactivity_unsupported_file_format">不支援的檔案格式</string>
     <string name="mainactivity_failed_to_initialize_media">媒體播放器初始化失敗</string>
@@ -1779,7 +1738,6 @@
     <string name="multiselectionbottomsheet_go_to_artist">前往藝人</string>
     <string name="multiselectionbottomsheet_edit_tags">編輯標籤</string>
     <string name="multiselectionbottomsheet_multiselection">多選</string>
-    <string name="playlistsongoptionsbottomsheet_song_options">歌曲選項</string>
     <string name="animatedplaybackcontrols_previous">上一頁</string>
     <string name="homesectionorderbottomsheet_fixed_position">固定位置</string>
     <string name="homesectionorderbottomsheet_section_order_and_visibility">將區塊順序和可見性重設為預設</string>
@@ -1819,7 +1777,6 @@
     <string name="onboardingscreen_enter_server_password">輸入伺服器密碼</string>
     <string name="onboardingscreen_successfully_connected">連線成功！</string>
     <string name="onboardingscreen_connecting">正在連接…</string>
-    <string name="onboardingscreen_connect_verify">連線並驗證</string>
     <string name="splashscreen_go">Go</string>
     <string name="musicviewmodel_failed_to_add_to">新增到佇列失敗：播放器未初始化</string>
     <string name="musicviewmodel_failed_to_play_next">無法播放下一個：播放器未初始化</string>
@@ -1958,10 +1915,7 @@
     <string name="rhythmguardsettingsscreen_library_data">音樂庫資料</string>
     <string name="rhythmguardsettingsscreen_stats_rhythm_guard">統計資料和 Rhythm Guard</string>
     <string name="settingsscreen_audio_offload">音訊卸載</string>
-    <string name="settingsscreen_personalization">個人化</string>
-    <string name="settingsscreen_library_focus">資料庫焦點</string>
     <string name="settingsscreen_audio_equalizer">音訊均衡器</string>
-    <string name="settingsscreen_library_settings">音樂庫設置</string>
     <string name="settingssearch_settings_suggestions">設定建議</string>
     <string name="updatessettingsscreen_simulating_update_installation_success">模擬更新安裝（成功！）</string>
     <string name="updatessettingsscreen_unable_to_open_release">無法開啟發布頁面</string>
@@ -2023,43 +1977,6 @@
     <string name="settings_suggestions">設定建議</string>
     <string name="settings_suggestions_desc">在頂部顯示關聯性建議</string>
     <string name="settings_performance_desc_optimized">將振動回饋、解碼、跑馬燈和圖片取得最佳化，以減少延遲</string>
-    <string name="moment_morning">今早</string>
-    <string name="moment_afternoon">今天下午</string>
-    <string name="moment_evening">今晚</string>
-    <string name="moment_night">今夜</string>
-    <string name="pulse_fresh">新鮮的能量</string>
-    <string name="pulse_steady">穩定的律動</string>
-    <string name="pulse_heavy">重量級的聆聽</string>
-    <string name="pulse_marathon">馬拉松模式</string>
-    <!-- Settings Tips Details -->
-    <string name="settings_tip_theme_desc_1">用通透的 AMOLED 黑與柔和淡麗的色彩讓播放器煥然一新。</string>
-    <string name="settings_tip_theme_desc_2">透過將應用程式的風格與您的系統相匹配，讓 Rhythm 真正屬於您。</string>
-    <string name="settings_tip_media_scan_desc_1">排除不必要的音檔片段。明確劃出我們掃描和尋找音樂的資料夾位置範圍。</string>
-    <string name="settings_tip_media_scan_desc_2">使用焦點資料夾以避免語音信箱和鈴聲混進播放清單。</string>
-    <string name="settings_tip_sleep_timer_desc_1">聽著音樂入睡。我們會自動暫停音樂。</string>
-    <string name="settings_tip_sleep_timer_desc_2">在睡前設定自動睡眠定時器，讓播放在最剛好的時機停止。</string>
-    <string name="settings_tip_equalizer_desc_1">用均衡器增強低音和調整頻率，升級您的聆聽體驗。</string>
-    <string name="settings_tip_equalizer_desc_2">使用我們先進的音訊效果安全地調節耳機的聲音。</string>
-    <string name="settings_tip_backup_active_desc_1">自動備份已開。確認您的備份範圍，恢復時也能保持整齊清爽。</string>
-    <string name="settings_tip_backup_active_desc_2">保護已啟用：行程表看起來很可以，在大幅改動以前先來手動備份一下吧。</string>
-    <string name="settings_tip_backup_inactive_desc_1">自動備份已關閉。啟用它來保護播放清單和 Rhythm Guard 統計資料。</string>
-    <string name="settings_tip_backup_inactive_desc_2">安全網未開。開始備份以免遺失設定。</string>
-    <string name="settings_tip_updates_active_desc_1">已啟用更新。保持更新啟用，以進行修復和性能改善。</string>
-    <string name="settings_tip_updates_active_desc_2">您已準備好接收更新。檢視更新頻道偏好，平衡自己想要的穩定度和新鮮度。</string>
-    <string name="settings_tip_updates_inactive_desc_1">更新已停用。啟用更新以保持安全和最新狀態。</string>
-    <string name="settings_tip_updates_inactive_desc_2">您被固定到目前版本。準備好後重新開啟更新。</string>
-    <string name="settings_tip_queue_active_desc_1">播放器已開啟「滑動跳過」功能。調整佇列規則以達到平順的轉場效果。</string>
-    <string name="settings_tip_queue_active_desc_2">手勢跳過已開啟。將佇列行為與您的聆聽習慣相互搭配。</string>
-    <string name="settings_tip_queue_inactive_desc_1">已關閉「滑動跳過」功能。佇列控管有助保持播放效率。</string>
-    <string name="settings_tip_queue_inactive_desc_2">偏好明確的控制嗎？微調佇列行為，讓播放符合預期。</string>
-    <string name="settings_tip_controls_active_desc_1">搜尋按鈕已顯示。自訂播放器控制選項，以免畫面雜亂。</string>
-    <string name="settings_tip_controls_active_desc_2">已啟用複控型播放器。調整版面到拇指能方便觸及的範圍。</string>
-    <string name="settings_tip_controls_inactive_desc_1">已啟用小播放器控制。若傾向精確跳轉，請新增搜尋鈕（seek buttons）。</string>
-    <string name="settings_tip_controls_inactive_desc_2">乾淨式排版套用中。重新啟用搜尋控制項以實現更精細的播放處理。</string>
-    <string name="settings_tip_miniplayer_active_desc_1">已啟動迷你播放器的播放進度檢視。選擇與您的主題相符的風格。</string>
-    <string name="settings_tip_miniplayer_active_desc_2">迷你播放器進度條已啟用。請接著調整形狀和導角。</string>
-    <string name="settings_tip_miniplayer_inactive_desc_1">迷你播放器進度已隱藏。啟用它以便快速確認曲目。</string>
-    <string name="settings_tip_miniplayer_inactive_desc_2">目前為最極簡的迷你播放器設定。開啟進度條以迅速查看播放中曲目。</string>
     <!-- Lyrics Source Dialog -->
     <string name="lyrics_source_embedded_first">嵌入式優先</string>
     <string name="lyrics_source_embedded_first_desc">嘗試音訊檔案詳細資料 → 線上 API → .lrc 文件</string>
@@ -2407,7 +2324,6 @@
     <string name="nearby_server_discovery_scanning">掃描附近的伺服器…</string>
     <string name="nearby_server_discovery_empty">找不到附近的伺服器。確保您的伺服器正在運作並連接到相同 Wi-Fi 網路。</string>
     <string name="nearby_server_discovery_rescan">重新掃描</string>
-    <string name="settings_metadata_editing">詳細資料編輯</string>
     <string name="settings_enable_album_editing">啟用專輯編輯</string>
     <string name="settings_enable_album_editing_desc">允許批次編輯整張專輯的詳細資料和插圖。</string>
     <!-- F-Droid Update Warning -->
@@ -2554,7 +2470,9 @@
     <string name="lyrics_word_style_step">逐字切換</string>
     <string name="settings_seek_buttons_interval_desc">顯示 %1$d 秒快轉/快退按鈕</string>
     <string name="settings_seek_interval">快轉/快退間隔</string>
-    <string name="settings_seek_interval_desc">使用快轉/快退按鈕跳轉 %1$d 秒</string>
+    <plurals name="settings_seek_interval_desc">
+        <item quantity="other">使用快轉/快退按鈕跳轉 %1$d 秒</item>
+    </plurals>
     <string name="settings_seek_interval_option">%1$d秒</string>
     <string name="settings_default_library_tab">預設音樂庫分頁</string>
     <string name="settings_default_library_tab_desc">選擇開啟音樂庫時預設顯示的分頁（%1$s）</string>

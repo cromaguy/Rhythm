@@ -6,7 +6,7 @@
 package chromahub.rhythm.app.infrastructure.audio.viper.dsp
 
 import android.content.Context
-import android.net.Uri
+import androidx.core.net.toUri
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.ceil
@@ -118,7 +118,7 @@ class FastConvolver {
     fun loadFromUri(context: Context, uriString: String?, fallbackPreset: String, sampleRate: Int, mix: Float = 1.0f): Boolean {
         setMix(mix)
         if (!uriString.isNullOrBlank()) {
-            val uri = runCatching { Uri.parse(uriString) }.getOrNull()
+            val uri = runCatching { uriString.toUri() }.getOrNull()
             val parsed = if (uri != null) WavIrParser.loadFromUri(context, uri) else null
             if (parsed != null && parsed.left.isNotEmpty()) {
                 loadCustomImpulse(parsed.left, parsed.right, mix)

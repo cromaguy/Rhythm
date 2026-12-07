@@ -169,9 +169,6 @@ object DeviceCapabilitiesProvider {
     }
 
     fun getOutputRoutes(audioManager: AudioManager): List<OutputRouteInfo> {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
-            return emptyList()
-        }
         return audioManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
             .map { device ->
                 val category = device.type.toAudioOutputCategory()

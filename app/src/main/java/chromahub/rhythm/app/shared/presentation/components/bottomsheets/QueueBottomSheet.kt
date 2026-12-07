@@ -907,6 +907,7 @@ private fun QueueItem(
     isDragging: Boolean,
     onSongClick: () -> Unit,
     onRemove: () -> Unit,
+    modifier: Modifier = Modifier,
     showDragHandle: Boolean = true,
     dragHandleModifier: Modifier = Modifier
 ) {
@@ -996,7 +997,7 @@ private fun QueueItem(
 
     Surface(
         onClick = onSongClick,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         shape = animatedShape,
         color = cardColor,
         contentColor = MaterialTheme.colorScheme.onSurface,

@@ -55,8 +55,8 @@ internal fun InstrumentalBreakIndicator(
     textColor: Color?,
     activeColor: Color?,
     noAnimation: Boolean,
-    onSeek: ((Long) -> Unit)? = null,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onSeek: ((Long) -> Unit)? = null
 ) {
     val isCurrentGap = currentPlaybackTime >= startTimeMs &&
         currentPlaybackTime < startTimeMs + durationMs

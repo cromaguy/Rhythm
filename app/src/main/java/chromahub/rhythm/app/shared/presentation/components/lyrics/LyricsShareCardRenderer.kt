@@ -39,6 +39,11 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.core.graphics.ColorUtils
+import androidx.core.graphics.createBitmap
+import androidx.core.graphics.get
+import androidx.core.graphics.scale
+import androidx.core.graphics.withClip
+import androidx.core.graphics.withTranslation
 import androidx.graphics.shapes.RoundedPolygon
 import androidx.graphics.shapes.toPath
 import chromahub.rhythm.app.R
@@ -177,7 +182,7 @@ object LyricsShareCardRenderer {
         return try {
             val drawable = ContextCompat.getDrawable(context, R.drawable.rhythm_splash_logo) ?: return null
             val size = 256
-            val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+            val bitmap = createBitmap(size, size)
             val canvas = Canvas(bitmap)
             drawable.setBounds(0, 0, size, size)
             drawable.draw(canvas)
@@ -189,11 +194,11 @@ object LyricsShareCardRenderer {
 
     private fun extractArtworkSeeds(coverBitmap: Bitmap?): List<Int> {
         if (coverBitmap == null) return emptyList()
-        val scaled = Bitmap.createScaledBitmap(coverBitmap, 16, 16, true)
+        val scaled = coverBitmap.scale(16, 16)
         val buckets = HashMap<Int, Int>()
         for (y in 0 until scaled.height) {
             for (x in 0 until scaled.width) {
-                val px = scaled.getPixel(x, y)
+                val px = scaled[x, y]
                 if (AndroidColor.alpha(px) < 180) continue
                 val hsv = FloatArray(3)
                 AndroidColor.colorToHSV(px, hsv)
@@ -361,7 +366,7 @@ object LyricsShareCardRenderer {
             .roundToInt()
             .coerceIn(CARD_WIDTH, MAX_CARD_HEIGHT)
 
-        val out = Bitmap.createBitmap(CARD_WIDTH, totalHeight, Bitmap.Config.ARGB_8888)
+        val out = createBitmap(CARD_WIDTH, totalHeight)
         val canvas = Canvas(out)
         val cardRect = RectF(0f, 0f, CARD_WIDTH.toFloat(), totalHeight.toFloat())
 
@@ -388,10 +393,9 @@ object LyricsShareCardRenderer {
             val artRect = RectF(hPad, yCursor, hPad + coverSize, yCursor + coverSize)
             val artPath = artworkShapePath(artworkShape, artRect)
             if (coverBitmap != null) {
-                canvas.save()
-                canvas.clipPath(artPath)
-                canvas.drawBitmap(coverBitmap, null, artRect, Paint(Paint.FILTER_BITMAP_FLAG))
-                canvas.restore()
+                canvas.withClip(artPath) {
+                    drawBitmap(coverBitmap, null, artRect, Paint(Paint.FILTER_BITMAP_FLAG))
+                }
             } else {
                 canvas.drawPath(
                     artPath,
@@ -413,19 +417,18 @@ object LyricsShareCardRenderer {
                 textSize = 32f
             }
 
-            canvas.save()
-            canvas.translate(metaX, yCursor + 20f)
-            val titleLayout = StaticLayout.Builder.obtain(songTitle, 0, songTitle.length, titlePaint, metaW)
-                .setMaxLines(2)
-                .build()
-            titleLayout.draw(canvas)
-            canvas.translate(0f, titleLayout.height + 10f)
-            val artistLine = if (!albumName.isNullOrBlank()) "$artistName — $albumName" else artistName
-            val artistLayout = StaticLayout.Builder.obtain(artistLine, 0, artistLine.length, artistPaint, metaW)
-                .setMaxLines(1)
-                .build()
-            artistLayout.draw(canvas)
-            canvas.restore()
+            canvas.withTranslation(metaX, yCursor + 20f) {
+                val titleLayout = StaticLayout.Builder.obtain(songTitle, 0, songTitle.length, titlePaint, metaW)
+                    .setMaxLines(2)
+                    .build()
+                titleLayout.draw(this)
+                translate(0f, titleLayout.height + 10f)
+                val artistLine = if (!albumName.isNullOrBlank()) "$artistName — $albumName" else artistName
+                val artistLayout = StaticLayout.Builder.obtain(artistLine, 0, artistLine.length, artistPaint, metaW)
+                    .setMaxLines(1)
+                    .build()
+                artistLayout.draw(this)
+            }
 
             yCursor += coverSize + 72f
         } else {
@@ -441,10 +444,9 @@ object LyricsShareCardRenderer {
 
         val availableBodyHeight = totalHeight - yCursor - footerHeight
         val centeredY = yCursor + ((availableBodyHeight - lyricLayout.height).coerceAtLeast(0f) * 0.42f)
-        canvas.save()
-        canvas.translate(hPad, centeredY)
-        lyricLayout.draw(canvas)
-        canvas.restore()
+        canvas.withTranslation(hPad, centeredY) {
+            lyricLayout.draw(this)
+        }
 
         val watermarkWidth = drawRhythmWatermark(
             canvas = canvas,
@@ -467,10 +469,9 @@ object LyricsShareCardRenderer {
                 .setMaxLines(1)
                 .setEllipsize(TextUtils.TruncateAt.END)
                 .build()
-            canvas.save()
-            canvas.translate(hPad, totalHeight - 92f)
-            attributionLayout.draw(canvas)
-            canvas.restore()
+            canvas.withTranslation(hPad, totalHeight - 92f) {
+                attributionLayout.draw(this)
+            }
         }
 
         out

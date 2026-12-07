@@ -70,12 +70,13 @@ enum class StatsTimeRange(val displayName: String, val daysBack: Int) {
  * Provides comprehensive stats tracking for songs and listening habits
  */
 class PlaybackStatsRepository internal constructor(
-    private val context: Context,
+    context: Context,
     historyFileOverride: File? = null,
     coroutineScopeOverride: CoroutineScope? = null
 ) {
+    private val appContext = context.applicationContext
     private val gson = Gson()
-    private val historyFile = historyFileOverride ?: File(context.applicationContext.filesDir, "playback_history.json")
+    private val historyFile = historyFileOverride ?: File(appContext.filesDir, "playback_history.json")
     private val mirrorToRoom = historyFileOverride == null
     private val memoryLock = Any()
     private val eventsType = object : TypeToken<MutableList<PlaybackEvent>>() {}.type
@@ -91,7 +92,7 @@ class PlaybackStatsRepository internal constructor(
         ioScope.launch {
             ensureLoadedFromDisk()
             if (mirrorToRoom) {
-                PlaybackStatsRoomBridge.backfillIfNeeded(context) {
+                PlaybackStatsRoomBridge.backfillIfNeeded(appContext) {
                     synchronized(memoryLock) { inMemoryEvents.toList() }
                 }
             }
@@ -354,7 +355,7 @@ class PlaybackStatsRepository internal constructor(
         if (mirrorToRoom) {
             ioScope.launch {
                 PlaybackStatsRoomBridge.recordEvent(
-                    context = context,
+                    context = appContext,
                     songId = songId,
                     title = title,
                     artist = artist,
@@ -482,7 +483,7 @@ class PlaybackStatsRepository internal constructor(
         }.sortedByDescending { it.totalDurationMs }.take(5)
         
         // Top artists (supports multi-artist tags like "Kendrick Lamar; SZA")
-        val appSettings = chromahub.rhythm.app.shared.data.model.AppSettings.getInstance(context)
+        val appSettings = chromahub.rhythm.app.shared.data.model.AppSettings.getInstance(appContext)
         val artistSeparatorEnabled = appSettings.artistSeparatorEnabled.value
         val delimiters = if (artistSeparatorEnabled) appSettings.artistSeparatorDelimiters.value else ""
         val artistDurations = mutableMapOf<String, Long>()

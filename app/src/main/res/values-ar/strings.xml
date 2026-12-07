@@ -35,7 +35,6 @@
     <string name="settings_rhythm_pulse_notifications">Rhythm إشعارات النصائح</string>
     <string name="settings_rhythm_pulse_notifications_desc">احصل على رسائل تذكير ودية ونصائح استماع.</string>
     <string name="settings_rhythm_pulse_interval">الفاصل الزمني للنصائح</string>
-    <string name="settings_rhythm_pulse_interval_dialog_title">Rhythm الفاصل الزمني للنصائح</string>
     <!-- Settings - Queue & Playback -->
     <!-- Settings - Queue -->
     <string name="settings_queue">قائمة الانتظار</string>
@@ -513,12 +512,6 @@
     <string name="onboarding_rhythm_guard_age_hint">يساعد ملف تعريف العمر Rhythm Guard في التوصية بحدود استماع أكثر أمانًا.</string>
     <string name="onboarding_rhythm_guard_tip_1">يطبق الوضع التلقائي إعدادات افتراضية أكثر أمانًا بأقل قدر من الإعداد.</string>
     <string name="onboarding_rhythm_guard_tip_3">يمنحك الوضع اليدوي التحكم الكامل في التحذيرات والحدود.</string>
-    <string name="onboarding_full_tour_prompt_title">هل تريد متابعة جولة الإعداد الكاملة؟</string>
-    <string name="onboarding_full_tour_prompt_desc">تم الانتهاء من الإعداد الأساسي. تابع للتخصيص المتقدم، أو انتهي الآن واستكشف الباقي لاحقًا من الإعدادات.</string>
-    <string name="onboarding_full_tour_prompt_tip_1">تتضمن الجولة الكاملة خيارات التشغيل والموضوع والإيماءات ومسح الوسائط.</string>
-    <string name="onboarding_full_tour_prompt_tip_3">لا شيء هنا دائم. يمكن تغيير كافة الخيارات في وقت لاحق.</string>
-    <string name="onboarding_continue_full_tour">مواصلة الجولة الكاملة</string>
-    <string name="onboarding_finish_now">قم بإنهاء الإعداد الآن</string>
     <string name="onboarding_step_progress">%1$d من %2$d</string>
     <string name="onboarding_media_scan_title">قم بتصفية مكتبة الموسيقى الخاصة بك</string>
     <string name="onboarding_media_scan_desc">التحكم في الملفات الصوتية التي تظهر في مكتبتك. استخدم وضع القائمة السوداء لإخفاء الملفات غير المرغوب فيها (نغمات الرنين والإشعارات)، أو وضع القائمة البيضاء لإظهار مجلدات موسيقى محددة فقط.</string>
@@ -527,10 +520,6 @@
     <string name="onboarding_media_scan_whitelist">وضع القائمة البيضاء: عرض الأغاني من المجلدات المحددة فقط</string>
     <string name="onboarding_complete_title">أنت جاهز تمامًا!</string>
     <string name="onboarding_complete_desc">Rhythm جاهز للعب! يتم الآن فحص مكتبة الموسيقى الخاصة بك في الخلفية. إليك ما تم تكوينه:</string>
-    <string name="onboarding_whats_next">ما هي الخطوة التالية؟</string>
-    <string name="onboarding_next_browse">تصفح أغانيك وألبوماتك وفنانيك</string>
-    <string name="onboarding_next_create">قم بإنشاء قائمة التشغيل الأولى الخاصة بك</string>
-    <string name="onboarding_next_finetune">قم بضبط الصوت باستخدام المعادل</string>
     <string name="onboarding_settings_change">يمكن تغيير جميع الإعدادات في أي وقت في الإعدادات</string>
     <!-- Onboarding Navigation -->
     <string name="onboarding_back">العودة</string>
@@ -600,13 +589,6 @@
     <string name="option_library">المكتبة</string>
     <!-- Onboarding Media Scan -->
     <string name="onboarding_how_it_works">كيف يعمل</string>
-    <!-- Onboarding Setup Complete -->
-    <string name="onboarding_library_configured">تم تكوين المكتبة</string>
-    <string name="onboarding_library_configured_desc">تم تعيين تفضيلات تنظيم مكتبة الموسيقى الخاصة بك</string>
-    <string name="onboarding_theme_applied">تم تطبيق الموضوع</string>
-    <string name="onboarding_theme_applied_desc">إعدادات المظهر والمظهر المخصصة لديك جاهزة</string>
-    <string name="onboarding_backup_options">خيارات النسخ الاحتياطي</string>
-    <string name="onboarding_backup_options_desc">تم تكوين إعدادات النسخ الاحتياطي والاستعادة التلقائية</string>
     <!-- Onboarding Update Status UI -->
     <string name="onboarding_in_progress">قيد التقدم</string>
     <string name="onboarding_dismiss">استبعاد</string>
@@ -660,13 +642,6 @@
     <string name="miniplayer_no_song">لا توجد أغنية قيد التشغيل</string>
     <string name="badge_live">مباشر</string>
     <!-- Settings -->
-    <string name="settings_tip_gestures">يمكنك التحكم في التشغيل بشكل أسرع من خلال التمريرات والنقرات البديهية، دون الحاجة إلى قوائم إضافية.</string>
-    <string name="settings_tip_gestures_swipe">اسحب لأعلى على المشغل الصغير لفتح المشغل الكامل، ثم اسحب لأسفل للرفض عند الانتهاء.</string>
-    <string name="settings_tip_gestures_artwork">قم بتمرير العمل الفني لتبديل المسارات وانقر نقرًا مزدوجًا على صورة الألبوم للتشغيل السريع أو الإيقاف المؤقت.</string>
-    <string name="settings_tip_media_scan">استخدم فحص الوسائط لإخفاء الملفات غير المرغوب فيها من مكتبتك</string>
-    <string name="settings_tip_rhythm_guard_off">قم بحماية سمعك من خلال تمكين Rhythm Guard</string>
-    <string name="settings_tip_rhythm_guard_auto">يقوم Rhythm Guard تلقائيًا بإدارة حدود الاستماع الآمنة</string>
-    <string name="settings_tip_rhythm_guard_manual">أنت تتحكم يدويًا في حدود الحماية Rhythm.</string>
     <string name="settings_default_screen">الشاشة المقصودة الافتراضية</string>
     <string name="settings_default_screen_desc">اختر شاشة البداية الخاصة بك</string>
     <string name="settings_home_desc">اكتشف الموسيقى والتوصيات الجديدة</string>
@@ -720,7 +695,6 @@
     <!-- Components: Licenses -->
     <string name="licenses_title">تراخيص مفتوحة المصدر</string>
     <string name="licenses_desc">تم تصميمه باستخدام مشاريع مذهلة مفتوحة المصدر</string>
-    <string name="licenses_apache">تراخيص مفتوحة المصدر</string>
     <string name="licenses_attribution">هذا التطبيق مرخص بموجب GPL-3.0. المكتبات مرخصة بموجب Apache 2.0 أو التراخيص المتوافقة</string>
     <!-- Components: Player Chip Order -->
     <!-- Components: Library Tab Order -->
@@ -948,11 +922,6 @@
     <string name="cd_create_playlist">إنشاء قائمة التشغيل</string>
     <string name="cd_song_info">معلومات الأغنية</string>
     <string name="cd_no_song_playing">لا توجد أغنية قيد التشغيل</string>
-    <string name="cd_show_actions">إظهار الإجراءات</string>
-    <string name="cd_toggle_favorite">تبديل المفضلة</string>
-    <string name="cd_show_album">عرض الألبوم</string>
-    <string name="cd_show_artist">عرض الفنان</string>
-    <string name="cd_reorder_chips">إعادة ترتيب الرقائق</string>
     <string name="cd_search">بحث</string>
     <string name="cd_view_all">عرض الكل</string>
     <string name="cd_rhythm_splash">Rhythm</string>
@@ -1270,7 +1239,6 @@
     <string name="player_chip_equalizer">المعادل</string>
     <string name="player_chip_album">الألبوم</string>
     <string name="player_chip_artist">فنان</string>
-    <string name="player_chip_one_visible">يجب أن تكون شريحة واحدة على الأقل مرئية</string>
     <!-- AutoEQ & Device Configuration -->
     <string name="autoeq_manage">إدارة AutoEQ</string>
     <string name="autoeq_configure_desc">قم بتكوين أجهزتك الصوتية باستخدام ملفات تعريف AutoEQ المحسنة للحصول على أفضل تجربة استماع.</string>
@@ -1568,12 +1536,6 @@
     <string name="settings_tablet_layout">تخطيط الجهاز اللوحي على الهاتف</string>
     <string name="settings_tablet_layout_desc">استخدم مشغلًا صغيرًا على غرار الكمبيوتر اللوحي على الهواتف</string>
     <!-- Player Customization -->
-    <string name="settings_chip_order">ترتيب الرقائق وإمكانية رؤيتها</string>
-    <string name="settings_chip_order_desc">تخصيص وإعادة ترتيب رقائق عمل اللاعب</string>
-    <string name="settings_artwork_overlay">تراكب العمل الفني</string>
-    <string name="settings_artwork_overlay_desc">عرض التراكب على العمل الفني للألبوم</string>
-    <string name="settings_song_info_artwork">معلومات الأغنية عن العمل الفني</string>
-    <string name="settings_song_info_artwork_desc">إظهار العنوان وتراكب الفنان على صورة الألبوم</string>
     <string name="settings_audio_quality_badges">شارات جودة الصوت</string>
     <string name="settings_audio_quality_badges_desc">عرض معلومات الترميز ومعدل البت</string>
     <string name="settings_show_lyrics_player">عرض كلمات الأغاني</string>
@@ -1631,7 +1593,6 @@
     <!-- Expressive Shapes -->
     <string name="settings_shapes_album_art">صورة الألبوم</string>
     <string name="settings_shapes_player_controls">ضوابط اللاعب</string>
-    <string name="settings_shapes_mini_player">مشغل صغير</string>
     <!-- Lyrics Source -->
 
     <!-- API Management / Integrations -->
@@ -1789,7 +1750,6 @@
     <string name="exp_cellular_streaming">السماح بالبث الخلوي</string>
     <string name="exp_codec_monitoring">مراقبة برنامج الترميز</string>
     <string name="exp_codec_monitoring_desc">قم بتسجيل برنامج ترميز الصوت ومعلومات التنسيق لتصحيح الأخطاء</string>
-    <string name="exp_developer_debugging">المطور وتصحيح الأخطاء</string>
     <string name="exp_test_crash">تحطم الاختبار</string>
     <string name="exp_test_crash_desc">قم بتعطيل التطبيق بالقوة لاختبار التعامل مع الأعطال والإبلاغ عنها</string>
     <string name="exp_force_player_compact_mode">فرض وضع ضغط المشغل</string>
@@ -1822,7 +1782,6 @@
     <string name="externalplaybackactivity_unable_to_open_audio">غير قادر على فتح الملف الصوتي</string>
     <string name="externalplaybackactivity_unsupported_or_unreadable_audio">ملف صوتي غير مدعوم أو غير قابل للقراءة</string>
     <string name="externalplaybackactivity_failed_to_play_audio">فشل في تشغيل الملف الصوتي</string>
-    <string name="externalplaybackactivity_open_rhythm">افتح Rhythm</string>
     <string name="mainactivity_error_opening_file">خطأ في فتح الملف</string>
     <string name="mainactivity_unsupported_file_format">تنسيق الملف غير مدعوم</string>
     <string name="mainactivity_failed_to_initialize_media">فشل في تهيئة مشغل الوسائط</string>
@@ -1854,7 +1813,6 @@
     <string name="multiselectionbottomsheet_go_to_artist">انتقل إلى الفنان</string>
     <string name="multiselectionbottomsheet_edit_tags">تحرير العلامات</string>
     <string name="multiselectionbottomsheet_multiselection">الاختيار المتعدد</string>
-    <string name="playlistsongoptionsbottomsheet_song_options">خيارات الأغنية</string>
     <string name="animatedplaybackcontrols_previous">السابق</string>
     <string name="homesectionorderbottomsheet_fixed_position">موقف ثابت</string>
     <string name="homesectionorderbottomsheet_section_order_and_visibility">تم إعادة تعيين ترتيب القسم والرؤية إلى الوضع الافتراضي</string>
@@ -1894,7 +1852,6 @@
     <string name="onboardingscreen_enter_server_password">أدخل كلمة مرور الخادم</string>
     <string name="onboardingscreen_successfully_connected">تم الاتصال بنجاح!</string>
     <string name="onboardingscreen_connecting">الاتصال…</string>
-    <string name="onboardingscreen_connect_verify">الاتصال والتحقق</string>
     <string name="splashscreen_go">Go</string>
     <string name="musicviewmodel_failed_to_add_to">فشلت الإضافة إلى قائمة الانتظار: لم تتم تهيئة المشغل</string>
     <string name="musicviewmodel_failed_to_play_next">فشل اللعب التالي: لم تتم تهيئة اللاعب</string>
@@ -2033,10 +1990,7 @@
     <string name="rhythmguardsettingsscreen_library_data">بيانات المكتبة</string>
     <string name="rhythmguardsettingsscreen_stats_rhythm_guard">الإحصائيات والحارس Rhythm.</string>
     <string name="settingsscreen_audio_offload">تفريغ الصوت</string>
-    <string name="settingsscreen_personalization">التخصيص</string>
-    <string name="settingsscreen_library_focus">التركيز على المكتبة</string>
     <string name="settingsscreen_audio_equalizer">معادل الصوت</string>
-    <string name="settingsscreen_library_settings">إعدادات المكتبة</string>
     <string name="settingssearch_settings_suggestions">اقتراحات الإعدادات</string>
     <string name="updatessettingsscreen_simulating_update_installation_success">محاكاة تثبيت التحديث (نجاح!)</string>
     <string name="updatessettingsscreen_unable_to_open_release">غير قادر على فتح صفحة الإصدار</string>
@@ -2108,43 +2062,6 @@
     <string name="settings_suggestions">اقتراحات الإعدادات</string>
     <string name="settings_suggestions_desc">عرض الاقتراحات السياقية في الأعلى</string>
     <string name="settings_performance_desc_optimized">قم بتحسين اللمس وفك التشفير وإطار التحديد وجلب الأعمال الفنية لتقليل التأخير</string>
-    <string name="moment_morning">هذا الصباح</string>
-    <string name="moment_afternoon">عصر اليوم</string>
-    <string name="moment_evening">هذا المساء</string>
-    <string name="moment_night">الليلة</string>
-    <string name="pulse_fresh">طاقة الجلسة المنعشة</string>
-    <string name="pulse_steady">أخدود ثابت</string>
-    <string name="pulse_heavy">كثرة الاستماع</string>
-    <string name="pulse_marathon">وضع الماراثون</string>
-    <!-- Settings Tips Details -->
-    <string name="settings_tip_theme_desc_1">قم بتحديث مشغل الموسيقى الخاص بك باستخدام شاشة AMOLED باللون الأسود النابضة بالحياة وألوان الباستيل الجميلة.</string>
-    <string name="settings_tip_theme_desc_2">اجعل Rhythm ملكًا لك حقًا من خلال مطابقة لهجة التطبيق مع نظامك.</string>
-    <string name="settings_tip_media_scan_desc_1">تجنب المقاطع الصوتية غير المرغوب فيها. حدد بوضوح المجلدات التي يجب علينا فحصها بحثًا عن الموسيقى.</string>
-    <string name="settings_tip_media_scan_desc_2">احتفظ بالملاحظات الصوتية ونغمات الرنين بعيدًا عن قوائم التشغيل الخاصة بك باستخدام مجلدات التركيز.</string>
-    <string name="settings_tip_sleep_timer_desc_1">انجرف إلى النوم أثناء تشغيل الموسيقى. سنقوم بإيقافه مؤقتًا تلقائيًا.</string>
-    <string name="settings_tip_sleep_timer_desc_2">اضبط مؤقتًا تلقائيًا للنوم قبل النوم حتى يتوقف التشغيل تمامًا.</string>
-    <string name="settings_tip_equalizer_desc_1">ارفع مستوى خبرتك. قم بتعزيز الجهير وضبط الترددات باستخدام المعادل.</string>
-    <string name="settings_tip_equalizer_desc_2">قم بضبط الصوت على سماعات الرأس الخاصة بك بشكل آمن باستخدام تأثيراتنا الصوتية المتقدمة.</string>
-    <string name="settings_tip_backup_active_desc_1">النسخ الاحتياطي التلقائي نشط. تحقق من أقسام النسخ الاحتياطي الخاصة بك حتى تظل عمليات الاستعادة نظيفة.</string>
-    <string name="settings_tip_backup_active_desc_2">تم تمكين الحماية: يبدو الجدول الزمني جيدًا. قم بإجراء نسخة احتياطية يدوية قبل إجراء التعديلات الكبيرة.</string>
-    <string name="settings_tip_backup_inactive_desc_1">تم إيقاف النسخ الاحتياطي التلقائي. قم بتمكينه لحماية قوائم التشغيل وإحصائيات الحماية Rhythm.</string>
-    <string name="settings_tip_backup_inactive_desc_2">لا توجد شبكة أمان حتى الآن. قم بتشغيل النسخ الاحتياطية لتجنب فقدان الإعداد.</string>
-    <string name="settings_tip_updates_active_desc_1">تم تمكين التحديثات. احتفظ بها لإجراء الإصلاحات وتحسينات الأداء.</string>
-    <string name="settings_tip_updates_active_desc_2">أنت جاهز لتلقي التحديثات. تحقق من تفضيلات القناة للتأكد من الاستقرار مقابل الحداثة.</string>
-    <string name="settings_tip_updates_inactive_desc_1">تم تعطيل التحديثات. أعد تمكينهم من البقاء محميين وحديثين.</string>
-    <string name="settings_tip_updates_inactive_desc_2">لقد تم تثبيتك على الإصدار الحالي. قم بتشغيل التحديثات مرة أخرى عندما تكون جاهزة.</string>
-    <string name="settings_tip_queue_active_desc_1">التمرير السريع للتخطي للاعب نشط. ضبط قواعد قائمة الانتظار لانتقالات أكثر سلاسة.</string>
-    <string name="settings_tip_queue_active_desc_2">تخطي الإيماءات قيد التشغيل. قم بمطابقة سلوك قائمة الانتظار مع تدفق الاستماع الخاص بك.</string>
-    <string name="settings_tip_queue_inactive_desc_1">تم إيقاف السحب للتخطي. يمكن أن تساعد عناصر التحكم في قائمة الانتظار في الحفاظ على كفاءة التشغيل.</string>
-    <string name="settings_tip_queue_inactive_desc_2">هل تفضل الضوابط الصريحة؟ ضبط سلوك قائمة الانتظار للتشغيل المتوقع.</string>
-    <string name="settings_tip_controls_active_desc_1">أزرار البحث مرئية. قم بتخصيص عناصر التحكم في المشغل لتقليل الفوضى.</string>
-    <string name="settings_tip_controls_active_desc_2">تم تمكين المشغل الغني بالتحكم. قرص التخطيط للوصول إلى الإبهام الخاص بك.</string>
-    <string name="settings_tip_controls_inactive_desc_1">تم تمكين الحد الأدنى من عناصر التحكم في اللاعب. أضف أزرار البحث إذا فاتتك القفزات الدقيقة.</string>
-    <string name="settings_tip_controls_inactive_desc_2">التخطيط النظيف نشط. أعد تمكين عناصر التحكم في البحث للتعامل بشكل أفضل مع التشغيل.</string>
-    <string name="settings_tip_miniplayer_active_desc_1">يكون تقدم اللاعب المصغر مرئيًا. اختر النمط الذي يتناسب مع موضوعك.</string>
-    <string name="settings_tip_miniplayer_active_desc_2">شريط التقدم نشط على المشغل المصغر. جرب تعديلات الشكل والزاوية بعد ذلك.</string>
-    <string name="settings_tip_miniplayer_inactive_desc_1">يتم إخفاء تقدم اللاعب الصغير. تمكينه للتوعية المسار السريع.</string>
-    <string name="settings_tip_miniplayer_inactive_desc_2">أصبح الوضع المضغوط في حده الأدنى الآن. قم بتشغيل التقدم للحصول على إمكانية رؤية أفضل.</string>
     <!-- Lyrics Source Dialog -->
     <string name="lyrics_source_embedded_first">جزءا لا يتجزأ أولا</string>
     <string name="lyrics_source_embedded_first_desc">جرّب البيانات التعريفية للملفات الصوتية ← واجهات برمجة التطبيقات عبر الإنترنت ← ملفات .lrc</string>
@@ -2512,7 +2429,6 @@
     <string name="nearby_server_discovery_scanning">جارٍ البحث عن الخوادم القريبة…</string>
     <string name="nearby_server_discovery_empty">لم يتم العثور على خوادم قريبة. تأكد من أن الخادم الخاص بك يعمل ومتصل بنفس شبكة Wi-Fi.</string>
     <string name="nearby_server_discovery_rescan">إعادة المسح</string>
-    <string name="settings_metadata_editing">تحرير البيانات الوصفية</string>
     <string name="settings_enable_album_editing">تمكين تحرير الألبوم</string>
     <string name="settings_enable_album_editing_desc">السماح بتحرير دفعة واحدة من البيانات الوصفية والأعمال الفنية للألبومات بأكملها.</string>
     <!-- F-Droid Update Warning -->

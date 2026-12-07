@@ -36,7 +36,7 @@ object OfflineDownloadStatus {
  * Persistent WorkManager + Room [OfflineTrackEntity] coordinator for cloud offline
  * downloads (Subsonic / Jellyfin), surviving process termination and flaky networks.
  */
-class CloudOfflineRepository(private val context: Context) {
+class CloudOfflineRepository(context: Context) {
 
     private val appContext = context.applicationContext
     private val dao by lazy { RhythmDatabase.getInstance(appContext).offlineTrackDao() }

@@ -62,6 +62,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -98,6 +99,7 @@ import chromahub.rhythm.app.shared.presentation.components.viper.formatPercent
 import chromahub.rhythm.app.ui.LocalMiniPlayerPadding
 import chromahub.rhythm.app.util.HapticType
 import chromahub.rhythm.app.util.HapticUtils
+import chromahub.rhythm.app.util.safeGetQuantityString
 import chromahub.rhythm.app.util.windowScreenWidthDp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -152,6 +154,7 @@ fun ViperSettingsScreen(
 ) {
     val context = LocalContext.current
     val haptics = LocalHapticFeedback.current
+    val resources = LocalResources.current
     val scope = rememberCoroutineScope()
     val isTablet = windowScreenWidthDp() >= 600
 
@@ -250,7 +253,16 @@ fun ViperSettingsScreen(
                             )
                         )
                     }
-                    Toast.makeText(context, context.getString(R.string.viper_ir_loaded, parsed.left.size, parsed.sampleRate), Toast.LENGTH_SHORT).show()
+                    Toast.makeText(
+                        context,
+                        resources.safeGetQuantityString(
+                            R.plurals.viper_ir_loaded,
+                            parsed.left.size,
+                            parsed.left.size,
+                            parsed.sampleRate
+                        ),
+                        Toast.LENGTH_SHORT
+                    ).show()
                 } else {
                     Toast.makeText(context, R.string.viper_ir_unsupported, Toast.LENGTH_SHORT).show()
                 }

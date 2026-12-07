@@ -63,7 +63,7 @@ class AudioOutputAndCodecTest {
         assertEquals(2, outFmt.channelCount)
         assertEquals(C.ENCODING_PCM_FLOAT, outFmt.encoding)
         assertTrue(processor.isActive())
-        processor.flush()
+        processor.flush(AudioProcessor.StreamMetadata.DEFAULT)
 
         // 1 frame: FL=0.8, FR=0.2, FC=0.5, LFE=0.1, Ls=0.0, Rs=0.4
         val buf = ByteBuffer.allocateDirect(6 * 4).order(ByteOrder.nativeOrder())
@@ -88,7 +88,7 @@ class AudioOutputAndCodecTest {
         val outFmt = capProc.configure(inFmt)
         assertEquals(48_000, outFmt.sampleRate)
         assertTrue(capProc.isActive())
-        capProc.flush()
+        capProc.flush(AudioProcessor.StreamMetadata.DEFAULT)
 
         val inFrames = 960
         val buf = ByteBuffer.allocateDirect(inFrames * 4).order(ByteOrder.nativeOrder())

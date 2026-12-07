@@ -60,8 +60,8 @@ import chromahub.rhythm.app.shared.presentation.components.common.ExpressiveScro
 @Composable
 fun StandardBottomSheetHeader(
     title: String,
-    visible: Boolean = true,
     modifier: Modifier = Modifier,
+    visible: Boolean = true,
     subtitle: String = "",
     icon: ImageVector? = null,
     trailingContent: (@Composable () -> Unit)? = null

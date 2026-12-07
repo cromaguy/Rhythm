@@ -31,7 +31,7 @@ private fun safeParseArtworkUri(uriString: String?): Uri? {
     return if (uriString.startsWith("/") && !uriString.startsWith("file:")) {
         Uri.fromFile(java.io.File(uriString))
     } else {
-        Uri.parse(uriString)
+        uriString.toUri()
     }
 }
 

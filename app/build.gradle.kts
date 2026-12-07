@@ -18,7 +18,6 @@ plugins {
     // support via com.android.application; the baselineProfile() dep below and
     // the baseline-prof.txt file are sufficient.
     id("kotlin-parcelize")
-//    alias(libs.plugins.kotlin.serialization)
 }
 
 ksp {
@@ -126,12 +125,8 @@ android {
                 "proguard-rules.pro"
             )
             signingConfig = releaseSigning
-//            ndk {
-//                debugSymbolLevel = "SYMBOL_TABLE"
-//            }
             // Reproducible builds: disable build timestamp
             if (System.getenv("CI") == "true" || System.getenv("BUILD_REPRODUCIBLE") == "true") {
-                // Use a fixed timestamp for reproducible builds  
                 tasks.configureEach {
                     // Disable timestamps in bundle reports for reproducible builds
                     if (name.contains("BundleReport", ignoreCase = true)) {
@@ -143,8 +138,6 @@ android {
         debug {
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"
-            //isMinifyEnabled = false
-            //isDebuggable = true
             signingConfig = releaseSigning
         }
         // Required by the macrobenchmark module for baseline profile generation.
@@ -238,6 +231,11 @@ androidComponents {
 }
 
 dependencies {
+    constraints {
+        implementation(libs.guava) {
+            because("Avoid terminally deprecated sun.misc.Unsafe::objectFieldOffset warnings from Guava 33.3.1-android on modern JDKs")
+        }
+    }
     implementation(project(":native-audio"))
     implementation(libs.androidx.compose.ui.unit)
     // Desugaring library
@@ -320,8 +318,6 @@ dependencies {
     implementation(libs.com.squareup.okhttp3.okhttp)
     implementation(libs.com.squareup.okhttp3.logging.interceptor)
     implementation(libs.com.google.code.gson.gson)
-//    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.6.3")
-//    implementation("com.jakewharton.retrofit:retrofit2-kotlinx-serialization-converter:1.0.0")
 
     // Coroutines for async operations
     implementation(libs.org.jetbrains.kotlinx.coroutines.core)

@@ -35,7 +35,6 @@
     <string name="settings_rhythm_pulse_notifications">Rhythmのヒント通知</string>
     <string name="settings_rhythm_pulse_notifications_desc">個人向けのリマインダーとリスニング設定のヒントを受け取ります</string>
     <string name="settings_rhythm_pulse_interval">ヒントの間隔</string>
-    <string name="settings_rhythm_pulse_interval_dialog_title">ヒント通知の間隔を選ぶ</string>
     <!-- Settings - Queue & Playback -->
     <!-- Settings - Queue -->
     <string name="settings_queue">キュー</string>
@@ -458,12 +457,6 @@
     <string name="onboarding_rhythm_guard_age_hint">年齢プロフィールは、Rhythm 警備員がより安全なリスニング制限を推奨するのに役立ちます。</string>
     <string name="onboarding_rhythm_guard_tip_1">自動モードでは、最小限のセットアップでより安全なデフォルトが適用されます。</string>
     <string name="onboarding_rhythm_guard_tip_3">手動モードでは、警告としきい値を完全に制御できます。</string>
-    <string name="onboarding_full_tour_prompt_title">フルセットアップツアーを続けますか?</string>
-    <string name="onboarding_full_tour_prompt_desc">コアのセットアップが完了しました。高度なカスタマイズを続行するか、今すぐ終了して残りの部分を後で [設定] から確認します。</string>
-    <string name="onboarding_full_tour_prompt_tip_1">完全なツアーには、再生、テーマ、ジェスチャー、メディア スキャンのオプションが含まれています。</string>
-    <string name="onboarding_full_tour_prompt_tip_3">ここには永続的なものは何もありません。すべての選択肢は後で変更できます。</string>
-    <string name="onboarding_continue_full_tour">フルツアーを続ける</string>
-    <string name="onboarding_finish_now">今すぐセットアップを完了する</string>
     <string name="onboarding_step_progress">%1$d/%2$d</string>
     <string name="onboarding_media_scan_title">曲の表示・非表示</string>
     <string name="onboarding_media_scan_desc">ブラックリストモードではライブラリに表示させる曲を選択できます。着信音・アラーム音・通知音など曲ではないものを非表示にしたい際に適しています。\nホワイトリストモードでは特定のフォルダ内の曲のみ表示します。</string>
@@ -472,10 +465,6 @@
     <string name="onboarding_media_scan_whitelist">ホワイトリストモード: 選択したフォルダーの曲のみを表示します</string>
     <string name="onboarding_complete_title">これで準備は完了です。</string>
     <string name="onboarding_complete_desc">Rhythm をプレイする準備ができました!音楽ライブラリはバックグラウンドでスキャンされています。設定内容は次のとおりです。</string>
-    <string name="onboarding_whats_next">次は何ですか?</string>
-    <string name="onboarding_next_browse">曲、アルバム、アーティストを参照する</string>
-    <string name="onboarding_next_create">最初のプレイリストを作成する</string>
-    <string name="onboarding_next_finetune">イコライザーでオーディオを微調整する</string>
     <string name="onboarding_settings_change">すべての設定は [設定] でいつでも変更できます</string>
     <!-- Onboarding Navigation -->
     <string name="onboarding_back">戻る</string>
@@ -545,13 +534,6 @@
     <string name="option_library">ライブラリ</string>
     <!-- Onboarding Media Scan -->
     <string name="onboarding_how_it_works">ヒント</string>
-    <!-- Onboarding Setup Complete -->
-    <string name="onboarding_library_configured">ライブラリが構成されました</string>
-    <string name="onboarding_library_configured_desc">音楽ライブラリの編成設定が設定されました</string>
-    <string name="onboarding_theme_applied">適用されたテーマ</string>
-    <string name="onboarding_theme_applied_desc">カスタムテーマと外観設定の準備が完了しました</string>
-    <string name="onboarding_backup_options">バックアップオプション</string>
-    <string name="onboarding_backup_options_desc">自動バックアップと復元の設定が完了しました</string>
     <!-- Onboarding Update Status UI -->
     <string name="onboarding_in_progress">進行中</string>
     <string name="onboarding_dismiss">却下</string>
@@ -605,13 +587,6 @@
     <string name="miniplayer_no_song">曲が再生されない</string>
     <string name="badge_live">ライブ</string>
     <!-- Settings -->
-    <string name="settings_tip_gestures">直感的なスワイプとタップで再生をより速く制御でき、追加のメニューは必要ありません。</string>
-    <string name="settings_tip_gestures_swipe">ミニ プレーヤーを上にスワイプして完全なプレーヤーを開き、完了したら下にスワイプして閉じます。</string>
-    <string name="settings_tip_gestures_artwork">アートワークをスワイプしてトラックを切り替え、ジャケットをダブルタップしてクイック再生または一時停止します。</string>
-    <string name="settings_tip_media_scan">メディア スキャンを使用してライブラリから不要なファイルを非表示にします</string>
-    <string name="settings_tip_rhythm_guard_off">Rhythm ガードを有効にして聴覚を保護します</string>
-    <string name="settings_tip_rhythm_guard_auto">Rhythm Guard は安全なリスニング制限を自動的に管理します</string>
-    <string name="settings_tip_rhythm_guard_manual">Rhythm のガード制限を手動で制御しています</string>
     <string name="settings_default_screen">起動時に表示されるデフォルトのページ</string>
     <string name="settings_default_screen_desc">起動時に自動で開くページを選択する</string>
     <string name="settings_home_desc">新しい音楽とおすすめを発見する</string>
@@ -665,7 +640,6 @@
     <!-- Components: Licenses -->
     <string name="licenses_title">オープンソースライセンス</string>
     <string name="licenses_desc">素晴らしいオープンソース プロジェクトで構築</string>
-    <string name="licenses_apache">オープンソースライセンス</string>
     <string name="licenses_attribution">このアプリは GPL-3.0 に基づいてライセンスされています。ライブラリは、Apache 2.0 または互換ライセンスに基づいてライセンスされます。</string>
     <!-- Components: Player Chip Order -->
     <!-- Components: Library Tab Order -->
@@ -893,11 +867,6 @@
     <string name="cd_create_playlist">プレイリストを作成する</string>
     <string name="cd_song_info">楽曲情報</string>
     <string name="cd_no_song_playing">曲が再生されない</string>
-    <string name="cd_show_actions">アクションを表示</string>
-    <string name="cd_toggle_favorite">お気に入りの切り替え</string>
-    <string name="cd_show_album">アルバムを表示</string>
-    <string name="cd_show_artist">ショーアーティスト</string>
-    <string name="cd_reorder_chips">チップの並べ替え</string>
     <string name="cd_search">検索</string>
     <string name="cd_view_all">全て見る</string>
     <string name="cd_rhythm_splash">Rhythm</string>
@@ -1210,7 +1179,6 @@
     <string name="player_chip_equalizer">イコライザー</string>
     <string name="player_chip_album">アルバム</string>
     <string name="player_chip_artist">アーティスト</string>
-    <string name="player_chip_one_visible">少なくとも 1 つのチップが見える必要があります</string>
     <!-- AutoEQ & Device Configuration -->
     <string name="autoeq_manage">AutoEQの管理</string>
     <string name="autoeq_configure_desc">最適化された AutoEQ プロファイルを使用してオーディオ デバイスを構成し、最高のリスニング体験を実現します。</string>
@@ -1493,12 +1461,6 @@
     <string name="settings_tablet_layout">スマホでタブレットのレイアウトを使用する</string>
     <string name="settings_tablet_layout_desc">携帯電話でタブレット スタイルのミニプレーヤーを使用する</string>
     <!-- Player Customization -->
-    <string name="settings_chip_order">チップの並び替えと表示・非表示</string>
-    <string name="settings_chip_order_desc">プレーヤーアクションチップのカスタマイズと並べ替え</string>
-    <string name="settings_artwork_overlay">アートワークオーバーレイ</string>
-    <string name="settings_artwork_overlay_desc">ジャケットに重ねて表示</string>
-    <string name="settings_song_info_artwork">楽曲情報</string>
-    <string name="settings_song_info_artwork_desc">アルバム アートにタイトルとアーティストをオーバーレイ表示します</string>
     <string name="settings_audio_quality_badges">音質の表示</string>
     <string name="settings_audio_quality_badges_desc">コーデックとビットレート情報を表示</string>
     <string name="settings_show_lyrics_player">歌詞を表示</string>
@@ -1556,7 +1518,6 @@
     <!-- Expressive Shapes -->
     <string name="settings_shapes_album_art">ジャケット</string>
     <string name="settings_shapes_player_controls">プレーヤーのコントロール</string>
-    <string name="settings_shapes_mini_player">ミニプレーヤー</string>
     <!-- Lyrics Source -->
 
     <!-- API Management / Integrations -->
@@ -1714,7 +1675,6 @@
     <string name="exp_cellular_streaming">セルラーストリーミングを許可する</string>
     <string name="exp_codec_monitoring">コーデック監視</string>
     <string name="exp_codec_monitoring_desc">デバッグ用にオーディオ コーデックとフォーマット情報をログに記録します</string>
-    <string name="exp_developer_debugging">開発者とデバッグ</string>
     <string name="exp_test_crash">テストクラッシュ</string>
     <string name="exp_test_crash_desc">クラッシュ処理とレポートをテストするためにアプリを強制的にクラッシュさせます。</string>
     <string name="exp_force_player_compact_mode">フォースプレーヤーコンパクトモード</string>
@@ -1747,7 +1707,6 @@
     <string name="externalplaybackactivity_unable_to_open_audio">音声ファイルを開けません</string>
     <string name="externalplaybackactivity_unsupported_or_unreadable_audio">サポートされていない、または読み取れない音声ファイル</string>
     <string name="externalplaybackactivity_failed_to_play_audio">音声ファイルの再生に失敗しました</string>
-    <string name="externalplaybackactivity_open_rhythm">Rhythmを開く</string>
     <string name="mainactivity_error_opening_file">ファイルを開くときにエラーが発生しました</string>
     <string name="mainactivity_unsupported_file_format">サポートされていないファイル形式</string>
     <string name="mainactivity_failed_to_initialize_media">メディアプレーヤーの初期化に失敗しました</string>
@@ -1779,7 +1738,6 @@
     <string name="multiselectionbottomsheet_go_to_artist">アーティストへ移動</string>
     <string name="multiselectionbottomsheet_edit_tags">タグの編集</string>
     <string name="multiselectionbottomsheet_multiselection">複数選択</string>
-    <string name="playlistsongoptionsbottomsheet_song_options">曲のオプション</string>
     <string name="animatedplaybackcontrols_previous">前へ</string>
     <string name="homesectionorderbottomsheet_fixed_position">固定位置</string>
     <string name="homesectionorderbottomsheet_section_order_and_visibility">セクションの順序と表示設定をデフォルトにリセット</string>
@@ -1819,7 +1777,6 @@
     <string name="onboardingscreen_enter_server_password">サーバーのパスワードを入力してください</string>
     <string name="onboardingscreen_successfully_connected">正常に接続されました!</string>
     <string name="onboardingscreen_connecting">接続中…</string>
-    <string name="onboardingscreen_connect_verify">接続して確認する</string>
     <string name="splashscreen_go">Go</string>
     <string name="musicviewmodel_failed_to_add_to">キューに追加できませんでした: プレーヤーが初期化されていません</string>
     <string name="musicviewmodel_failed_to_play_next">次の再生に失敗しました: プレーヤーが初期化されていません</string>
@@ -1958,10 +1915,7 @@
     <string name="rhythmguardsettingsscreen_library_data">ライブラリデータ</string>
     <string name="rhythmguardsettingsscreen_stats_rhythm_guard">ステータスと Rhythm ガード</string>
     <string name="settingsscreen_audio_offload">オーディオオフロード</string>
-    <string name="settingsscreen_personalization">パーソナライゼーション</string>
-    <string name="settingsscreen_library_focus">ライブラリフォーカス</string>
     <string name="settingsscreen_audio_equalizer">オーディオイコライザー</string>
-    <string name="settingsscreen_library_settings">ライブラリの設定</string>
     <string name="settingssearch_settings_suggestions">設定の提案</string>
     <string name="updatessettingsscreen_simulating_update_installation_success">アップデートのインストールのシミュレーション (成功!)</string>
     <string name="updatessettingsscreen_unable_to_open_release">リリースページを開けません</string>
@@ -2023,43 +1977,6 @@
     <string name="settings_suggestions">設定の提案</string>
     <string name="settings_suggestions_desc">上部に状況に応じた提案を表示する</string>
     <string name="settings_performance_desc_optimized">ハプティクス、デコード、マーキー、アートワークの取得を最適化してラグを削減します</string>
-    <string name="moment_morning">今朝</string>
-    <string name="moment_afternoon">今日の午後</string>
-    <string name="moment_evening">今晩</string>
-    <string name="moment_night">今夜</string>
-    <string name="pulse_fresh">フレッシュなセッションエネルギー</string>
-    <string name="pulse_steady">安定したグルーブ</string>
-    <string name="pulse_heavy">多聴</string>
-    <string name="pulse_marathon">マラソンモード</string>
-    <!-- Settings Tips Details -->
-    <string name="settings_tip_theme_desc_1">生き生きとした AMOLED ブラックと美しいパステルカラーで音楽プレーヤーをリフレッシュします。</string>
-    <string name="settings_tip_theme_desc_2">アプリのアクセントをシステムに合わせて、Rhythm を本当に自分のものにしましょう。</string>
-    <string name="settings_tip_media_scan_desc_1">不要なオーディオクリップを避けてください。音楽をスキャンするためにどのフォルダーをスキャンするかを明示的に定義します。</string>
-    <string name="settings_tip_media_scan_desc_2">フォーカス フォルダーを使用して、ボイス メモと着信音をプレイリストから遠ざけます。</string>
-    <string name="settings_tip_sleep_timer_desc_1">音楽を再生しながら眠りに就きます。自動的に一時停止させていただきます。</string>
-    <string name="settings_tip_sleep_timer_desc_2">就寝前に自動スリープタイマーを設定して、再生が完全に停止するようにします。</string>
-    <string name="settings_tip_equalizer_desc_1">体験を向上させます。イコライザーを使用して低音を強調し、周波数を調整します。</string>
-    <string name="settings_tip_equalizer_desc_2">高度なオーディオエフェクトを使用して、ヘッドフォンのサウンドを安全に調整します。</string>
-    <string name="settings_tip_backup_active_desc_1">自動バックアップが有効になっています。復元がクリーンな状態に保たれるように、バックアップ セクションを検証します。</string>
-    <string name="settings_tip_backup_active_desc_2">保護が有効になっています: スケジュールは問題ないようです。大規模な編集を行う前に手動バックアップを実行してください。</string>
-    <string name="settings_tip_backup_inactive_desc_1">自動バックアップがオフになっています。有効にすると、プレイリストと Rhythm Guard の統計情報が保護されます。</string>
-    <string name="settings_tip_backup_inactive_desc_2">セーフティネットはまだありません。セットアップが失われないようにバックアップを有効にしてください。</string>
-    <string name="settings_tip_updates_active_desc_1">アップデートが有効になります。修正とパフォーマンスの向上のためにオンにしておきます。</string>
-    <string name="settings_tip_updates_active_desc_2">アップデートを受信するように設定されました。安定性と鮮度についてチャンネルの設定を確認してください。</string>
-    <string name="settings_tip_updates_inactive_desc_1">アップデートは無効になっています。再度有効にして、保護された状態を最新の状態に保ちます。</string>
-    <string name="settings_tip_updates_inactive_desc_2">現在のビルドに固定されています。準備ができたら、アップデートを再びオンにします。</string>
-    <string name="settings_tip_queue_active_desc_1">プレーヤーのスワイプによるスキップがアクティブです。スムーズな移行のためにキュー ルールを調整します。</string>
-    <string name="settings_tip_queue_active_desc_2">ジェスチャースキップがオンになっています。キューの動作をリスニング フローに合わせます。</string>
-    <string name="settings_tip_queue_inactive_desc_1">スワイプしてスキップがオフになっています。キュー コントロールは、再生の効率を維持するのに役立ちます。</string>
-    <string name="settings_tip_queue_inactive_desc_2">明示的なコントロールを好みますか?予測可能な再生のためにキューの動作を微調整します。</string>
-    <string name="settings_tip_controls_active_desc_1">シークボタンが表示されます。プレーヤーのコントロールをカスタマイズして乱雑さを減らします。</string>
-    <string name="settings_tip_controls_active_desc_2">コントロールリッチなプレーヤーが有効です。親指が届くようにレイアウトを調整します。</string>
-    <string name="settings_tip_controls_inactive_desc_1">最小限のプレーヤー コントロールが有効になります。正確なジャンプをミスした場合は、シーク ボタンを追加してください。</string>
-    <string name="settings_tip_controls_inactive_desc_2">クリーンレイアウトが有効です。シーク コントロールを再度有効にして、より細かい再生処理を行います。</string>
-    <string name="settings_tip_miniplayer_active_desc_1">ミニプレーヤーの進行状況が表示されます。テーマに合ったスタイルを選択してください。</string>
-    <string name="settings_tip_miniplayer_active_desc_2">ミニプレーヤーでシークバーがアクティブになります。次に、形状と角の微調整を試してください。</string>
-    <string name="settings_tip_miniplayer_inactive_desc_1">ミニプレーヤーの進行状況は非表示になります。トラックを素早く認識するにはこれを有効にします。</string>
-    <string name="settings_tip_miniplayer_inactive_desc_2">コンパクトモードは最小限になりました。一目で分かりやすくするために進行状況をオンにします。</string>
     <!-- Lyrics Source Dialog -->
     <string name="lyrics_source_embedded_first">曲に埋め込まれた歌詞を優先的に表示させる</string>
     <string name="lyrics_source_embedded_first_desc">オーディオ ファイルのメタデータ → オンライン API → .lrc ファイルを試す</string>
@@ -2407,7 +2324,6 @@
     <string name="nearby_server_discovery_scanning">近くのサーバーをスキャン中…</string>
     <string name="nearby_server_discovery_empty">近くにサーバーが見つかりません。サーバーが実行中であり、同じ Wi-Fi ネットワークに接続されていることを確認してください。</string>
     <string name="nearby_server_discovery_rescan">再スキャン</string>
-    <string name="settings_metadata_editing">メタデータの編集</string>
     <string name="settings_enable_album_editing">アルバム編集を有効にする</string>
     <string name="settings_enable_album_editing_desc">アルバムの曲のメタデータやジャケットの変更を許可する。</string>
     <!-- F-Droid Update Warning -->
@@ -2541,8 +2457,6 @@
     <string name="player_playback_speed">スピード</string>
     <string name="player_current_rate">%1$sx</string>
     <string name="eq_preset_type_builtin">ビルトイン</string>
-    <string name="settings_formats_group_lossless">ロスレス &amp; ハイレゾ</string>
-    <string name="settings_formats_group_surround">サラウンド &amp; HDオーディオ</string>
     <string name="onboardingscreen_mode_local_desc">端末内のファイルを再生する</string>
     <string name="onboardingscreen_mode_streaming_desc">Jellyfin もしくは Subsonic サーバーから再生する</string>
     <string name="audio_routing_default">標準（推奨）</string>

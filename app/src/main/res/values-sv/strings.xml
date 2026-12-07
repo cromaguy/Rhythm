@@ -35,7 +35,6 @@
     <string name="settings_rhythm_pulse_notifications">Rhythm Tipsmeddelanden</string>
     <string name="settings_rhythm_pulse_notifications_desc">Ta emot vänliga påminnelser och lyssnande tips.</string>
     <string name="settings_rhythm_pulse_interval">Tipsintervall</string>
-    <string name="settings_rhythm_pulse_interval_dialog_title">Rhythm Tipsintervall</string>
     <!-- Settings - Queue & Playback -->
     <!-- Settings - Queue -->
     <string name="settings_queue">Kö</string>
@@ -469,12 +468,6 @@
     <string name="onboarding_rhythm_guard_age_hint">Åldersprofilen hjälper Rhythm Guard att rekommendera säkrare lyssningsgränser.</string>
     <string name="onboarding_rhythm_guard_tip_1">Autoläget tillämpar säkrare standardinställningar med minimal inställning.</string>
     <string name="onboarding_rhythm_guard_tip_3">Manuellt läge ger dig full kontroll över varningar och trösklar.</string>
-    <string name="onboarding_full_tour_prompt_title">Fortsätt med hela installationsturen?</string>
-    <string name="onboarding_full_tour_prompt_desc">Grundinställningen är klar. Fortsätt för avancerad anpassning, eller avsluta nu och utforska resten senare från Inställningar.</string>
-    <string name="onboarding_full_tour_prompt_tip_1">Hela rundturen inkluderar alternativ för uppspelning, tema, gester och mediaskanning.</string>
-    <string name="onboarding_full_tour_prompt_tip_3">Inget här är permanent. Alla val kan ändras senare.</string>
-    <string name="onboarding_continue_full_tour">Fortsätt hela rundturen</string>
-    <string name="onboarding_finish_now">Slutför installationen nu</string>
     <string name="onboarding_step_progress">%1$d av %2$d</string>
     <string name="onboarding_media_scan_title">Filtrera ditt musikbibliotek</string>
     <string name="onboarding_media_scan_desc">Styr vilka ljudfiler som visas i ditt bibliotek. Använd svartlistaläge för att dölja oönskade filer (ringsignaler, meddelanden) eller vitlistaläge för att bara visa specifika musikmappar.</string>
@@ -483,10 +476,6 @@
     <string name="onboarding_media_scan_whitelist">Vitlistläge: Visa endast låtar från valda mappar</string>
     <string name="onboarding_complete_title">Du är redo!</string>
     <string name="onboarding_complete_desc">Rhythm är redo att spela! Ditt musikbibliotek skannas i bakgrunden. Här är vad som är konfigurerat:</string>
-    <string name="onboarding_whats_next">Vad är nästa?</string>
-    <string name="onboarding_next_browse">Bläddra bland dina låtar, album och artister</string>
-    <string name="onboarding_next_create">Skapa din första spellista</string>
-    <string name="onboarding_next_finetune">Finjustera ljudet med Equalizer</string>
     <string name="onboarding_settings_change">Alla inställningar kan ändras när som helst i Inställningar</string>
     <!-- Onboarding Navigation -->
     <string name="onboarding_back">Tillbaka</string>
@@ -556,13 +545,6 @@
     <string name="option_library">Bibliotek</string>
     <!-- Onboarding Media Scan -->
     <string name="onboarding_how_it_works">Hur det fungerar</string>
-    <!-- Onboarding Setup Complete -->
-    <string name="onboarding_library_configured">Bibliotek konfigurerat</string>
-    <string name="onboarding_library_configured_desc">Dina musikbiblioteksorganisationsinställningar är inställda</string>
-    <string name="onboarding_theme_applied">Tema tillämpat</string>
-    <string name="onboarding_theme_applied_desc">Dina anpassade tema- och utseendeinställningar är klara</string>
-    <string name="onboarding_backup_options">Säkerhetskopieringsalternativ</string>
-    <string name="onboarding_backup_options_desc">Inställningar för automatisk säkerhetskopiering och återställning konfigurerade</string>
     <!-- Onboarding Update Status UI -->
     <string name="onboarding_in_progress">Pågår</string>
     <string name="onboarding_dismiss">Avvisa</string>
@@ -616,13 +598,6 @@
     <string name="miniplayer_no_song">Ingen låt spelas</string>
     <string name="badge_live">LIVE</string>
     <!-- Settings -->
-    <string name="settings_tip_gestures">Styr uppspelningen snabbare med intuitiva svep och tryck, inga extra menyer behövs.</string>
-    <string name="settings_tip_gestures_swipe">Svep uppåt på minispelaren för att öppna hela spelaren, svep sedan nedåt för att ta bort när du är klar.</string>
-    <string name="settings_tip_gestures_artwork">Dra konstverk för att byta spår och dubbeltryck på albumomslag för snabb uppspelning eller paus.</string>
-    <string name="settings_tip_media_scan">Använd mediaskanning för att dölja oönskade filer från ditt bibliotek</string>
-    <string name="settings_tip_rhythm_guard_off">Skydda din hörsel genom att aktivera Rhythm Guard</string>
-    <string name="settings_tip_rhythm_guard_auto">Rhythm Guard hanterar automatiskt säkra lyssningsgränser</string>
-    <string name="settings_tip_rhythm_guard_manual">Du kontrollerar manuellt Rhythm Guard-gränser</string>
     <string name="settings_default_screen">Standard landningsskärm</string>
     <string name="settings_default_screen_desc">Välj din startskärm</string>
     <string name="settings_home_desc">Upptäck ny musik och rekommendationer</string>
@@ -676,7 +651,6 @@
     <!-- Components: Licenses -->
     <string name="licenses_title">Licenser för öppen källkod</string>
     <string name="licenses_desc">Byggd med fantastiska projekt med öppen källkod</string>
-    <string name="licenses_apache">Licenser för öppen källkod</string>
     <string name="licenses_attribution">Denna app är licensierad under GPL-3.0. Bibliotek är licensierade under Apache 2.0 eller kompatibla licenser</string>
     <!-- Components: Player Chip Order -->
     <!-- Components: Library Tab Order -->
@@ -904,11 +878,6 @@
     <string name="cd_create_playlist">Skapa spellista</string>
     <string name="cd_song_info">Låtinformation</string>
     <string name="cd_no_song_playing">Ingen låt spelas</string>
-    <string name="cd_show_actions">Visa åtgärder</string>
-    <string name="cd_toggle_favorite">Växla favorit</string>
-    <string name="cd_show_album">Visa album</string>
-    <string name="cd_show_artist">Visa artist</string>
-    <string name="cd_reorder_chips">Beställ om chips</string>
     <string name="cd_search">Sök</string>
     <string name="cd_view_all">Visa alla</string>
     <string name="cd_rhythm_splash">Rhythm</string>
@@ -1222,7 +1191,6 @@
     <string name="player_chip_equalizer">Equalizer</string>
     <string name="player_chip_album">Album</string>
     <string name="player_chip_artist">Konstnär</string>
-    <string name="player_chip_one_visible">Minst ett chip måste vara synligt</string>
     <!-- AutoEQ & Device Configuration -->
     <string name="autoeq_manage">Hantera AutoEQ</string>
     <string name="autoeq_configure_desc">Konfigurera dina ljudenheter med optimerade AutoEQ-profiler för den bästa lyssningsupplevelsen.</string>
@@ -1508,12 +1476,6 @@
     <string name="settings_tablet_layout">Surfplattas layout på telefonen</string>
     <string name="settings_tablet_layout_desc">Använd minispelare i tablettstil på telefoner</string>
     <!-- Player Customization -->
-    <string name="settings_chip_order">Chipordning och synlighet</string>
-    <string name="settings_chip_order_desc">Anpassa och ordna om spelarens actionmarker</string>
-    <string name="settings_artwork_overlay">Konstverksöverlägg</string>
-    <string name="settings_artwork_overlay_desc">Visa överlagring på albumomslag</string>
-    <string name="settings_song_info_artwork">Låtinformation om konstverk</string>
-    <string name="settings_song_info_artwork_desc">Visa titel och artistöverlägg på albumomslaget</string>
     <string name="settings_audio_quality_badges">Ljudkvalitetsmärken</string>
     <string name="settings_audio_quality_badges_desc">Visa information om codec och bithastighet</string>
     <string name="settings_show_lyrics_player">Visa sångtexter</string>
@@ -1571,7 +1533,6 @@
     <!-- Expressive Shapes -->
     <string name="settings_shapes_album_art">Albumkonst</string>
     <string name="settings_shapes_player_controls">Spelarkontroller</string>
-    <string name="settings_shapes_mini_player">Minispelare</string>
     <!-- Lyrics Source -->
 
     <!-- API Management / Integrations -->
@@ -1729,7 +1690,6 @@
     <string name="exp_cellular_streaming">Tillåt mobilströmning</string>
     <string name="exp_codec_monitoring">Codec-övervakning</string>
     <string name="exp_codec_monitoring_desc">Logga ljudcodec och formatinformation för felsökning</string>
-    <string name="exp_developer_debugging">Utvecklare och felsökning</string>
     <string name="exp_test_crash">Testkrasch</string>
     <string name="exp_test_crash_desc">Krascha appen med tvång för att testa kraschhantering och rapportering</string>
     <string name="exp_force_player_compact_mode">Forcera spelarens kompakta läge</string>
@@ -1762,7 +1722,6 @@
     <string name="externalplaybackactivity_unable_to_open_audio">Det går inte att öppna ljudfilen</string>
     <string name="externalplaybackactivity_unsupported_or_unreadable_audio">Ljudfil som inte stöds eller är oläsbar</string>
     <string name="externalplaybackactivity_failed_to_play_audio">Det gick inte att spela upp ljudfilen</string>
-    <string name="externalplaybackactivity_open_rhythm">Öppna Rhythm</string>
     <string name="mainactivity_error_opening_file">Fel vid öppning av filen</string>
     <string name="mainactivity_unsupported_file_format">Filformat som inte stöds</string>
     <string name="mainactivity_failed_to_initialize_media">Det gick inte att initiera mediaspelaren</string>
@@ -1794,7 +1753,6 @@
     <string name="multiselectionbottomsheet_go_to_artist">Gå till artist</string>
     <string name="multiselectionbottomsheet_edit_tags">Redigera taggar</string>
     <string name="multiselectionbottomsheet_multiselection">Flerval</string>
-    <string name="playlistsongoptionsbottomsheet_song_options">Låtalternativ</string>
     <string name="animatedplaybackcontrols_previous">Föregående</string>
     <string name="homesectionorderbottomsheet_fixed_position">Fast position</string>
     <string name="homesectionorderbottomsheet_section_order_and_visibility">Sektionsordning och synlighet återställs till standard</string>
@@ -1834,7 +1792,6 @@
     <string name="onboardingscreen_enter_server_password">Ange serverlösenord</string>
     <string name="onboardingscreen_successfully_connected">Ansluten framgångsrikt!</string>
     <string name="onboardingscreen_connecting">Ansluter…</string>
-    <string name="onboardingscreen_connect_verify">Anslut och verifiera</string>
     <string name="splashscreen_go">Go</string>
     <string name="musicviewmodel_failed_to_add_to">Det gick inte att lägga till i kön: Spelaren har inte initierats</string>
     <string name="musicviewmodel_failed_to_play_next">Det gick inte att spela nästa: Spelaren har inte initierats</string>
@@ -1973,10 +1930,7 @@
     <string name="rhythmguardsettingsscreen_library_data">Biblioteksdata</string>
     <string name="rhythmguardsettingsscreen_stats_rhythm_guard">Statistik &amp; Rhythm Guard</string>
     <string name="settingsscreen_audio_offload">Ljudavladdning</string>
-    <string name="settingsscreen_personalization">Personalisering</string>
-    <string name="settingsscreen_library_focus">Biblioteksfokus</string>
     <string name="settingsscreen_audio_equalizer">Audio Equalizer</string>
-    <string name="settingsscreen_library_settings">Biblioteksinställningar</string>
     <string name="settingssearch_settings_suggestions">Inställningsförslag</string>
     <string name="updatessettingsscreen_simulating_update_installation_success">Simulering av uppdateringsinstallation (framgång!)</string>
     <string name="updatessettingsscreen_unable_to_open_release">Det gick inte att öppna releasesidan</string>
@@ -2040,43 +1994,6 @@
     <string name="settings_suggestions">Inställningsförslag</string>
     <string name="settings_suggestions_desc">Visa kontextuella förslag överst</string>
     <string name="settings_performance_desc_optimized">Optimera haptik, avkodning, markeringsram och hämtning av konstverk för att minska eftersläpningen</string>
-    <string name="moment_morning">i morse</string>
-    <string name="moment_afternoon">i eftermiddag</string>
-    <string name="moment_evening">i kväll</string>
-    <string name="moment_night">ikväll</string>
-    <string name="pulse_fresh">Fräsch sessionsenergi</string>
-    <string name="pulse_steady">Stadigt spår</string>
-    <string name="pulse_heavy">Tungt lyssnande</string>
-    <string name="pulse_marathon">Maratonläge</string>
-    <!-- Settings Tips Details -->
-    <string name="settings_tip_theme_desc_1">Uppdatera din musikspelare med livlig AMOLED-svart och vackra pastellfärger.</string>
-    <string name="settings_tip_theme_desc_2">Gör Rhythm riktigt din genom att matcha appens accent med ditt system.</string>
-    <string name="settings_tip_media_scan_desc_1">Undvik oönskade ljudklipp. Definiera uttryckligen vilka mappar vi ska skanna efter musik.</string>
-    <string name="settings_tip_media_scan_desc_2">Håll röstanteckningar och ringsignaler borta från dina spellistor med fokusmappar.</string>
-    <string name="settings_tip_sleep_timer_desc_1">Gå i viloläge medan din musik spelas. Vi pausar det automatiskt.</string>
-    <string name="settings_tip_sleep_timer_desc_2">Ställ in en automatisk insomningstimer före sänggåendet så att uppspelningen stoppar perfekt.</string>
-    <string name="settings_tip_equalizer_desc_1">Förhöj din upplevelse. Förstärk basen och justera frekvenserna med Equalizer.</string>
-    <string name="settings_tip_equalizer_desc_2">Ställ in ljudet till dina hörlurar säkert med våra avancerade ljudeffekter.</string>
-    <string name="settings_tip_backup_active_desc_1">Automatisk säkerhetskopiering är aktiv. Verifiera dina säkerhetskopior så att återställningar förblir rena.</string>
-    <string name="settings_tip_backup_active_desc_2">Skydd aktiverat: schemat ser bra ut. Kör en manuell säkerhetskopiering innan stora ändringar.</string>
-    <string name="settings_tip_backup_inactive_desc_1">Automatisk säkerhetskopiering är avstängd. Aktivera det för att skydda spellistor och Rhythm Guard-statistik.</string>
-    <string name="settings_tip_backup_inactive_desc_2">Inget skyddsnät ännu. Aktivera säkerhetskopior för att undvika att förlora din installation.</string>
-    <string name="settings_tip_updates_active_desc_1">Uppdateringar är aktiverade. Behåll dem på för korrigeringar och prestandaförbättringar.</string>
-    <string name="settings_tip_updates_active_desc_2">Du är inställd på att ta emot uppdateringar. Kontrollera kanalpreferenser för stabilitet kontra färskhet.</string>
-    <string name="settings_tip_updates_inactive_desc_1">Uppdateringar är inaktiverade. Återaktivera dem att förbli skyddade och aktuella.</string>
-    <string name="settings_tip_updates_inactive_desc_2">Du är fäst vid det aktuella bygget. Slå på uppdateringar igen när du är klar.</string>
-    <string name="settings_tip_queue_active_desc_1">Spelarens svep för att hoppa över är aktivt. Justera köreglerna för smidigare övergångar.</string>
-    <string name="settings_tip_queue_active_desc_2">Hoppa över gester är på. Matcha köbeteende till ditt lyssningsflöde.</string>
-    <string name="settings_tip_queue_inactive_desc_1">Svep för att hoppa över är avstängt. Kökontroller kan hjälpa till att hålla uppspelningen effektiv.</string>
-    <string name="settings_tip_queue_inactive_desc_2">Föredrar du explicita kontroller? Finjustera köbeteende för förutsägbar uppspelning.</string>
-    <string name="settings_tip_controls_active_desc_1">Sökknapparna är synliga. Anpassa spelarkontrollerna för att minska röran.</string>
-    <string name="settings_tip_controls_active_desc_2">Kontrollrik spelare aktiverad. Tweak layout för din tumme räckvidd.</string>
-    <string name="settings_tip_controls_inactive_desc_1">Minimala spelarkontroller aktiverade. Lägg till sökknappar om du missar exakta hopp.</string>
-    <string name="settings_tip_controls_inactive_desc_2">Ren layout aktiv. Återaktivera sökkontroller för finare uppspelningshantering.</string>
-    <string name="settings_tip_miniplayer_active_desc_1">Minispelarens framsteg är synliga. Välj en stil som matchar ditt tema.</string>
-    <string name="settings_tip_miniplayer_active_desc_2">Förloppsindikatorn är aktiv på minispelaren. Testa form- och hörnjusteringar härnäst.</string>
-    <string name="settings_tip_miniplayer_inactive_desc_1">Minispelarens framsteg är dold. Aktivera det för snabb spårmedvetenhet.</string>
-    <string name="settings_tip_miniplayer_inactive_desc_2">Kompaktläge är minimalt nu. Aktivera framsteg för bättre överblick.</string>
     <!-- Lyrics Source Dialog -->
     <string name="lyrics_source_embedded_first">Inbäddad först</string>
     <string name="lyrics_source_embedded_first_desc">Testa ljudfilsmetadata → Online-API:er → .lrc-filer</string>
@@ -2428,7 +2345,6 @@
     <string name="nearby_server_discovery_scanning">Söker efter närliggande servrar…</string>
     <string name="nearby_server_discovery_empty">Inga närliggande servrar hittades. Se till att din server är igång och ansluten till samma Wi-Fi-nätverk.</string>
     <string name="nearby_server_discovery_rescan">Skanna om</string>
-    <string name="settings_metadata_editing">Metadataredigering</string>
     <string name="settings_enable_album_editing">Aktivera albumredigering</string>
     <string name="settings_enable_album_editing_desc">Tillåt batchredigering av metadata och konstverk för hela album.</string>
     <!-- F-Droid Update Warning -->

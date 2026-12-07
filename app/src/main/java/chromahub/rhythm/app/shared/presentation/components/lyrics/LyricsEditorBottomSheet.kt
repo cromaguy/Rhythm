@@ -1310,8 +1310,8 @@ fun LyricsEditorBottomSheet(
 private fun LyricsEditorHeader(
     songTitle: String,
     hasLyrics: Boolean,
-    formatLabel: String? = null,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    formatLabel: String? = null
 ) {
     val context = LocalContext.current
     Row(

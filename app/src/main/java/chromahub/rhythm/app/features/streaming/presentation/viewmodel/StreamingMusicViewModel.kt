@@ -36,6 +36,7 @@ import chromahub.rhythm.app.shared.data.model.AppSettings
 import chromahub.rhythm.app.shared.presentation.theme.dynamic.RhythmThemeEffectTrigger
 import chromahub.rhythm.app.shared.presentation.theme.dynamic.RhythmThemeGlitchAction
 import chromahub.rhythm.app.util.ArtistSeparator
+import chromahub.rhythm.app.util.safeGetQuantityString
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -200,7 +201,6 @@ class StreamingMusicViewModel(application: Application) : AndroidViewModel(appli
     }
 
     override fun onCleared() {
-        super.onCleared()
         try {
             networkCallback?.let {
                 val connectivityManager = getApplication<Application>().getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
@@ -1774,7 +1774,7 @@ class StreamingMusicViewModel(application: Application) : AndroidViewModel(appli
             return
         }
         val app = getApplication<Application>()
-        showToast(app.getString(R.string.streaming_download_all_started, pending.size, label))
+        showToast(app.resources.safeGetQuantityString(R.plurals.streaming_download_all_started, pending.size, pending.size, label))
         _bulkDownload.value = BulkDownloadProgress(targetId = targetId, label = label, total = pending.size)
         bulkDownloadJob = viewModelScope.launch {
             var completed = 0
@@ -1785,11 +1785,11 @@ class StreamingMusicViewModel(application: Application) : AndroidViewModel(appli
                     _bulkDownload.value = _bulkDownload.value?.copy(completed = completed, failed = failed)
                 }
                 showToast(
-                    app.getString(R.string.streaming_download_all_done, completed, pending.size, label),
+                    app.resources.safeGetQuantityString(R.plurals.streaming_download_all_done, pending.size, completed, pending.size, label),
                     Toast.LENGTH_LONG
                 )
             } catch (e: kotlinx.coroutines.CancellationException) {
-                showToast(app.getString(R.string.streaming_download_all_cancelled, completed, pending.size))
+                showToast(app.resources.safeGetQuantityString(R.plurals.streaming_download_all_cancelled, pending.size, completed, pending.size))
                 throw e
             } finally {
                 _bulkDownload.value = null

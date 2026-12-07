@@ -48,6 +48,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
@@ -247,7 +248,7 @@ fun DuplicateTracksSheet(
             ) {
                 ExpressiveCookieEmptyState(
                     title = stringResource(R.string.duplicate_tracks_no_duplicates),
-                    subtitle = stringResource(R.string.duplicate_tracks_no_duplicates_desc, songs.size),
+                    subtitle = pluralStringResource(R.plurals.duplicate_tracks_no_duplicates_desc, songs.size, songs.size),
                     mainIcon = MaterialSymbolIcon("content_copy", filled = true),
                     accentIcon = RhythmIcons.CheckCircle,
                     cornerIcon = RhythmIcons.MusicNote,

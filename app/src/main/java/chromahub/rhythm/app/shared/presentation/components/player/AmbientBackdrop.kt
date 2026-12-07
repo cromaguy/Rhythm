@@ -50,9 +50,9 @@ fun AmbientBackdrop(
     accentColor: Color?,
     intensity: Float,
     baseColor: Color,
+    modifier: Modifier = Modifier,
     blurAlpha: Float = 1f,
-    animateMotion: Boolean = false,
-    modifier: Modifier = Modifier
+    animateMotion: Boolean = false
 ) {
     val context = LocalContext.current
     val clampedIntensity = intensity.coerceIn(0f, 1f)

@@ -52,7 +52,7 @@ object AutoEqController {
         val wiredDevice = devices.firstOrNull {
             it.isSink && (it.type == AudioDeviceInfo.TYPE_WIRED_HEADPHONES ||
                 it.type == AudioDeviceInfo.TYPE_WIRED_HEADSET ||
-                (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && it.type == AudioDeviceInfo.TYPE_USB_HEADSET))
+                it.type == AudioDeviceInfo.TYPE_USB_HEADSET)
         }
         if (wiredDevice != null) return "wired"
 
@@ -60,7 +60,6 @@ object AutoEqController {
     }
 
     fun resolveActiveDeviceKey(context: Context): String {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return "speaker"
         val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
             ?: return "speaker"
         val outputs = runCatching { audioManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS) }

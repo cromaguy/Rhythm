@@ -24,7 +24,7 @@ import kotlinx.coroutines.launch
  * Supports auto-switching profiles per output device (Speaker, Headset, Bluetooth, USB),
  * UI Complexity modes (Simple, Moderate, Expert), and profile Import/Export.
  */
-class ViperSettingsRepository private constructor(private val context: Context) {
+class ViperSettingsRepository private constructor(context: Context) {
 
     companion object {
         private const val PREFS_NAME = "rhythm_viper_audio_settings"
@@ -40,7 +40,7 @@ class ViperSettingsRepository private constructor(private val context: Context) 
         }
     }
 
-    private val prefs: SharedPreferences = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    private val prefs: SharedPreferences = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
     private val scope = CoroutineScope(Dispatchers.Main)
 
     private val _configFlow = MutableStateFlow(loadConfigFromPrefs())
@@ -48,8 +48,9 @@ class ViperSettingsRepository private constructor(private val context: Context) 
 
     init {
         // Monitor audio device changes to auto-switch profile if enabled
-        val audioDeviceManager = AudioDeviceManager(context)
-        val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+        val appContext = context.applicationContext
+        val audioDeviceManager = AudioDeviceManager(appContext)
+        val audioManager = appContext.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
         scope.launch {
             audioDeviceManager.availableDevices.collect { _ ->
                 if (_configFlow.value.autoDeviceProfileEnabled) {

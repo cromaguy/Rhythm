@@ -6,7 +6,7 @@
 package chromahub.rhythm.app.util
 
 import android.content.Context
-import android.net.Uri
+import androidx.core.net.toUri
 import java.io.BufferedInputStream
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -38,7 +38,7 @@ object LocalContainerLyricsReader {
         return runCatching {
             val openStream: () -> InputStream? = {
                 if (urlOrUri.startsWith("content://")) {
-                    context.contentResolver.openInputStream(Uri.parse(urlOrUri))
+                    context.contentResolver.openInputStream(urlOrUri.toUri())
                 } else {
                     val path = urlOrUri.removePrefix("file://")
                     File(path).takeIf { it.isFile && it.canRead() }?.inputStream()

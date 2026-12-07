@@ -63,10 +63,8 @@ object NetworkUtils {
         if (connectivityManager.isActiveNetworkMetered) {
             return true
         }
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.N) {
-            if (connectivityManager.restrictBackgroundStatus == ConnectivityManager.RESTRICT_BACKGROUND_STATUS_ENABLED) {
-                return true
-            }
+        if (connectivityManager.restrictBackgroundStatus == ConnectivityManager.RESTRICT_BACKGROUND_STATUS_ENABLED) {
+            return true
         }
         return false
     }

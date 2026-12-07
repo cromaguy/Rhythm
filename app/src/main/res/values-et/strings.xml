@@ -94,7 +94,6 @@
     <string name="settings_notifications">Teavitused</string>
     <string name="settings_notifications_updates_group">Rakenduse uuendused</string>
     <string name="settings_rhythm_pulse_interval">Soovituste kuvamise sagedus</string>
-    <string name="settings_rhythm_pulse_interval_dialog_title">Vali kuvamise sagedus</string>
     <string name="settings_queue">Esitusjärjekord</string>
     <string name="settings_queue_desc">Esitusjärjekorra reeglid, automaatne segamine ja loomine</string>
     <string name="settings_queue_title">Esitusjärjekorra seadistused</string>

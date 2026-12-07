@@ -18,6 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -115,7 +116,7 @@ fun OfflineSummaryLine(summary: OfflineSummary, modifier: Modifier = Modifier) {
                 summary.isComplete && summary.isAllLossless ->
                     stringResource(R.string.streaming_offline_complete_lossless)
                 summary.isComplete -> stringResource(R.string.streaming_downloaded)
-                else -> stringResource(R.string.streaming_offline_partial, summary.downloaded, summary.total)
+                else -> pluralStringResource(R.plurals.streaming_offline_partial, summary.downloaded, summary.downloaded, summary.total)
             },
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.Medium,
@@ -126,7 +127,7 @@ fun OfflineSummaryLine(summary: OfflineSummary, modifier: Modifier = Modifier) {
 
 /** Small outlined format chip for a track row, e.g. "FLAC 44.1k" or "MP3 320". */
 @Composable
-fun QualityChip(label: String, highlighted: Boolean = false, modifier: Modifier = Modifier) {
+fun QualityChip(label: String, modifier: Modifier = Modifier, highlighted: Boolean = false) {
     val color = if (highlighted) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
     Surface(
         modifier = modifier,

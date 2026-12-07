@@ -35,7 +35,6 @@
     <string name="settings_rhythm_pulse_notifications">Rhythm युक्तियाँ अधिसूचनाएँ</string>
     <string name="settings_rhythm_pulse_notifications_desc">मैत्रीपूर्ण अनुस्मारक और सुनने की युक्तियाँ प्राप्त करें।</string>
     <string name="settings_rhythm_pulse_interval">टिप्स अंतराल</string>
-    <string name="settings_rhythm_pulse_interval_dialog_title">Rhythm टिप्स अंतराल</string>
     <!-- Settings - Queue & Playback -->
     <!-- Settings - Queue -->
     <string name="settings_queue">कतार</string>
@@ -469,12 +468,6 @@
     <string name="onboarding_rhythm_guard_age_hint">आयु प्रोफ़ाइल से मदद मिलती है Rhythm गार्ड सुरक्षित सुनने की सीमा की अनुशंसा करता है।</string>
     <string name="onboarding_rhythm_guard_tip_1">ऑटो मोड न्यूनतम सेटअप के साथ सुरक्षित डिफ़ॉल्ट लागू करता है।</string>
     <string name="onboarding_rhythm_guard_tip_3">मैनुअल मोड आपको चेतावनियों और सीमाओं पर पूर्ण नियंत्रण देता है।</string>
-    <string name="onboarding_full_tour_prompt_title">पूर्ण सेटअप टूर जारी रखें?</string>
-    <string name="onboarding_full_tour_prompt_desc">कोर सेटअप हो गया है। उन्नत अनुकूलन के लिए जारी रखें, या अभी समाप्त करें और बाकी को बाद में सेटिंग्स से देखें।</string>
-    <string name="onboarding_full_tour_prompt_tip_1">पूर्ण दौरे में प्लेबैक, थीम, हावभाव और मीडिया स्कैन विकल्प शामिल हैं।</string>
-    <string name="onboarding_full_tour_prompt_tip_3">यहां कुछ भी स्थायी नहीं है। सभी विकल्प बाद में बदले जा सकते हैं.</string>
-    <string name="onboarding_continue_full_tour">पूरा दौरा जारी रखें</string>
-    <string name="onboarding_finish_now">सेटअप अभी समाप्त करें</string>
     <string name="onboarding_step_progress">%2$d में से %1$d</string>
     <string name="onboarding_media_scan_title">अपनी संगीत लाइब्रेरी को फ़िल्टर करें</string>
     <string name="onboarding_media_scan_desc">नियंत्रित करें कि आपकी लाइब्रेरी में कौन सी ऑडियो फ़ाइलें दिखाई दें। अवांछित फ़ाइलों (रिंगटोन, नोटिफिकेशन) को छिपाने के लिए ब्लैकलिस्ट मोड का उपयोग करें, या केवल विशिष्ट संगीत फ़ोल्डरों को दिखाने के लिए व्हाइटलिस्ट मोड का उपयोग करें।</string>
@@ -483,10 +476,6 @@
     <string name="onboarding_media_scan_whitelist">श्वेतसूची मोड: केवल चयनित फ़ोल्डरों से गाने दिखाएं</string>
     <string name="onboarding_complete_title">आप पूरी तरह तैयार हैं!</string>
     <string name="onboarding_complete_desc">Rhythm खेलने के लिए तैयार है! आपकी संगीत लाइब्रेरी को पृष्ठभूमि में स्कैन किया जा रहा है। यहां बताया गया है कि क्या कॉन्फ़िगर किया गया है:</string>
-    <string name="onboarding_whats_next">आगे क्या है?</string>
-    <string name="onboarding_next_browse">अपने गाने, एल्बम और कलाकार ब्राउज़ करें</string>
-    <string name="onboarding_next_create">अपनी पहली प्लेलिस्ट बनाएं</string>
-    <string name="onboarding_next_finetune">इक्वलाइज़र के साथ ऑडियो को फाइन-ट्यून करें</string>
     <string name="onboarding_settings_change">सेटिंग्स में सभी सेटिंग्स कभी भी बदली जा सकती हैं</string>
     <!-- Onboarding Navigation -->
     <string name="onboarding_back">वापस</string>
@@ -556,13 +545,6 @@
     <string name="option_library">पुस्तकालय</string>
     <!-- Onboarding Media Scan -->
     <string name="onboarding_how_it_works">यह कैसे काम करता है</string>
-    <!-- Onboarding Setup Complete -->
-    <string name="onboarding_library_configured">पुस्तकालय कॉन्फ़िगर किया गया</string>
-    <string name="onboarding_library_configured_desc">आपकी संगीत लाइब्रेरी संगठन प्राथमिकताएँ निर्धारित हैं</string>
-    <string name="onboarding_theme_applied">थीम लागू</string>
-    <string name="onboarding_theme_applied_desc">आपकी कस्टम थीम और उपस्थिति सेटिंग्स तैयार हैं</string>
-    <string name="onboarding_backup_options">बैकअप विकल्प</string>
-    <string name="onboarding_backup_options_desc">ऑटो-बैकअप और पुनर्स्थापना सेटिंग्स कॉन्फ़िगर की गईं</string>
     <!-- Onboarding Update Status UI -->
     <string name="onboarding_in_progress">प्रगति पर है</string>
     <string name="onboarding_dismiss">बर्खास्त करें</string>
@@ -616,13 +598,6 @@
     <string name="miniplayer_no_song">कोई गाना नहीं बज रहा है</string>
     <string name="badge_live">लाइव</string>
     <!-- Settings -->
-    <string name="settings_tip_gestures">सहज स्वाइप और टैप से प्लेबैक को तेजी से नियंत्रित करें, किसी अतिरिक्त मेनू की आवश्यकता नहीं है।</string>
-    <string name="settings_tip_gestures_swipe">पूरा प्लेयर खोलने के लिए मिनी प्लेयर पर ऊपर की ओर स्वाइप करें, फिर पूरा होने पर आउट करने के लिए नीचे की ओर स्वाइप करें।</string>
-    <string name="settings_tip_gestures_artwork">ट्रैक बदलने के लिए कलाकृति को स्वाइप करें और त्वरित चलाने या रोकने के लिए एल्बम कला पर दो बार टैप करें।</string>
-    <string name="settings_tip_media_scan">अपनी लाइब्रेरी से अवांछित फ़ाइलों को छिपाने के लिए मीडिया स्कैन का उपयोग करें</string>
-    <string name="settings_tip_rhythm_guard_off">Rhythm गार्ड को सक्षम करके अपनी सुनने की क्षमता को सुरक्षित रखें</string>
-    <string name="settings_tip_rhythm_guard_auto">Rhythm गार्ड स्वचालित रूप से सुरक्षित सुनने की सीमा का प्रबंधन करता है</string>
-    <string name="settings_tip_rhythm_guard_manual">आप Rhythm गार्ड सीमाओं को मैन्युअल रूप से नियंत्रित कर रहे हैं</string>
     <string name="settings_default_screen">डिफ़ॉल्ट लैंडिंग स्क्रीन</string>
     <string name="settings_default_screen_desc">अपनी प्रारंभिक स्क्रीन चुनें</string>
     <string name="settings_home_desc">नए संगीत और अनुशंसाओं की खोज करें</string>
@@ -676,7 +651,6 @@
     <!-- Components: Licenses -->
     <string name="licenses_title">ओपन सोर्स लाइसेंस</string>
     <string name="licenses_desc">अद्भुत ओपन सोर्स परियोजनाओं के साथ निर्मित</string>
-    <string name="licenses_apache">ओपन सोर्स लाइसेंस</string>
     <string name="licenses_attribution">यह ऐप जीपीएल-3.0 के तहत लाइसेंस प्राप्त है। पुस्तकालयों को Apache 2.0 या संगत लाइसेंस के तहत लाइसेंस प्राप्त है</string>
     <!-- Components: Player Chip Order -->
     <!-- Components: Library Tab Order -->
@@ -904,11 +878,6 @@
     <string name="cd_create_playlist">प्लेलिस्ट बनाएं</string>
     <string name="cd_song_info">गाने की जानकारी</string>
     <string name="cd_no_song_playing">कोई गाना नहीं बज रहा है</string>
-    <string name="cd_show_actions">क्रियाएँ दिखाएँ</string>
-    <string name="cd_toggle_favorite">पसंदीदा टॉगल करें</string>
-    <string name="cd_show_album">एल्बम दिखाएँ</string>
-    <string name="cd_show_artist">कलाकार दिखाएँ</string>
-    <string name="cd_reorder_chips">चिप्स को पुनः व्यवस्थित करें</string>
     <string name="cd_search">खोजें</string>
     <string name="cd_view_all">सभी देखें</string>
     <string name="cd_rhythm_splash">Rhythm</string>
@@ -1222,7 +1191,6 @@
     <string name="player_chip_equalizer">तुल्यकारक</string>
     <string name="player_chip_album">एल्बम</string>
     <string name="player_chip_artist">कलाकार</string>
-    <string name="player_chip_one_visible">कम से कम एक चिप अवश्य दिखनी चाहिए</string>
     <!-- AutoEQ & Device Configuration -->
     <string name="autoeq_manage">ऑटोईक्यू प्रबंधित करें</string>
     <string name="autoeq_configure_desc">सर्वोत्तम सुनने के अनुभव के लिए अपने ऑडियो उपकरणों को अनुकूलित ऑटोईक्यू प्रोफाइल के साथ कॉन्फ़िगर करें।</string>
@@ -1508,12 +1476,6 @@
     <string name="settings_tablet_layout">फोन पर टैबलेट लेआउट</string>
     <string name="settings_tablet_layout_desc">फोन पर टैबलेट-शैली के मिनीप्लेयर का उपयोग करें</string>
     <!-- Player Customization -->
-    <string name="settings_chip_order">चिप ऑर्डर और दृश्यता</string>
-    <string name="settings_chip_order_desc">प्लेयर एक्शन चिप्स को अनुकूलित और पुन: व्यवस्थित करें</string>
-    <string name="settings_artwork_overlay">कलाकृति ओवरले</string>
-    <string name="settings_artwork_overlay_desc">एल्बम कलाकृति पर ओवरले दिखाएं</string>
-    <string name="settings_song_info_artwork">कलाकृति पर गीत की जानकारी</string>
-    <string name="settings_song_info_artwork_desc">एल्बम कला पर शीर्षक और कलाकार ओवरले दिखाएं</string>
     <string name="settings_audio_quality_badges">ऑडियो गुणवत्ता बैज</string>
     <string name="settings_audio_quality_badges_desc">कोडेक और बिटरेट जानकारी प्रदर्शित करें</string>
     <string name="settings_show_lyrics_player">गीत दिखाएं</string>
@@ -1571,7 +1533,6 @@
     <!-- Expressive Shapes -->
     <string name="settings_shapes_album_art">एल्बम कला</string>
     <string name="settings_shapes_player_controls">खिलाड़ी नियंत्रण</string>
-    <string name="settings_shapes_mini_player">मिनी प्लेयर</string>
     <!-- Lyrics Source -->
 
     <!-- API Management / Integrations -->
@@ -1729,7 +1690,6 @@
     <string name="exp_cellular_streaming">सेल्युलर स्ट्रीमिंग की अनुमति दें</string>
     <string name="exp_codec_monitoring">कोडेक मॉनिटरिंग</string>
     <string name="exp_codec_monitoring_desc">डिबगिंग के लिए ऑडियो कोडेक और प्रारूप जानकारी लॉग करें</string>
-    <string name="exp_developer_debugging">डेवलपर और डिबगिंग</string>
     <string name="exp_test_crash">टेस्ट क्रैश</string>
     <string name="exp_test_crash_desc">क्रैश हैंडलिंग और रिपोर्टिंग का परीक्षण करने के लिए ऐप को जबरन क्रैश करें</string>
     <string name="exp_force_player_compact_mode">फ़ोर्स प्लेयर कॉम्पैक्ट मोड</string>
@@ -1762,7 +1722,6 @@
     <string name="externalplaybackactivity_unable_to_open_audio">ऑडियो फ़ाइल खोलने में असमर्थ</string>
     <string name="externalplaybackactivity_unsupported_or_unreadable_audio">असमर्थित या अपठनीय ऑडियो फ़ाइल</string>
     <string name="externalplaybackactivity_failed_to_play_audio">ऑडियो फ़ाइल चलाने में विफल</string>
-    <string name="externalplaybackactivity_open_rhythm">Rhythm खोलें</string>
     <string name="mainactivity_error_opening_file">फ़ाइल खोलने में त्रुटि</string>
     <string name="mainactivity_unsupported_file_format">असमर्थित फ़ाइल स्वरूप</string>
     <string name="mainactivity_failed_to_initialize_media">मीडिया प्लेयर प्रारंभ करने में विफल</string>
@@ -1794,7 +1753,6 @@
     <string name="multiselectionbottomsheet_go_to_artist">कलाकार के पास जाएँ</string>
     <string name="multiselectionbottomsheet_edit_tags">टैग संपादित करें</string>
     <string name="multiselectionbottomsheet_multiselection">बहु-चयन</string>
-    <string name="playlistsongoptionsbottomsheet_song_options">गाने के विकल्प</string>
     <string name="animatedplaybackcontrols_previous">पिछला</string>
     <string name="homesectionorderbottomsheet_fixed_position">निश्चित स्थिति</string>
     <string name="homesectionorderbottomsheet_section_order_and_visibility">अनुभाग क्रम और दृश्यता डिफ़ॉल्ट पर रीसेट हो गई</string>
@@ -1834,7 +1792,6 @@
     <string name="onboardingscreen_enter_server_password">सर्वर पासवर्ड दर्ज करें</string>
     <string name="onboardingscreen_successfully_connected">सफलतापूर्वक कनेक्ट हुआ!</string>
     <string name="onboardingscreen_connecting">कनेक्ट हो रहा है…</string>
-    <string name="onboardingscreen_connect_verify">कनेक्ट करें और सत्यापित करें</string>
     <string name="splashscreen_go">Go</string>
     <string name="musicviewmodel_failed_to_add_to">कतार में जोड़ने में विफल: प्लेयर प्रारंभ नहीं हुआ</string>
     <string name="musicviewmodel_failed_to_play_next">अगला खेलने में विफल: खिलाड़ी प्रारंभ नहीं हुआ</string>
@@ -1973,10 +1930,7 @@
     <string name="rhythmguardsettingsscreen_library_data">लाइब्रेरी डेटा</string>
     <string name="rhythmguardsettingsscreen_stats_rhythm_guard">आँकड़े और Rhythm गार्ड</string>
     <string name="settingsscreen_audio_offload">ऑडियो ऑफलोड</string>
-    <string name="settingsscreen_personalization">वैयक्तिकरण</string>
-    <string name="settingsscreen_library_focus">लाइब्रेरी फोकस</string>
     <string name="settingsscreen_audio_equalizer">ऑडियो इक्वलाइज़र</string>
-    <string name="settingsscreen_library_settings">लाइब्रेरी सेटिंग्स</string>
     <string name="settingssearch_settings_suggestions">सेटिंग्स सुझाव</string>
     <string name="updatessettingsscreen_simulating_update_installation_success">अद्यतन स्थापना का अनुकरण (सफल!)</string>
     <string name="updatessettingsscreen_unable_to_open_release">रिलीज पेज खोलने में असमर्थ</string>
@@ -2040,43 +1994,6 @@
     <string name="settings_suggestions">सेटिंग्स सुझाव</string>
     <string name="settings_suggestions_desc">शीर्ष पर प्रासंगिक सुझाव दिखाएं</string>
     <string name="settings_performance_desc_optimized">अंतराल को कम करने के लिए हैप्टिक्स, डिकोडिंग, मार्की और आर्टवर्क फ़ेचिंग को अनुकूलित करें</string>
-    <string name="moment_morning">आज सुबह</string>
-    <string name="moment_afternoon">आज दोपहर</string>
-    <string name="moment_evening">आज शाम</string>
-    <string name="moment_night">आज रात</string>
-    <string name="pulse_fresh">ताज़ा सत्र ऊर्जा</string>
-    <string name="pulse_steady">स्थिर नाली</string>
-    <string name="pulse_heavy">भारी सुनना</string>
-    <string name="pulse_marathon">मैराथन मोड</string>
-    <!-- Settings Tips Details -->
-    <string name="settings_tip_theme_desc_1">जीवंत AMOLED काले और सुंदर पेस्टल रंगों के साथ अपने म्यूजिक प्लेयर को ताज़ा करें।</string>
-    <string name="settings_tip_theme_desc_2">ऐप के उच्चारण को अपने सिस्टम से मिला कर Rhythm को वास्तव में अपना बनाएं।</string>
-    <string name="settings_tip_media_scan_desc_1">अवांछित ऑडियो क्लिप से बचें। स्पष्ट रूप से परिभाषित करें कि हमें संगीत के लिए किन फ़ोल्डरों को स्कैन करना चाहिए।</string>
-    <string name="settings_tip_media_scan_desc_2">फोकस फ़ोल्डर्स का उपयोग करके वॉयस नोट्स और रिंगटोन को अपनी प्लेलिस्ट से दूर रखें।</string>
-    <string name="settings_tip_sleep_timer_desc_1">जब आपका संगीत चल रहा हो तो सो जाएं। हम इसे स्वचालित रूप से रोक देंगे.</string>
-    <string name="settings_tip_sleep_timer_desc_2">सोने से पहले एक स्वचालित स्लीप टाइमर सेट करें ताकि प्लेबैक पूरी तरह से बंद हो जाए।</string>
-    <string name="settings_tip_equalizer_desc_1">अपने अनुभव को उन्नत करें। इक्वलाइज़र का उपयोग करके बास को बढ़ावा दें और आवृत्तियों को समायोजित करें।</string>
-    <string name="settings_tip_equalizer_desc_2">हमारे उन्नत ऑडियो प्रभावों के साथ अपने हेडफ़ोन पर ध्वनि को सुरक्षित रूप से ट्यून करें।</string>
-    <string name="settings_tip_backup_active_desc_1">ऑटो बैकअप सक्रिय है। अपने बैकअप अनुभागों को सत्यापित करें ताकि पुनर्स्थापना साफ़ रहें।</string>
-    <string name="settings_tip_backup_active_desc_2">सुरक्षा सक्षम: शेड्यूल अच्छा दिखता है। बड़े संपादनों से पहले मैन्युअल बैकअप चलाएँ।</string>
-    <string name="settings_tip_backup_inactive_desc_1">ऑटो बैकअप बंद है। प्लेलिस्ट और Rhythm गार्ड आँकड़ों की सुरक्षा के लिए इसे सक्षम करें।</string>
-    <string name="settings_tip_backup_inactive_desc_2">अभी तक कोई सुरक्षा जाल नहीं है। अपना सेटअप खोने से बचने के लिए बैकअप चालू करें।</string>
-    <string name="settings_tip_updates_active_desc_1">अपडेट सक्षम हैं। सुधार और प्रदर्शन सुधार के लिए उन्हें चालू रखें।</string>
-    <string name="settings_tip_updates_active_desc_2">आप अपडेट प्राप्त करने के लिए तैयार हैं। स्थिरता बनाम ताजगी के लिए चैनल प्राथमिकताओं की जाँच करें।</string>
-    <string name="settings_tip_updates_inactive_desc_1">अपडेट अक्षम हैं। उन्हें सुरक्षित और चालू रहने के लिए पुनः सक्षम करें।</string>
-    <string name="settings_tip_updates_inactive_desc_2">आपको वर्तमान बिल्ड पर पिन किया गया है। तैयार होने पर अपडेट वापस चालू करें।</string>
-    <string name="settings_tip_queue_active_desc_1">प्लेयर स्वाइप-टू-स्किप सक्रिय है। सहज बदलाव के लिए कतार नियमों को समायोजित करें।</string>
-    <string name="settings_tip_queue_active_desc_2">जेस्चर स्किप चालू है। अपने सुनने के प्रवाह के साथ कतार व्यवहार का मिलान करें।</string>
-    <string name="settings_tip_queue_inactive_desc_1">स्वाइप-टू-स्किप बंद है। कतार नियंत्रण प्लेबैक को कुशल बनाए रखने में मदद कर सकता है।</string>
-    <string name="settings_tip_queue_inactive_desc_2">स्पष्ट नियंत्रण पसंद करते हैं? पूर्वानुमेय प्लेबैक के लिए कतार व्यवहार को ठीक करें।</string>
-    <string name="settings_tip_controls_active_desc_1">सीक बटन दिखाई दे रहे हैं। अव्यवस्था को कम करने के लिए प्लेयर नियंत्रण को अनुकूलित करें।</string>
-    <string name="settings_tip_controls_active_desc_2">कंट्रोल-रिच प्लेयर सक्षम। अपने अंगूठे की पहुंच के लिए लेआउट में बदलाव करें।</string>
-    <string name="settings_tip_controls_inactive_desc_1">न्यूनतम प्लेयर नियंत्रण सक्षम। यदि आप सटीक छलांग लगाने से चूक जाते हैं तो सीक बटन जोड़ें।</string>
-    <string name="settings_tip_controls_inactive_desc_2">स्वच्छ लेआउट सक्रिय। बेहतर प्लेबैक हैंडलिंग के लिए सीक नियंत्रणों को पुनः सक्षम करें।</string>
-    <string name="settings_tip_miniplayer_active_desc_1">मिनी प्लेयर की प्रगति दिखाई दे रही है। ऐसी शैली चुनें जो आपकी थीम से मेल खाती हो।</string>
-    <string name="settings_tip_miniplayer_active_desc_2">प्रोग्रेस बार मिनी प्लेयर पर सक्रिय है। आगे आकार और कोने में बदलाव का प्रयास करें।</string>
-    <string name="settings_tip_miniplayer_inactive_desc_1">मिनी प्लेयर की प्रगति छिपी हुई है। त्वरित जागरूकता के लिए इसे सक्षम करें।</string>
-    <string name="settings_tip_miniplayer_inactive_desc_2">कॉम्पैक्ट मोड अब न्यूनतम है। बेहतर झलक के लिए प्रगति चालू करें।</string>
     <!-- Lyrics Source Dialog -->
     <string name="lyrics_source_embedded_first">एंबेडेड फर्स्ट</string>
     <string name="lyrics_source_embedded_first_desc">ऑडियो फ़ाइल मेटाडेटा → ऑनलाइन एपीआई → .lrc फ़ाइलें आज़माएँ</string>
@@ -2428,7 +2345,6 @@
     <string name="nearby_server_discovery_scanning">आस-पास के सर्वरों के लिए स्कैनिंग…</string>
     <string name="nearby_server_discovery_empty">कोई नजदीकी सर्वर नहीं मिला। सुनिश्चित करें कि आपका सर्वर चल रहा है और उसी वाई-फाई नेटवर्क से जुड़ा है।</string>
     <string name="nearby_server_discovery_rescan">पुनः स्कैन करें</string>
-    <string name="settings_metadata_editing">मेटाडेटा संपादन</string>
     <string name="settings_enable_album_editing">एल्बम संपादन सक्षम करें</string>
     <string name="settings_enable_album_editing_desc">संपूर्ण एल्बम के लिए मेटाडेटा और कलाकृति के बैच संपादन की अनुमति दें।</string>
     <!-- F-Droid Update Warning -->

@@ -43,8 +43,8 @@ import chromahub.rhythm.app.shared.presentation.components.icons.RhythmIcons
 @Composable
 fun ExpressiveCookieEmptyState(
     title: String,
-    subtitle: String? = null,
     modifier: Modifier = Modifier,
+    subtitle: String? = null,
     mainIcon: MaterialSymbolIcon = RhythmIcons.MusicNote,
     accentIcon: MaterialSymbolIcon = mainIcon,
     cornerIcon: MaterialSymbolIcon = mainIcon,

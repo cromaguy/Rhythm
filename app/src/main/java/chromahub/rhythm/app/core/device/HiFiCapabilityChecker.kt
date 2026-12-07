@@ -8,7 +8,6 @@ package chromahub.rhythm.app.core.device
 import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioTrack
-import android.os.Build
 import android.util.Log
 
 /**
@@ -36,10 +35,6 @@ object HiFiCapabilityChecker {
     }
 
     private fun runCheck(): Boolean {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP) {
-            return false
-        }
-
         val minBuf = try {
             AudioTrack.getMinBufferSize(
                 44_100,

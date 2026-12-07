@@ -254,10 +254,10 @@ internal fun rememberReducedMotion(): Boolean =
 @Composable
 internal fun StoryReveal(
     paused: Boolean,
+    modifier: Modifier = Modifier,
     delayMs: Int = 0,
     rise: Dp = 18.dp,
     popFrom: Float = 1f,
-    modifier: Modifier = Modifier,
     content: @Composable () -> Unit
 ) {
     val reduced = rememberReducedMotion()
@@ -390,8 +390,8 @@ internal fun rememberSummaryPalette(): ShareCardPalette {
 
 @Composable
 internal fun RhythmAppMark(
-    size: Dp = 20.dp,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    size: Dp = 20.dp
 ) {
     Image(
         painter = painterResource(R.drawable.rhythm_splash_logo),

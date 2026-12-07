@@ -258,7 +258,7 @@ fun PlaylistsSettingsScreen(
                     SettingItem(
                         icon = null,
                         title = playlist.name,
-                        description = stringResource(R.string.playlist_song_count, playlist.songs.size),
+                        description = pluralStringResource(R.plurals.playlist_song_count, playlist.songs.size, playlist.songs.size),
                         onClick = null,
                         data = playlist.id
                     )
@@ -281,7 +281,7 @@ fun PlaylistsSettingsScreen(
                     SettingItem(
                         icon = null,
                         title = playlist.name,
-                        description = stringResource(R.string.playlist_song_count, playlist.songs.size),
+                        description = pluralStringResource(R.plurals.playlist_song_count, playlist.songs.size, playlist.songs.size),
                         onClick = null,
                         data = playlist.id
                     )

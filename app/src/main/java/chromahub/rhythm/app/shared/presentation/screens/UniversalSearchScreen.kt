@@ -109,6 +109,7 @@ import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.core.net.toUri
 import chromahub.rhythm.app.util.windowScreenWidthDp
@@ -819,7 +820,7 @@ fun UniversalSearchScreen(
                                                                 color = MaterialTheme.colorScheme.onSecondaryContainer
                                                             )
                                                             Text(
-                                                                text = stringResource(R.string.search_view_all_count_format, totalSongs),
+                                                                text = pluralStringResource(R.plurals.search_view_all_count_format, totalSongs, totalSongs),
                                                                 style = MaterialTheme.typography.bodyMedium,
                                                                 color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.8f)
                                                             )
@@ -1067,7 +1068,7 @@ fun UniversalSearchScreen(
                                                             color = MaterialTheme.colorScheme.onSecondaryContainer
                                                         )
                                                         Text(
-                                                            text = stringResource(R.string.search_view_all_count_format, totalSongs),
+                                                            text = pluralStringResource(R.plurals.search_view_all_count_format, totalSongs, totalSongs),
                                                             style = MaterialTheme.typography.bodyMedium,
                                                             color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.8f)
                                                         )

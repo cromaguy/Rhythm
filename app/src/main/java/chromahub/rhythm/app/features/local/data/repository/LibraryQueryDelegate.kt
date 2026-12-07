@@ -5,6 +5,7 @@
 
 package chromahub.rhythm.app.features.local.data.repository
 
+import android.os.Environment
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
@@ -71,21 +72,35 @@ class LibraryQueryDelegate(
 
         fun isGenericRootDirectory(folderPath: String): Boolean {
             val trimmed = folderPath.trimEnd('/').lowercase(Locale.ROOT)
-            if (trimmed in setOf("/storage/emulated/0", "/storage/emulated", "/storage", "/sdcard", "/mnt/sdcard")) {
-                return true
-            }
-            for (prefix in listOf("/storage/emulated/0/", "/sdcard/", "/mnt/sdcard/")) {
-                if (trimmed.startsWith(prefix)) {
-                    val rel = trimmed.removePrefix(prefix)
+            if (trimmed.isEmpty()) return false
+            val externalRoot = runCatching {
+                Environment.getExternalStorageDirectory()?.path?.trimEnd('/')?.lowercase(Locale.ROOT)
+            }.getOrNull()?.takeIf { it.isNotEmpty() }
+            if (externalRoot != null) {
+                if (trimmed == externalRoot) return true
+                if (trimmed.startsWith("$externalRoot/")) {
+                    val rel = trimmed.removePrefix("$externalRoot/")
                     if (!rel.contains('/') && rel in GENERIC_DIRECTORY_NAMES) return true
                 }
             }
-            if (trimmed.startsWith("/storage/")) {
-                val parts = trimmed.removePrefix("/storage/").split('/')
-                if (parts.size == 1) return true
-                if (parts.size == 2 && parts[1] in GENERIC_DIRECTORY_NAMES) return true
+            val segments = trimmed.trimStart('/').split('/').filter { it.isNotEmpty() }
+            return when {
+                segments == listOf("storage") ||
+                    segments == listOf("storage", "emulated") ||
+                    (segments.size == 3 && segments[0] == "storage" && segments[1] == "emulated") ||
+                    segments == listOf("sdcard") ||
+                    segments == listOf("mnt", "sdcard") -> true
+                segments.size == 4 && segments[0] == "storage" && segments[1] == "emulated" ->
+                    segments[3] in GENERIC_DIRECTORY_NAMES
+                segments.size == 2 && segments[0] == "sdcard" ->
+                    segments[1] in GENERIC_DIRECTORY_NAMES
+                segments.size == 3 && segments[0] == "mnt" && segments[1] == "sdcard" ->
+                    segments[2] in GENERIC_DIRECTORY_NAMES
+                segments.size == 2 && segments[0] == "storage" -> true
+                segments.size == 3 && segments[0] == "storage" ->
+                    segments[2] in GENERIC_DIRECTORY_NAMES
+                else -> false
             }
-            return false
         }
 
         fun extractPrimaryArtist(artistStr: String): String {

@@ -22,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableDoubleStateOf
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -104,9 +105,9 @@ half4 main(float2 fragCoord) {
 fun BeatSyncFluidBackground(
     coverBitmap: Bitmap?,
     isPlaying: Boolean,
+    modifier: Modifier = Modifier,
     isVisible: Boolean = true,
-    dimAlpha: Float = 0.68f,
-    modifier: Modifier = Modifier
+    dimAlpha: Float = 0.68f
 ) {
     if (coverBitmap == null || coverBitmap.isRecycled) {
         Box(modifier = modifier.fillMaxSize())
@@ -120,10 +121,10 @@ fun BeatSyncFluidBackground(
     }
     val paint = remember(shader) { Paint().apply { this.shader = shader } }
     var previousBitmap by remember { mutableStateOf(coverBitmap) }
-    var morph by remember { mutableStateOf(1f) }
+    var morph by remember { mutableFloatStateOf(1f) }
     var phaseTime by remember { mutableDoubleStateOf(0.0) }
     var lastFrameNanos by remember { mutableLongStateOf(0L) }
-    var smoothedEnergy by remember { mutableStateOf(0f) }
+    var smoothedEnergy by remember { mutableFloatStateOf(0f) }
     val shouldMove = isPlaying && isVisible
     val motionFactorAnim = remember { Animatable(0f) }
 

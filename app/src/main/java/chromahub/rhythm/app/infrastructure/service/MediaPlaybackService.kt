@@ -20,6 +20,7 @@ import android.os.Bundle
 import android.util.Log
 import androidx.annotation.OptIn
 import androidx.core.content.ContextCompat
+import androidx.core.net.toUri
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
@@ -54,6 +55,7 @@ import chromahub.rhythm.app.infrastructure.service.player.PreloadController
 import chromahub.rhythm.app.infrastructure.service.player.QueueTimelinePolicy
 import chromahub.rhythm.app.infrastructure.service.player.replaygain.ReplayGainCache
 import chromahub.rhythm.app.infrastructure.service.player.MissingLocalMediaClassifier
+import chromahub.rhythm.app.infrastructure.provider.RhythmAlbumArtProvider
 import chromahub.rhythm.app.infrastructure.service.util.RhythmBitmapLoader
 import chromahub.rhythm.app.core.device.HiFiCapabilityChecker
 import chromahub.rhythm.app.core.device.DeviceCapabilitiesProvider
@@ -685,24 +687,22 @@ class MediaPlaybackService : MediaLibraryService(), Player.Listener {
                 }
             }
 
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                val audioManager = applicationContext.getSystemService(Context.AUDIO_SERVICE) as? android.media.AudioManager
-                val callback = ServiceAudioDeviceCallback(
-                    serviceRef = java.lang.ref.WeakReference(this),
-                    appContext = applicationContext,
-                    appSettings = appSettings
+            val audioManager = applicationContext.getSystemService(Context.AUDIO_SERVICE) as? android.media.AudioManager
+            val callback = ServiceAudioDeviceCallback(
+                serviceRef = java.lang.ref.WeakReference(this),
+                appContext = applicationContext,
+                appSettings = appSettings
+            )
+            val callbackHandler = android.os.Handler(android.os.Looper.getMainLooper())
+            audioDeviceCallback = callback
+            audioDeviceCallbackHandler = callbackHandler
+            audioManager?.registerAudioDeviceCallback(callback, callbackHandler)
+            syncExternalOutputHapticsMute(audioManager)
+            serviceScope.launch {
+                chromahub.rhythm.app.infrastructure.audio.peq.AutoEqController.syncForActiveOutputDevice(
+                    applicationContext,
+                    appSettings
                 )
-                val callbackHandler = android.os.Handler(android.os.Looper.getMainLooper())
-                audioDeviceCallback = callback
-                audioDeviceCallbackHandler = callbackHandler
-                audioManager?.registerAudioDeviceCallback(callback, callbackHandler)
-                syncExternalOutputHapticsMute(audioManager)
-                serviceScope.launch {
-                    chromahub.rhythm.app.infrastructure.audio.peq.AutoEqController.syncForActiveOutputDevice(
-                        applicationContext,
-                        appSettings
-                    )
-                }
             }
         } catch (e: Exception) {
             Log.e(TAG, "Error setting up Bluetooth codec and audio device monitoring", e)
@@ -2165,12 +2165,6 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
         }
         applyUsbExclusiveRoutingPreference()
         val isBitPerfect = appSettings.audioRoutingMode.value == "app"
-        player.apply {
-            // Audio normalization - NOT IMPLEMENTED
-            // if (appSettings.audioNormalization.value) {
-            //     volume = 1.0f
-            // }
-        }
 
         // Apply Replay Gain settings
         rhythmPlayerEngine.applyReplayGainSettings(if (isBitPerfect) false else appSettings.replayGain.value)
@@ -2188,7 +2182,6 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
                 "Gapless=${appSettings.gaplessPlayback.value}, " +
                 "SkipSilence=${appSettings.skipSilenceEnabled.value}, " +
                 "Crossfade=${appSettings.crossfade.value} (${appSettings.crossfadeDuration.value}s)")
-                // Normalization and ReplayGain removed as not implemented
     }
     
     // Crossfade is now handled by RhythmPlayerEngine + TransitionController
@@ -2810,19 +2803,17 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
         cancelSleepTimerProgressNotification()
         serviceScope.cancel()
         
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            audioDeviceCallback?.let { callback ->
-                callback.detach()
-                try {
-                    (applicationContext.getSystemService(Context.AUDIO_SERVICE) as? android.media.AudioManager)
-                        ?.unregisterAudioDeviceCallback(callback)
-                } catch (_: Exception) {
-                }
-                audioDeviceCallback = null
+        audioDeviceCallback?.let { callback ->
+            callback.detach()
+            try {
+                (applicationContext.getSystemService(Context.AUDIO_SERVICE) as? android.media.AudioManager)
+                    ?.unregisterAudioDeviceCallback(callback)
+            } catch (_: Exception) {
             }
-            audioDeviceCallbackHandler?.removeCallbacksAndMessages(null)
-            audioDeviceCallbackHandler = null
+            audioDeviceCallback = null
         }
+        audioDeviceCallbackHandler?.removeCallbacksAndMessages(null)
+        audioDeviceCallbackHandler = null
         if (::preloadController.isInitialized) {
             preloadController.release()
         }
@@ -2878,6 +2869,10 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
             controller: MediaSession.ControllerInfo
         ): MediaSession.ConnectionResult {
             Log.d(TAG, "onConnect: ${controller.packageName}")
+            val controllerPkg = controller.packageName
+            if (controllerPkg.isNotBlank() && controllerPkg != packageName) {
+                grantArtworkProviderAccess(controllerPkg)
+            }
             val availableCommands = MediaSession.ConnectionResult.DEFAULT_SESSION_AND_LIBRARY_COMMANDS
                 .buildUpon()
             if (session.isMediaNotificationController(controller) ||
@@ -3107,6 +3102,30 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
             Log.d(TAG, "onDisconnected: ${controller.packageName}")
             super.onDisconnected(session, controller)
         }
+
+        private fun grantArtworkProviderAccess(targetPackage: String) {
+            try {
+                grantUriPermission(
+                    targetPackage,
+                    "content://${RhythmAlbumArtProvider.PROVIDER_AUTHORITY}".toUri(),
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_PREFIX_URI_PERMISSION
+                )
+            } catch (_: Exception) {
+            }
+            if (::player.isInitialized) {
+                val activeArtwork = player.currentMediaItem?.mediaMetadata?.artworkUri
+                if (activeArtwork?.authority == RhythmAlbumArtProvider.PROVIDER_AUTHORITY) {
+                    try {
+                        grantUriPermission(
+                            targetPackage,
+                            activeArtwork,
+                            Intent.FLAG_GRANT_READ_URI_PERMISSION
+                        )
+                    } catch (_: Exception) {
+                    }
+                }
+            }
+        }
         
         override fun onAddMediaItems(
             mediaSession: MediaSession,
@@ -3324,7 +3343,7 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
     }
 
     private fun syncExternalOutputHapticsMute(audioManager: android.media.AudioManager?) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M || audioManager == null) return
+        if (audioManager == null) return
         val outputs = runCatching { audioManager.getDevices(android.media.AudioManager.GET_DEVICES_OUTPUTS) }
             .getOrNull() ?: emptyArray()
         val externalMuted = chromahub.rhythm.app.infrastructure.audio.haptics.MusicHapticsController
@@ -3344,9 +3363,7 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
             }
 
             val audioManager = getSystemService(Context.AUDIO_SERVICE) as AudioManager
-            val outputDevices = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                audioManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
-            } else emptyArray()
+            val outputDevices = audioManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
 
             val bluetoothDevice = outputDevices.firstOrNull {
                 it.type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP ||

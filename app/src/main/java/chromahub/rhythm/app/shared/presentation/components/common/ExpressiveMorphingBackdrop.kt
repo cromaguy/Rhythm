@@ -77,8 +77,8 @@ private data class BackdropBlobSpec(
 fun ExpressiveMorphingBackdrop(
     step: Int,
     primaryTint: Color,
-    secondaryTint: Color = primaryTint,
     modifier: Modifier = Modifier,
+    secondaryTint: Color = primaryTint,
     bottomGradientColor: Color? = null,
     reducedMotion: Boolean = remember {
         runCatching { !ValueAnimator.areAnimatorsEnabled() }.getOrDefault(false)

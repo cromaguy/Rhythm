@@ -35,7 +35,6 @@
     <string name="settings_rhythm_pulse_notifications">Rhythm உதவிக்குறிப்புகள் அறிவிப்புகள்</string>
     <string name="settings_rhythm_pulse_notifications_desc">நட்பு நினைவூட்டல்கள் மற்றும் கேட்கும் உதவிக்குறிப்புகளைப் பெறுங்கள்.</string>
     <string name="settings_rhythm_pulse_interval">குறிப்புகள் இடைவெளி</string>
-    <string name="settings_rhythm_pulse_interval_dialog_title">Rhythm குறிப்புகள் இடைவெளி</string>
     <!-- Settings - Queue & Playback -->
     <!-- Settings - Queue -->
     <string name="settings_queue">வரிசை</string>
@@ -469,12 +468,6 @@
     <string name="onboarding_rhythm_guard_age_hint">வயது விவரக்குறிப்பு Rhythm காவலர் பாதுகாப்பான கேட்கும் வரம்புகளைப் பரிந்துரைக்க உதவுகிறது.</string>
     <string name="onboarding_rhythm_guard_tip_1">தன்னியக்க பயன்முறையானது குறைந்தபட்ச அமைப்பில் பாதுகாப்பான இயல்புநிலைகளைப் பயன்படுத்துகிறது.</string>
     <string name="onboarding_rhythm_guard_tip_3">கையேடு பயன்முறையானது எச்சரிக்கைகள் மற்றும் வரம்புகள் மீது உங்களுக்கு முழுக் கட்டுப்பாட்டை அளிக்கிறது.</string>
-    <string name="onboarding_full_tour_prompt_title">முழு அமைவு சுற்றுப்பயணத்தைத் தொடரவா?</string>
-    <string name="onboarding_full_tour_prompt_desc">மைய அமைப்பு செய்யப்படுகிறது. மேம்பட்ட தனிப்பயனாக்கத்தைத் தொடரவும் அல்லது இப்போது முடித்துவிட்டு மீதமுள்ளவற்றை அமைப்புகளில் இருந்து பின்னர் ஆராயவும்.</string>
-    <string name="onboarding_full_tour_prompt_tip_1">முழு சுற்றுப்பயணமும் பின்னணி, தீம், சைகை மற்றும் மீடியா ஸ்கேன் விருப்பங்களை உள்ளடக்கியது.</string>
-    <string name="onboarding_full_tour_prompt_tip_3">இங்கு எதுவும் நிரந்தரம் இல்லை. அனைத்து தேர்வுகளும் பின்னர் மாற்றப்படலாம்.</string>
-    <string name="onboarding_continue_full_tour">முழு சுற்றுப்பயணத்தைத் தொடரவும்</string>
-    <string name="onboarding_finish_now">இப்போது அமைவை முடிக்கவும்</string>
     <string name="onboarding_step_progress">%1$d / %2$d</string>
     <string name="onboarding_media_scan_title">உங்கள் இசை நூலகத்தை வடிகட்டவும்</string>
     <string name="onboarding_media_scan_desc">உங்கள் நூலகத்தில் எந்த ஆடியோ கோப்புகள் தோன்றும் என்பதைக் கட்டுப்படுத்தவும். தேவையற்ற கோப்புகளை (ரிங்டோன்கள், அறிவிப்புகள்) மறைக்க பிளாக்லிஸ்ட் பயன்முறையைப் பயன்படுத்தவும் அல்லது குறிப்பிட்ட இசை கோப்புறைகளை மட்டும் காட்ட ஒயிட்லிஸ்ட் பயன்முறையைப் பயன்படுத்தவும்.</string>
@@ -483,10 +476,6 @@
     <string name="onboarding_media_scan_whitelist">அனுமதிப்பட்டியல் பயன்முறை: தேர்ந்தெடுக்கப்பட்ட கோப்புறைகளிலிருந்து பாடல்களை மட்டும் காட்டு</string>
     <string name="onboarding_complete_title">நீங்கள் தயாராகிவிட்டீர்கள்!</string>
     <string name="onboarding_complete_desc">Rhythm விளையாடத் தயாராக உள்ளது! உங்கள் இசை நூலகம் பின்னணியில் ஸ்கேன் செய்யப்படுகிறது. கட்டமைக்கப்பட்டவை இதோ:</string>
-    <string name="onboarding_whats_next">அடுத்து என்ன?</string>
-    <string name="onboarding_next_browse">உங்கள் பாடல்கள், ஆல்பங்கள் மற்றும் கலைஞர்களை உலாவவும்</string>
-    <string name="onboarding_next_create">உங்கள் முதல் பட்டியலை உருவாக்கவும்</string>
-    <string name="onboarding_next_finetune">ஈக்வலைசருடன் ஆடியோவை நன்றாக மாற்றவும்</string>
     <string name="onboarding_settings_change">எல்லா அமைப்புகளையும் அமைப்புகளில் எப்போது வேண்டுமானாலும் மாற்றலாம்</string>
     <!-- Onboarding Navigation -->
     <string name="onboarding_back">பின்</string>
@@ -556,13 +545,6 @@
     <string name="option_library">நூலகம்</string>
     <!-- Onboarding Media Scan -->
     <string name="onboarding_how_it_works">இது எப்படி வேலை செய்கிறது</string>
-    <!-- Onboarding Setup Complete -->
-    <string name="onboarding_library_configured">நூலகம் கட்டமைக்கப்பட்டது</string>
-    <string name="onboarding_library_configured_desc">உங்கள் இசை நூலக அமைப்பு விருப்பத்தேர்வுகள் அமைக்கப்பட்டுள்ளன</string>
-    <string name="onboarding_theme_applied">தீம் பயன்படுத்தப்பட்டது</string>
-    <string name="onboarding_theme_applied_desc">உங்கள் தனிப்பயன் தீம் மற்றும் தோற்ற அமைப்புகள் தயாராக உள்ளன</string>
-    <string name="onboarding_backup_options">காப்பு விருப்பங்கள்</string>
-    <string name="onboarding_backup_options_desc">தானியங்கு காப்பு மற்றும் மறுசீரமைப்பு அமைப்புகள் கட்டமைக்கப்பட்டுள்ளன</string>
     <!-- Onboarding Update Status UI -->
     <string name="onboarding_in_progress">செயல்பாட்டில் உள்ளது</string>
     <string name="onboarding_dismiss">நிராகரிக்கவும்</string>
@@ -616,13 +598,6 @@
     <string name="miniplayer_no_song">பாடல் இல்லை</string>
     <string name="badge_live">நேரலை</string>
     <!-- Settings -->
-    <string name="settings_tip_gestures">உள்ளுணர்வு ஸ்வைப்கள் மற்றும் தட்டுகள் மூலம் பிளேபேக்கை வேகமாக கட்டுப்படுத்தவும், கூடுதல் மெனுக்கள் தேவையில்லை.</string>
-    <string name="settings_tip_gestures_swipe">முழு பிளேயரையும் திறக்க மினி பிளேயரில் மேல்நோக்கி ஸ்வைப் செய்யவும், பிறகு முடிந்ததும் டிஸ்மிஸ் செய்ய கீழே ஸ்வைப் செய்யவும்.</string>
-    <string name="settings_tip_gestures_artwork">டிராக்குகளை மாற்ற கலைப்படைப்புகளை ஸ்வைப் செய்யவும் மற்றும் விரைவாக விளையாட அல்லது இடைநிறுத்தப்படுவதற்கு ஆல்பம் கலையை இருமுறை தட்டவும்.</string>
-    <string name="settings_tip_media_scan">உங்கள் நூலகத்திலிருந்து தேவையற்ற கோப்புகளை மறைக்க மீடியா ஸ்கேன் பயன்படுத்தவும்</string>
-    <string name="settings_tip_rhythm_guard_off">Rhythm காவலரை இயக்குவதன் மூலம் உங்கள் செவித்திறனைப் பாதுகாக்கவும்</string>
-    <string name="settings_tip_rhythm_guard_auto">Rhythm காவலர் பாதுகாப்பாக கேட்கும் வரம்புகளை தானாகவே நிர்வகிக்கிறது</string>
-    <string name="settings_tip_rhythm_guard_manual">நீங்கள் Rhythm காவலர் வரம்புகளை கைமுறையாகக் கட்டுப்படுத்துகிறீர்கள்</string>
     <string name="settings_default_screen">இயல்புநிலை லேண்டிங் ஸ்கிரீன்</string>
     <string name="settings_default_screen_desc">உங்கள் தொடக்கத் திரையைத் தேர்ந்தெடுக்கவும்</string>
     <string name="settings_home_desc">புதிய இசை மற்றும் பரிந்துரைகளைக் கண்டறியவும்</string>
@@ -676,7 +651,6 @@
     <!-- Components: Licenses -->
     <string name="licenses_title">திறந்த மூல உரிமங்கள்</string>
     <string name="licenses_desc">அற்புதமான திறந்த மூல திட்டங்களுடன் கட்டப்பட்டது</string>
-    <string name="licenses_apache">திறந்த மூல உரிமங்கள்</string>
     <string name="licenses_attribution">இந்தப் பயன்பாடு GPL-3.0 இன் கீழ் உரிமம் பெற்றது. Apache 2.0 அல்லது இணக்கமான உரிமங்களின் கீழ் நூலகங்கள் உரிமம் பெற்றவை</string>
     <!-- Components: Player Chip Order -->
     <!-- Components: Library Tab Order -->
@@ -904,11 +878,6 @@
     <string name="cd_create_playlist">பிளேலிஸ்ட்டை உருவாக்கவும்</string>
     <string name="cd_song_info">பாடல் தகவல்</string>
     <string name="cd_no_song_playing">பாடல் இல்லை</string>
-    <string name="cd_show_actions">செயல்களைக் காட்டு</string>
-    <string name="cd_toggle_favorite">பிடித்ததை மாற்று</string>
-    <string name="cd_show_album">ஆல்பத்தைக் காட்டு</string>
-    <string name="cd_show_artist">கலைஞரைக் காட்டு</string>
-    <string name="cd_reorder_chips">சில்லுகளை மறுவரிசைப்படுத்தவும்</string>
     <string name="cd_search">தேடல்</string>
     <string name="cd_view_all">அனைத்தையும் காண்க</string>
     <string name="cd_rhythm_splash">Rhythm</string>
@@ -1222,7 +1191,6 @@
     <string name="player_chip_equalizer">சமநிலைப்படுத்தி</string>
     <string name="player_chip_album">ஆல்பம்</string>
     <string name="player_chip_artist">கலைஞர்</string>
-    <string name="player_chip_one_visible">குறைந்தபட்சம் ஒரு சிப் தெரியும்</string>
     <!-- AutoEQ & Device Configuration -->
     <string name="autoeq_manage">AutoEQ ஐ நிர்வகிக்கவும்</string>
     <string name="autoeq_configure_desc">சிறந்த கேட்கும் அனுபவத்திற்காக உங்கள் ஆடியோ சாதனங்களை மேம்படுத்தப்பட்ட AutoEQ சுயவிவரங்களுடன் உள்ளமைக்கவும்.</string>
@@ -1508,12 +1476,6 @@
     <string name="settings_tablet_layout">ஃபோனில் டேப்லெட் லேஅவுட்</string>
     <string name="settings_tablet_layout_desc">தொலைபேசிகளில் டேப்லெட்-பாணி மினிபிளேயரைப் பயன்படுத்தவும்</string>
     <!-- Player Customization -->
-    <string name="settings_chip_order">சிப் ஆர்டர் &amp; தெரிவுநிலை</string>
-    <string name="settings_chip_order_desc">பிளேயர் அதிரடி சில்லுகளைத் தனிப்பயனாக்கவும் மறுவரிசைப்படுத்தவும்</string>
-    <string name="settings_artwork_overlay">கலைப்படைப்பு மேலடுக்கு</string>
-    <string name="settings_artwork_overlay_desc">ஆல்பம் கலைப்படைப்பில் மேலடுக்கைக் காட்டு</string>
-    <string name="settings_song_info_artwork">கலைப்படைப்பு பற்றிய பாடல் தகவல்</string>
-    <string name="settings_song_info_artwork_desc">ஆல்பம் கலையில் தலைப்பு மற்றும் கலைஞர் மேலடுக்கைக் காட்டு</string>
     <string name="settings_audio_quality_badges">ஆடியோ தர பேட்ஜ்கள்</string>
     <string name="settings_audio_quality_badges_desc">கோடெக் மற்றும் பிட்ரேட் தகவலைக் காண்பி</string>
     <string name="settings_show_lyrics_player">பாடல் வரிகளைக் காட்டு</string>
@@ -1571,7 +1533,6 @@
     <!-- Expressive Shapes -->
     <string name="settings_shapes_album_art">ஆல்பம் கலை</string>
     <string name="settings_shapes_player_controls">வீரர் கட்டுப்பாடுகள்</string>
-    <string name="settings_shapes_mini_player">மினி பிளேயர்</string>
     <!-- Lyrics Source -->
 
     <!-- API Management / Integrations -->
@@ -1729,7 +1690,6 @@
     <string name="exp_cellular_streaming">செல்லுலார் ஸ்ட்ரீமிங்கை அனுமதிக்கவும்</string>
     <string name="exp_codec_monitoring">கோடெக் கண்காணிப்பு</string>
     <string name="exp_codec_monitoring_desc">பிழைத்திருத்தத்திற்கான ஆடியோ கோடெக் மற்றும் வடிவமைப்புத் தகவலைப் பதிவு செய்யவும்</string>
-    <string name="exp_developer_debugging">டெவலப்பர் &amp; பிழைத்திருத்தம்</string>
     <string name="exp_test_crash">டெஸ்ட் கிராஷ்</string>
     <string name="exp_test_crash_desc">செயலிழப்பு கையாளுதல் மற்றும் அறிக்கையிடலை சோதிக்க பயன்பாட்டை வலுக்கட்டாயமாக செயலிழக்கச் செய்யவும்</string>
     <string name="exp_force_player_compact_mode">ஃபோர்ஸ் பிளேயர் காம்பாக்ட் மோட்</string>
@@ -1762,7 +1722,6 @@
     <string name="externalplaybackactivity_unable_to_open_audio">ஆடியோ கோப்பைத் திறக்க முடியவில்லை</string>
     <string name="externalplaybackactivity_unsupported_or_unreadable_audio">ஆதரிக்கப்படாத அல்லது படிக்க முடியாத ஆடியோ கோப்பு</string>
     <string name="externalplaybackactivity_failed_to_play_audio">ஆடியோ கோப்பை இயக்குவதில் தோல்வி</string>
-    <string name="externalplaybackactivity_open_rhythm">திற Rhythm</string>
     <string name="mainactivity_error_opening_file">கோப்பை திறப்பதில் பிழை</string>
     <string name="mainactivity_unsupported_file_format">ஆதரிக்கப்படாத கோப்பு வடிவம்</string>
     <string name="mainactivity_failed_to_initialize_media">மீடியா பிளேயரை துவக்குவதில் தோல்வி</string>
@@ -1794,7 +1753,6 @@
     <string name="multiselectionbottomsheet_go_to_artist">கலைஞரிடம் செல்லுங்கள்</string>
     <string name="multiselectionbottomsheet_edit_tags">குறிச்சொற்களைத் திருத்து</string>
     <string name="multiselectionbottomsheet_multiselection">பல தேர்வு</string>
-    <string name="playlistsongoptionsbottomsheet_song_options">பாடல் விருப்பங்கள்</string>
     <string name="animatedplaybackcontrols_previous">முந்தைய</string>
     <string name="homesectionorderbottomsheet_fixed_position">நிலையான நிலை</string>
     <string name="homesectionorderbottomsheet_section_order_and_visibility">பிரிவு வரிசை மற்றும் தெரிவுநிலை இயல்புநிலைக்கு மீட்டமைக்கப்பட்டது</string>
@@ -1834,7 +1792,6 @@
     <string name="onboardingscreen_enter_server_password">சர்வர் கடவுச்சொல்லை உள்ளிடவும்</string>
     <string name="onboardingscreen_successfully_connected">வெற்றிகரமாக இணைக்கப்பட்டது!</string>
     <string name="onboardingscreen_connecting">இணைக்கிறது…</string>
-    <string name="onboardingscreen_connect_verify">இணைக்கவும் &amp; சரிபார்க்கவும்</string>
     <string name="splashscreen_go">Go</string>
     <string name="musicviewmodel_failed_to_add_to">வரிசையில் சேர்க்க முடியவில்லை: பிளேயர் துவக்கப்படவில்லை</string>
     <string name="musicviewmodel_failed_to_play_next">அடுத்து விளையாடுவதில் தோல்வி: வீரர் துவக்கப்படவில்லை</string>
@@ -1973,10 +1930,7 @@
     <string name="rhythmguardsettingsscreen_library_data">நூலகத் தரவு</string>
     <string name="rhythmguardsettingsscreen_stats_rhythm_guard">புள்ளிவிவரங்கள் &amp; Rhythm காவலர்</string>
     <string name="settingsscreen_audio_offload">ஆடியோ ஆஃப்லோட்</string>
-    <string name="settingsscreen_personalization">தனிப்பயனாக்கம்</string>
-    <string name="settingsscreen_library_focus">நூலக கவனம்</string>
     <string name="settingsscreen_audio_equalizer">ஆடியோ ஈக்வலைசர்</string>
-    <string name="settingsscreen_library_settings">நூலக அமைப்புகள்</string>
     <string name="settingssearch_settings_suggestions">அமைப்புகள் பரிந்துரைகள்</string>
     <string name="updatessettingsscreen_simulating_update_installation_success">புதுப்பிப்பு நிறுவலை உருவகப்படுத்துதல் (வெற்றி!)</string>
     <string name="updatessettingsscreen_unable_to_open_release">வெளியீட்டுப் பக்கத்தைத் திறக்க முடியவில்லை</string>
@@ -2040,43 +1994,6 @@
     <string name="settings_suggestions">அமைப்புகள் பரிந்துரைகள்</string>
     <string name="settings_suggestions_desc">மேற்புறத்தில் சூழல் சார்ந்த பரிந்துரைகளைக் காட்டு</string>
     <string name="settings_performance_desc_optimized">பின்னடைவைக் குறைக்க ஹாப்டிக்ஸ், டிகோடிங், மார்க்யூ மற்றும் ஆர்ட்வொர்க் பெறுதல் ஆகியவற்றை மேம்படுத்தவும்</string>
-    <string name="moment_morning">இன்று காலை</string>
-    <string name="moment_afternoon">இன்று மதியம்</string>
-    <string name="moment_evening">இன்று மாலை</string>
-    <string name="moment_night">இன்றிரவு</string>
-    <string name="pulse_fresh">புதிய அமர்வு ஆற்றல்</string>
-    <string name="pulse_steady">நிலையான பள்ளம்</string>
-    <string name="pulse_heavy">அதிகம் கேட்பது</string>
-    <string name="pulse_marathon">மராத்தான் முறை</string>
-    <!-- Settings Tips Details -->
-    <string name="settings_tip_theme_desc_1">கலகலப்பான AMOLED கருப்பு மற்றும் அழகான வெளிர் வண்ணங்களுடன் உங்கள் மியூசிக் பிளேயரைப் புதுப்பிக்கவும்.</string>
-    <string name="settings_tip_theme_desc_2">ஆப்ஸின் உச்சரிப்பை உங்கள் சிஸ்டத்துடன் பொருத்துவதன் மூலம் Rhythm ஐ உண்மையிலேயே உங்களுடையதாக ஆக்குங்கள்.</string>
-    <string name="settings_tip_media_scan_desc_1">தேவையற்ற ஆடியோ கிளிப்களைத் தவிர்க்கவும். இசைக்காக எந்த கோப்புறைகளை ஸ்கேன் செய்ய வேண்டும் என்பதை வெளிப்படையாக வரையறுக்கவும்.</string>
-    <string name="settings_tip_media_scan_desc_2">ஃபோகஸ் கோப்புறைகளைப் பயன்படுத்தி குரல் குறிப்புகள் மற்றும் ரிங்டோன்களை உங்கள் பிளேலிஸ்ட்களிலிருந்து விலக்கி வைக்கவும்.</string>
-    <string name="settings_tip_sleep_timer_desc_1">உங்கள் இசை ஒலிக்கும்போது உறங்கச் செல்லுங்கள். நாங்கள் தானாகவே அதை இடைநிறுத்துவோம்.</string>
-    <string name="settings_tip_sleep_timer_desc_2">படுக்கைக்கு முன் ஒரு தானியங்கி தூக்க நேரத்தை அமைக்கவும், அதனால் பிளேபேக் சரியாக நின்றுவிடும்.</string>
-    <string name="settings_tip_equalizer_desc_1">உங்கள் அனுபவத்தை உயர்த்துங்கள். ஈக்வலைசரைப் பயன்படுத்தி பாஸை அதிகரிக்கவும் மற்றும் அதிர்வெண்களை சரிசெய்யவும்.</string>
-    <string name="settings_tip_equalizer_desc_2">எங்களின் மேம்பட்ட ஆடியோ எஃபெக்ட் மூலம் உங்கள் ஹெட்ஃபோன்களில் ஒலியைப் பாதுகாப்பாக டியூன் செய்யுங்கள்.</string>
-    <string name="settings_tip_backup_active_desc_1">தானியங்கு காப்புப்பிரதி செயலில் உள்ளது. உங்கள் காப்புப் பிரிவைச் சரிபார்க்கவும், இதனால் மீட்டமைப்புகள் சுத்தமாக இருக்கும்.</string>
-    <string name="settings_tip_backup_active_desc_2">பாதுகாப்பு இயக்கப்பட்டது: அட்டவணை நன்றாக இருக்கிறது. பெரிய திருத்தங்களுக்கு முன் கைமுறையாக காப்புப்பிரதியை இயக்கவும்.</string>
-    <string name="settings_tip_backup_inactive_desc_1">தானியங்கு காப்புப்பிரதி முடக்கப்பட்டுள்ளது. பிளேலிஸ்ட்கள் மற்றும் Rhythm காவலர் புள்ளிவிவரங்களைப் பாதுகாக்க இதை இயக்கவும்.</string>
-    <string name="settings_tip_backup_inactive_desc_2">இன்னும் பாதுகாப்பு வலை இல்லை. உங்கள் அமைப்பை இழப்பதைத் தவிர்க்க காப்புப்பிரதிகளை இயக்கவும்.</string>
-    <string name="settings_tip_updates_active_desc_1">மேம்படுத்தல்கள் இயக்கப்பட்டுள்ளன. திருத்தங்கள் மற்றும் செயல்திறன் மேம்பாடுகளுக்கு அவற்றை வைத்திருங்கள்.</string>
-    <string name="settings_tip_updates_active_desc_2">புதுப்பிப்புகளைப் பெற நீங்கள் அமைக்கப்பட்டுள்ளீர்கள். நிலைத்தன்மை மற்றும் புத்துணர்ச்சிக்கான சேனல் விருப்பங்களைச் சரிபார்க்கவும்.</string>
-    <string name="settings_tip_updates_inactive_desc_1">புதுப்பிப்புகள் முடக்கப்பட்டுள்ளன. பாதுகாப்பாகவும் தற்போதைய நிலையில் இருக்கவும் அவற்றை மீண்டும் இயக்கவும்.</string>
-    <string name="settings_tip_updates_inactive_desc_2">தற்போதைய கட்டமைப்பில் நீங்கள் பொருத்தப்பட்டுள்ளீர்கள். தயாரானதும் புதுப்பிப்புகளை மீண்டும் இயக்கவும்.</string>
-    <string name="settings_tip_queue_active_desc_1">பிளேயர் ஸ்வைப்-டு-ஸ்கிப் செயலில் உள்ளது. மென்மையான மாற்றங்களுக்கான வரிசை விதிகளை டியூன் செய்யவும்.</string>
-    <string name="settings_tip_queue_active_desc_2">சைகை தவிர்த்தல் இயக்கத்தில் உள்ளது. உங்கள் கேட்கும் ஓட்டத்துடன் வரிசை நடத்தையை பொருத்தவும்.</string>
-    <string name="settings_tip_queue_inactive_desc_1">ஸ்வைப்-டு-ஸ்கிப் முடக்கப்பட்டுள்ளது. வரிசைக் கட்டுப்பாடுகள் பிளேபேக்கைச் சிறப்பாக வைத்திருக்க உதவும்.</string>
-    <string name="settings_tip_queue_inactive_desc_2">வெளிப்படையான கட்டுப்பாடுகளை விரும்புகிறீர்களா? யூகிக்கக்கூடிய பிளேபேக்கிற்கான ஃபைன்-டியூன் வரிசை நடத்தை.</string>
-    <string name="settings_tip_controls_active_desc_1">சீக் பொத்தான்கள் தெரியும். ஒழுங்கீனத்தைக் குறைக்க பிளேயர் கட்டுப்பாடுகளைத் தனிப்பயனாக்குங்கள்.</string>
-    <string name="settings_tip_controls_active_desc_2">கட்டுப்பாடு நிறைந்த பிளேயர் இயக்கப்பட்டது. உங்கள் கட்டைவிரல் எட்டுவதற்கு தளவமைப்பை மாற்றவும்.</string>
-    <string name="settings_tip_controls_inactive_desc_1">குறைந்தபட்ச பிளேயர் கட்டுப்பாடுகள் இயக்கப்பட்டன. துல்லியமான தாவல்களைத் தவறவிட்டால் தேடு பொத்தான்களைச் சேர்க்கவும்.</string>
-    <string name="settings_tip_controls_inactive_desc_2">சுத்தமான தளவமைப்பு செயலில் உள்ளது. சிறந்த பின்னணி கையாளுதலுக்கான தேடல் கட்டுப்பாடுகளை மீண்டும் இயக்கவும்.</string>
-    <string name="settings_tip_miniplayer_active_desc_1">மினி பிளேயர் முன்னேற்றம் தெரியும். உங்கள் கருப்பொருளுடன் பொருந்தக்கூடிய பாணியைத் தேர்ந்தெடுக்கவும்.</string>
-    <string name="settings_tip_miniplayer_active_desc_2">மினி பிளேயரில் முன்னேற்றப் பட்டி செயலில் உள்ளது. அடுத்து வடிவம் மற்றும் மூலை மாற்றங்களை முயற்சிக்கவும்.</string>
-    <string name="settings_tip_miniplayer_inactive_desc_1">மினி பிளேயர் முன்னேற்றம் மறைக்கப்பட்டுள்ளது. விரைவான பாதை விழிப்புணர்வுக்காக அதை இயக்கவும்.</string>
-    <string name="settings_tip_miniplayer_inactive_desc_2">காம்பாக்ட் பயன்முறை இப்போது குறைவாக உள்ளது. சிறந்த பார்வைக்கு முன்னேற்றத்தை இயக்கவும்.</string>
     <!-- Lyrics Source Dialog -->
     <string name="lyrics_source_embedded_first">முதலில் உட்பொதிக்கப்பட்டது</string>
     <string name="lyrics_source_embedded_first_desc">ஆடியோ கோப்பு மெட்டாடேட்டா → ஆன்லைன் APIகள் → .lrc கோப்புகளை முயற்சிக்கவும்</string>
@@ -2428,7 +2345,6 @@
     <string name="nearby_server_discovery_scanning">அருகிலுள்ள சேவையகங்களை ஸ்கேன் செய்கிறது…</string>
     <string name="nearby_server_discovery_empty">அருகிலுள்ள சேவையகங்கள் எதுவும் இல்லை. உங்கள் சேவையகம் இயங்குவதையும், அதே Wi-Fi நெட்வொர்க்குடன் இணைக்கப்பட்டுள்ளதையும் உறுதிசெய்யவும்.</string>
     <string name="nearby_server_discovery_rescan">மறு ஆய்வு</string>
-    <string name="settings_metadata_editing">மெட்டாடேட்டா எடிட்டிங்</string>
     <string name="settings_enable_album_editing">ஆல்பம் திருத்தத்தை இயக்கு</string>
     <string name="settings_enable_album_editing_desc">முழு ஆல்பங்களுக்கும் மெட்டாடேட்டா மற்றும் கலைப்படைப்புகளின் தொகுப்பைத் திருத்த அனுமதிக்கவும்.</string>
     <!-- F-Droid Update Warning -->

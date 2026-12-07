@@ -35,7 +35,6 @@
     <string name="settings_rhythm_pulse_notifications">Sorotan &amp; Tips Mendengarkan</string>
     <string name="settings_rhythm_pulse_notifications_desc">Terima statistik mendengarkan yang dipersonalisasi dan fitur pemutaran</string>
     <string name="settings_rhythm_pulse_interval">Frekuensi Pengiriman Tips</string>
-    <string name="settings_rhythm_pulse_interval_dialog_title">Pilih Frekuensi Pengiriman</string>
     <!-- Settings - Queue & Playback -->
     <!-- Settings - Queue -->
     <string name="settings_queue">Antrian</string>
@@ -458,12 +457,6 @@
     <string name="onboarding_rhythm_guard_age_hint">Profil usia membantu Rhythm Guard merekomendasikan batas mendengarkan yang lebih aman.</string>
     <string name="onboarding_rhythm_guard_tip_1">Mode otomatis menerapkan default yang lebih aman dengan pengaturan minimal.</string>
     <string name="onboarding_rhythm_guard_tip_3">Mode manual memberi Anda kendali penuh atas peringatan dan ambang batas.</string>
-    <string name="onboarding_full_tour_prompt_title">Lanjutkan Tur Pengaturan Penuh?</string>
-    <string name="onboarding_full_tour_prompt_desc">Pengaturan inti selesai. Lanjutkan untuk penyesuaian lanjutan, atau selesaikan sekarang dan jelajahi sisanya nanti dari Pengaturan.</string>
-    <string name="onboarding_full_tour_prompt_tip_1">Tur lengkap mencakup opsi pemutaran, tema, gerakan, dan pemindaian media.</string>
-    <string name="onboarding_full_tour_prompt_tip_3">Tidak ada sesuatu pun di sini yang bersifat permanen. Semua pilihan bisa diubah nanti.</string>
-    <string name="onboarding_continue_full_tour">Lanjutkan Tur Penuh</string>
-    <string name="onboarding_finish_now">Selesaikan Pengaturan Sekarang</string>
     <string name="onboarding_step_progress">%1$d dari %2$d</string>
     <string name="onboarding_media_scan_title">Filter Perpustakaan Musik Anda</string>
     <string name="onboarding_media_scan_desc">Kontrol file audio mana yang muncul di perpustakaan Anda. Gunakan mode Daftar Hitam untuk menyembunyikan file yang tidak diinginkan (nada dering, notifikasi), atau mode Daftar Putih untuk hanya menampilkan folder musik tertentu.</string>
@@ -472,10 +465,6 @@
     <string name="onboarding_media_scan_whitelist">Mode Daftar Putih: Hanya menampilkan lagu dari folder yang dipilih</string>
     <string name="onboarding_complete_title">Anda Sudah Siap!</string>
     <string name="onboarding_complete_desc">Rhythm siap dimainkan! Perpustakaan musik Anda sedang dipindai di latar belakang. Inilah yang dikonfigurasi:</string>
-    <string name="onboarding_whats_next">Apa Selanjutnya?</string>
-    <string name="onboarding_next_browse">Telusuri lagu, album, dan artis Anda</string>
-    <string name="onboarding_next_create">Buat daftar putar pertama Anda</string>
-    <string name="onboarding_next_finetune">Sempurnakan audio dengan Equalizer</string>
     <string name="onboarding_settings_change">Semua pengaturan dapat diubah kapan saja di Pengaturan</string>
     <!-- Onboarding Navigation -->
     <string name="onboarding_back">Kembali</string>
@@ -545,13 +534,6 @@
     <string name="option_library">Perpustakaan</string>
     <!-- Onboarding Media Scan -->
     <string name="onboarding_how_it_works">Cara Kerjanya</string>
-    <!-- Onboarding Setup Complete -->
-    <string name="onboarding_library_configured">Perpustakaan Dikonfigurasi</string>
-    <string name="onboarding_library_configured_desc">Preferensi organisasi perpustakaan musik Anda telah ditetapkan</string>
-    <string name="onboarding_theme_applied">Tema Diterapkan</string>
-    <string name="onboarding_theme_applied_desc">Pengaturan tema dan tampilan khusus Anda sudah siap</string>
-    <string name="onboarding_backup_options">Opsi Cadangan</string>
-    <string name="onboarding_backup_options_desc">Pengaturan pencadangan dan pemulihan otomatis dikonfigurasi</string>
     <!-- Onboarding Update Status UI -->
     <string name="onboarding_in_progress">Sedang Berlangsung</string>
     <string name="onboarding_dismiss">Singkirkan</string>
@@ -605,13 +587,6 @@
     <string name="miniplayer_no_song">Tidak ada lagu yang diputar</string>
     <string name="badge_live">LANGSUNG</string>
     <!-- Settings -->
-    <string name="settings_tip_gestures">Kontrol pemutaran lebih cepat dengan gesekan dan ketukan intuitif, tidak perlu menu tambahan.</string>
-    <string name="settings_tip_gestures_swipe">Geser ke atas pada pemutar mini untuk membuka pemutar penuh, lalu geser ke bawah untuk menutupnya setelah selesai.</string>
-    <string name="settings_tip_gestures_artwork">Gesek karya seni untuk berpindah trek dan ketuk dua kali sampul album untuk memutar atau menjeda dengan cepat.</string>
-    <string name="settings_tip_media_scan">Gunakan pemindaian media untuk menyembunyikan file yang tidak diinginkan dari perpustakaan Anda</string>
-    <string name="settings_tip_rhythm_guard_off">Lindungi pendengaran Anda dengan mengaktifkan Rhythm Guard</string>
-    <string name="settings_tip_rhythm_guard_auto">Rhythm Guard secara otomatis mengelola batas mendengarkan yang aman</string>
-    <string name="settings_tip_rhythm_guard_manual">Anda mengontrol batas Penjaga Rhythm secara manual</string>
     <string name="settings_default_screen">Layar Pendaratan Default</string>
     <string name="settings_default_screen_desc">Pilih layar awal Anda</string>
     <string name="settings_home_desc">Temukan musik dan rekomendasi baru</string>
@@ -665,7 +640,6 @@
     <!-- Components: Licenses -->
     <string name="licenses_title">Lisensi Sumber Terbuka</string>
     <string name="licenses_desc">Dibangun dengan proyek sumber terbuka yang menakjubkan</string>
-    <string name="licenses_apache">Lisensi Sumber Terbuka</string>
     <string name="licenses_attribution">Aplikasi ini dilisensikan berdasarkan GPL. Library dilisensikan berdasarkan Apache atau lisensi yang kompatibel</string>
     <!-- Components: Player Chip Order -->
     <!-- Components: Library Tab Order -->
@@ -893,11 +867,6 @@
     <string name="cd_create_playlist">Buat daftar putar</string>
     <string name="cd_song_info">Informasi lagu</string>
     <string name="cd_no_song_playing">Tidak ada lagu yang diputar</string>
-    <string name="cd_show_actions">Tampilkan tindakan</string>
-    <string name="cd_toggle_favorite">Alihkan favorit</string>
-    <string name="cd_show_album">Tampilkan album</string>
-    <string name="cd_show_artist">Tampilkan artis</string>
-    <string name="cd_reorder_chips">Susun ulang chip</string>
     <string name="cd_search">Pencarian</string>
     <string name="cd_view_all">Lihat semua</string>
     <string name="cd_rhythm_splash">Rhythm</string>
@@ -1210,7 +1179,6 @@
     <string name="player_chip_equalizer">Penyama kedudukan</string>
     <string name="player_chip_album">Albumnya</string>
     <string name="player_chip_artist">Artis</string>
-    <string name="player_chip_one_visible">Setidaknya satu chip harus terlihat</string>
     <!-- AutoEQ & Device Configuration -->
     <string name="autoeq_manage">Kelola AutoEQ</string>
     <string name="autoeq_configure_desc">Konfigurasikan perangkat audio Anda dengan profil AutoEQ yang dioptimalkan untuk pengalaman mendengarkan terbaik.</string>
@@ -1493,12 +1461,6 @@
     <string name="settings_tablet_layout">Tata Letak Tablet di Ponsel</string>
     <string name="settings_tablet_layout_desc">Gunakan miniplayer bergaya tablet di ponsel</string>
     <!-- Player Customization -->
-    <string name="settings_chip_order">Urutan &amp; Visibilitas Chip</string>
-    <string name="settings_chip_order_desc">Sesuaikan dan susun ulang chip aksi pemain</string>
-    <string name="settings_artwork_overlay">Hamparan Karya Seni</string>
-    <string name="settings_artwork_overlay_desc">Tampilkan overlay pada sampul album</string>
-    <string name="settings_song_info_artwork">Info Lagu pada Karya Seni</string>
-    <string name="settings_song_info_artwork_desc">Tampilkan judul dan overlay artis pada sampul album</string>
     <string name="settings_audio_quality_badges">Lencana Kualitas Audio</string>
     <string name="settings_audio_quality_badges_desc">Menampilkan informasi codec dan bitrate</string>
     <string name="settings_show_lyrics_player">Tampilkan Lirik</string>
@@ -1556,7 +1518,6 @@
     <!-- Expressive Shapes -->
     <string name="settings_shapes_album_art">Seni Album</string>
     <string name="settings_shapes_player_controls">Kontrol Pemain</string>
-    <string name="settings_shapes_mini_player">Pemutar Mini</string>
     <!-- Lyrics Source -->
 
     <!-- API Management / Integrations -->
@@ -1714,7 +1675,6 @@
     <string name="exp_cellular_streaming">Izinkan Streaming Seluler</string>
     <string name="exp_codec_monitoring">Pemantauan Kodek</string>
     <string name="exp_codec_monitoring_desc">Catat codec audio dan info format untuk debugging</string>
-    <string name="exp_developer_debugging">Pengembang &amp; Debug</string>
     <string name="exp_test_crash">Uji Kecelakaan</string>
     <string name="exp_test_crash_desc">Menghentikan aplikasi secara paksa untuk menguji penanganan dan pelaporan kerusakan</string>
     <string name="exp_force_player_compact_mode">Paksa Mode Kompak Pemain</string>
@@ -1747,7 +1707,6 @@
     <string name="externalplaybackactivity_unable_to_open_audio">Tidak dapat membuka file audio</string>
     <string name="externalplaybackactivity_unsupported_or_unreadable_audio">File audio tidak didukung atau tidak dapat dibaca</string>
     <string name="externalplaybackactivity_failed_to_play_audio">Gagal memutar file audio</string>
-    <string name="externalplaybackactivity_open_rhythm">Buka Rhythm</string>
     <string name="mainactivity_error_opening_file">Kesalahan saat membuka file</string>
     <string name="mainactivity_unsupported_file_format">Format file tidak didukung</string>
     <string name="mainactivity_failed_to_initialize_media">Gagal menginisialisasi pemutar media</string>
@@ -1779,7 +1738,6 @@
     <string name="multiselectionbottomsheet_go_to_artist">Kunjungi artis</string>
     <string name="multiselectionbottomsheet_edit_tags">Edit tag</string>
     <string name="multiselectionbottomsheet_multiselection">Multi-pilihan</string>
-    <string name="playlistsongoptionsbottomsheet_song_options">Pilihan lagu</string>
     <string name="animatedplaybackcontrols_previous">Sebelumnya</string>
     <string name="homesectionorderbottomsheet_fixed_position">Posisi tetap</string>
     <string name="homesectionorderbottomsheet_section_order_and_visibility">Urutan bagian dan visibilitas diatur ulang ke default</string>
@@ -1819,7 +1777,6 @@
     <string name="onboardingscreen_enter_server_password">Masukkan kata sandi server</string>
     <string name="onboardingscreen_successfully_connected">Berhasil Terhubung!</string>
     <string name="onboardingscreen_connecting">Menghubungkan…</string>
-    <string name="onboardingscreen_connect_verify">Hubungkan &amp; Verifikasi</string>
     <string name="splashscreen_go">Go</string>
     <string name="musicviewmodel_failed_to_add_to">Gagal menambahkan ke antrian: Pemain tidak diinisialisasi</string>
     <string name="musicviewmodel_failed_to_play_next">Gagal memutar berikutnya: Pemain tidak diinisialisasi</string>
@@ -1958,10 +1915,7 @@
     <string name="rhythmguardsettingsscreen_library_data">Data Perpustakaan</string>
     <string name="rhythmguardsettingsscreen_stats_rhythm_guard">Statistik &amp; Penjaga Rhythm</string>
     <string name="settingsscreen_audio_offload">Pembongkaran Audio</string>
-    <string name="settingsscreen_personalization">Personalisasi</string>
-    <string name="settingsscreen_library_focus">Fokus Perpustakaan</string>
     <string name="settingsscreen_audio_equalizer">Ekualiser Audio</string>
-    <string name="settingsscreen_library_settings">Pengaturan Perpustakaan</string>
     <string name="settingssearch_settings_suggestions">Saran Pengaturan</string>
     <string name="updatessettingsscreen_simulating_update_installation_success">Mensimulasikan instalasi pembaruan (Sukses!)</string>
     <string name="updatessettingsscreen_unable_to_open_release">Tidak dapat membuka halaman rilis</string>
@@ -2023,43 +1977,6 @@
     <string name="settings_suggestions">Saran Pengaturan</string>
     <string name="settings_suggestions_desc">Tampilkan saran kontekstual di bagian atas</string>
     <string name="settings_performance_desc_optimized">Optimalkan pengambilan haptik, decoding, marquee, dan karya seni untuk mengurangi kelambatan</string>
-    <string name="moment_morning">pagi ini</string>
-    <string name="moment_afternoon">sore ini</string>
-    <string name="moment_evening">malam ini</string>
-    <string name="moment_night">malam ini</string>
-    <string name="pulse_fresh">Energi sesi segar</string>
-    <string name="pulse_steady">Alur yang stabil</string>
-    <string name="pulse_heavy">Mendengarkan dengan berat</string>
-    <string name="pulse_marathon">Modus maraton</string>
-    <!-- Settings Tips Details -->
-    <string name="settings_tip_theme_desc_1">Segarkan pemutar musik Anda dengan warna hitam AMOLED yang cerah dan warna-warna pastel yang indah.</string>
-    <string name="settings_tip_theme_desc_2">Jadikan Rhythm benar-benar milik Anda dengan mencocokkan aksen aplikasi dengan sistem Anda.</string>
-    <string name="settings_tip_media_scan_desc_1">Hindari klip audio yang tidak diinginkan. Tentukan secara eksplisit folder mana yang harus kita pindai musiknya.</string>
-    <string name="settings_tip_media_scan_desc_2">Jauhkan catatan suara dan nada dering dari daftar putar Anda menggunakan folder fokus.</string>
-    <string name="settings_tip_sleep_timer_desc_1">Tertidur saat musik diputar. Kami akan menjedanya secara otomatis.</string>
-    <string name="settings_tip_sleep_timer_desc_2">Atur pengatur waktu tidur otomatis sebelum tidur sehingga pemutaran berhenti dengan sempurna.</string>
-    <string name="settings_tip_equalizer_desc_1">Tingkatkan pengalaman Anda. Tingkatkan bass dan sesuaikan frekuensi menggunakan Equalizer.</string>
-    <string name="settings_tip_equalizer_desc_2">Sesuaikan suara ke headphone Anda dengan aman menggunakan efek audio canggih kami.</string>
-    <string name="settings_tip_backup_active_desc_1">Pencadangan otomatis aktif. Verifikasi bagian cadangan Anda sehingga pemulihan tetap bersih.</string>
-    <string name="settings_tip_backup_active_desc_2">Perlindungan diaktifkan: jadwal terlihat bagus. Jalankan pencadangan manual sebelum pengeditan besar.</string>
-    <string name="settings_tip_backup_inactive_desc_1">Pencadangan otomatis tidak aktif. Aktifkan untuk melindungi daftar putar dan statistik Penjaga Rhythm.</string>
-    <string name="settings_tip_backup_inactive_desc_2">Belum ada jaring pengaman. Aktifkan pencadangan untuk menghindari kehilangan pengaturan Anda.</string>
-    <string name="settings_tip_updates_active_desc_1">Pembaruan diaktifkan. Tetap aktifkan untuk perbaikan dan peningkatan kinerja.</string>
-    <string name="settings_tip_updates_active_desc_2">Anda siap menerima pembaruan. Periksa preferensi saluran untuk stabilitas vs kesegaran.</string>
-    <string name="settings_tip_updates_inactive_desc_1">Pembaruan dinonaktifkan. Aktifkan kembali agar tetap terlindungi dan terkini.</string>
-    <string name="settings_tip_updates_inactive_desc_2">Anda disematkan ke versi saat ini. Aktifkan kembali pembaruan jika sudah siap.</string>
-    <string name="settings_tip_queue_active_desc_1">Gesek untuk melewati pemain aktif. Sesuaikan aturan antrean untuk transisi yang lebih lancar.</string>
-    <string name="settings_tip_queue_active_desc_2">Lewati isyarat aktif. Cocokkan perilaku antrean dengan alur mendengarkan Anda.</string>
-    <string name="settings_tip_queue_inactive_desc_1">Gesek untuk melewati tidak aktif. Kontrol antrian dapat membantu menjaga pemutaran tetap efisien.</string>
-    <string name="settings_tip_queue_inactive_desc_2">Lebih suka kontrol eksplisit? Sempurnakan perilaku antrean untuk pemutaran yang dapat diprediksi.</string>
-    <string name="settings_tip_controls_active_desc_1">Tombol pencarian terlihat. Sesuaikan kontrol pemain untuk mengurangi kekacauan.</string>
-    <string name="settings_tip_controls_active_desc_2">Pemutar kaya kontrol diaktifkan. Sesuaikan tata letak untuk jangkauan ibu jari Anda.</string>
-    <string name="settings_tip_controls_inactive_desc_1">Kontrol pemain minimal diaktifkan. Tambahkan tombol pencarian jika Anda melewatkan lompatan yang tepat.</string>
-    <string name="settings_tip_controls_inactive_desc_2">Tata letak bersih aktif. Aktifkan kembali kontrol pencarian untuk penanganan pemutaran yang lebih baik.</string>
-    <string name="settings_tip_miniplayer_active_desc_1">Kemajuan pemutar mini terlihat. Pilih gaya yang sesuai dengan tema Anda.</string>
-    <string name="settings_tip_miniplayer_active_desc_2">Bilah kemajuan aktif di pemutar mini. Coba penyesuaian bentuk dan sudut selanjutnya.</string>
-    <string name="settings_tip_miniplayer_inactive_desc_1">Kemajuan pemain mini disembunyikan. Aktifkan untuk kesadaran jalur cepat.</string>
-    <string name="settings_tip_miniplayer_inactive_desc_2">Mode ringkas kini menjadi minimal. Aktifkan kemajuan agar dapat dilihat dengan lebih baik.</string>
     <!-- Lyrics Source Dialog -->
     <string name="lyrics_source_embedded_first">Tertanam Pertama</string>
     <string name="lyrics_source_embedded_first_desc">Coba metadata file audio → API Online → file .lrc</string>
@@ -2407,7 +2324,6 @@
     <string name="nearby_server_discovery_scanning">Memindai server terdekat…</string>
     <string name="nearby_server_discovery_empty">Tidak ditemukan server terdekat. Pastikan server Anda berjalan dan terhubung ke jaringan Wi-Fi yang sama.</string>
     <string name="nearby_server_discovery_rescan">Pindai ulang</string>
-    <string name="settings_metadata_editing">Pengeditan Metadata</string>
     <string name="settings_enable_album_editing">Aktifkan Pengeditan Album</string>
     <string name="settings_enable_album_editing_desc">Izinkan pengeditan batch metadata dan karya seni untuk seluruh album.</string>
     <!-- F-Droid Update Warning -->
@@ -2503,29 +2419,25 @@
     <string name="device_mono_audio_desc">Paksa penggabungan ke mono saat perangkat audio ini aktif.</string>
     <string name="settings_show_remaining_time">Tampilkan Waktu Tersisa</string>
     <string name="settings_show_remaining_time_desc">Tampilkan durasi pemutaran tersisa pada layar pemutar</string>
-    <string name="settings_audio_formats">Format Audio</string>
     <string name="settings_allowed_formats">Format yang Diizinkan</string>
-    <string name="settings_allowed_formats_desc">%1$d dari %2$d format diaktifkan</string>
     <string name="settings_allowed_formats_open_desc">Pilih jenis file audio yang dipindai ke dalam perpustakaan Anda. Perubahan akan memicu pemindaian ulang penuh saat aplikasi berikutnya dijalankan.</string>
-    <string name="settings_formats_at_least_one">Setidaknya satu format harus tetap diaktifkan</string>
-    <string name="settings_formats_video_note">MP4 dan MKV dinonaktifkan secara default — aktifkan untuk menyertakan trek audio dari file video.</string>
-    <string name="settings_formats_group_common">Umum</string>
-    <string name="settings_formats_group_lossless">Lossless &amp; Hi-Res</string>
-    <string name="settings_formats_group_surround">Surround &amp; Audio HD</string>
-    <string name="settings_formats_group_containers">Kontainer</string>
-    <string name="settings_formats_group_legacy">Legacy</string>
     <string name="settings_min_duration">Durasi Lagu Minimum</string>
     <string name="settings_min_duration_desc">Saring file audio yang lebih pendek dari durasi tertentu</string>
     <string name="settings_min_duration_none">Tanpa filter (semua file audio)</string>
-    <string name="settings_min_duration_seconds">%1$d detik</string>
-    <string name="settings_min_duration_minutes">%1$d mnt %2$d dtk</string>
-    <string name="settings_min_duration_minutes_only">%1$d menit</string>
+    <plurals name="settings_min_duration_seconds">
+        <item quantity="other">%1$d detik</item>
+    </plurals>
+    <plurals name="settings_min_duration_minutes">
+        <item quantity="other">%1$d mnt %2$d dtk</item>
+    </plurals>
+    <plurals name="settings_min_duration_minutes_only">
+        <item quantity="other">%1$d menit</item>
+    </plurals>
     <string name="settings_min_duration_tip">Atur ke 0 dtk untuk menyertakan trek singkat seperti klip opera, efek suara, atau interlude. Tingkatkan untuk menyaring nada dering dan memo suara.</string>
     <string name="default_playback_speed">Kecepatan Pemutaran Default</string>
     <string name="default_playback_speed_desc">Kecepatan khusus yang diterapkan secara otomatis pada trek baru</string>
     <string name="use_default_playback_speed">Gunakan Kecepatan Default untuk Lagu Baru</string>
     <string name="use_default_playback_speed_desc">Selalu mulai trek baru dengan kecepatan pemutaran default, alih-alih mengingat kecepatan terakhir</string>
-    <string name="onboarding_streaming_setup_later">Atur server nanti di Pengaturan</string>
     <string name="onboardingscreen_choose_streaming_provider">Pilih Layanan Streaming</string>
     <string name="onboardingscreen_choose_streaming_provider_desc">Pilih penyedia server untuk melakukan streaming perpustakaan musik jarak jauh Anda</string>
     <string name="onboardingscreen_configure_provider">Konfigurasikan %1$s</string>
@@ -2707,8 +2619,6 @@
     <string name="player_ambient_desc">Sampul album buram di belakang kontrol</string>
     <string name="player_ambient_motion_zoom">Gerakan Ambient Tanpa Henti</string>
     <string name="player_ambient_motion_zoom_desc">Perbesar dan animasikan karya seni ambient secara perlahan dan berkelanjutan</string>
-    <string name="player_accent_background">Latar Belakang Aksen</string>
-    <string name="player_accent_background_desc">Gunakan warna sampul album yang tepat sebagai latar belakang</string>
     <string name="player_merge_controls">Gabungkan Lirik &amp; Favorit ke Bilah Bawah</string>
     <string name="player_merge_controls_desc">Pindahkan lirik &amp; favorit ke bilah bawah</string>
     <string name="expressiveplayerscreen_lyrics">Tampilkan/sembunyikan lirik</string>
@@ -2729,7 +2639,6 @@
     <string name="content_desc_edit_image">Edit Gambar</string>
     <string name="content_desc_artwork_preview">Pratinjau Sampul</string>
     <string name="materialplayerscreen_canvas">Kanvas</string>
-    <string name="materialplayerscreen_share_song_cd">Bagikan lagu</string>
     <string name="expressiveplayerscreen_artwork_auto_fetched">Sampul Diambil Otomatis</string>
     <string name="expressiveplayerscreen_artwork_auto_fetched_msg">Sampul online telah diterapkan secara otomatis ke perpustakaan Anda untuk \'%1$s\'. Apakah Anda ingin menyematkan sampul ini ke dalam file audio di penyimpanan?</string>
     <string name="expressiveplayerscreen_embed_in_file">Sematkan dalam File</string>
@@ -2881,7 +2790,9 @@
     <string name="customizeartistimage_choose_image">Pilih Gambar</string>
     <string name="customizeartistimage_reset_to_default">Kembalikan ke Bawaan</string>
     <string name="search_no_results_query_format">Kami tidak menemukan apa pun yang sesuai dengan %1$s.</string>
-    <string name="search_view_all_count_format">Lihat semua %1$d lagu</string>
+    <plurals name="search_view_all_count_format">
+        <item quantity="other">Lihat semua %1$d lagu</item>
+    </plurals>
     <string name="onboarding_step_counter">Langkah %1$d dari %2$d</string>
     <string name="onboarding_configure_desc">Konfigurasikan Rhythm sebagai pemutar musik lokal offline untuk file audio yang tersimpan di perangkat Anda, atau hubungkan ke layanan streaming yang Anda host sendiri.</string>
     <string name="onboarding_connected_to_format">Terhubung ke %1$s sebagai %2$s</string>
@@ -2951,11 +2862,6 @@
     <string name="expressive_bottom_buttons_title">Edit Kontrol</string>
     <string name="expressive_bottom_buttons_normal_tab">Mode Normal</string>
     <string name="expressive_bottom_buttons_merge_tab">Mode Gabung</string>
-    <string name="expressive_bottom_buttons_saved">Konfigurasi tombol bawah disimpan</string>
-    <string name="expressive_bottom_buttons_reset">Kembalikan urutan dan visibilitas tombol ke bawaan</string>
-    <string name="expressive_bottom_buttons_at_least_one">Setidaknya satu tombol harus terlihat</string>
-    <string name="expressive_bottom_buttons_max_limit">Anda dapat menyematkan hingga %1$d tombol</string>
-    <string name="expressive_bottom_buttons_more_required">Tombol menu 3-titik selalu diperlukan</string>
     <string name="settings_expressive_bottom_buttons">Sesuaikan Tombol Bawah</string>
     <string name="settings_expressive_bottom_buttons_desc">Urutkan ulang dan aktifkan/nonaktifkan tombol tindakan bawah untuk mode Normal dan Gabung</string>
     <string name="streaming_download">Unduh</string>

@@ -35,7 +35,6 @@
     <string name="settings_rhythm_pulse_notifications">Listening Highlights &amp; Tips</string>
     <string name="settings_rhythm_pulse_notifications_desc">Get listening highlights and helpful tips</string>
     <string name="settings_rhythm_pulse_interval">Tip Delivery Frequency</string>
-    <string name="settings_rhythm_pulse_interval_dialog_title">Select Delivery Frequency</string>
     <string name="settings_system_notification_channels">Android Notification Settings</string>
     <string name="settings_system_notification_channels_desc">Open system notification channels</string>
     <string name="settings_notification_permission_title">Notification Permission Needed</string>
@@ -139,13 +138,12 @@
     <string name="settings_smart_playlist_recently_played">Recently Played</string>
     <string name="settings_smart_playlist_recently_played_desc">Recently played songs in play order</string>
     <string name="settings_smart_playlists">Smart Playlists</string>
-    <string name="settings_active_smart_playlists">Active Playlists</string>
     <string name="settings_default_playlists_summary">Manage automatically maintained smart playlists</string>
     <string name="settings_save_top_songs_as_playlist">Save as Playlist</string>
-    <string name="settings_saved_top_songs_playlist">Created playlist \'%1$s\' with %2$d songs</string>
-    <string name="playlist_on_repeat">On Repeat</string>
-    <string name="playlist_forgotten_favorites">Forgotten Favorites</string>
-    <string name="playlist_recently_played">Recently Played</string>
+    <plurals name="settings_saved_top_songs_playlist">
+        <item quantity="one">Created playlist \'%1$s\' with %2$d song</item>
+        <item quantity="other">Created playlist \'%1$s\' with %2$d songs</item>
+    </plurals>
 <string name="operation_exporting_playlists">Backing up your custom playlists…</string>
     <string name="operation_exporting_playlists_location">Backing up playlists to storage…</string>
     <string name="operation_importing_playlist">Importing playlist file…</string>
@@ -303,23 +301,23 @@
     <string name="settings_scan_behavior">Scan Behavior</string>
     <string name="settings_include_hidden_whitelisted_media">Include hidden and .nomedia files</string>
     <string name="settings_include_hidden_whitelisted_media_desc">Scan hidden folders and .nomedia paths</string>
-    <string name="settings_audio_formats">Audio Formats</string>
     <string name="settings_allowed_formats">Allowed Formats</string>
-    <string name="settings_allowed_formats_desc">%1$d of %2$d formats enabled</string>
     <string name="settings_allowed_formats_open_desc">Pick audio formats shown in your library</string>
-    <string name="settings_formats_at_least_one">At least one format must stay enabled</string>
-    <string name="settings_formats_video_note">Enable MP4/MKV to include audio from videos</string>
-    <string name="settings_formats_group_common">Common</string>
-    <string name="settings_formats_group_lossless">Lossless &amp; Hi-Res</string>
-    <string name="settings_formats_group_surround">Surround &amp; HD Audio</string>
-    <string name="settings_formats_group_containers">Containers</string>
-    <string name="settings_formats_group_legacy">Legacy</string>
     <string name="settings_min_duration">Minimum Song Duration</string>
     <string name="settings_min_duration_desc">Filter out audio files shorter than this</string>
     <string name="settings_min_duration_none">No filter (all audio files)</string>
-    <string name="settings_min_duration_seconds">%1$d seconds</string>
-    <string name="settings_min_duration_minutes">%1$d min %2$d sec</string>
-    <string name="settings_min_duration_minutes_only">%1$d minutes</string>
+    <plurals name="settings_min_duration_seconds">
+        <item quantity="one">%1$d second</item>
+        <item quantity="other">%1$d seconds</item>
+    </plurals>
+    <plurals name="settings_min_duration_minutes">
+        <item quantity="one">%1$d min %2$d sec</item>
+        <item quantity="other">%1$d min %2$d sec</item>
+    </plurals>
+    <plurals name="settings_min_duration_minutes_only">
+        <item quantity="one">%1$d minute</item>
+        <item quantity="other">%1$d minutes</item>
+    </plurals>
     <string name="settings_min_duration_tip">0s keeps short clips; raise it to skip tiny files</string>
 
 <string name="settings_about_music_player">Music Player</string>
@@ -493,29 +491,16 @@
     <string name="onboarding_rhythm_guard_age_hint">Age profile helps Rhythm Guard recommend safer listening limits.</string>
     <string name="onboarding_rhythm_guard_tip_1">Automatic applies age-aware limits and volume warnings.</string>
     <string name="onboarding_rhythm_guard_tip_3">Manual lets you set the volume cap and daily limit yourself.</string>
-    <string name="onboarding_full_tour_prompt_title">Continue Full Setup Tour?</string>
-    <string name="onboarding_full_tour_prompt_desc">Core setup is done. Continue for advanced customization, or finish now and explore the rest later from Settings.</string>
-    <string name="onboarding_full_tour_prompt_tip_1">Full tour includes playback, theme, gesture, and media scan options.</string>
-    <string name="onboarding_full_tour_prompt_tip_3">Nothing here is permanent. All choices can be changed later.</string>
-    <string name="onboarding_continue_full_tour">Continue Full Tour</string>
-    <string name="onboarding_finish_now">Finish Setup Now</string>
     <string name="onboarding_step_progress">%1$d of %2$d</string>
 
     <!-- Adaptive setup paths -->
     <string name="onboarding_path_title">How much should we set up?</string>
-    <string name="onboarding_path_desc">Pick how much to cover. Guided only asks what is still unset.</string>
-    <string name="onboarding_path_tip_1">Guided only asks about things your current settings left undecided.</string>
-    <string name="onboarding_path_tip_2">Nothing here is permanent. You can replay any topic later.</string>
     <string name="onboarding_path_express">Express</string>
     <string name="onboarding_path_express_desc">Essentials only, then your music.</string>
-    <string name="onboarding_path_express_meta">Fastest</string>
     <string name="onboarding_path_guided">Guided</string>
     <string name="onboarding_path_guided_desc">Only what is still unset.</string>
-    <string name="onboarding_path_guided_meta">Balanced</string>
     <string name="onboarding_path_complete">Complete</string>
     <string name="onboarding_path_complete_desc">Every topic and extra.</string>
-    <string name="onboarding_path_complete_meta">Full control</string>
-    <string name="onboarding_path_recommended">Recommended</string>
 
     <!-- Setup profile -->
     <string name="onboarding_profile_title">Make it fit you</string>
@@ -532,24 +517,13 @@
     <string name="onboarding_profile_backup_desc">Protects playlists and settings if you reinstall.</string>
     <string name="onboarding_profile_yes">Yes</string>
     <string name="onboarding_profile_no">Not now</string>
-    <string name="onboarding_profile_tip_1">Not sure? Choose Not now. Settings can still do it later.</string>
-    <string name="onboarding_profile_tip_2">These answers only pick which screens to show. Nothing is locked in.</string>
 
     <!-- Player style quick pick -->
-    <string name="onboarding_player_style_section">Player style</string>
     <string name="onboarding_player_style_title">Full player</string>
     <string name="onboarding_player_style_desc">Choose the layout you want when a track is open.</string>
     <string name="onboarding_miniplayer_style_title">Mini player</string>
     <string name="onboarding_miniplayer_style_desc">Choose the bar that stays above the navigation bar.</string>
 
-    <!-- Finish checklist -->
-    <string name="onboarding_finish_checklist_title">Still to do, if you want</string>
-    <string name="onboarding_finish_checklist_desc">Nothing is lost by finishing. Everything below lives in Settings.</string>
-    <string name="onboarding_checklist_music">Scan your music library</string>
-    <string name="onboarding_checklist_guard">Turn on hearing protection</string>
-    <string name="onboarding_checklist_look">Pick a colour source or font</string>
-    <string name="onboarding_checklist_widget">Place a Rhythm widget</string>
-    <string name="onboarding_checklist_backup">Turn on automatic backup</string>
 <string name="onboarding_overview_source_title">Playback source</string>
 <string name="onboarding_overview_source_local">Local files</string>
 <string name="onboarding_overview_source_streaming">Streaming</string>
@@ -564,9 +538,6 @@
 <string name="onboarding_overview_backup_title">Backup</string>
 <string name="onboarding_overview_backup_on">Automatic</string>
 <string name="onboarding_overview_backup_off">Manual only</string>
-    <string name="onboarding_checklist_done">Done</string>
-    <string name="onboarding_checklist_todo">To do</string>
-    <string name="onboarding_streaming_setup_later">Set up server later in Settings</string>
     <string name="onboardingscreen_choose_streaming_provider">Choose Streaming Service</string>
     <string name="onboardingscreen_choose_streaming_provider_desc">Pick the server software your music library runs on.</string>
     <string name="onboardingscreen_configure_provider">Configure %1$s</string>
@@ -596,10 +567,6 @@
     
     <string name="onboarding_complete_title">You\'re All Set!</string>
     <string name="onboarding_complete_desc">Rhythm is ready. Here is what to try first.</string>
-    <string name="onboarding_whats_next">What\'s Next?</string>
-    <string name="onboarding_next_browse">Browse your songs, albums, and artists</string>
-    <string name="onboarding_next_create">Create your first playlist</string>
-    <string name="onboarding_next_finetune">Fine-tune audio with the Equalizer</string>
     <string name="onboarding_settings_change">All settings can be changed anytime in Settings</string>
 <string name="onboarding_back">Back</string>
     <string name="onboarding_next">Next</string>
@@ -660,12 +627,6 @@
     <string name="option_home">Home</string>
     <string name="option_library">Library</string>
 <string name="onboarding_how_it_works">How It Works</string>
-<string name="onboarding_library_configured">Library Configured</string>
-    <string name="onboarding_library_configured_desc">Your music library organization preferences are set</string>
-    <string name="onboarding_theme_applied">Theme Applied</string>
-    <string name="onboarding_theme_applied_desc">Your custom theme and appearance settings are ready</string>
-    <string name="onboarding_backup_options">Backup Options</string>
-    <string name="onboarding_backup_options_desc">Auto-backup and restoration settings configured</string>
 <string name="onboarding_in_progress">In Progress</string>
     <string name="onboarding_dismiss">Dismiss</string>
     <string name="onboarding_retry">Retry</string>
@@ -683,7 +644,6 @@
     <string name="onboarding_gesture_doubletap_desc">Double tap album art to like the current song</string>
     <string name="onboarding_gestures_tips_title">How gestures work</string>
     <string name="onboarding_gesture_tip_1">Swipe up on the mini player for the full player, down to close it.</string>
-<string name="onboarding_gesture_tip_2">Swipes and double taps can be switched off below.</string>
 <string name="onboarding_widgets_title">Launcher Widgets</string>
     <string name="onboarding_widgets_desc">Put playback and stats on your home screen.</string>
     <string name="onboarding_widget_artist">Show Artist Name</string>
@@ -691,8 +651,6 @@
     <string name="onboarding_widget_album">Show Album Name</string>
     <string name="onboarding_widget_album_desc">Display the album title in the widget</string>
     <string name="onboarding_widgets_tips_title">Before you place a widget</string>
-<string name="onboarding_widget_tip_1">Long-press the home screen, then Widgets, then Rhythm.</string>
-<string name="onboarding_widget_tip_2">Corner radius and theme below apply to every Rhythm widget.</string>
 <string name="onboarding_integrations_title">Connect Your Services</string>
     <string name="onboarding_integrations_desc">Connect services for artwork, lyrics and scrobbling.</string>
     <string name="onboarding_integrations_apis">Integration Services</string>
@@ -717,13 +675,6 @@
     <string name="miniplayer_swipe_right_hint">← Previous</string>
     <string name="miniplayer_no_song">No song playing</string>
     <string name="badge_live">LIVE</string>
-    <string name="settings_tip_gestures">Use swipes and taps for faster playback control</string>
-    <string name="settings_tip_gestures_swipe">Swipe up to open the player; swipe down to close</string>
-    <string name="settings_tip_gestures_artwork">Swipe artwork to skip; double tap to play or pause</string>
-    <string name="settings_tip_media_scan">Hide unwanted files from your library</string>
-    <string name="settings_tip_rhythm_guard_off">Enable Rhythm Guard to protect your hearing</string>
-    <string name="settings_tip_rhythm_guard_auto">Rhythm Guard enforces safe listening limits</string>
-    <string name="settings_tip_rhythm_guard_manual">Rhythm Guard limits are set manually</string>
     <string name="settings_default_screen">Default Landing Screen</string>
     <string name="settings_default_screen_desc">Choose your starting screen</string>
     <string name="settings_home_desc">Discover new music and recommendations</string>
@@ -772,7 +723,6 @@
     <string name="playlist_queue_not_empty">Queue Not Empty</string>
 <string name="licenses_title">Open Source Licenses</string>
     <string name="licenses_desc">Built with amazing open source projects</string>
-    <string name="licenses_apache">Open Source Licenses</string>
     <string name="licenses_attribution">This app is licensed under GPL. Libraries are licensed under Apache or compatible licenses</string>
 <string name="library_tab_order_title">Library Tab Order</string>
     <string name="library_tab_order_desc">Reorder and toggle visibility</string>
@@ -898,13 +848,6 @@
     <string name="settings_viper_title">ViPER4Android</string>
     <string name="settings_viper_desc">Clarity, DDC and convolver audio effects</string>
     <string name="settings_viper_group">Audio enhancement</string>
-    <string name="viper_master_title">ViPER4Android DSP</string>
-    <string name="viper_master_active_desc">Active \u2022 Clarity, DDC &amp; Convolver</string>
-    <string name="viper_master_inactive_desc">Disabled (tap to enable studio audio)</string>
-    <string name="viper_disabled_hint">Enable ViPER4Android to configure clarity, DDC and convolver.</string>
-    <string name="viper_engine_status">Engine Status</string>
-    <string name="viper_effects_group">Effects</string>
-    <string name="viper_engine_group">Engine</string>
     <string name="viper_clarity_title">Clarity</string>
     <string name="viper_clarity_desc">High-frequency detail and presence</string>
     <string name="viper_ddc_title">DDC</string>
@@ -927,7 +870,6 @@
     <string name="viper_status_output_device">Output device</string>
     <string name="viper_status_active_effects">Active effects</string>
     <string name="viper_status_buffer">Buffer size</string>
-    <string name="viper_profiles_presets">Profiles &amp; Presets</string>
     <string name="settings_section_library_content">Library &amp; Media</string>
     <string name="settings_media_scan_title">Media Scan</string>
     <string name="settings_media_scan_desc">Filter which songs and folders appear</string>
@@ -999,11 +941,6 @@
     <string name="cd_create_playlist">Create playlist</string>
     <string name="cd_song_info">Song info</string>
     <string name="cd_no_song_playing">No song playing</string>
-    <string name="cd_show_actions">Show actions</string>
-    <string name="cd_toggle_favorite">Toggle like</string>
-    <string name="cd_show_album">Show album</string>
-    <string name="cd_show_artist">Show artist</string>
-    <string name="cd_reorder_chips">Reorder chips</string>
     <string name="cd_search">Search</string>
     <string name="cd_view_all">View all</string>
     <string name="cd_rhythm_splash">Rhythm</string>
@@ -1286,8 +1223,6 @@
     <string name="library_tab_order_reset">Tab order and visibility reset to default</string>
     <string name="library_tab_order_saved">Tab order and visibility saved</string>
 <string name="player_chip_favorite">Like</string>
-<string name="material_top_actions_title">Top actions</string>
-<string name="material_top_actions_locked">Always last</string>
 <string name="text_alignment_left_desc">Align song info to the left</string>
 <string name="text_alignment_center_desc">Center song info</string>
 <string name="text_alignment_right_desc">Align song info to the right</string>
@@ -1295,7 +1230,6 @@
     <string name="player_chip_equalizer">Equalizer</string>
     <string name="player_chip_album">Album</string>
     <string name="player_chip_artist">Artist</string>
-    <string name="player_chip_one_visible">At least one chip must be visible</string>
 <string name="autoeq_manage">Manage AutoEQ</string>
     <string name="autoeq_configure_desc">Configure your audio devices with optimized AutoEQ profiles for the best listening experience.</string>
     <string name="autoeq_no_devices">No devices configured</string>
@@ -1573,12 +1507,6 @@
     <string name="settings_show_time_desc">Display playback time</string>
     <string name="settings_tablet_layout">Tablet Layout on Phone</string>
     <string name="settings_tablet_layout_desc">Use tablet-style miniplayer on phones</string>
-<string name="settings_chip_order">Chip Order &amp; Visibility</string>
-    <string name="settings_chip_order_desc">Customize and reorder player action chips</string>
-    <string name="settings_artwork_overlay">Artwork Overlay</string>
-    <string name="settings_artwork_overlay_desc">Show overlay on album artwork</string>
-    <string name="settings_song_info_artwork">Song Info on Artwork</string>
-    <string name="settings_song_info_artwork_desc">Show title and artist overlay on album art</string>
     <string name="settings_audio_quality_badges">Audio Quality Badges</string>
     <string name="settings_audio_quality_badges_desc">Display codec and bitrate information</string>
     <string name="settings_show_lyrics_player">Show Lyrics</string>
@@ -1634,7 +1562,6 @@
     <string name="settings_carousel_default">Default</string>
 <string name="settings_shapes_album_art">Album Art</string>
     <string name="settings_shapes_player_controls">Player Controls</string>
-    <string name="settings_shapes_mini_player">Mini Player</string>
 
 <string name="settings_shapes">Shapes</string>
     <string name="settings_shapes_desc">Custom shapes for artwork and controls</string>
@@ -1782,7 +1709,6 @@
     <string name="exp_cellular_streaming">Allow Cellular Streaming</string>
     <string name="exp_codec_monitoring">Codec Monitoring</string>
     <string name="exp_codec_monitoring_desc">Log audio codec and format info for debugging</string>
-    <string name="exp_developer_debugging">Developer &amp; Debugging</string>
     <string name="exp_track_error_checker">Skip Unreadable Tracks</string>
     <string name="exp_track_error_checker_desc">Skip broken audio files automatically instead of stalling</string>
     <string name="exp_test_crash">Test Crash</string>
@@ -1817,7 +1743,6 @@
     <string name="externalplaybackactivity_unable_to_open_audio">Unable to open audio file</string>
     <string name="externalplaybackactivity_unsupported_or_unreadable_audio">Unsupported or unreadable audio file</string>
     <string name="externalplaybackactivity_failed_to_play_audio">Failed to play audio file</string>
-    <string name="externalplaybackactivity_open_rhythm">Open</string>
     <string name="externalplaybackactivity_open">Open</string>
     <string name="settings_external_player_customization">Preview Player</string>
     <string name="settings_external_player_customization_desc">Sheet behavior and appearance</string>
@@ -1831,8 +1756,6 @@
     <string name="external_player_appearance_section">Appearance</string>
     <string name="external_player_show_lyrics">Synced Lyrics</string>
     <string name="external_player_show_lyrics_desc">Display current lyrics line</string>
-    <string name="external_player_show_details">Track Details</string>
-    <string name="external_player_show_details_desc">Show format and audio specs</string>
     <string name="external_player_audio_details">Track Details</string>
     <string name="external_player_audio_details_desc">Show format and audio specs</string>
     <string name="external_player_wave_seeker">Waveform Seeker</string>
@@ -1874,7 +1797,6 @@
     <string name="multiselectionbottomsheet_go_to_artist">Go to artist</string>
     <string name="multiselectionbottomsheet_edit_tags">Edit tags</string>
     <string name="multiselectionbottomsheet_multiselection">Multi-selection</string>
-    <string name="playlistsongoptionsbottomsheet_song_options">Song options</string>
     <string name="animatedplaybackcontrols_previous">Previous</string>
     <string name="homesectionorderbottomsheet_fixed_position">Fixed position</string>
     <string name="homesectionorderbottomsheet_section_order_and_visibility">Section order and visibility reset to default</string>
@@ -1928,7 +1850,6 @@
     <string name="onboardingscreen_enter_server_password">Enter server password</string>
     <string name="onboardingscreen_successfully_connected">Successfully Connected!</string>
     <string name="onboardingscreen_connecting">Connecting…</string>
-    <string name="onboardingscreen_connect_verify">Connect &amp; Verify</string>
     <string name="splashscreen_go">Go</string>
     <string name="musicviewmodel_failed_to_add_to">Failed to add to queue: Player not initialized</string>
     <string name="musicviewmodel_failed_to_play_next">Failed to play next: Player not initialized</string>
@@ -2069,10 +1990,7 @@
     <string name="rhythmguardsettingsscreen_library_data">Library Data</string>
     <string name="rhythmguardsettingsscreen_stats_rhythm_guard">Stats &amp; Rhythm Guard</string>
     <string name="settingsscreen_audio_offload">Audio Offload</string>
-    <string name="settingsscreen_personalization">Personalization</string>
-    <string name="settingsscreen_library_focus">Library Focus</string>
     <string name="settingsscreen_audio_equalizer">Audio Equalizer</string>
-    <string name="settingsscreen_library_settings">Library Settings</string>
     <string name="settingssearch_settings_suggestions">Settings Suggestions</string>
     <string name="updatessettingsscreen_simulating_update_installation_success">Simulated update installed</string>
     <string name="updatessettingsscreen_unable_to_open_release">Unable to open release page</string>
@@ -2134,42 +2052,6 @@
 <string name="settings_suggestions">Settings Suggestions</string>
     <string name="settings_suggestions_desc">Show contextual suggestions at the top</string>
     <string name="settings_performance_desc_optimized">Balance battery, smoothness, and artwork quality</string>
-    <string name="moment_morning">this morning</string>
-    <string name="moment_afternoon">this afternoon</string>
-    <string name="moment_evening">this evening</string>
-    <string name="moment_night">tonight</string>
-    <string name="pulse_fresh">Fresh session energy</string>
-    <string name="pulse_steady">Steady groove</string>
-    <string name="pulse_heavy">Heavy listening</string>
-    <string name="pulse_marathon">Marathon mode</string>
-<string name="settings_tip_theme_desc_1">Try AMOLED black and pastel accent colors</string>
-    <string name="settings_tip_theme_desc_2">Match the app accent to your system color</string>
-    <string name="settings_tip_media_scan_desc_1">Choose which folders to scan for music</string>
-    <string name="settings_tip_media_scan_desc_2">Hide voice notes and ringtones with focus folders</string>
-    <string name="settings_tip_sleep_timer_desc_1">Playback pauses automatically when you fall asleep</string>
-    <string name="settings_tip_sleep_timer_desc_2">Set a sleep timer so playback stops on time</string>
-    <string name="settings_tip_equalizer_desc_1">Boost bass and tune frequencies with the Equalizer</string>
-    <string name="settings_tip_equalizer_desc_2">Tune audio effects for your headphones</string>
-    <string name="settings_tip_backup_active_desc_1">Auto backup is on. Check your backup sections</string>
-    <string name="settings_tip_backup_active_desc_2">Backup is on. Run a manual backup before big changes</string>
-    <string name="settings_tip_backup_inactive_desc_1">Auto backup is off. Enable it to protect your data</string>
-    <string name="settings_tip_backup_inactive_desc_2">No backups yet. Turn them on to protect your setup</string>
-    <string name="settings_tip_updates_active_desc_1">Updates are on for fixes and improvements</string>
-    <string name="settings_tip_updates_active_desc_2">Updates are on. Pick stable or fresh releases</string>
-    <string name="settings_tip_updates_inactive_desc_1">Updates are off. Turn them on to stay current</string>
-    <string name="settings_tip_updates_inactive_desc_2">You are pinned to this build. Enable updates when ready</string>
-    <string name="settings_tip_queue_active_desc_1">Swipe-to-skip is on. Fine-tune queue transitions</string>
-    <string name="settings_tip_queue_active_desc_2">Gesture skip is on. Match queue behavior to it</string>
-    <string name="settings_tip_queue_inactive_desc_1">Swipe-to-skip is off. Try queue controls instead</string>
-    <string name="settings_tip_queue_inactive_desc_2">Tune queue behavior for predictable playback</string>
-    <string name="settings_tip_controls_active_desc_1">Seek buttons are on. Simplify with control settings</string>
-    <string name="settings_tip_controls_active_desc_2">Controls are expanded. Adjust layout for reach</string>
-    <string name="settings_tip_controls_inactive_desc_1">Minimal controls on. Add seek buttons for precision</string>
-    <string name="settings_tip_controls_inactive_desc_2">Clean layout on. Re-enable seek controls</string>
-    <string name="settings_tip_miniplayer_active_desc_1">Mini player progress is on. Pick a theme style</string>
-    <string name="settings_tip_miniplayer_active_desc_2">Progress is on. Try shape and corner tweaks</string>
-    <string name="settings_tip_miniplayer_inactive_desc_1">Mini player progress is hidden. Enable it for cues</string>
-    <string name="settings_tip_miniplayer_inactive_desc_2">Compact mode is minimal. Show progress for clarity</string>
 <string name="lyrics_source_embedded_first">Embedded First</string>
     <string name="lyrics_source_embedded_first_desc">Try audio file metadata → Integrations → .lrc files</string>
     <string name="lyrics_source_api_first">API First</string>
@@ -2511,7 +2393,6 @@
     <string name="nearby_server_discovery_scanning">Scanning for nearby servers…</string>
     <string name="nearby_server_discovery_empty">No nearby servers found. Make sure your server is running and connected to the same Wi-Fi network.</string>
     <string name="nearby_server_discovery_rescan">Rescan</string>
-    <string name="settings_metadata_editing">Metadata Editing</string>
     <string name="settings_enable_album_editing">Enable Album Editing</string>
     <string name="settings_enable_album_editing_desc">Allow batch metadata and artwork edits</string>
     <string name="fdroid_update_warning_title">Security Warning</string>
@@ -2662,8 +2543,6 @@
     <string name="player_ambient_style_reactive">Reactive</string>
     <string name="player_artwork_color_ignore_theme">Adaptive Artwork Colors</string>
     <string name="player_artwork_color_ignore_theme_desc">Use album artwork colors while keeping Light or Dark mode</string>
-    <string name="player_accent_background">Accent Background</string>
-    <string name="player_accent_background_desc">Exact album art color as the background</string>
     <string name="player_background_style">Player Background</string>
     <string name="player_background_style_desc">Choose how the expressive player background is drawn</string>
     <string name="player_material_background_style_desc">Choose clean surface or blurred album backdrop</string>
@@ -2691,7 +2570,6 @@
     <string name="content_desc_edit_image">Edit Image</string>
     <string name="content_desc_artwork_preview">Artwork Preview</string>
     <string name="materialplayerscreen_canvas">Canvas</string>
-    <string name="materialplayerscreen_share_song_cd">Share song</string>
     <string name="expressiveplayerscreen_artwork_auto_fetched">Artwork Auto-Fetched</string>
     <string name="expressiveplayerscreen_artwork_auto_fetched_msg">Online artwork has been automatically applied to your library for \'%1$s\'. Would you like to embed this artwork into the audio file on disk?</string>
     <string name="expressiveplayerscreen_embed_in_file">Embed in File</string>
@@ -2874,7 +2752,10 @@
     <string name="customizeartistimage_reset_to_default">Reset to Default</string>
     <!-- Search -->
     <string name="search_no_results_query_format">We couldn\'t find anything matching "%1$s".</string>
-    <string name="search_view_all_count_format">See all %1$d songs</string>
+    <plurals name="search_view_all_count_format">
+        <item quantity="one">See %1$d song</item>
+        <item quantity="other">See all %1$d songs</item>
+    </plurals>
     <!-- Onboarding -->
     <string name="onboarding_step_counter">Step %1$d of %2$d</string>
     <string name="onboarding_configure_desc">Play audio stored on this device, or stream from your own server.</string>
@@ -2903,7 +2784,6 @@
     <string name="playback_quality_bit_depth">Bit Depth</string>
     <string name="playback_quality_bitrate">Bitrate</string>
     <string name="playback_quality_channels">Channels</string>
-    <string name="playback_quality_transmission">Transmission</string>
     <string name="playback_quality_resampling">Pipeline Status</string>
     <string name="playback_quality_view_full_metadata">Metadata</string>
     <string name="playback_quality_audio_output">Routing</string>
@@ -2915,15 +2795,9 @@
     <string name="settings_category_external_capabilities_desc">Manage decoders and audio output</string>
     <string name="settings_category_device_capabilities_title">Device Capabilities</string>
     <string name="settings_category_device_capabilities_desc">View hardware and audio support</string>
-    <string name="settings_category_audio_capabilities_title">Audio Engine &amp; Decoders</string>
-    <string name="settings_category_audio_capabilities_desc">Manage decoders and audio output</string>
     <string name="settings_category_audio_engine_title">Audio Engine &amp; Decoders</string>
     <string name="settings_category_audio_engine_desc">Manage decoders and audio output</string>
-    <string name="settings_external_caps_master_title">Software Decoders</string>
-    <string name="settings_external_caps_master_desc">Manage built-in audio decoders and processing</string>
     <string name="settings_native_caps_soc">Hardware &amp; SoC</string>
-    <string name="settings_native_caps_platform">Platform &amp; Build</string>
-    <string name="settings_native_caps_display">Display &amp; Screen</string>
     <string name="settings_native_caps_pipeline">Hardware Audio Pipeline</string>
     <string name="settings_native_caps_endpoints">Audio Output Endpoints</string>
     <string name="settings_native_caps_hw_decoders">Hardware Audio Decoders</string>
@@ -2932,21 +2806,10 @@
     <string name="settings_external_caps_reset">Reset Audio Engine</string>
     <string name="settings_external_caps_reset_desc">Restore default decoders and audio engine</string>
     <string name="settings_external_caps_reset_toast">Software audio engine reset to defaults</string>
-    <string name="settings_devcaps_playback_readiness">Playback Readiness</string>
-    <string name="settings_devcaps_audio_pipeline">Audio Hardware &amp; Pipeline</string>
-    <string name="settings_devcaps_codecs_decoders">Codecs &amp; Decoders</string>
-    <string name="settings_devcaps_system_architecture">System Architecture</string>
-    <string name="settings_devcaps_copy_report">Copy Diagnostic Report</string>
-    <string name="settings_devcaps_report_copied">Diagnostic report copied to clipboard</string>
-    <string name="settings_audio_engine_active_decoder">Active Decoder</string>
     <string name="settings_audio_engine_prefer_hw">Prefer Hardware Decoders</string>
     <string name="settings_audio_engine_prefer_hw_desc">Use hardware decoders before software</string>
     <string name="settings_audio_engine_float_output">32-bit Float Output</string>
     <string name="settings_audio_engine_float_output_desc">Use 32-bit float when effects and speed are off</string>
-    <string name="settings_audio_engine_manage_decoders">Audio Decoders</string>
-    <string name="settings_audio_engine_reset">Reset Decoders</string>
-    <string name="settings_audio_engine_reset_desc">Restore all built-in audio decoders to default</string>
-    <string name="settings_audio_engine_reset_toast">All decoders reset to system defaults</string>
 
     <!-- Decoder Extensions Settings -->
     <string name="settings_category_decoder_extensions_title">Decoder Extensions</string>
@@ -3019,11 +2882,6 @@
     <string name="expressive_bottom_buttons_title">Edit Controls</string>
     <string name="expressive_bottom_buttons_normal_tab">Normal Mode</string>
     <string name="expressive_bottom_buttons_merge_tab">Merge Mode</string>
-    <string name="expressive_bottom_buttons_saved">Bottom buttons configuration saved</string>
-    <string name="expressive_bottom_buttons_reset">Reset to default button order and visibility</string>
-    <string name="expressive_bottom_buttons_at_least_one">At least one button must be visible</string>
-    <string name="expressive_bottom_buttons_max_limit">You can pin up to %1$d buttons</string>
-    <string name="expressive_bottom_buttons_more_required">3-dot menu button is always required</string>
     <string name="settings_expressive_bottom_buttons">Customize Bottom Buttons</string>
     <string name="settings_expressive_bottom_buttons_desc">Show, hide, and reorder player bottom buttons</string>
 
@@ -3037,16 +2895,28 @@
     <string name="streaming_downloaded_albums">Downloaded Albums</string>
     <string name="streaming_offline_lossless">Lossless</string>
     <string name="streaming_offline_complete_lossless">Downloaded • Lossless</string>
-    <string name="streaming_offline_partial">%1$d of %2$d downloaded</string>
+    <plurals name="streaming_offline_partial">
+        <item quantity="one">%1$d of %2$d downloaded</item>
+        <item quantity="other">%1$d of %2$d downloaded</item>
+    </plurals>
     <string name="streaming_offline_partial_desc">Partly downloaded</string>
     <string name="streaming_syncing_downloads_subtitle">Available while syncing</string>
     <string name="streaming_download_all">Download all</string>
     <string name="streaming_download_all_progress">%1$d/%2$d</string>
-    <string name="streaming_download_all_started">Downloading %1$d tracks from %2$s&#8230;</string>
-    <string name="streaming_download_all_done">Downloaded %1$d of %2$d tracks from %3$s</string>
+    <plurals name="streaming_download_all_started">
+        <item quantity="one">Downloading %1$d track from %2$s&#8230;</item>
+        <item quantity="other">Downloading %1$d tracks from %2$s&#8230;</item>
+    </plurals>
+    <plurals name="streaming_download_all_done">
+        <item quantity="one">Downloaded %1$d of %2$d track from %3$s</item>
+        <item quantity="other">Downloaded %1$d of %2$d tracks from %3$s</item>
+    </plurals>
     <string name="streaming_download_all_nothing">All tracks are already downloaded</string>
     <string name="streaming_download_all_busy">Another download is still running</string>
-    <string name="streaming_download_all_cancelled">Download stopped after %1$d of %2$d tracks</string>
+    <plurals name="streaming_download_all_cancelled">
+        <item quantity="one">Download stopped after %1$d of %2$d track</item>
+        <item quantity="other">Download stopped after %1$d of %2$d tracks</item>
+    </plurals>
     <string name="streaming_download_offline">Cannot download while offline</string>
     <string name="content_desc_download_all">Download all tracks for offline playback</string>
     <string name="content_desc_cancel_download_all">Stop downloading</string>
@@ -3100,7 +2970,6 @@
     <string name="viper_profile_saved">Profile saved</string>
     <string name="viper_profile_save_failed">Could not save the profile</string>
     <string name="viper_import_profile_desc">Apply a ViPER configuration from JSON</string>
-    <string name="viper_studio_presets">Studio Presets</string>
     <string name="viper_backup_sharing">Backup &amp; Sharing</string>
     <string name="viper_preset_audiophile">Audiophile</string>
     <string name="viper_preset_basshead">Basshead</string>
@@ -3138,20 +3007,17 @@
 
     <!-- Song Share Sheet -->
     <string name="share_option_audio_file">Share Audio File</string>
-    <string name="share_option_audio_file_desc">Send this audio track to another app</string>
-    <string name="share_option_audio_file_streaming_desc">Available for local or downloaded tracks</string>
     <string name="share_option_lyrics_card">Share Lyrics Card</string>
-    <string name="share_option_lyrics_card_desc">Create a styled image with selected lines</string>
     <string name="share_option_lyrics_text">Share Lyrics Text</string>
-    <string name="share_option_lyrics_text_desc">Send the song lyrics as plain text</string>
     <string name="share_option_track_info">Share Track Info</string>
-    <string name="share_option_track_info_desc">Send song title, artist, and album</string>
-    <string name="share_lyrics_loading">Checking lyrics&#8230;</string>
     <string name="share_lyrics_randomize">Randomize card style</string>
     <string name="share_lyrics_unavailable">No lyrics found for this track</string>
     <string name="duplicate_tracks_title">Duplicate Tracks</string>
     <string name="duplicate_tracks_no_duplicates">No duplicates found</string>
-    <string name="duplicate_tracks_no_duplicates_desc">All %1$d tracks in your library are unique copies.</string>
+    <plurals name="duplicate_tracks_no_duplicates_desc">
+        <item quantity="one">The %1$d track in your library is a unique copy.</item>
+        <item quantity="other">All %1$d tracks in your library are unique copies.</item>
+    </plurals>
     <string name="duplicate_tracks_delete_title">Delete duplicate copy?</string>
     <string name="duplicate_tracks_delete_message">Remove \"%1$s\" (%2$s) from your device?</string>
     <string name="duplicate_tracks_cd_delete">Delete duplicate</string>
@@ -3164,15 +3030,16 @@
     <string name="extra_control_bookmarks_desc">Save &amp; jump to timestamps</string>
     <string name="share_lyrics_card_title">Share Lyrics Card</string>
     <string name="share_lyrics_card_selection">Select 1 to 4 lines (%1$d/4)</string>
-    <string name="recap_biggest_listening_day">Your loudest day on deck</string>
     <string name="stats_recap">ReRhythm</string>
     <string name="stats_recap_desc">Spin back through your year in sound</string>
     <string name="home_rerhythm_launch_tagline">Spin your year in sound</string>
     <string name="recap_hub_title">ReRhythm</string>
-    <string name="recap_hub_subtitle">Your %1$d in Rhythm</string>
     <string name="recap_hub_status_in_progress">Still spinning</string>
     <string name="recap_hub_status_complete">Full setlist</string>
-    <string name="recap_hub_summary">%1$s min · %2$d active days</string>
+    <plurals name="recap_hub_summary">
+        <item quantity="one">%1$s min · %2$d active day</item>
+        <item quantity="other">%1$s min · %2$d active days</item>
+    </plurals>
     <string name="recap_hub_play">Play ReRhythm</string>
     <string name="recap_hub_privacy">Mixed locally on your device. Zero clouds attached.</string>
     <string name="recap_step_intro">Warm-up</string>
@@ -3184,54 +3051,33 @@
     <string name="recap_step_genres">Sound DNA</string>
     <string name="recap_step_clock">Beat clock</string>
     <string name="recap_step_habits">Groove habits</string>
-    <string name="recap_step_personality">Persona</string>
     <string name="recap_step_summary">Setlist</string>
-    <string name="recap_intro_badge">ReRhythm</string>
-    <string name="recap_intro_headline">Your %1$d, turned up</string>
     <string name="recap_intro_subtitle">The mix is still cooking—more tracks to drop.</string>
     <string name="recap_intro_subtitle_complete">Every beat, loop, and replay—all queued up.</string>
-    <string name="recap_minutes_badge">Airtime logged</string>
     <string name="recap_minutes_unit">minutes spun</string>
     <string name="recap_minutes_days">≈ %1$s days nonstop</string>
-    <string name="recap_minutes_days_value">%1$s days</string>
-    <string name="recap_minutes_days_label">Days nonstop</string>
     <string name="recap_minutes_avg">%1$d min daily</string>
-    <string name="recap_minutes_avg_value">%1$d min</string>
-    <string name="recap_minutes_avg_label">Daily beat</string>
     <string name="recap_minutes_peak">Loudest: %1$s</string>
-    <string name="recap_song_badge">Your %1$d anthem</string>
-    <string name="recap_plays">%1$d spins</string>
+    <plurals name="recap_plays">
+        <item quantity="one">%1$d spin</item>
+        <item quantity="other">%1$d spins</item>
+    </plurals>
     <string name="recap_play_short">%1$d×</string>
-    <string name="recap_plays_short">%1$d spins</string>
-    <string name="recap_top_songs_badge">Heavy rotation</string>
     <string name="recap_top_songs_headline">Your no-skip\nheavy hitters</string>
     <string name="recap_artists_badge">Top headliner</string>
-    <string name="recap_artist_stats">%1$d spins this year</string>
-    <string name="recap_albums_badge">Top records</string>
+    <plurals name="recap_artist_stats">
+        <item quantity="one">%1$d spin this year</item>
+        <item quantity="other">%1$d spins this year</item>
+    </plurals>
     <string name="recap_albums_headline">Records you spun\nfront to back</string>
     <string name="recap_genres_badge">Sound DNA</string>
-    <string name="recap_genres_headline">Tuned right into %1$s</string>
     <string name="recap_genres_fallback">a wild mixtape</string>
-    <string name="recap_clock_badge">Beat clock</string>
-    <string name="recap_clock_headline">You\'re a %1$s</string>
     <string name="recap_clock_peak">peak beat</string>
-    <string name="recap_clock_peak_label">Peak beat</string>
-    <string name="recap_clock_day_label">Loudest day</string>
     <string name="recap_clock_footer">%1$s was your loudest day on deck.</string>
     <string name="recap_clock_footer_fallback">Every day marched to its own Rhythm.</string>
-    <string name="recap_habits_badge">Groove habits</string>
     <string name="recap_habits_headline">How you kept\nthe beat</string>
-    <string name="recap_habit_active">%1$d of %2$d days</string>
-    <string name="recap_habit_streak">%1$d days</string>
-    <string name="recap_habits_active_label">Active days</string>
-    <string name="recap_habits_streak_label">Longest streak</string>
     <string name="recap_habits_longest_label">Longest jam</string>
-    <string name="recap_habits_sessions_label">Queued sessions</string>
-    <string name="recap_habits_library">%1$d spins · %2$d artists</string>
-    <string name="recap_habits_library_label">Tracks &amp; artists</string>
     <string name="recap_personality_badge">Sound persona</string>
-    <string name="recap_personality_streak">%1$d-day streak</string>
-    <string name="recap_summary_brand">ReRhythm %1$02d</string>
     <string name="recap_brand_short">ReRhythm %1$02d</string>
     <string name="recap_brand_name">ReRhythm</string>
     <string name="recap_summary_minutes">minutes</string>
@@ -3242,14 +3088,12 @@
     <string name="recap_summary_replay">Play again</string>
     <string name="recap_summary_share">Share ReRhythm</string>
     <string name="recap_share_title">Share Card</string>
-    <string name="recap_share_back">Back</string>
     <string name="recap_share_save">Save</string>
     <string name="recap_share_share">Share</string>
     <string name="recap_share_saved">Saved to gallery</string>
     <string name="recap_share_failed">Could not save the image</string>
     <string name="recap_empty">Crickets so far—hit play!</string>
     <string name="recap_story_step_personality_label">Persona</string>
-    <string name="recap_story_intro_headline">Your %1$d,\nturned up</string>
     <string name="recap_story_minutes_short">%1$s clocked</string>
     <string name="recap_story_genres_prefix">Tuned right into</string>
     <string name="recap_story_clock_headline">You\'re a\n%1$s</string>
@@ -3257,25 +3101,20 @@
     <string name="recap_story_habit_streak">day hot streak</string>
     <string name="recap_story_habit_sessions">queued\nsessions</string>
     <string name="recap_story_habit_library">unique tracks by %1$d\nartists</string>
-    <string name="recap_story_trait_morning">dawn patrol</string>
-    <string name="recap_story_trait_day">daytime</string>
-    <string name="recap_story_trait_evening">golden hour</string>
-    <string name="recap_story_trait_night">after dark</string>
     <string name="recap_story_trait_decade">%1$ds</string>
     <string name="recap_story_trait_streak">%1$d-day streak</string>
     <string name="recap_age_headline">Listening age: %1$d</string>
     <string name="recap_age_badge_summary">Age %1$d · %2$d</string>
-    <string name="recap_age_desc_fresh">Hot off the master—your %1$d picks hit play before the hype cools.</string>
-    <string name="recap_age_desc_recent">Locked on %1$d—fresh enough to bump now, classic enough to stay.</string>
-    <string name="recap_age_desc_throwback">Peak %1$d soul—your headphones basically pay rent in rewind hits.</string>
-    <string name="recap_age_desc_vintage">Pure %1$d headliner energy—vintage hooks, zero skips, max volume.</string>
-    <string name="recap_age_desc_classic">Certified %1$d vinyl sage—older tracks, timeless groove, pure hi-fi.</string>
+    <string name="recap_age_desc_fresh">Hot off the master—your %1$s picks hit play before the hype cools.</string>
+    <string name="recap_age_desc_recent">Locked on %1$s—fresh enough to bump now, classic enough to stay.</string>
+    <string name="recap_age_desc_throwback">Peak %1$s soul—your headphones basically pay rent in rewind hits.</string>
+    <string name="recap_age_desc_vintage">Pure %1$s headliner energy—vintage hooks, zero skips, max volume.</string>
+    <string name="recap_age_desc_classic">Certified %1$s vinyl sage—older tracks, timeless groove, pure hi-fi.</string>
     <string name="recap_age_timeless_headline">Timeless ears</string>
     <string name="recap_age_timeless_desc">No release dates needed—your queue skips the calendar and follows the beat.</string>
     <string name="cd_pause">Pause</string>
     <string name="cd_share">Share</string>
     <string name="cd_close">Close</string>
-    <string name="stats_library_fidelity">Library Fidelity</string>
     <string name="stats_find_duplicates">Find Duplicate Tracks</string>
     <string name="stats_find_duplicates_desc">Compare codecs and clean up lower-quality duplicates</string>
     <string name="playlist_action_export">Export playlist</string>
@@ -3286,9 +3125,22 @@
     <string name="equalizer_band_bass">Bass</string>
     <string name="equalizer_band_tilt">Tilt</string>
     <string name="equalizer_import_parametric">Import ParametricEQ.txt</string>
-    <string name="onboarding_blocked_folders">%1$d blocked folders</string>
-    <string name="onboarding_whitelisted_folders">%1$d whitelisted folders</string>
-    <string name="batch_edit_selection_summary">%1$d songs selected • %2$d fields enabled</string>
+    <plurals name="onboarding_blocked_folders">
+        <item quantity="one">%1$d blocked folder</item>
+        <item quantity="other">%1$d blocked folders</item>
+    </plurals>
+    <plurals name="onboarding_whitelisted_folders">
+        <item quantity="one">%1$d whitelisted folder</item>
+        <item quantity="other">%1$d whitelisted folders</item>
+    </plurals>
+    <plurals name="batch_edit_songs_selected">
+        <item quantity="one">%1$d song selected</item>
+        <item quantity="other">%1$d songs selected</item>
+    </plurals>
+    <plurals name="batch_edit_fields_enabled">
+        <item quantity="one">%1$d field enabled</item>
+        <item quantity="other">%1$d fields enabled</item>
+    </plurals>
     <string name="backup_encrypt_title">Encrypt Backup (Optional)</string>
     <string name="backup_passphrase_label">Backup passphrase</string>
     <string name="backup_skip_encryption">Skip Encryption</string>
@@ -3316,7 +3168,6 @@
     <string name="exp_alac_decoder_desc">Decode Apple Lossless tracks in software</string>
     <string name="exp_smart_transitions">Smart Transitions</string>
     <string name="exp_smart_transitions_desc">Match tempo and blend smoothly between tracks</string>
-    <string name="exp_beat_backdrop">Beat-Reactive Backdrop</string>
     <string name="exp_status_lyrics">Status-Bar Lyrics</string>
     <string name="exp_status_lyrics_desc">Show live lyrics in the status bar on supported devices</string>
     <string name="exp_listenbrainz">ListenBrainz</string>
@@ -3426,8 +3277,6 @@
     <string name="search_index_automix_desc">Beat-match crossfades with smooth bass transitions</string>
     <string name="search_index_ticker_title">Status-Bar Lyric Ticker</string>
     <string name="search_index_ticker_desc">Show synced lyrics in supported status bars</string>
-    <string name="search_index_fluid_backdrop_title">Ambient Style</string>
-    <string name="search_index_fluid_backdrop_desc">Switch Expressive ambient background between Blur and Reactive</string>
     <string name="search_index_listenbrainz_title">ListenBrainz</string>
     <string name="search_index_listenbrainz_desc">Connect your ListenBrainz token to log plays</string>
     <string name="search_index_librefm_title">Libre.fm</string>
@@ -3442,7 +3291,10 @@
     <string name="search_index_playlist_sync_desc">Automatically export updated playlists to a folder</string>
     <string name="search_index_restore_title">Restore Previous State</string>
     <string name="search_index_restore_desc">Revert changes made by the last backup restore</string>
-    <string name="playlist_song_count">%1$d songs</string>
+    <plurals name="playlist_song_count">
+        <item quantity="one">%1$d song</item>
+        <item quantity="other">%1$d songs</item>
+    </plurals>
     <string name="viper_label_bass_mode">Bass mode</string>
     <string name="viper_label_bass_frequency">Bass frequency</string>
     <string name="viper_label_bass_gain">Bass gain</string>
@@ -3475,7 +3327,10 @@
     <string name="viper_label_output_volume">Output volume</string>
     <string name="viper_label_channel_pan">Channel pan (L / R)</string>
     <string name="viper_label_limiter_threshold">Limiter threshold</string>
-    <string name="viper_ir_loaded">Loaded custom IR (%1$d taps @ %2$d Hz)</string>
+    <plurals name="viper_ir_loaded">
+        <item quantity="one">Loaded custom IR (%1$d tap @ %2$d Hz)</item>
+        <item quantity="other">Loaded custom IR (%1$d taps @ %2$d Hz)</item>
+    </plurals>
     <string name="viper_ir_unsupported">Unsupported or corrupted WAV/IRS impulse file</string>
     <string name="exp_status_connected">Connected</string>
     <string name="exp_connected_to">Connected to %1$s</string>
@@ -3495,7 +3350,6 @@
     <string name="exp_librefm_connected">Libre.fm connected</string>
     <string name="exp_sign_in_failed">Sign-in failed</string>
     <string name="exp_banner_connected_scrobbling">Connected and scrobbling plays</string>
-    <string name="exp_backdrop_desc">Animate player background with the music</string>
     <string name="exp_backdrop_requires_13">Requires Android 13 or newer</string>
     <string name="exp_listenbrainz_banner_disconnected">Paste your user token from your ListenBrainz profile</string>
     <string name="exp_librefm_banner_disconnected">Sign in to connect your Libre.fm account</string>
@@ -3573,7 +3427,10 @@
     <string name="lyrics_word_style_step">Step</string>
     <string name="settings_seek_buttons_interval_desc">Show %1$d-second skip forward/backward buttons</string>
     <string name="settings_seek_interval">Seek Interval</string>
-    <string name="settings_seek_interval_desc">Skip %1$d seconds with seek buttons</string>
+    <plurals name="settings_seek_interval_desc">
+        <item quantity="one">Skip %1$d second with seek buttons</item>
+        <item quantity="other">Skip %1$d seconds with seek buttons</item>
+    </plurals>
     <string name="settings_seek_interval_option">%1$ds</string>
     <string name="settings_default_library_tab">Default Library Tab</string>
     <string name="settings_default_library_tab_desc">Choose which tab opens first in Library (%1$s)</string>
@@ -3614,10 +3471,6 @@
     <string name="settings_material_controls_order_desc">Reorder, show, or hide center bar actions</string>
     <string name="material_controls_order_title">Edit Bar Controls</string>
     <string name="material_controls_order_desc">Keep lyrics and menu fixed on the sides; choose up to 2 center buttons</string>
-    <string name="material_controls_left_locked">Always left</string>
-    <string name="material_controls_right_locked">Always right</string>
-    <string name="material_controls_reset">Reset to default bar controls</string>
-    <string name="material_controls_saved">Bar controls saved</string>
     <string name="settings_swipe_up_queue">Swipe Up for Queue</string>
     <string name="settings_swipe_up_queue_desc">Open the playback queue by swiping up</string>
     <string name="settings_material_auto_hide_lyrics">Auto-Hide Controls on Lyrics</string>
@@ -3634,8 +3487,6 @@
     <string name="rhythm_themes_mode_auto_short">Auto</string>
     <string name="rhythm_themes_mode_manual_short">Manual</string>
     <string name="exp_rhythm_themes_mode_auto">Auto (Event Schedule)</string>
-    <string name="exp_rhythm_themes_mode_auto_desc">Automatically activates seasonal and event themes during their scheduled dates</string>
-    <string name="exp_rhythm_themes_mode_off_desc">Keep your standard Rhythm theme without seasonal overrides</string>
     <string name="exp_rhythm_themes_status_off">Disabled</string>
     <string name="exp_rhythm_themes_status_auto_active">Auto • Active: %1$s</string>
     <string name="exp_rhythm_themes_status_auto_waiting">Auto • Next: %1$s (%2$s)</string>

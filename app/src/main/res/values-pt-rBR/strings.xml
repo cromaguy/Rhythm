@@ -35,7 +35,6 @@
     <string name="settings_rhythm_pulse_notifications">Destaques e dicas de escuta</string>
     <string name="settings_rhythm_pulse_notifications_desc">Receba estatísticas de escuta personalizadas e recursos de reprodução</string>
     <string name="settings_rhythm_pulse_interval">Frequência de envio de dicas</string>
-    <string name="settings_rhythm_pulse_interval_dialog_title">Selecionar frequência de envio</string>
     <!-- Settings - Queue & Playback -->
     <!-- Settings - Queue -->
     <string name="settings_queue">Fila</string>
@@ -480,12 +479,6 @@
     <string name="onboarding_rhythm_guard_age_hint">O perfil de idade ajuda o Rhythm Guard a recomendar limites de escuta mais seguros.</string>
     <string name="onboarding_rhythm_guard_tip_1">O modo automático aplica padrões mais seguros com configuração mínima.</string>
     <string name="onboarding_rhythm_guard_tip_3">O modo manual oferece controle total sobre avisos e limites.</string>
-    <string name="onboarding_full_tour_prompt_title">Continuar o tour completo de configuração?</string>
-    <string name="onboarding_full_tour_prompt_desc">A configuração principal está concluída. Continue para personalização avançada ou termine agora e explore o resto mais tarde em \"Configurações\".</string>
-    <string name="onboarding_full_tour_prompt_tip_1">O tour completo inclui opções de reprodução, tema, gestos e escaneamento de mídia.</string>
-    <string name="onboarding_full_tour_prompt_tip_3">Nada aqui é permanente. Todas as escolhas podem ser alteradas posteriormente.</string>
-    <string name="onboarding_continue_full_tour">Continuar tour completo</string>
-    <string name="onboarding_finish_now">Concluir a configuração agora</string>
     <string name="onboarding_step_progress">%1$d de %2$d</string>
     <string name="onboarding_media_scan_title">Filtre sua biblioteca de música</string>
     <string name="onboarding_media_scan_desc">Controle quais arquivos de áudio aparecem em sua biblioteca. Use o modo lista de bloqueio para ocultar arquivos indesejados (toques, notificações) ou o modo lista de permissões para mostrar apenas pastas de músicas específicas.</string>
@@ -494,10 +487,6 @@
     <string name="onboarding_media_scan_whitelist">Modo lista de permissões: mostra apenas músicas das pastas selecionadas</string>
     <string name="onboarding_complete_title">Tudo pronto!</string>
     <string name="onboarding_complete_desc">O Rhythm está pronto para tocar! Sua biblioteca de músicas está sendo escaneada em segundo plano. Veja o que foi configurado:</string>
-    <string name="onboarding_whats_next">O que vem a seguir?</string>
-    <string name="onboarding_next_browse">Navegue pelas suas músicas, álbuns e artistas</string>
-    <string name="onboarding_next_create">Crie sua primeira playlist</string>
-    <string name="onboarding_next_finetune">Ajuste o áudio com precisão usando o Equalizador</string>
     <string name="onboarding_settings_change">Todas as configurações podem ser alteradas a qualquer momento em \"Configurações\"</string>
     <!-- Onboarding Navigation -->
     <string name="onboarding_back">Voltar</string>
@@ -567,13 +556,6 @@
     <string name="option_library">Biblioteca</string>
     <!-- Onboarding Media Scan -->
     <string name="onboarding_how_it_works">Como funciona</string>
-    <!-- Onboarding Setup Complete -->
-    <string name="onboarding_library_configured">Biblioteca configurada</string>
-    <string name="onboarding_library_configured_desc">As preferências de organização da sua biblioteca de músicas estão definidas</string>
-    <string name="onboarding_theme_applied">Tema aplicado</string>
-    <string name="onboarding_theme_applied_desc">Seu tema personalizado e configurações de aparência estão prontos</string>
-    <string name="onboarding_backup_options">Opções de backup</string>
-    <string name="onboarding_backup_options_desc">Configurações de backup automático e restauração definidas</string>
     <!-- Onboarding Update Status UI -->
     <string name="onboarding_in_progress">Em andamento</string>
     <string name="onboarding_dismiss">Dispensar</string>
@@ -627,13 +609,6 @@
     <string name="miniplayer_no_song">Nenhuma música tocando</string>
     <string name="badge_live">AO VIVO</string>
     <!-- Settings -->
-    <string name="settings_tip_gestures">Controle a reprodução mais rapidamente com gestos e toques intuitivos, sem precisar de menus extras.</string>
-    <string name="settings_tip_gestures_swipe">Deslize para cima no miniplayer para abrir o player completo e deslize para baixo para dispensar quando terminar.</string>
-    <string name="settings_tip_gestures_artwork">Deslize a capa para trocar de faixa e dê dois toques para reproduzir ou pausar rapidamente.</string>
-    <string name="settings_tip_media_scan">Use o escaneamento de mídia para ocultar arquivos indesejados da sua biblioteca</string>
-    <string name="settings_tip_rhythm_guard_off">Proteja sua audição ativando o Rhythm Guard</string>
-    <string name="settings_tip_rhythm_guard_auto">O Rhythm Guard gerencia automaticamente os limites de escuta segura</string>
-    <string name="settings_tip_rhythm_guard_manual">Você está controlando manualmente os limites do Rhythm Guard</string>
     <string name="settings_default_screen">Tela inicial padrão</string>
     <string name="settings_default_screen_desc">Escolha sua tela inicial</string>
     <string name="settings_home_desc">Descubra novas músicas e recomendações</string>
@@ -687,7 +662,6 @@
     <!-- Components: Licenses -->
     <string name="licenses_title">Licenças de código aberto</string>
     <string name="licenses_desc">Construído com projetos de código aberto incríveis</string>
-    <string name="licenses_apache">Licenças de código aberto</string>
     <string name="licenses_attribution">Este app é licenciado sob a GPL. As bibliotecas são licenciadas sob a Apache ou licenças compatíveis</string>
     <!-- Components: Player Chip Order -->
     <!-- Components: Library Tab Order -->
@@ -915,11 +889,6 @@
     <string name="cd_create_playlist">Criar playlist</string>
     <string name="cd_song_info">Informações da música</string>
     <string name="cd_no_song_playing">Nenhuma música tocando</string>
-    <string name="cd_show_actions">Mostrar ações</string>
-    <string name="cd_toggle_favorite">Favoritar/desfavoritar</string>
-    <string name="cd_show_album">Mostrar álbum</string>
-    <string name="cd_show_artist">Mostrar artista</string>
-    <string name="cd_reorder_chips">Reordenar cards</string>
     <string name="cd_search">Pesquisar</string>
     <string name="cd_view_all">Ver tudo</string>
     <string name="cd_rhythm_splash">Rhythm</string>
@@ -1234,7 +1203,6 @@
     <string name="player_chip_equalizer">Equalizador</string>
     <string name="player_chip_album">Álbum</string>
     <string name="player_chip_artist">Artista</string>
-    <string name="player_chip_one_visible">Pelo menos um card deve estar visível</string>
     <!-- AutoEQ & Device Configuration -->
     <string name="autoeq_manage">Gerenciar AutoEQ</string>
     <string name="autoeq_configure_desc">Configure seus dispositivos de áudio com perfis AutoEQ otimizados para a melhor experiência de escuta.</string>
@@ -1446,7 +1414,7 @@
     <string name="streaming_open_full_settings">Abrir configurações completas</string>
     <string name="streaming_open_full_settings_desc">Abre as configurações gerais do app, compartilhadas entre os modos</string>
     <string name="streaming_switch_to_local_mode">Trocar para o modo local</string>
-    <string name="streaming_switch_to_local_mode_desc">Retorna à navegação de musica local</string>
+    <string name="streaming_switch_to_local_mode_desc">Retorna à navegação de música local</string>
     <string name="streaming_status_title">Status de transmissão</string>
     <string name="streaming_status_selected_service">Selecionado: %1$s</string>
     <string name="streaming_status_connected">Conta conectada</string>
@@ -1523,12 +1491,6 @@
     <string name="settings_tablet_layout">Layout de tablet no celular</string>
     <string name="settings_tablet_layout_desc">Usa o miniplayer no estilo tablet em celulares</string>
     <!-- Player Customization -->
-    <string name="settings_chip_order">Ordem e visibilidade dos cards</string>
-    <string name="settings_chip_order_desc">Personaliza e reordena os cards do player</string>
-    <string name="settings_artwork_overlay">Sobreposição da capa</string>
-    <string name="settings_artwork_overlay_desc">Exibe uma sobreposição na capa do álbum</string>
-    <string name="settings_song_info_artwork">Informações da música na capa</string>
-    <string name="settings_song_info_artwork_desc">Exibe o título e a sobreposição do artista na capa do álbum</string>
     <string name="settings_audio_quality_badges">Selos de qualidade de áudio</string>
     <string name="settings_audio_quality_badges_desc">Exibe informações de codec e taxa de bits</string>
     <string name="settings_show_lyrics_player">Mostrar letras</string>
@@ -1586,7 +1548,6 @@
     <!-- Expressive Shapes -->
     <string name="settings_shapes_album_art">Capa do álbum</string>
     <string name="settings_shapes_player_controls">Controles do player</string>
-    <string name="settings_shapes_mini_player">Miniplayer</string>
     <!-- Lyrics Source -->
 
     <!-- API Management / Integrations -->
@@ -1744,7 +1705,6 @@
     <string name="exp_cellular_streaming">Permitir streaming com dados móveis</string>
     <string name="exp_codec_monitoring">Monitoramento de codec</string>
     <string name="exp_codec_monitoring_desc">Registra informações do codec e formato de áudio para depuração</string>
-    <string name="exp_developer_debugging">Desenvolvedor e depuração</string>
     <string name="exp_test_crash">Teste de falha</string>
     <string name="exp_test_crash_desc">Força a falha do app para testar o tratamento e envio de relatórios de erros</string>
     <string name="exp_force_player_compact_mode">Forçar modo compacto do player</string>
@@ -1777,7 +1737,6 @@
     <string name="externalplaybackactivity_unable_to_open_audio">Não foi possível abrir o arquivo de áudio</string>
     <string name="externalplaybackactivity_unsupported_or_unreadable_audio">Arquivo de áudio incompatível ou ilegível</string>
     <string name="externalplaybackactivity_failed_to_play_audio">Falha ao reproduzir arquivo de áudio</string>
-    <string name="externalplaybackactivity_open_rhythm">Abrir</string>
     <string name="mainactivity_error_opening_file">Erro ao abrir o arquivo</string>
     <string name="mainactivity_unsupported_file_format">Formato de arquivo não suportado</string>
     <string name="mainactivity_failed_to_initialize_media">Falha ao inicializar o player de mídia</string>
@@ -1809,7 +1768,6 @@
     <string name="multiselectionbottomsheet_go_to_artist">Ir para o artista</string>
     <string name="multiselectionbottomsheet_edit_tags">Editar tags</string>
     <string name="multiselectionbottomsheet_multiselection">Seleção múltipla</string>
-    <string name="playlistsongoptionsbottomsheet_song_options">Opções de música</string>
     <string name="animatedplaybackcontrols_previous">Anterior</string>
     <string name="homesectionorderbottomsheet_fixed_position">Posição fixa</string>
     <string name="homesectionorderbottomsheet_section_order_and_visibility">Ordem e visibilidade das seções redefinidas para o padrão</string>
@@ -1849,7 +1807,6 @@
     <string name="onboardingscreen_enter_server_password">Digite a senha do servidor</string>
     <string name="onboardingscreen_successfully_connected">Conectado com sucesso!</string>
     <string name="onboardingscreen_connecting">Conectando…</string>
-    <string name="onboardingscreen_connect_verify">Conectar e verificar</string>
     <string name="splashscreen_go">Go</string>
     <string name="musicviewmodel_failed_to_add_to">Falha ao adicionar à fila: player não inicializado</string>
     <string name="musicviewmodel_failed_to_play_next">Falha ao reproduzir a próxima: player não inicializado</string>
@@ -1988,10 +1945,7 @@
     <string name="rhythmguardsettingsscreen_library_data">Dados da biblioteca</string>
     <string name="rhythmguardsettingsscreen_stats_rhythm_guard">Estatísticas e Rhythm Guard</string>
     <string name="settingsscreen_audio_offload">Offload de áudio</string>
-    <string name="settingsscreen_personalization">Personalização</string>
-    <string name="settingsscreen_library_focus">Foco da Biblioteca</string>
     <string name="settingsscreen_audio_equalizer">Equalizador de áudio</string>
-    <string name="settingsscreen_library_settings">Configurações da biblioteca</string>
     <string name="settingssearch_settings_suggestions">Sugestões de configurações</string>
     <string name="updatessettingsscreen_simulating_update_installation_success">Simulando instalação de atualização (sucesso!)</string>
     <string name="updatessettingsscreen_unable_to_open_release">Não foi possível abrir a página da versão</string>
@@ -2057,43 +2011,6 @@
     <string name="settings_suggestions">Sugestões de configurações</string>
     <string name="settings_suggestions_desc">Mostrar sugestões contextuais na parte superior</string>
     <string name="settings_performance_desc_optimized">Otimiza a resposta tátil, a decodificação, a rolagem do texto e o carregamento das capas para reduzir lentidão</string>
-    <string name="moment_morning">esta manhã</string>
-    <string name="moment_afternoon">esta tarde</string>
-    <string name="moment_evening">esta noite</string>
-    <string name="moment_night">esta noite</string>
-    <string name="pulse_fresh">Energia de uma nova sessão</string>
-    <string name="pulse_steady">Ritmo constante</string>
-    <string name="pulse_heavy">Escuta intensa</string>
-    <string name="pulse_marathon">Modo maratona</string>
-    <!-- Settings Tips Details -->
-    <string name="settings_tip_theme_desc_1">Atualize seu player de música com preto AMOLED vibrante e belas cores pastel.</string>
-    <string name="settings_tip_theme_desc_2">Torne o Rhythm verdadeiramente seu combinando a cor de destaque do app com o seu sistema.</string>
-    <string name="settings_tip_media_scan_desc_1">Evite clipes de áudio indesejados. Defina explicitamente quais pastas devem ser escaneadas em busca de música.</string>
-    <string name="settings_tip_media_scan_desc_2">Mantenha notas de voz e toques longe de suas playlists usando pastas de foco.</string>
-    <string name="settings_tip_sleep_timer_desc_1">Pegue no sono enquanto suas músicas tocam. Nós as pausamos automaticamente.</string>
-    <string name="settings_tip_sleep_timer_desc_2">Defina um temporizador automático antes de dormir para que a reprodução pare perfeitamente.</string>
-    <string name="settings_tip_equalizer_desc_1">Eleve sua experiência. Reforce os graves e ajuste as frequências usando o equalizador.</string>
-    <string name="settings_tip_equalizer_desc_2">Sintonize o som dos seus fones de ouvido com segurança com nossos efeitos de áudio avançados.</string>
-    <string name="settings_tip_backup_active_desc_1">O backup automático está ativo. Verifique as seções de backup para garantir que as restaurações ocorram sem problemas.</string>
-    <string name="settings_tip_backup_active_desc_2">Proteção ativada: o agendamento está correto. Faça um backup manual antes de grandes alterações.</string>
-    <string name="settings_tip_backup_inactive_desc_1">O backup automático está desativado. Ative-o para proteger playlists e estatísticas do Rhythm Guard.</string>
-    <string name="settings_tip_backup_inactive_desc_2">Ainda não há uma proteção ativa. Ative os backups para evitar perder suas configurações.</string>
-    <string name="settings_tip_updates_active_desc_1">As atualizações estão ativadas. Mantenha-as ativas para correções e melhorias de desempenho.</string>
-    <string name="settings_tip_updates_active_desc_2">Você está configurado para receber atualizações. Verifique as preferências de canal para equilibrar estabilidade e novidades.</string>
-    <string name="settings_tip_updates_inactive_desc_1">As atualizações estão desativadas. Reative-as para manter tudo protegido e atualizado.</string>
-    <string name="settings_tip_updates_inactive_desc_2">Você está fixado na build atual. Ative as atualizações novamente quando estiver pronto.</string>
-    <string name="settings_tip_queue_active_desc_1">A troca de faixa ao arrastar do player está ativa. Ajuste as regras da fila para transições mais suaves.</string>
-    <string name="settings_tip_queue_active_desc_2">O gesto de pular está ativo. Ajuste o comportamento da fila ao seu jeito de ouvir música.</string>
-    <string name="settings_tip_queue_inactive_desc_1">Deslizar para pular está desativado. Os controles de fila podem ajudar a manter a eficiência da reprodução.</string>
-    <string name="settings_tip_queue_inactive_desc_2">Prefere controles explícitos? Ajuste o comportamento da fila para uma reprodução previsível.</string>
-    <string name="settings_tip_controls_active_desc_1">Os botões de avanço/retrocesso estão visíveis. Personalize os controles do player para reduzir a poluição visual.</string>
-    <string name="settings_tip_controls_active_desc_2">Player com mais controles ativado. Ajuste o layout para facilitar o alcance com o polegar.</string>
-    <string name="settings_tip_controls_inactive_desc_1">Controles mínimos do player ativados. Adicione os botões de avanço/retrocesso se sentir falta de saltos precisos.</string>
-    <string name="settings_tip_controls_inactive_desc_2">Layout limpo ativo. Reative os botões de avanço/retrocesso para um controle mais preciso da reprodução.</string>
-    <string name="settings_tip_miniplayer_active_desc_1">O progresso do miniplayer está visível. Escolha um estilo que combine com seu tema.</string>
-    <string name="settings_tip_miniplayer_active_desc_2">A barra de progresso está ativa no miniplayer. Experimente ajustar o formato e o arredondamento dos cantos.</string>
-    <string name="settings_tip_miniplayer_inactive_desc_1">O progresso do miniplayer está oculto. Ative-o para acompanhar rapidamente a faixa atual.</string>
-    <string name="settings_tip_miniplayer_inactive_desc_2">O modo compacto está mais minimalista agora. Ative o progresso para facilitar a visualização rápida.</string>
     <!-- Lyrics Source Dialog -->
     <string name="lyrics_source_embedded_first">Incorporadas primeiro</string>
     <string name="lyrics_source_embedded_first_desc">Tenta metadados de arquivos de áudio → integrações → arquivos .lrc</string>
@@ -2449,7 +2366,6 @@
     <string name="nearby_server_discovery_scanning">Procurando servidores próximos…</string>
     <string name="nearby_server_discovery_empty">Nenhum servidor próximo encontrado. Certifique-se de que seu servidor esteja funcionando e conectado à mesma rede Wi-Fi.</string>
     <string name="nearby_server_discovery_rescan">Reescanear</string>
-    <string name="settings_metadata_editing">Edição de metadados</string>
     <string name="settings_enable_album_editing">Ativar edição de álbum</string>
     <string name="settings_enable_album_editing_desc">Permite edição em lote dos metadados e das capas de álbuns inteiros.</string>
     <!-- F-Droid Update Warning -->
@@ -2557,29 +2473,31 @@
     <string name="device_mono_audio_desc">Força mixagem mono quando este dispositivo de áudio estiver ativo.</string>
     <string name="settings_show_remaining_time">Mostrar tempo restante</string>
     <string name="settings_show_remaining_time_desc">Exibe o tempo restante de reprodução nas telas do player</string>
-    <string name="settings_audio_formats">Formatos de áudio</string>
     <string name="settings_allowed_formats">Formatos permitidos</string>
-    <string name="settings_allowed_formats_desc">%1$d de %2$d formatos ativados</string>
     <string name="settings_allowed_formats_open_desc">Selecione os formatos de áudio digitalizados para sua biblioteca. Requer um escaneamento completo.</string>
-    <string name="settings_formats_at_least_one">Pelo menos um formato deve permanecer ativado</string>
-    <string name="settings_formats_video_note">MP4 e MKV vêm desativados por padrão — ative-os para incluir faixas de áudio de arquivos de vídeo.</string>
-    <string name="settings_formats_group_common">Comum</string>
-    <string name="settings_formats_group_lossless">Lossless e Hi-Res</string>
-    <string name="settings_formats_group_surround">Áudio surround e HD</string>
-    <string name="settings_formats_group_containers">Contêineres</string>
-    <string name="settings_formats_group_legacy">Legado</string>
     <string name="settings_min_duration">Duração mínima da música</string>
     <string name="settings_min_duration_desc">Filtra arquivos de áudio mais curtos que uma duração específica</string>
     <string name="settings_min_duration_none">Sem filtro (todos os arquivos de áudio)</string>
-    <string name="settings_min_duration_seconds">%1$d segundos</string>
-    <string name="settings_min_duration_minutes">%1$d min %2$d s</string>
-    <string name="settings_min_duration_minutes_only">%1$d minutos</string>
+    <plurals name="settings_min_duration_seconds">
+        <item quantity="one">%1$d segundo</item>
+        <item quantity="many">%1$d segundos</item>
+        <item quantity="other">%1$d segundos</item>
+    </plurals>
+    <plurals name="settings_min_duration_minutes">
+        <item quantity="one">%1$d min %2$d s</item>
+        <item quantity="many">%1$d min %2$d s</item>
+        <item quantity="other">%1$d min %2$d s</item>
+    </plurals>
+    <plurals name="settings_min_duration_minutes_only">
+        <item quantity="one">%1$d minuto</item>
+        <item quantity="many">%1$d minutos</item>
+        <item quantity="other">%1$d minutos</item>
+    </plurals>
     <string name="settings_min_duration_tip">Defina como 0s para incluir faixas curtas, como trechos de ópera, efeitos sonoros ou interlúdios. Aumente para filtrar toques e notas de voz.</string>
     <string name="default_playback_speed">Velocidade de reprodução padrão</string>
     <string name="default_playback_speed_desc">Velocidade aplicada automaticamente às novas faixas</string>
     <string name="use_default_playback_speed">Usar velocidade padrão para novas músicas</string>
     <string name="use_default_playback_speed_desc">Sempre redefinir novas faixas para a velocidade padrão em vez de lembrar última velocidade</string>
-    <string name="onboarding_streaming_setup_later">Configure o servidor posteriormente em \"Configurações\"</string>
     <string name="onboardingscreen_choose_streaming_provider">Escolher o serviço de Streaming</string>
     <string name="onboardingscreen_choose_streaming_provider_desc">Selecione seu provedor de servidor para transmitir sua biblioteca de música remota</string>
     <string name="onboardingscreen_configure_provider">Configurar %1$s</string>
@@ -2789,8 +2707,6 @@
     <string name="player_ambient_desc">Capa do álbum desfocada atrás dos controles</string>
     <string name="player_ambient_motion_zoom">Movimento ambiente contínuo</string>
     <string name="player_ambient_motion_zoom_desc">Aplica zoom lentamente e anima a capa ambiente continuamente</string>
-    <string name="player_accent_background">Plano de fundo com cor de destaque</string>
-    <string name="player_accent_background_desc">Cor exata da capa como plano de fundo</string>
     <string name="player_merge_controls">Mesclar letras e favoritar na barra inferior</string>
     <string name="player_merge_controls_desc">Move os botões de letras e de favoritar para a barra inferior</string>
     <string name="expressiveplayerscreen_favorite">Favoritar</string>
@@ -2810,7 +2726,6 @@
     <string name="content_desc_edit_image">Editar imagem</string>
     <string name="content_desc_artwork_preview">Pré-visualização da capa</string>
     <string name="materialplayerscreen_canvas">Canvas</string>
-    <string name="materialplayerscreen_share_song_cd">Compartilhar música</string>
     <string name="expressiveplayerscreen_artwork_auto_fetched">Capa buscada automaticamente</string>
     <string name="canvas_connectivity">Conectividade do canvas</string>
     <string name="canvas_connectivity_desc">Escolha quando reproduzir o canvas animado</string>
@@ -2949,7 +2864,11 @@
     <string name="customizeartistimage_choose_image">Escolher imagem</string>
     <string name="customizeartistimage_reset_to_default">Restaurar padrão</string>
     <string name="search_no_results_query_format">Não encontramos nada correspondente a %1$s.</string>
-    <string name="search_view_all_count_format">Veja todas as %1$d músicas</string>
+    <plurals name="search_view_all_count_format">
+        <item quantity="one">Veja %1$d música</item>
+        <item quantity="many">Veja todas as %1$d músicas</item>
+        <item quantity="other">Veja todas as %1$d músicas</item>
+    </plurals>
     <string name="onboarding_step_counter">Passo %1$d de %2$d</string>
     <string name="onboarding_configure_desc">Configure o Rhythm como um player de música local e offline para arquivos de áudio armazenados no seu dispositivo ou conecte-o aos seus serviços de streaming auto-hospedados.</string>
     <string name="onboarding_connected_to_format">Conectado a %1$s como %2$s</string>
@@ -3006,11 +2925,6 @@
     <string name="settings_floating_navigation">Barra de navegação flutuante</string>
     <string name="expressive_bottom_buttons_desc">Personalize e reordene os botões de ação inferiores</string>
     <string name="expressive_bottom_buttons_title">Editar controles</string>
-    <string name="expressive_bottom_buttons_saved">Configuração dos botões inferiores salva</string>
-    <string name="expressive_bottom_buttons_reset">Restaurar a ordem e a visibilidade padrão dos botões</string>
-    <string name="expressive_bottom_buttons_at_least_one">Pelo menos um botão deve estar visível</string>
-    <string name="expressive_bottom_buttons_max_limit">Você pode fixar até %1$d botões</string>
-    <string name="expressive_bottom_buttons_more_required">O botão de menu de 3 pontos é sempre obrigatório</string>
     <string name="settings_expressive_bottom_buttons">Personalizar botões inferiores</string>
     <string name="streaming_download">Baixar</string>
     <string name="streaming_downloading">Baixando…</string>
@@ -3035,13 +2949,13 @@
     <string name="settings_smart_playlist_recently_played">Tocadas recentemente</string>
     <string name="settings_smart_playlist_recently_played_desc">Histórico cronológico das suas músicas tocadas recentemente</string>
     <string name="settings_smart_playlists">Playlists Inteligentes</string>
-    <string name="settings_active_smart_playlists">Playlists Ativas</string>
     <string name="settings_default_playlists_summary">Configure e gerencie playlists inteligentes mantidas automaticamente</string>
     <string name="settings_save_top_songs_as_playlist">Salvar como Playlist</string>
-    <string name="settings_saved_top_songs_playlist">Playlist \'%1$s\' criada com %2$d músicas</string>
-    <string name="playlist_on_repeat">Em Repetição</string>
-    <string name="playlist_forgotten_favorites">Favoritos Esquecidos</string>
-    <string name="playlist_recently_played">Tocadas Recentemente</string>
+    <plurals name="settings_saved_top_songs_playlist">
+        <item quantity="one">Playlist \'%1$s\' criada com %2$d música</item>
+        <item quantity="many">Playlist \'%1$s\' criada com %2$d músicas</item>
+        <item quantity="other">Playlist \'%1$s\' criada com %2$d músicas</item>
+    </plurals>
     <string name="action_pause">Pausar</string>
     <string name="action_resume">Retomar</string>
     <string name="settings_audio_routing_mode">Roteamento da Saída de Áudio</string>
@@ -3098,7 +3012,6 @@
     <string name="playback_quality_bit_depth">Profundidade de bits</string>
     <string name="playback_quality_bitrate">Taxa de bits</string>
     <string name="playback_quality_channels">Canais</string>
-    <string name="playback_quality_transmission">Transmissão</string>
     <string name="playback_quality_resampling">Status de pipeline</string>
     <string name="playback_quality_view_full_metadata">Metadados</string>
     <string name="playback_quality_audio_output">Saída de áudio</string>
@@ -3108,15 +3021,9 @@
     <string name="settings_category_external_capabilities_desc">Gerencia o motor de áudio por software, os decodificadores por software e o processamento de saída</string>
     <string name="settings_category_device_capabilities_title">Recursos nativos</string>
     <string name="settings_category_device_capabilities_desc">Inspeciona especificações de hardware, arquitetura da CPU, tela e pipeline de áudio do dispositivo</string>
-    <string name="settings_category_audio_capabilities_title">Recursos externos</string>
-    <string name="settings_category_audio_capabilities_desc">Gerencia o motor de áudio por software, os decodificadores por software e o processamento de saída</string>
     <string name="settings_category_audio_engine_title">Recursos externos</string>
     <string name="settings_category_audio_engine_desc">Gerencia o motor de áudio por software, os decodificadores por software e o processamento de saída</string>
-    <string name="settings_external_caps_master_title">Recursos externos</string>
-    <string name="settings_external_caps_master_desc">Processamento de áudio por software e decodificadores externos</string>
     <string name="settings_native_caps_soc">Hardware e SoC</string>
-    <string name="settings_native_caps_platform">Plataforma e build</string>
-    <string name="settings_native_caps_display">Tela e visor</string>
     <string name="settings_native_caps_pipeline">Pipeline de áudio de hardware</string>
     <string name="settings_native_caps_endpoints">Endpoints de saída de áudio</string>
     <string name="settings_native_caps_hw_decoders">Decodificadores de áudio por hardware</string>
@@ -3125,21 +3032,10 @@
     <string name="settings_external_caps_reset">Redefinir substituições de software</string>
     <string name="settings_external_caps_reset_desc">Reabilita todos os decodificadores de software e restaura o pipeline do motor padrão</string>
     <string name="settings_external_caps_reset_toast">Motor de áudio de software redefinido para os padrões</string>
-    <string name="settings_devcaps_playback_readiness">Prontidão para reprodução</string>
-    <string name="settings_devcaps_audio_pipeline">Hardware e pipeline de áudio</string>
-    <string name="settings_devcaps_codecs_decoders">Codecs e decodificadores</string>
-    <string name="settings_devcaps_system_architecture">Arquitetura do sistema</string>
-    <string name="settings_devcaps_copy_report">Copiar relatório de diagnóstico</string>
-    <string name="settings_devcaps_report_copied">Relatório de diagnóstico copiado para a área de transferência</string>
-    <string name="settings_audio_engine_active_decoder">Decodificador ativo</string>
     <string name="settings_audio_engine_prefer_hw">Preferir decodificadores de hardware</string>
     <string name="settings_audio_engine_prefer_hw_desc">Prioriza codecs de hardware no chip em vez de emulação por software</string>
     <string name="settings_audio_engine_float_output">Saída 32-Bit PCM Float</string>
     <string name="settings_audio_engine_float_output_desc">Entrega áudio dinâmico em ponto flutuante completo para hardwares suportados quando os efeitos de DSP por software e a velocidade/tom variável estiverem inativos</string>
-    <string name="settings_audio_engine_manage_decoders">Decodificadores de áudio</string>
-    <string name="settings_audio_engine_reset">Restaurar decodificadores</string>
-    <string name="settings_audio_engine_reset_desc">Reativa todos os decodificadores de áudio de plataforma e de hardware</string>
-    <string name="settings_audio_engine_reset_toast">Todos os decodificadores restaurados para os padrões do sistema</string>
     <string name="settings_category_decoder_extensions_title">Extensões de decodificadores</string>
     <string name="settings_category_decoder_extensions_desc">Gerencie motores de áudio externos, plugins FFmpeg e decodificadores ExoPlayer inativos</string>
     <string name="settings_decoder_extensions_engines_section">Motores de extensão</string>
@@ -3159,13 +3055,6 @@
     <string name="settings_viper_title">ViPER4Android</string>
     <string name="settings_viper_desc">Efeitos de áudio Clarity, DDC e Convolver</string>
     <string name="settings_viper_group">Aprimoramento de áudio</string>
-    <string name="viper_master_title">ViPER4Android DSP</string>
-    <string name="viper_master_active_desc">Ativo • Clarity, DDC e Convolver</string>
-    <string name="viper_master_inactive_desc">Desativado (toque para ativar o áudio de estúdio)</string>
-    <string name="viper_disabled_hint">Ative o ViPER4Android para configurar o Clarity, o DDC e o Convolver.</string>
-    <string name="viper_engine_status">Status do mecanismo</string>
-    <string name="viper_effects_group">Efeitos</string>
-    <string name="viper_engine_group">Mecanismo</string>
     <string name="viper_clarity_title">Clarity</string>
     <string name="viper_clarity_desc">Detalhe e presença nas altas frequências</string>
     <string name="viper_ddc_title">DDC</string>
@@ -3188,7 +3077,6 @@
     <string name="viper_status_output_device">Dispositivo de saída</string>
     <string name="viper_status_active_effects">Efeitos ativos</string>
     <string name="viper_status_buffer">Tamanho do buffer</string>
-    <string name="viper_profiles_presets">Perfis e predefinições</string>
     <string name="externalplaybackactivity_open">Abrir</string>
     <string name="settings_external_player_customization">Player externo</string>
     <string name="settings_external_player_customization_desc">Comportamento do painel, aparência e reprodução</string>
@@ -3200,8 +3088,6 @@
     <string name="external_player_appearance_section">Aparência</string>
     <string name="external_player_show_lyrics">Letras sincronizadas</string>
     <string name="external_player_show_lyrics_desc">Exibe a linha atual da letra</string>
-    <string name="external_player_show_details">Detalhes da faixa</string>
-    <string name="external_player_show_details_desc">Mostra especificações de formato e áudio</string>
     <string name="external_player_audio_details">Detalhes da faixa</string>
     <string name="external_player_audio_details_desc">Mostra especificações de formato e áudio</string>
     <string name="external_player_wave_seeker">Barra de progresso em forma de onda</string>
@@ -3225,15 +3111,31 @@
     <string name="licenses_category_tools">Linguagem e ferramentas</string>
     <string name="streaming_offline_lossless">Lossless</string>
     <string name="streaming_offline_complete_lossless">Baixados • Lossless</string>
-    <string name="streaming_offline_partial">%1$d de %2$d baixados</string>
+    <plurals name="streaming_offline_partial">
+        <item quantity="one">%1$d de %2$d baixado</item>
+        <item quantity="many">%1$d de %2$d baixados</item>
+        <item quantity="other">%1$d de %2$d baixados</item>
+    </plurals>
     <string name="streaming_offline_partial_desc">Parcialmente baixados</string>
     <string name="streaming_download_all">Baixar tudo</string>
     <string name="streaming_download_all_progress">%1$d/%2$d</string>
-    <string name="streaming_download_all_started">Baixando %1$d faixas de %2$s…</string>
-    <string name="streaming_download_all_done">Baixadas %1$d de %2$d faixas de%3$s</string>
+    <plurals name="streaming_download_all_started">
+        <item quantity="one">Baixando %1$d faixa de %2$s…</item>
+        <item quantity="many">Baixando %1$d faixas de %2$s…</item>
+        <item quantity="other">Baixando %1$d faixas de %2$s…</item>
+    </plurals>
+    <plurals name="streaming_download_all_done">
+        <item quantity="one">Baixada %1$d de %2$d faixa de %3$s</item>
+        <item quantity="many">Baixadas %1$d de %2$d faixas de %3$s</item>
+        <item quantity="other">Baixadas %1$d de %2$d faixas de %3$s</item>
+    </plurals>
     <string name="streaming_download_all_nothing">Todas as faixas já estão baixadas</string>
     <string name="streaming_download_all_busy">Outro download ainda está em andamento</string>
-    <string name="streaming_download_all_cancelled">Download interrompido após %1$d de %2$d faixas</string>
+    <plurals name="streaming_download_all_cancelled">
+        <item quantity="one">Download interrompido após %1$d de %2$d faixa</item>
+        <item quantity="many">Download interrompido após %1$d de %2$d faixas</item>
+        <item quantity="other">Download interrompido após %1$d de %2$d faixas</item>
+    </plurals>
     <string name="streaming_download_offline">Não é possível baixar sem conexão</string>
     <string name="content_desc_download_all">Baixa todas as faixas para reprodução offline</string>
     <string name="content_desc_cancel_download_all">Parar downloads</string>
@@ -3253,7 +3155,6 @@
     <string name="viper_profile_saved">Perfil salvo</string>
     <string name="viper_profile_save_failed">Não foi possível salvar o perfil</string>
     <string name="viper_import_profile_desc">Aplicar uma configuração do ViPER em formato JSON</string>
-    <string name="viper_studio_presets">Predefinições de estúdio</string>
     <string name="viper_backup_sharing">Backup e compartilhamento</string>
     <string name="viper_preset_audiophile">Audiófilo</string>
     <string name="viper_preset_basshead">Basshead</string>

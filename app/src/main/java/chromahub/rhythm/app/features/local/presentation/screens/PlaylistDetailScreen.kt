@@ -2752,6 +2752,7 @@ private fun AnimateIn(
 fun PlaylistSongItem(
     song: Song,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
     onRemove: ((String) -> Unit)? = null,
     currentSong: Song? = null,
     isPlaying: Boolean = false,
@@ -2888,7 +2889,7 @@ fun PlaylistSongItem(
         shape = groupedPlaylistDetailItemShape(index, totalCount),
         tonalElevation = itemElevation,
         shadowElevation = 0.dp,
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 8.dp, vertical = 2.dp)
             .graphicsLayer {

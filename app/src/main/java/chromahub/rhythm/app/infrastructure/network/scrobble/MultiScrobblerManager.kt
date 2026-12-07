@@ -39,7 +39,9 @@ import java.util.concurrent.TimeUnit
  * Multi-service privacy-first scrobbler supporting ListenBrainz, Libre.fm (GNU FM API),
  * and self-hosted Maloja instances, backed by Room v10 [PendingScrobbleDao] and WorkManager retries.
  */
-class MultiScrobblerManager private constructor(private val context: Context) {
+class MultiScrobblerManager private constructor(context: Context) {
+
+    private val appContext = context.applicationContext
 
     companion object {
         private const val TAG = "MultiScrobbler"
@@ -101,8 +103,8 @@ class MultiScrobblerManager private constructor(private val context: Context) {
     }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-    private val appSettings by lazy { AppSettings.getInstance(context) }
-    private val dao by lazy { RhythmDatabase.getInstance(context).pendingScrobbleDao() }
+    private val appSettings by lazy { AppSettings.getInstance(appContext) }
+    private val dao by lazy { RhythmDatabase.getInstance(appContext).pendingScrobbleDao() }
     private val http: OkHttpClient by lazy {
         UserTrustManager.buildUserTrustingHttpClientBuilder()
             .connectTimeout(10, TimeUnit.SECONDS)
@@ -259,7 +261,7 @@ class MultiScrobblerManager private constructor(private val context: Context) {
             .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
             .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS)
             .build()
-        WorkManager.getInstance(context).enqueueUniqueWork(
+        WorkManager.getInstance(appContext).enqueueUniqueWork(
             "rhythm_scrobble_flush",
             ExistingWorkPolicy.KEEP,
             request

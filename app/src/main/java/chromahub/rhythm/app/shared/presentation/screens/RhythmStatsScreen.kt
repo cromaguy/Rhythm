@@ -46,6 +46,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import chromahub.rhythm.app.ui.LocalMiniPlayerPadding
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -75,6 +76,7 @@ import chromahub.rhythm.app.shared.presentation.components.common.rememberExpres
 import chromahub.rhythm.app.util.M3ImageUtils
 import chromahub.rhythm.app.util.HapticUtils
 import chromahub.rhythm.app.util.HapticType
+import chromahub.rhythm.app.util.safeGetQuantityString
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import androidx.compose.ui.res.stringResource
@@ -191,8 +193,9 @@ private fun StatsPageContent(
     }
 
     val context = LocalContext.current
+    val resources = LocalResources.current
     val songMap = remember(songs) { songs.associateBy { it.id } }
-    val onSaveTopSongsAsPlaylist: (() -> Unit)? = remember(statsSummary, songMap, range) {
+    val onSaveTopSongsAsPlaylist: (() -> Unit)? = remember(statsSummary, songMap, range, resources) {
         val summary = statsSummary ?: return@remember null
         val matchedSongs = summary.topSongs.mapNotNull { songMap[it.songId] }
         if (matchedSongs.isEmpty()) null
@@ -203,7 +206,12 @@ private fun StatsPageContent(
                 viewModel.createPlaylist(playlistName, matchedSongs)
                 Toast.makeText(
                     context,
-                    context.getString(R.string.settings_saved_top_songs_playlist, playlistName, matchedSongs.size),
+                    resources.safeGetQuantityString(
+                        R.plurals.settings_saved_top_songs_playlist,
+                        matchedSongs.size,
+                        playlistName,
+                        matchedSongs.size
+                    ),
                     Toast.LENGTH_SHORT
                 ).show()
             }

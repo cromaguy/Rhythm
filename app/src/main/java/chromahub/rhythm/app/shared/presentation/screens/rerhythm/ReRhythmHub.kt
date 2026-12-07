@@ -60,6 +60,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
@@ -320,8 +321,9 @@ private fun ReRhythmHubSections(
                 },
                 description = {
                     Text(
-                        stringResource(
-                            R.string.recap_hub_summary,
+                        pluralStringResource(
+                            R.plurals.recap_hub_summary,
+                            reRhythm.activeDays,
                             compactNumberText(reRhythmMinutes(reRhythm.totalListenedMs)),
                             reRhythm.activeDays
                         )
@@ -456,8 +458,9 @@ private fun ReRhythmHeroCard(
                 Spacer(Modifier.height(4.dp))
 
                 Text(
-                    text = stringResource(
-                        R.string.recap_hub_summary,
+                    text = pluralStringResource(
+                        R.plurals.recap_hub_summary,
+                        reRhythm.activeDays,
                         compactNumberText(reRhythmMinutes(reRhythm.totalListenedMs)),
                         reRhythm.activeDays
                     ),

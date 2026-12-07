@@ -2782,9 +2782,9 @@ private fun ExpressiveTopBar(
     onBack: () -> Unit,
     containerColor: Color,
     contentColor: Color,
+    modifier: Modifier = Modifier,
     collapseFraction: Float = 1f,
-    showScrim: Boolean = true,
-    modifier: Modifier = Modifier
+    showScrim: Boolean = true
 ) {
     val density = LocalDensity.current
     val topInset = with(density) { WindowInsets.statusBars.getTop(this).toDp() }

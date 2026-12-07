@@ -34,9 +34,9 @@ import chromahub.rhythm.app.shared.presentation.components.common.StyledProgress
 fun MiniPlayerIntegratedProgress(
     progress: () -> Float,
     isExpressive: Boolean,
+    modifier: Modifier = Modifier,
     shape: Shape = CircleShape,
-    color: Color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.40f),
-    modifier: Modifier = Modifier
+    color: Color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.40f)
 ) {
     val animatedProgress by animateFloatAsState(
         targetValue = progress(),

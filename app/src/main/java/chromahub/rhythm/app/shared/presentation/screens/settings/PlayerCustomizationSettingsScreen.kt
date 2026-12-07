@@ -148,6 +148,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import android.widget.TextView
 import androidx.compose.foundation.Image
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.core.text.HtmlCompat
 import chromahub.rhythm.app.shared.presentation.components.common.M3FourColorCircularLoader
@@ -538,8 +539,9 @@ fun PlayerCustomizationSettingsScreen(onBackClick: () -> Unit) {
                             description = {
                                 Column {
                                     Text(
-                                        context.getString(
-                                            R.string.settings_seek_interval_desc,
+                                        pluralStringResource(
+                                            R.plurals.settings_seek_interval_desc,
+                                            playerSeekIntervalSeconds,
                                             playerSeekIntervalSeconds
                                         )
                                     )

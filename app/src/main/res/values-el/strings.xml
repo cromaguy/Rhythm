@@ -6,7 +6,7 @@
     <string name="search">Αναζήτηση</string>
     <string name="media3_notification_channel_name">Το Rythm Παίζει Τώρα</string>
     <string name="media3_notification_channel_description">Στοιχεία ελέγχου αναπαραγωγής στο προσκήνιο, ενέργειες αναζήτησης και εξώφυλλο άλμπουμ</string>
-    <string name="widget_description_glance">Δείτε τι παίζει και ελέγξτε την μουσική σας από την αρχική σας οθώνη -- αναπαραγωγή, παύση, παράλειψη και παραπάνω.</string>
+    <string name="widget_description_glance">Δείτε τι παίζει και ελέγξτε την μουσική σας από την αρχική σας οθώνη — αναπαραγωγή, παύση, παράλειψη και παραπάνω.</string>
     <string name="widget_name_glance">Μουσική Rhythm</string>
     <string name="unknown_artist">Άγνωστος Καλλιτέχνης</string>
     <string name="play_pause">Αναπαραγωγή/Παύση</string>
@@ -16,7 +16,7 @@
     <string name="widget_show_album_desc">Εμφάνιση πληροφοριών Άλπμουμ</string>
     <string name="widget_appearance">Εμφάνιση</string>
     <string name="widget_tip_controls">Πατήστε το widget για να ανοίξετε την εφαρμογή, τα κουμπιά ελέγχουν την αναπαραγωγή</string>
-    <string name="widget_tip_cookie_corners">Διαλέξτε τι κάνουν οι κάτω γωνίες του cookie widget -- παράλειψη, τυχαία αναπαραγωγή, επανάληψη, αγαπημένα ή απόκρυψη</string>
+    <string name="widget_tip_cookie_corners">Διαλέξτε τι κάνουν οι κάτω γωνίες του cookie widget — παράλειψη, τυχαία αναπαραγωγή, επανάληψη, αγαπημένα ή απόκρυψη</string>
     <string name="widget_tip_stats_widget">Διαλέξτε το εύρος χρόνου και το κάτω σήμα που εμφανίζονται από το widget στατιστικών</string>
     <string name="widget_tip_resize_settings">Κρατήστε πατημένο ένα widget για να πραγαματοποιήσετε αλλαγή μεγέθους ή να ανοίξετε τις ρυθμίσεις</string>
     <string name="cd_navigate">Περιήγηση</string>
@@ -36,7 +36,6 @@
     <string name="settings_rhythm_pulse_notifications">Highlights &amp; Tips Ακρόασης</string>
     <string name="settings_rhythm_pulse_notifications_desc">Λάβετε προσαρμωσμένα στατιστικά ακρόασης και χαρακτηριστικά αναπαραγωγής</string>
     <string name="settings_rhythm_pulse_interval">Συχνότητα Tip</string>
-    <string name="settings_rhythm_pulse_interval_dialog_title">Διαλέξτε Συχνότητα</string>
     <string name="settings_system_notification_channels">Ρυθμίσεις Ειδοποιήσεων Android</string>
     <string name="settings_system_notification_channels_desc">Εξατομίκευση καναλιών ειδοποιήσεων συστήματος, προειδοποιήσεων και συμπεριφοράς</string>
     <string name="settings_notification_permission_title">Είναι απαραίτητη η Άδεια Ειδοποιήσεων</string>

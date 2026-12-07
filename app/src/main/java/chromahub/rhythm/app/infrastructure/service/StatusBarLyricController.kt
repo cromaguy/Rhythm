@@ -8,7 +8,6 @@ package chromahub.rhythm.app.infrastructure.service
 import android.app.Notification
 import android.app.NotificationManager
 import android.content.Context
-import android.os.Build
 import android.os.SystemClock
 import android.util.Log
 import androidx.core.app.NotificationCompat
@@ -72,9 +71,7 @@ class StatusBarLyricController(
                 .setSilent(true)
                 .setOnlyAlertOnce(true)
                 .setPriority(NotificationCompat.PRIORITY_LOW)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                builder.setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-            }
+                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             val notification: Notification = builder.build()
             notification.flags = applyTickerFlags(notification.flags)
             notificationManager?.notify(NOTIFICATION_ID, notification)

@@ -152,7 +152,7 @@ class AutoMixAndHapticsTest {
             highFreq[i * 2] = hi; highFreq[i * 2 + 1] = hi
         }
         deckEq.processDoubleSamples(subBass, subBass.size)
-        deckEq.flush()
+        deckEq.flush(AudioProcessor.StreamMetadata.DEFAULT)
         deckEq.processDoubleSamples(highFreq, highFreq.size)
 
         val tailStart = (frames * 3 / 4) * 2

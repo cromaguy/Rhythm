@@ -35,7 +35,6 @@
     <string name="settings_rhythm_pulse_notifications">Rhythm İpucu Bildirimi</string>
     <string name="settings_rhythm_pulse_notifications_desc">Dostça hatırlatmalar ve dinleme ipuçları alın.</string>
     <string name="settings_rhythm_pulse_interval">İpuçları Aralığı</string>
-    <string name="settings_rhythm_pulse_interval_dialog_title">Rhythm İpucu Aralığı</string>
     <!-- Settings - Queue & Playback -->
     <!-- Settings - Queue -->
     <string name="settings_queue">Sıra</string>
@@ -469,12 +468,6 @@
     <string name="onboarding_rhythm_guard_age_hint">Yaş profili, Rhythm Guard\'ın daha güvenli dinleme sınırları önermesine yardımcı oluyor.</string>
     <string name="onboarding_rhythm_guard_tip_1">Otomatik mod, minimum kurulumla daha güvenli varsayılanları uygular.</string>
     <string name="onboarding_rhythm_guard_tip_3">Manuel mod size uyarılar ve eşikler üzerinde tam kontrol sağlar.</string>
-    <string name="onboarding_full_tour_prompt_title">Tam Kurulum Turuna Devam Edilsin mi?</string>
-    <string name="onboarding_full_tour_prompt_desc">Çekirdek kurulumu tamamlandı. Gelişmiş özelleştirme için devam edin veya şimdi bitirin ve geri kalanını daha sonra Ayarlar\'dan keşfedin.</string>
-    <string name="onboarding_full_tour_prompt_tip_1">Tam tur, oynatma, tema, hareket ve medya tarama seçeneklerini içerir.</string>
-    <string name="onboarding_full_tour_prompt_tip_3">Burada hiçbir şey kalıcı değildir. Tüm seçimler daha sonra değiştirilebilir.</string>
-    <string name="onboarding_continue_full_tour">Tam Tura Devam Et</string>
-    <string name="onboarding_finish_now">Kurulumu Şimdi Bitirin</string>
     <string name="onboarding_step_progress">%1$d / %2$d</string>
     <string name="onboarding_media_scan_title">Müzik Kitaplığınızı Filtreleyin</string>
     <string name="onboarding_media_scan_desc">Kitaplığınızda hangi ses dosyalarının görüneceğini kontrol edin. İstenmeyen dosyaları (zil sesleri, bildirimler) gizlemek için Kara Liste modunu veya yalnızca belirli müzik klasörlerini göstermek için Beyaz Liste modunu kullanın.</string>
@@ -483,10 +476,6 @@
     <string name="onboarding_media_scan_whitelist">Beyaz Liste Modu: Yalnızca seçilen klasörlerdeki şarkıları göster</string>
     <string name="onboarding_complete_title">Artık Hazırsınız!</string>
     <string name="onboarding_complete_desc">Rhythm oynamaya hazır! Müzik kitaplığınız arka planda taranıyor. İşte yapılandırılmış olanlar:</string>
-    <string name="onboarding_whats_next">Sırada Ne Var?</string>
-    <string name="onboarding_next_browse">Şarkılarınıza, albümlerinize ve sanatçılarınıza göz atın</string>
-    <string name="onboarding_next_create">İlk çalma listenizi oluşturun</string>
-    <string name="onboarding_next_finetune">Ekolayzer ile sese ince ayar yapın</string>
     <string name="onboarding_settings_change">Tüm ayarlar istediğiniz zaman Ayarlar\'dan değiştirilebilir</string>
     <!-- Onboarding Navigation -->
     <string name="onboarding_back">Geri</string>
@@ -556,13 +545,6 @@
     <string name="option_library">Kütüphane</string>
     <!-- Onboarding Media Scan -->
     <string name="onboarding_how_it_works">Nasıl Çalışır?</string>
-    <!-- Onboarding Setup Complete -->
-    <string name="onboarding_library_configured">Kitaplık Yapılandırılmış</string>
-    <string name="onboarding_library_configured_desc">Müzik kitaplığı düzenleme tercihleriniz ayarlandı</string>
-    <string name="onboarding_theme_applied">Tema Uygulandı</string>
-    <string name="onboarding_theme_applied_desc">Özel tema ve görünüm ayarlarınız hazır</string>
-    <string name="onboarding_backup_options">Yedekleme Seçenekleri</string>
-    <string name="onboarding_backup_options_desc">Otomatik yedekleme ve geri yükleme ayarları yapılandırıldı</string>
     <!-- Onboarding Update Status UI -->
     <string name="onboarding_in_progress">Devam Ediyor</string>
     <string name="onboarding_dismiss">Reddet</string>
@@ -616,13 +598,6 @@
     <string name="miniplayer_no_song">Şarkı çalmıyor</string>
     <string name="badge_live">CANLI</string>
     <!-- Settings -->
-    <string name="settings_tip_gestures">Sezgisel kaydırma ve dokunuşlarla oynatmayı daha hızlı kontrol edin, ekstra menülere gerek yok.</string>
-    <string name="settings_tip_gestures_swipe">Tam oynatıcıyı açmak için mini oynatıcıda yukarı kaydırın, ardından işiniz bittiğinde kapatmak için aşağı kaydırın.</string>
-    <string name="settings_tip_gestures_artwork">Parçaları değiştirmek için resmi kaydırın ve hızlı oynatma veya duraklatma için albüm kapağına iki kez dokunun.</string>
-    <string name="settings_tip_media_scan">İstenmeyen dosyaları kitaplığınızdan gizlemek için medya taramasını kullanın</string>
-    <string name="settings_tip_rhythm_guard_off">Rhythm Korumasını etkinleştirerek işitme duyunuzu koruyun</string>
-    <string name="settings_tip_rhythm_guard_auto">Rhythm Guard, güvenli dinleme sınırlarını otomatik olarak yönetir</string>
-    <string name="settings_tip_rhythm_guard_manual">Rhythm Koruma limitlerini manuel olarak kontrol ediyorsunuz</string>
     <string name="settings_default_screen">Varsayılan Açılış Ekranı</string>
     <string name="settings_default_screen_desc">Başlangıç ekranınızı seçin</string>
     <string name="settings_home_desc">Yeni müzikleri ve önerileri keşfedin</string>
@@ -676,7 +651,6 @@
     <!-- Components: Licenses -->
     <string name="licenses_title">Açık Kaynak Lisansları</string>
     <string name="licenses_desc">Harika açık kaynak projeleriyle oluşturuldu</string>
-    <string name="licenses_apache">Açık Kaynak Lisansları</string>
     <string name="licenses_attribution">Bu uygulama GPL-3.0 kapsamında lisanslıdır. Kitaplıklar Apache 2.0 veya uyumlu lisanslar kapsamında lisanslanmıştır</string>
     <!-- Components: Player Chip Order -->
     <!-- Components: Library Tab Order -->
@@ -904,11 +878,6 @@
     <string name="cd_create_playlist">Çalma listesi oluştur</string>
     <string name="cd_song_info">Şarkı bilgisi</string>
     <string name="cd_no_song_playing">Şarkı çalmıyor</string>
-    <string name="cd_show_actions">Eylemleri göster</string>
-    <string name="cd_toggle_favorite">Favoriyi değiştir</string>
-    <string name="cd_show_album">Albümü göster</string>
-    <string name="cd_show_artist">Sanatçıyı göster</string>
-    <string name="cd_reorder_chips">Çipleri yeniden sırala</string>
     <string name="cd_search">Ara</string>
     <string name="cd_view_all">Tümünü görüntüle</string>
     <string name="cd_rhythm_splash">Rhythm</string>
@@ -1222,7 +1191,6 @@
     <string name="player_chip_equalizer">Ekolayzer</string>
     <string name="player_chip_album">Albüm</string>
     <string name="player_chip_artist">Sanatçı</string>
-    <string name="player_chip_one_visible">En az bir çip görünür olmalıdır</string>
     <!-- AutoEQ & Device Configuration -->
     <string name="autoeq_manage">AutoEQ\'yu yönet</string>
     <string name="autoeq_configure_desc">En iyi dinleme deneyimi için ses cihazlarınızı optimize edilmiş AutoEQ profilleriyle yapılandırın.</string>
@@ -1508,12 +1476,6 @@
     <string name="settings_tablet_layout">Telefondaki Tablet Düzeni</string>
     <string name="settings_tablet_layout_desc">Telefonlarda tablet tarzı mini oynatıcı kullanın</string>
     <!-- Player Customization -->
-    <string name="settings_chip_order">Çip Siparişi ve Görünürlük</string>
-    <string name="settings_chip_order_desc">Oyuncu aksiyon çiplerini özelleştirin ve yeniden sıralayın</string>
-    <string name="settings_artwork_overlay">Yapıt Kaplaması</string>
-    <string name="settings_artwork_overlay_desc">Albüm kapağındaki kaplamayı göster</string>
-    <string name="settings_song_info_artwork">Yapıt Üzerine Şarkı Bilgisi</string>
-    <string name="settings_song_info_artwork_desc">Albüm kapağında başlığı ve sanatçı yer paylaşımını göster</string>
     <string name="settings_audio_quality_badges">Ses Kalitesi Rozetleri</string>
     <string name="settings_audio_quality_badges_desc">Codec ve bit hızı bilgilerini görüntüleyin</string>
     <string name="settings_show_lyrics_player">Şarkı Sözlerini Göster</string>
@@ -1571,7 +1533,6 @@
     <!-- Expressive Shapes -->
     <string name="settings_shapes_album_art">Albüm Kapağı</string>
     <string name="settings_shapes_player_controls">Oyuncu Kontrolleri</string>
-    <string name="settings_shapes_mini_player">Mini Oynatıcı</string>
     <!-- Lyrics Source -->
 
     <!-- API Management / Integrations -->
@@ -1729,7 +1690,6 @@
     <string name="exp_cellular_streaming">Hücresel Akışa İzin Ver</string>
     <string name="exp_codec_monitoring">Codec İzleme</string>
     <string name="exp_codec_monitoring_desc">Hata ayıklama için ses codec bileşenini ve format bilgilerini günlüğe kaydedin</string>
-    <string name="exp_developer_debugging">Geliştirici ve Hata Ayıklama</string>
     <string name="exp_test_crash">Test Çökmesi</string>
     <string name="exp_test_crash_desc">Kilitlenme yönetimini ve raporlamayı test etmek için uygulamayı zorla kilitleyin</string>
     <string name="exp_force_player_compact_mode">Player Kompakt Modunu Zorla</string>
@@ -1762,7 +1722,6 @@
     <string name="externalplaybackactivity_unable_to_open_audio">Ses dosyası açılamıyor</string>
     <string name="externalplaybackactivity_unsupported_or_unreadable_audio">Desteklenmeyen veya okunamayan ses dosyası</string>
     <string name="externalplaybackactivity_failed_to_play_audio">Ses dosyası oynatılamadı</string>
-    <string name="externalplaybackactivity_open_rhythm">Rhythm\'ı açın</string>
     <string name="mainactivity_error_opening_file">Dosya açılırken hata oluştu</string>
     <string name="mainactivity_unsupported_file_format">Desteklenmeyen dosya formatı</string>
     <string name="mainactivity_failed_to_initialize_media">Medya oynatıcı başlatılamadı</string>
@@ -1794,7 +1753,6 @@
     <string name="multiselectionbottomsheet_go_to_artist">Sanatçıya git</string>
     <string name="multiselectionbottomsheet_edit_tags">Etiketleri düzenle</string>
     <string name="multiselectionbottomsheet_multiselection">Çoklu seçim</string>
-    <string name="playlistsongoptionsbottomsheet_song_options">Şarkı seçenekleri</string>
     <string name="animatedplaybackcontrols_previous">Önceki</string>
     <string name="homesectionorderbottomsheet_fixed_position">Sabit konum</string>
     <string name="homesectionorderbottomsheet_section_order_and_visibility">Bölüm sırası ve görünürlük varsayılana sıfırlandı</string>
@@ -1834,7 +1792,6 @@
     <string name="onboardingscreen_enter_server_password">Sunucu şifresini girin</string>
     <string name="onboardingscreen_successfully_connected">Başarıyla Bağlandı!</string>
     <string name="onboardingscreen_connecting">Bağlanıyor…</string>
-    <string name="onboardingscreen_connect_verify">Bağlan ve Doğrula</string>
     <string name="splashscreen_go">Go</string>
     <string name="musicviewmodel_failed_to_add_to">Kuyruğa eklenemedi: Oyuncu başlatılmadı</string>
     <string name="musicviewmodel_failed_to_play_next">Sonraki oynatılamadı: Oyuncu başlatılmadı</string>
@@ -1973,10 +1930,7 @@
     <string name="rhythmguardsettingsscreen_library_data">Kütüphane Verileri</string>
     <string name="rhythmguardsettingsscreen_stats_rhythm_guard">İstatistikler ve Rhythm Koruma</string>
     <string name="settingsscreen_audio_offload">Ses Aktarımı</string>
-    <string name="settingsscreen_personalization">Kişiselleştirme</string>
-    <string name="settingsscreen_library_focus">Kütüphane Odağı</string>
     <string name="settingsscreen_audio_equalizer">Ses Ekolayzer</string>
-    <string name="settingsscreen_library_settings">Kitaplık Ayarları</string>
     <string name="settingssearch_settings_suggestions">Ayar Önerileri</string>
     <string name="updatessettingsscreen_simulating_update_installation_success">Güncelleme yüklemesinin simülasyonu (Başarılı!)</string>
     <string name="updatessettingsscreen_unable_to_open_release">Sürüm sayfası açılamıyor</string>
@@ -2040,43 +1994,6 @@
     <string name="settings_suggestions">Ayar Önerileri</string>
     <string name="settings_suggestions_desc">Bağlamsal önerileri üstte göster</string>
     <string name="settings_performance_desc_optimized">Gecikmeyi azaltmak için dokunsal özellikleri, kod çözmeyi, çerçeveyi ve resim getirmeyi optimize edin</string>
-    <string name="moment_morning">bu sabah</string>
-    <string name="moment_afternoon">bu öğleden sonra</string>
-    <string name="moment_evening">bu akşam</string>
-    <string name="moment_night">bu gece</string>
-    <string name="pulse_fresh">Taze seans enerjisi</string>
-    <string name="pulse_steady">Sabit oluk</string>
-    <string name="pulse_heavy">Yoğun dinleme</string>
-    <string name="pulse_marathon">Maraton modu</string>
-    <!-- Settings Tips Details -->
-    <string name="settings_tip_theme_desc_1">Müzik çalarınızı canlı AMOLED siyah ve güzel pastel renklerle yenileyin.</string>
-    <string name="settings_tip_theme_desc_2">Uygulamanın aksanını sisteminizle eşleştirerek Rhythm\'ı tamamen kendinize ait yapın.</string>
-    <string name="settings_tip_media_scan_desc_1">İstenmeyen ses kliplerinden kaçının. Müzik için hangi klasörleri taramamız gerektiğini açıkça tanımlayın.</string>
-    <string name="settings_tip_media_scan_desc_2">Odak klasörlerini kullanarak sesli notları ve zil seslerini çalma listelerinizden uzak tutun.</string>
-    <string name="settings_tip_sleep_timer_desc_1">Müziğiniz çalarken uykuya dalın. Otomatik olarak duraklatacağız.</string>
-    <string name="settings_tip_sleep_timer_desc_2">Oynatmanın mükemmel şekilde durması için yatmadan önce otomatik bir uyku zamanlayıcısı ayarlayın.</string>
-    <string name="settings_tip_equalizer_desc_1">Deneyiminizi yükseltin. Ekolayzer\'ı kullanarak bası güçlendirin ve frekansları ayarlayın.</string>
-    <string name="settings_tip_equalizer_desc_2">Gelişmiş ses efektlerimizle sesi kulaklığınıza güvenli bir şekilde ayarlayın.</string>
-    <string name="settings_tip_backup_active_desc_1">Otomatik yedekleme etkin. Geri yüklemelerin temiz kalması için yedekleme bölümlerinizi doğrulayın.</string>
-    <string name="settings_tip_backup_active_desc_2">Koruma etkin: program iyi görünüyor. Büyük düzenlemelerden önce manuel yedekleme yapın.</string>
-    <string name="settings_tip_backup_inactive_desc_1">Otomatik yedekleme kapalı. Çalma listelerini ve Rhythm Koruma istatistiklerini korumak için bunu etkinleştirin.</string>
-    <string name="settings_tip_backup_inactive_desc_2">Henüz güvenlik ağı yok. Kurulumunuzu kaybetmemek için yedeklemeleri açın.</string>
-    <string name="settings_tip_updates_active_desc_1">Güncellemeler etkinleştirildi. Düzeltmeler ve performans iyileştirmeleri için bunları açık tutun.</string>
-    <string name="settings_tip_updates_active_desc_2">Güncellemeleri almaya hazırsınız. Kararlılık ve tazelik açısından kanal tercihlerini kontrol edin.</string>
-    <string name="settings_tip_updates_inactive_desc_1">Güncellemeler devre dışı. Korumalı ve güncel kalmalarını yeniden etkinleştirin.</string>
-    <string name="settings_tip_updates_inactive_desc_2">Mevcut yapıya sabitlendiniz. Hazır olduğunuzda güncellemeleri tekrar açın.</string>
-    <string name="settings_tip_queue_active_desc_1">Oyuncunun atlamak için hızlıca kaydırma özelliği etkin. Daha yumuşak geçişler için kuyruk kurallarını ayarlayın.</string>
-    <string name="settings_tip_queue_active_desc_2">Hareket atlama açık. Kuyruk davranışını dinleme akışınızla eşleştirin.</string>
-    <string name="settings_tip_queue_inactive_desc_1">Atlamak için kaydırma kapalı. Sıra kontrolleri oynatmanın verimli kalmasına yardımcı olabilir.</string>
-    <string name="settings_tip_queue_inactive_desc_2">Açık kontrolleri mi tercih ediyorsunuz? Tahmin edilebilir oynatma için kuyruk davranışına ince ayar yapın.</string>
-    <string name="settings_tip_controls_active_desc_1">Arama düğmeleri görünür. Dağınıklığı azaltmak için oynatıcı kontrollerini özelleştirin.</string>
-    <string name="settings_tip_controls_active_desc_2">Kontrol açısından zengin oynatıcı etkinleştirildi. Başparmak erişiminiz için düzeni düzenleyin.</string>
-    <string name="settings_tip_controls_inactive_desc_1">Minimal oynatıcı kontrolleri etkinleştirildi. Hassas atlamaları kaçırırsanız arama düğmeleri ekleyin.</string>
-    <string name="settings_tip_controls_inactive_desc_2">Temizleme düzeni etkin. Daha hassas oynatma işlemi için arama kontrollerini yeniden etkinleştirin.</string>
-    <string name="settings_tip_miniplayer_active_desc_1">Mini oynatıcının ilerleme durumu görülebilir. Temanıza uygun bir stil seçin.</string>
-    <string name="settings_tip_miniplayer_active_desc_2">Mini oynatıcıda ilerleme çubuğu etkin. Daha sonra şekil ve köşe düzenlemelerini deneyin.</string>
-    <string name="settings_tip_miniplayer_inactive_desc_1">Mini oynatıcının ilerlemesi gizlendi. Hızlı izleme farkındalığı için bunu etkinleştirin.</string>
-    <string name="settings_tip_miniplayer_inactive_desc_2">Kompakt mod artık minimum düzeydedir. Daha iyi gözlenebilirlik için ilerlemeyi açın.</string>
     <!-- Lyrics Source Dialog -->
     <string name="lyrics_source_embedded_first">Önce Gömülü</string>
     <string name="lyrics_source_embedded_first_desc">Ses dosyası meta verilerini deneyin → Çevrimiçi API\'ler → .lrc dosyaları</string>
@@ -2428,7 +2345,6 @@
     <string name="nearby_server_discovery_scanning">Yakındaki sunucular taranıyor…</string>
     <string name="nearby_server_discovery_empty">Yakınlarda sunucu bulunamadı. Sunucunuzun çalıştığından ve aynı Wi-Fi ağına bağlı olduğundan emin olun.</string>
     <string name="nearby_server_discovery_rescan">Yeniden tara</string>
-    <string name="settings_metadata_editing">Meta Veri Düzenleme</string>
     <string name="settings_enable_album_editing">Albüm Düzenlemeyi Etkinleştir</string>
     <string name="settings_enable_album_editing_desc">Albümlerin tamamı için meta verilerin ve resimlerin toplu olarak düzenlenmesine izin verin.</string>
     <!-- F-Droid Update Warning -->
@@ -2517,7 +2433,10 @@
     <string name="lyrics_word_style_step">Adım</string>
     <string name="settings_seek_buttons_interval_desc">%1$d saniyelik ileri/geri atlama düğmelerini göster</string>
     <string name="settings_seek_interval">Arama Aralığı</string>
-    <string name="settings_seek_interval_desc">Arama düğmeleriyle %1$d saniye ileri veya geri atla</string>
+    <plurals name="settings_seek_interval_desc">
+        <item quantity="one">Arama düğmeleriyle %1$d saniye ileri veya geri atla</item>
+        <item quantity="other">Arama düğmeleriyle %1$d saniye ileri veya geri atla</item>
+    </plurals>
     <string name="settings_seek_interval_option">%1$ds</string>
     <string name="settings_default_library_tab">Varsayılan Kitaplık Sekmesi</string>
     <string name="settings_default_library_tab_desc">Kitaplık açıldığında ilk hangi sekmenin açılacağını seçin (%1$s)</string>

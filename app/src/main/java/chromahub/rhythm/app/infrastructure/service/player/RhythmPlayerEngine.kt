@@ -11,6 +11,7 @@ import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.util.Log
 import androidx.annotation.OptIn
+import androidx.core.content.edit
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
@@ -1404,9 +1405,9 @@ class RhythmPlayerEngine(
         if (!isOffloadRelated) return false
         isOffloadDisabledByFailure = true
         try {
-            AppSettings.getInstance(appContext).prefs.edit()
-                .putString(PREF_OFFLOAD_FAILED_FINGERPRINT, Build.FINGERPRINT)
-                .apply()
+            AppSettings.getInstance(appContext).prefs.edit {
+                putString(PREF_OFFLOAD_FAILED_FINGERPRINT, Build.FINGERPRINT)
+            }
         } catch (e: Exception) {
             Log.w(TAG, "Failed to persist audio offload fallback fingerprint", e)
         }

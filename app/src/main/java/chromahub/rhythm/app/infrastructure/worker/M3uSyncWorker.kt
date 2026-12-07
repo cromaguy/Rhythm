@@ -6,7 +6,6 @@
 package chromahub.rhythm.app.infrastructure.worker
 
 import android.content.Context
-import android.net.Uri
 import android.util.Log
 import androidx.core.net.toUri
 import androidx.documentfile.provider.DocumentFile
@@ -45,7 +44,7 @@ class M3uSyncWorker(
                 ?.takeIf { it.isNotBlank() } ?: return@withContext Result.success()
 
         return@withContext try {
-            val treeUri = Uri.parse(syncUriRaw)
+            val treeUri = syncUriRaw.toUri()
             val rootDir = DocumentFile.fromTreeUri(applicationContext, treeUri)
             if (rootDir == null || !rootDir.canRead() || !rootDir.canWrite()) {
                 Log.w(TAG, "Configured SAF M3U8 sync directory is missing read/write access")

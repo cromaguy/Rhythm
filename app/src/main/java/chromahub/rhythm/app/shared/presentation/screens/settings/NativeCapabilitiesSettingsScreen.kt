@@ -38,6 +38,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -106,7 +107,7 @@ fun NativeCapabilitiesSettingsScreen(
     val totalStorageBytes = storageStats.first
     val freeStorageBytes = storageStats.second
 
-    val displayMetrics = context.resources.displayMetrics
+    val displayMetrics = LocalResources.current.displayMetrics
     val refreshRate = remember(context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             runCatching { context.display.refreshRate }.getOrDefault(60f)

@@ -2033,7 +2033,7 @@ fun buildSettingsSearchIndex(context: Context): List<SearchableSettingItem> {
         add(SearchableSettingItem(
             id = "player_seek_interval",
             title = context.getString(R.string.settings_seek_interval),
-            description = context.getString(R.string.settings_seek_interval_desc, 10),
+            description = context.resources.safeGetQuantityString(R.plurals.settings_seek_interval_desc, 10, 10),
             keywords = listOf("seek interval", "skip duration", "5s", "10s", "15s", "30s", "fast forward", "rewind"),
             icon = MaterialSymbolIcon("timer"),
             route = SettingsRoutes.PLAYER_CUSTOMIZATION,

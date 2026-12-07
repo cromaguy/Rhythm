@@ -93,9 +93,9 @@ import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import chromahub.rhythm.app.util.windowScreenHeightDp
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -114,6 +114,7 @@ import chromahub.rhythm.app.shared.data.repository.StatsTimeRange
 import chromahub.rhythm.app.util.GsonUtils
 import chromahub.rhythm.app.util.HapticUtils
 import chromahub.rhythm.app.util.HapticType
+import chromahub.rhythm.app.util.safeGetQuantityString
 import coil.compose.AsyncImage
 import coil.compose.rememberAsyncImagePainter
 import coil.request.ImageRequest
@@ -884,7 +885,7 @@ fun MediaScanSettingsScreen(onBackClick: () -> Unit) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(max = LocalConfiguration.current.screenHeightDp.dp * 0.72f)
+                    .heightIn(max = windowScreenHeightDp().dp * 0.72f)
             ) {
                 AdaptiveSheetScrollContainer(
                     scrollState = foldersScrollState,
@@ -1353,9 +1354,22 @@ private fun formatMinimumDuration(context: Context, durationMs: Long): String {
     val remainingSeconds = totalSeconds % 60L
 
     return when {
-        minutes > 0 && remainingSeconds > 0 -> context.getString(R.string.settings_min_duration_minutes, minutes, remainingSeconds)
-        minutes > 0 -> context.getString(R.string.settings_min_duration_minutes_only, minutes)
-        else -> context.getString(R.string.settings_min_duration_seconds, remainingSeconds)
+        minutes > 0 && remainingSeconds > 0 -> context.resources.safeGetQuantityString(
+            R.plurals.settings_min_duration_minutes,
+            remainingSeconds.toInt(),
+            minutes,
+            remainingSeconds
+        )
+        minutes > 0 -> context.resources.safeGetQuantityString(
+            R.plurals.settings_min_duration_minutes_only,
+            minutes.toInt(),
+            minutes
+        )
+        else -> context.resources.safeGetQuantityString(
+            R.plurals.settings_min_duration_seconds,
+            remainingSeconds.toInt(),
+            remainingSeconds
+        )
     }
 }
 

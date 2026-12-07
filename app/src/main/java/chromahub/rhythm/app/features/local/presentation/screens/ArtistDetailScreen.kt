@@ -1022,7 +1022,10 @@ fun ArtistDetailScreen(
                                         isArtistActive = isArtistActive,
                                         isArtistPlaying = isArtistPlaying,
                                         isShuffleActive = isShuffleActive,
-                                        onPlayPause = { viewModel.togglePlayPause() }
+                                        onPlayPause = { viewModel.togglePlayPause() },
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(horizontal = 24.dp, vertical = 8.dp)
                                     )
                                 }
                             }
@@ -1186,9 +1189,7 @@ private fun ArtistActionButtons(
     onShufflePlay: () -> Unit,
     onAddToQueueAll: () -> Unit,
     haptics: androidx.compose.ui.hapticfeedback.HapticFeedback,
-    modifier: Modifier = Modifier
-        .fillMaxWidth()
-        .padding(horizontal = 24.dp, vertical = 8.dp),
+    modifier: Modifier = Modifier,
     isArtistActive: Boolean = false,
     isArtistPlaying: Boolean = false,
     isShuffleActive: Boolean = false,

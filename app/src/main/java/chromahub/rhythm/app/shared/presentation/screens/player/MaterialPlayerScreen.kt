@@ -3223,9 +3223,9 @@ private fun MaterialPlayerPlaybackControls(
 @Composable
 private fun MaterialPlayerChip(
     onClick: () -> Unit,
-    onLongClick: (() -> Unit)? = null,
     label: @Composable () -> Unit,
     modifier: Modifier = Modifier,
+    onLongClick: (() -> Unit)? = null,
     leadingIcon: @Composable (() -> Unit)? = null,
     shape: Shape = RoundedCornerShape(16.dp),
     containerColor: Color = MaterialTheme.colorScheme.surfaceVariant,

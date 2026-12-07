@@ -5,13 +5,16 @@
     
     <!-- Supported languages -->
     <locale android:name="ar"/> <!-- Arabic -->
+    <locale android:name="be"/> <!-- Belarusian -->
     <locale android:name="bn"/> <!-- Bengali -->
     <locale android:name="de"/> <!-- German -->
+    <locale android:name="el"/> <!-- Greek -->
     <locale android:name="es"/> <!-- Spanish -->
     <locale android:name="et"/> <!-- Estonian -->
     <locale android:name="fr"/> <!-- French -->
     <locale android:name="fr-CA"/> <!-- French (Canada) -->
     <locale android:name="hi"/> <!-- Hindi -->
+    <locale android:name="hy"/> <!-- Armenian -->
     <locale android:name="id"/> <!-- Indonesian (Modern) -->
     <locale android:name="in"/> <!-- Indonesian (Legacy) -->
     <locale android:name="it"/> <!-- Italian -->

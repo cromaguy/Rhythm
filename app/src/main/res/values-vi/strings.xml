@@ -35,7 +35,6 @@
     <string name="settings_rhythm_pulse_notifications">Thông báo mẹo Rhythm</string>
     <string name="settings_rhythm_pulse_notifications_desc">Nhận lời nhắc thân thiện và mẹo lắng nghe.</string>
     <string name="settings_rhythm_pulse_interval">Khoảng thời gian mẹo</string>
-    <string name="settings_rhythm_pulse_interval_dialog_title">Khoảng thời gian mẹo Rhythm</string>
     <!-- Settings - Queue & Playback -->
     <!-- Settings - Queue -->
     <string name="settings_queue">Hàng đợi</string>
@@ -458,12 +457,6 @@
     <string name="onboarding_rhythm_guard_age_hint">Hồ sơ độ tuổi giúp Rhythm Guard đề xuất giới hạn nghe an toàn hơn.</string>
     <string name="onboarding_rhythm_guard_tip_1">Chế độ tự động áp dụng các giá trị mặc định an toàn hơn với mức thiết lập tối thiểu.</string>
     <string name="onboarding_rhythm_guard_tip_3">Chế độ thủ công cho phép bạn toàn quyền kiểm soát các cảnh báo và ngưỡng.</string>
-    <string name="onboarding_full_tour_prompt_title">Tiếp tục tham quan thiết lập đầy đủ?</string>
-    <string name="onboarding_full_tour_prompt_desc">Thiết lập cốt lõi đã hoàn tất. Tiếp tục tùy chỉnh nâng cao hoặc hoàn thành ngay bây giờ và khám phá phần còn lại sau từ Cài đặt.</string>
-    <string name="onboarding_full_tour_prompt_tip_1">Chuyến tham quan đầy đủ bao gồm các tùy chọn phát lại, chủ đề, cử chỉ và quét phương tiện.</string>
-    <string name="onboarding_full_tour_prompt_tip_3">Ở đây không có gì là vĩnh viễn. Tất cả các lựa chọn có thể được thay đổi sau này.</string>
-    <string name="onboarding_continue_full_tour">Tiếp tục chuyến tham quan đầy đủ</string>
-    <string name="onboarding_finish_now">Hoàn tất thiết lập ngay</string>
     <string name="onboarding_step_progress">%1$d của %2$d</string>
     <string name="onboarding_media_scan_title">Lọc thư viện nhạc của bạn</string>
     <string name="onboarding_media_scan_desc">Kiểm soát tệp âm thanh nào xuất hiện trong thư viện của bạn. Sử dụng chế độ Danh sách đen để ẩn các tệp không mong muốn (nhạc chuông, thông báo) hoặc chế độ Danh sách trắng để chỉ hiển thị các thư mục nhạc cụ thể.</string>
@@ -472,10 +465,6 @@
     <string name="onboarding_media_scan_whitelist">Chế độ danh sách trắng: Chỉ hiển thị các bài hát từ các thư mục đã chọn</string>
     <string name="onboarding_complete_title">Bạn đã sẵn sàng!</string>
     <string name="onboarding_complete_desc">Rhythm đã sẵn sàng chơi! Thư viện nhạc của bạn đang được quét ở chế độ nền. Đây là những gì được cấu hình:</string>
-    <string name="onboarding_whats_next">Tiếp theo là gì?</string>
-    <string name="onboarding_next_browse">Duyệt các bài hát, album và nghệ sĩ của bạn</string>
-    <string name="onboarding_next_create">Tạo danh sách phát đầu tiên của bạn</string>
-    <string name="onboarding_next_finetune">Tinh chỉnh âm thanh bằng Bộ chỉnh âm</string>
     <string name="onboarding_settings_change">Tất cả các cài đặt có thể được thay đổi bất cứ lúc nào trong Cài đặt</string>
     <!-- Onboarding Navigation -->
     <string name="onboarding_back">Trở lại</string>
@@ -545,13 +534,6 @@
     <string name="option_library">Thư viện</string>
     <!-- Onboarding Media Scan -->
     <string name="onboarding_how_it_works">Nó hoạt động như thế nào</string>
-    <!-- Onboarding Setup Complete -->
-    <string name="onboarding_library_configured">Cấu hình thư viện</string>
-    <string name="onboarding_library_configured_desc">Tùy chọn tổ chức thư viện nhạc của bạn đã được đặt</string>
-    <string name="onboarding_theme_applied">Chủ đề được áp dụng</string>
-    <string name="onboarding_theme_applied_desc">Cài đặt giao diện và chủ đề tùy chỉnh của bạn đã sẵn sàng</string>
-    <string name="onboarding_backup_options">Tùy chọn sao lưu</string>
-    <string name="onboarding_backup_options_desc">Đã định cấu hình cài đặt tự động sao lưu và khôi phục</string>
     <!-- Onboarding Update Status UI -->
     <string name="onboarding_in_progress">Đang tiến hành</string>
     <string name="onboarding_dismiss">Loại bỏ</string>
@@ -605,13 +587,6 @@
     <string name="miniplayer_no_song">Không phát bài hát</string>
     <string name="badge_live">TRỰC TIẾP</string>
     <!-- Settings -->
-    <string name="settings_tip_gestures">Kiểm soát quá trình phát lại nhanh hơn bằng thao tác vuốt và chạm trực quan, không cần thêm menu.</string>
-    <string name="settings_tip_gestures_swipe">Vuốt lên trên trình phát mini để mở trình phát đầy đủ, sau đó vuốt xuống để loại bỏ khi hoàn tất.</string>
-    <string name="settings_tip_gestures_artwork">Vuốt tác phẩm nghệ thuật để chuyển bài hát và nhấn đúp vào ảnh bìa album để phát hoặc tạm dừng nhanh.</string>
-    <string name="settings_tip_media_scan">Sử dụng tính năng quét phương tiện để ẩn các tệp không mong muốn khỏi thư viện của bạn</string>
-    <string name="settings_tip_rhythm_guard_off">Bảo vệ thính giác của bạn bằng cách bật Rhythm Guard</string>
-    <string name="settings_tip_rhythm_guard_auto">Rhythm Guard tự động quản lý giới hạn nghe an toàn</string>
-    <string name="settings_tip_rhythm_guard_manual">Bạn đang kiểm soát giới hạn bảo vệ Rhythm theo cách thủ công</string>
     <string name="settings_default_screen">Màn hình đích mặc định</string>
     <string name="settings_default_screen_desc">Chọn màn hình bắt đầu của bạn</string>
     <string name="settings_home_desc">Khám phá âm nhạc mới và đề xuất</string>
@@ -665,7 +640,6 @@
     <!-- Components: Licenses -->
     <string name="licenses_title">Giấy phép nguồn mở</string>
     <string name="licenses_desc">Được xây dựng bằng các dự án nguồn mở tuyệt vời</string>
-    <string name="licenses_apache">Giấy phép nguồn mở</string>
     <string name="licenses_attribution">Ứng dụng này được cấp phép theo GPL-3.0. Thư viện được cấp phép theo giấy phép Apache 2.0 hoặc tương thích</string>
     <!-- Components: Player Chip Order -->
     <!-- Components: Library Tab Order -->
@@ -893,11 +867,6 @@
     <string name="cd_create_playlist">Tạo danh sách phát</string>
     <string name="cd_song_info">Thông tin bài hát</string>
     <string name="cd_no_song_playing">Không phát bài hát</string>
-    <string name="cd_show_actions">Hiển thị hành động</string>
-    <string name="cd_toggle_favorite">Chuyển đổi yêu thích</string>
-    <string name="cd_show_album">Hiển thị album</string>
-    <string name="cd_show_artist">Nghệ sĩ biểu diễn</string>
-    <string name="cd_reorder_chips">Sắp xếp lại chip</string>
     <string name="cd_search">Tìm kiếm</string>
     <string name="cd_view_all">Xem tất cả</string>
     <string name="cd_rhythm_splash">Rhythm</string>
@@ -1210,7 +1179,6 @@
     <string name="player_chip_equalizer">Bộ chỉnh âm</string>
     <string name="player_chip_album">Anbum</string>
     <string name="player_chip_artist">Nghệ sĩ</string>
-    <string name="player_chip_one_visible">Phải nhìn thấy ít nhất một con chip</string>
     <!-- AutoEQ & Device Configuration -->
     <string name="autoeq_manage">Quản lý AutoEQ</string>
     <string name="autoeq_configure_desc">Định cấu hình thiết bị âm thanh của bạn với cấu hình AutoEQ được tối ưu hóa để có trải nghiệm nghe tốt nhất.</string>
@@ -1493,12 +1461,6 @@
     <string name="settings_tablet_layout">Bố cục máy tính bảng trên điện thoại</string>
     <string name="settings_tablet_layout_desc">Sử dụng trình phát mini kiểu máy tính bảng trên điện thoại</string>
     <!-- Player Customization -->
-    <string name="settings_chip_order">Thứ tự chip &amp; Khả năng hiển thị</string>
-    <string name="settings_chip_order_desc">Tùy chỉnh và sắp xếp lại chip hành động của người chơi</string>
-    <string name="settings_artwork_overlay">Lớp phủ tác phẩm nghệ thuật</string>
-    <string name="settings_artwork_overlay_desc">Hiển thị lớp phủ trên ảnh bìa album</string>
-    <string name="settings_song_info_artwork">Thông tin bài hát về tác phẩm nghệ thuật</string>
-    <string name="settings_song_info_artwork_desc">Hiển thị lớp phủ tiêu đề và nghệ sĩ trên ảnh bìa album</string>
     <string name="settings_audio_quality_badges">Huy hiệu chất lượng âm thanh</string>
     <string name="settings_audio_quality_badges_desc">Hiển thị thông tin codec và tốc độ bit</string>
     <string name="settings_show_lyrics_player">Hiển thị lời bài hát</string>
@@ -1556,7 +1518,6 @@
     <!-- Expressive Shapes -->
     <string name="settings_shapes_album_art">Album nghệ thuật</string>
     <string name="settings_shapes_player_controls">Điều khiển người chơi</string>
-    <string name="settings_shapes_mini_player">Máy nghe nhạc mini</string>
     <!-- Lyrics Source -->
 
     <!-- API Management / Integrations -->
@@ -1714,7 +1675,6 @@
     <string name="exp_cellular_streaming">Cho phép truyền phát qua mạng di động</string>
     <string name="exp_codec_monitoring">Giám sát mã hóa</string>
     <string name="exp_codec_monitoring_desc">Ghi lại thông tin định dạng và codec âm thanh để gỡ lỗi</string>
-    <string name="exp_developer_debugging">Nhà phát triển và gỡ lỗi</string>
     <string name="exp_test_crash">Thử nghiệm sự cố</string>
     <string name="exp_test_crash_desc">Buộc đóng ứng dụng để kiểm tra việc xử lý và báo cáo sự cố</string>
     <string name="exp_force_player_compact_mode">Buộc người chơi ở chế độ thu gọn</string>
@@ -1747,7 +1707,6 @@
     <string name="externalplaybackactivity_unable_to_open_audio">Không thể mở tệp âm thanh</string>
     <string name="externalplaybackactivity_unsupported_or_unreadable_audio">Tệp âm thanh không được hỗ trợ hoặc không thể đọc được</string>
     <string name="externalplaybackactivity_failed_to_play_audio">Không thể phát tệp âm thanh</string>
-    <string name="externalplaybackactivity_open_rhythm">Mở Rhythm</string>
     <string name="mainactivity_error_opening_file">Lỗi mở tập tin</string>
     <string name="mainactivity_unsupported_file_format">Định dạng tệp không được hỗ trợ</string>
     <string name="mainactivity_failed_to_initialize_media">Không khởi chạy được trình phát đa phương tiện</string>
@@ -1779,7 +1738,6 @@
     <string name="multiselectionbottomsheet_go_to_artist">Đến với nghệ sĩ</string>
     <string name="multiselectionbottomsheet_edit_tags">Chỉnh sửa thẻ</string>
     <string name="multiselectionbottomsheet_multiselection">Nhiều lựa chọn</string>
-    <string name="playlistsongoptionsbottomsheet_song_options">Tùy chọn bài hát</string>
     <string name="animatedplaybackcontrols_previous">Trước đó</string>
     <string name="homesectionorderbottomsheet_fixed_position">Vị trí cố định</string>
     <string name="homesectionorderbottomsheet_section_order_and_visibility">Thứ tự phần và khả năng hiển thị được đặt lại về mặc định</string>
@@ -1819,7 +1777,6 @@
     <string name="onboardingscreen_enter_server_password">Nhập mật khẩu máy chủ</string>
     <string name="onboardingscreen_successfully_connected">Đã kết nối thành công!</string>
     <string name="onboardingscreen_connecting">Đang kết nối…</string>
-    <string name="onboardingscreen_connect_verify">Kết nối và xác minh</string>
     <string name="splashscreen_go">Go</string>
     <string name="musicviewmodel_failed_to_add_to">Không thể thêm vào hàng đợi: Trình phát chưa được khởi tạo</string>
     <string name="musicviewmodel_failed_to_play_next">Không thể chơi tiếp theo: Trình phát chưa được khởi tạo</string>
@@ -1958,10 +1915,7 @@
     <string name="rhythmguardsettingsscreen_library_data">Dữ liệu thư viện</string>
     <string name="rhythmguardsettingsscreen_stats_rhythm_guard">Chỉ số &amp; Bảo vệ Rhythm</string>
     <string name="settingsscreen_audio_offload">Giảm tải âm thanh</string>
-    <string name="settingsscreen_personalization">Cá nhân hóa</string>
-    <string name="settingsscreen_library_focus">Thư viện tập trung</string>
     <string name="settingsscreen_audio_equalizer">Bộ cân bằng âm thanh</string>
-    <string name="settingsscreen_library_settings">Cài đặt thư viện</string>
     <string name="settingssearch_settings_suggestions">Đề xuất cài đặt</string>
     <string name="updatessettingsscreen_simulating_update_installation_success">Mô phỏng cài đặt bản cập nhật (Thành công!)</string>
     <string name="updatessettingsscreen_unable_to_open_release">Không thể mở trang phát hành</string>
@@ -2023,43 +1977,6 @@
     <string name="settings_suggestions">Đề xuất cài đặt</string>
     <string name="settings_suggestions_desc">Hiển thị gợi ý theo ngữ cảnh ở trên cùng</string>
     <string name="settings_performance_desc_optimized">Tối ưu hóa xúc giác, giải mã, vùng chọn và tìm nạp tác phẩm nghệ thuật để giảm độ trễ</string>
-    <string name="moment_morning">sáng nay</string>
-    <string name="moment_afternoon">chiều nay</string>
-    <string name="moment_evening">tối nay</string>
-    <string name="moment_night">tối nay</string>
-    <string name="pulse_fresh">Năng lượng phiên tươi mới</string>
-    <string name="pulse_steady">Rãnh ổn định</string>
-    <string name="pulse_heavy">Nghe nhiều</string>
-    <string name="pulse_marathon">Chế độ chạy marathon</string>
-    <!-- Settings Tips Details -->
-    <string name="settings_tip_theme_desc_1">Làm mới máy nghe nhạc của bạn với màu đen AMOLED sống động và màu pastel đẹp mắt.</string>
-    <string name="settings_tip_theme_desc_2">Hãy biến Rhythm thực sự là của bạn bằng cách kết hợp giọng của ứng dụng với hệ thống của bạn.</string>
-    <string name="settings_tip_media_scan_desc_1">Tránh các đoạn âm thanh không mong muốn. Xác định rõ ràng những thư mục nào chúng ta nên quét để tìm nhạc.</string>
-    <string name="settings_tip_media_scan_desc_2">Giữ các ghi chú thoại và nhạc chuông khỏi danh sách phát của bạn bằng các thư mục tiêu điểm.</string>
-    <string name="settings_tip_sleep_timer_desc_1">Hãy chìm vào giấc ngủ trong khi nhạc đang vang lên. Chúng tôi sẽ tự động tạm dừng nó.</string>
-    <string name="settings_tip_sleep_timer_desc_2">Đặt bộ hẹn giờ ngủ tự động trước khi đi ngủ để quá trình phát lại dừng hoàn toàn.</string>
-    <string name="settings_tip_equalizer_desc_1">Nâng cao trải nghiệm của bạn. Tăng âm trầm và điều chỉnh tần số bằng Bộ chỉnh âm.</string>
-    <string name="settings_tip_equalizer_desc_2">Điều chỉnh âm thanh cho tai nghe của bạn một cách an toàn bằng các hiệu ứng âm thanh tiên tiến của chúng tôi.</string>
-    <string name="settings_tip_backup_active_desc_1">Tự động sao lưu đang hoạt động. Xác minh các phần sao lưu của bạn để khôi phục luôn sạch sẽ.</string>
-    <string name="settings_tip_backup_active_desc_2">Đã kích hoạt tính năng bảo vệ: lịch trình có vẻ ổn. Chạy sao lưu thủ công trước khi chỉnh sửa lớn.</string>
-    <string name="settings_tip_backup_inactive_desc_1">Tự động sao lưu bị tắt. Kích hoạt tính năng này để bảo vệ danh sách phát và số liệu thống kê về Bảo vệ Rhythm.</string>
-    <string name="settings_tip_backup_inactive_desc_2">Chưa có mạng lưới an toàn. Bật sao lưu để tránh mất thiết lập của bạn.</string>
-    <string name="settings_tip_updates_active_desc_1">Cập nhật được kích hoạt. Hãy tiếp tục sử dụng chúng để sửa lỗi và cải thiện hiệu suất.</string>
-    <string name="settings_tip_updates_active_desc_2">Bạn đã sẵn sàng nhận thông tin cập nhật. Kiểm tra tùy chọn kênh để biết độ ổn định và độ mới.</string>
-    <string name="settings_tip_updates_inactive_desc_1">Cập nhật bị vô hiệu hóa. Kích hoạt lại chúng để luôn được bảo vệ và cập nhật.</string>
-    <string name="settings_tip_updates_inactive_desc_2">Bạn được ghim vào bản dựng hiện tại. Bật lại cập nhật khi sẵn sàng.</string>
-    <string name="settings_tip_queue_active_desc_1">Tính năng vuốt để bỏ qua của người chơi đang hoạt động. Điều chỉnh các quy tắc xếp hàng để chuyển tiếp mượt mà hơn.</string>
-    <string name="settings_tip_queue_active_desc_2">Tính năng bỏ qua cử chỉ đang bật. Khớp hành vi của hàng đợi với luồng nghe của bạn.</string>
-    <string name="settings_tip_queue_inactive_desc_1">Tính năng vuốt để bỏ qua đang tắt. Kiểm soát hàng đợi có thể giúp duy trì hoạt động phát lại hiệu quả.</string>
-    <string name="settings_tip_queue_inactive_desc_2">Thích kiểm soát rõ ràng? Tinh chỉnh hành vi hàng đợi để phát lại có thể dự đoán được.</string>
-    <string name="settings_tip_controls_active_desc_1">Nút tìm kiếm có thể nhìn thấy được. Tùy chỉnh điều khiển của người chơi để giảm sự lộn xộn.</string>
-    <string name="settings_tip_controls_active_desc_2">Đã bật trình phát giàu điều khiển. Tinh chỉnh bố cục cho tầm với của ngón tay cái của bạn.</string>
-    <string name="settings_tip_controls_inactive_desc_1">Đã bật điều khiển trình phát tối thiểu. Thêm nút tìm kiếm nếu bạn bỏ lỡ bước nhảy chính xác.</string>
-    <string name="settings_tip_controls_inactive_desc_2">Bố cục gọn gàng đang hoạt động. Kích hoạt lại các điều khiển tìm kiếm để xử lý phát lại tốt hơn.</string>
-    <string name="settings_tip_miniplayer_active_desc_1">Có thể nhìn thấy tiến trình của trình phát mini. Chọn một phong cách phù hợp với chủ đề của bạn.</string>
-    <string name="settings_tip_miniplayer_active_desc_2">Thanh tiến trình đang hoạt động trên trình phát mini. Tiếp theo hãy thử chỉnh sửa hình dạng và góc.</string>
-    <string name="settings_tip_miniplayer_inactive_desc_1">Tiến trình của người chơi mini bị ẩn. Kích hoạt nó để nhận biết theo dõi nhanh chóng.</string>
-    <string name="settings_tip_miniplayer_inactive_desc_2">Chế độ thu gọn hiện đã ở mức tối thiểu. Bật tiến trình để có khả năng xem tốt hơn.</string>
     <!-- Lyrics Source Dialog -->
     <string name="lyrics_source_embedded_first">Được nhúng đầu tiên</string>
     <string name="lyrics_source_embedded_first_desc">Thử siêu dữ liệu tệp âm thanh → API trực tuyến → tệp .lrc</string>
@@ -2407,7 +2324,6 @@
     <string name="nearby_server_discovery_scanning">Đang quét các máy chủ lân cận…</string>
     <string name="nearby_server_discovery_empty">Không tìm thấy máy chủ nào gần đó. Đảm bảo máy chủ của bạn đang chạy và được kết nối với cùng một mạng Wi-Fi.</string>
     <string name="nearby_server_discovery_rescan">Quét lại</string>
-    <string name="settings_metadata_editing">Chỉnh sửa siêu dữ liệu</string>
     <string name="settings_enable_album_editing">Bật chỉnh sửa album</string>
     <string name="settings_enable_album_editing_desc">Cho phép chỉnh sửa hàng loạt siêu dữ liệu và tác phẩm nghệ thuật cho toàn bộ album.</string>
     <!-- F-Droid Update Warning -->

@@ -58,6 +58,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -362,8 +363,9 @@ internal fun ReRhythmTopSongSlide(reRhythm: ReRhythm, palette: StoryPalette, pau
                 Spacer(Modifier.height(if (metrics.isCompactHeight) 14.dp else 20.dp))
 
                 StoryReveal(paused, delayMs = 480) {
+                    val playCount = song?.playCount ?: 0
                     Text(
-                        text = stringResource(R.string.recap_plays, song?.playCount ?: 0) + "  ·  " +
+                        text = pluralStringResource(R.plurals.recap_plays, playCount, playCount) + "  ·  " +
                             stringResource(
                                 R.string.recap_story_minutes_short,
                                 shortDuration(song?.totalDurationMs ?: 0L)
@@ -631,7 +633,7 @@ internal fun ReRhythmTopArtistsSlide(
                         Spacer(Modifier.height(4.dp))
                         StoryReveal(paused, delayMs = 280) {
                             Text(
-                                text = stringResource(R.string.recap_artist_stats, hero.playCount),
+                                text = pluralStringResource(R.plurals.recap_artist_stats, hero.playCount, hero.playCount),
                                 style = StoryStyles.label(15, secondaryText, FontWeight.Medium)
                             )
                         }
@@ -682,7 +684,7 @@ internal fun ReRhythmTopArtistsSlide(
                             )
                             Spacer(Modifier.width(8.dp))
                             Text(
-                                text = stringResource(R.string.recap_plays, artist.playCount),
+                                text = pluralStringResource(R.plurals.recap_plays, artist.playCount, artist.playCount),
                                 style = StoryStyles.label(14, secondaryText, FontWeight.Medium)
                             )
                         }
@@ -1344,7 +1346,7 @@ internal fun ReRhythmPersonalitySlide(reRhythm: ReRhythm, palette: StoryPalette,
             gap <= 34 -> R.string.recap_age_desc_vintage
             else -> R.string.recap_age_desc_classic
         }
-        stringResource(descRes, focusYear)
+        stringResource(descRes, focusYear.toString())
     } else {
         stringResource(R.string.recap_age_timeless_desc)
     }

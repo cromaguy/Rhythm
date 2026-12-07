@@ -245,6 +245,7 @@ import androidx.compose.material3.windowsizeclass.WindowSizeClass
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import chromahub.rhythm.app.shared.presentation.components.common.rememberExpressiveShapeFor
 import chromahub.rhythm.app.shared.presentation.components.common.ExpressiveShapeTarget
@@ -3740,8 +3741,9 @@ private fun FolderManagementCard(
                     icon = RhythmIcons.Folder,
                     title = {
                         Text(
-                            stringResource(
-                                if (isBlacklistMode) R.string.onboarding_blocked_folders else R.string.onboarding_whitelisted_folders,
+                            pluralStringResource(
+                                if (isBlacklistMode) R.plurals.onboarding_blocked_folders else R.plurals.onboarding_whitelisted_folders,
+                                currentFolders.size,
                                 currentFolders.size
                             )
                         )

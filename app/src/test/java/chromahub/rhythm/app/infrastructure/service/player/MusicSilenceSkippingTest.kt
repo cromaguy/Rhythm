@@ -61,13 +61,13 @@ class MusicSilenceSkippingTest {
         )
         musicProcessor.setEnabled(true)
         musicProcessor.configure(format)
-        musicProcessor.flush()
+        musicProcessor.flush(AudioProcessor.StreamMetadata.DEFAULT)
 
         // Default ExoPlayer processor (the buggy behavior reported in #652)
         val defaultProcessor = SilenceSkippingAudioProcessor()
         defaultProcessor.setEnabled(true)
         defaultProcessor.configure(format)
-        defaultProcessor.flush()
+        defaultProcessor.flush(AudioProcessor.StreamMetadata.DEFAULT)
 
         // Simulate a song: 1 second of quiet intro (amplitude 400 ~ -38 dBFS)
         // followed by 1 second of regular music (amplitude 10000 ~ -10 dBFS)
@@ -117,7 +117,7 @@ class MusicSilenceSkippingTest {
         )
         musicProcessor.setEnabled(true)
         musicProcessor.configure(format)
-        musicProcessor.flush()
+        musicProcessor.flush(AudioProcessor.StreamMetadata.DEFAULT)
 
         // Simulate ending of a track: 1s loud audio -> 1s decaying reverb tail at amplitude 80 (~ -52 dBFS)
         val songFrames = sampleRate
@@ -151,7 +151,7 @@ class MusicSilenceSkippingTest {
         )
         musicProcessor.setEnabled(true)
         musicProcessor.configure(format)
-        musicProcessor.flush()
+        musicProcessor.flush(AudioProcessor.StreamMetadata.DEFAULT)
 
         // 2.0 seconds of true silence (amplitude = 0) followed by 1.0 second of music
         val silenceFrames = sampleRate * 2

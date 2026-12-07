@@ -35,7 +35,6 @@
     <string name="settings_rhythm_pulse_notifications">Rhythm Сповіщення про поради</string>
     <string name="settings_rhythm_pulse_notifications_desc">Отримуйте дружні нагадування та поради щодо прослуховування.</string>
     <string name="settings_rhythm_pulse_interval">Інтервал порад</string>
-    <string name="settings_rhythm_pulse_interval_dialog_title">Rhythm Інтервал порад</string>
     <!-- Settings - Queue & Playback -->
     <!-- Settings - Queue -->
     <string name="settings_queue">Черга</string>
@@ -491,12 +490,6 @@
     <string name="onboarding_rhythm_guard_age_hint">Віковий профіль допомагає Rhythm Guard рекомендувати безпечніші межі прослуховування.</string>
     <string name="onboarding_rhythm_guard_tip_1">Автоматичний режим застосовує безпечніші параметри за замовчуванням із мінімальними налаштуваннями.</string>
     <string name="onboarding_rhythm_guard_tip_3">Ручний режим дає вам повний контроль над попередженнями та пороговими значеннями.</string>
-    <string name="onboarding_full_tour_prompt_title">Продовжити огляд повного налаштування?</string>
-    <string name="onboarding_full_tour_prompt_desc">Налаштування ядра виконано. Продовжте для розширених налаштувань або завершіть зараз і досліджуйте решту пізніше в налаштуваннях.</string>
-    <string name="onboarding_full_tour_prompt_tip_1">Повний огляд включає параметри відтворення, теми, жестів і сканування медіа.</string>
-    <string name="onboarding_full_tour_prompt_tip_3">Тут немає нічого постійного. Усі варіанти можна змінити пізніше.</string>
-    <string name="onboarding_continue_full_tour">Продовжити повний тур</string>
-    <string name="onboarding_finish_now">Завершити налаштування зараз</string>
     <string name="onboarding_step_progress">%1$d з %2$d</string>
     <string name="onboarding_media_scan_title">Фільтруйте свою музичну бібліотеку</string>
     <string name="onboarding_media_scan_desc">Контролюйте, які аудіофайли відображатимуться у вашій бібліотеці. Використовуйте режим чорного списку, щоб приховати небажані файли (мелодії дзвінка, сповіщення), або режим білого списку, щоб відображати лише певні музичні папки.</string>
@@ -505,10 +498,6 @@
     <string name="onboarding_media_scan_whitelist">Режим білого списку: показувати лише пісні з вибраних папок</string>
     <string name="onboarding_complete_title">Усе готово!</string>
     <string name="onboarding_complete_desc">Rhythm готовий до гри! Ваша музична бібліотека сканується у фоновому режимі. Ось що налаштовано:</string>
-    <string name="onboarding_whats_next">Що далі?</string>
-    <string name="onboarding_next_browse">Переглядайте свої пісні, альбоми та виконавців</string>
-    <string name="onboarding_next_create">Створіть свій перший список відтворення</string>
-    <string name="onboarding_next_finetune">Точне налаштування звуку за допомогою еквалайзера</string>
     <string name="onboarding_settings_change">Усі налаштування можна будь-коли змінити в налаштуваннях</string>
     <!-- Onboarding Navigation -->
     <string name="onboarding_back">Назад</string>
@@ -578,13 +567,6 @@
     <string name="option_library">Бібліотека</string>
     <!-- Onboarding Media Scan -->
     <string name="onboarding_how_it_works">Як це працює</string>
-    <!-- Onboarding Setup Complete -->
-    <string name="onboarding_library_configured">Бібліотека налаштована</string>
-    <string name="onboarding_library_configured_desc">Параметри організації музичної бібліотеки встановлено</string>
-    <string name="onboarding_theme_applied">Тема застосована</string>
-    <string name="onboarding_theme_applied_desc">Ваша спеціальна тема та налаштування зовнішнього вигляду готові</string>
-    <string name="onboarding_backup_options">Параметри резервного копіювання</string>
-    <string name="onboarding_backup_options_desc">Налаштовано параметри автоматичного резервного копіювання та відновлення</string>
     <!-- Onboarding Update Status UI -->
     <string name="onboarding_in_progress">У процесі</string>
     <string name="onboarding_dismiss">Відхилити</string>
@@ -638,13 +620,6 @@
     <string name="miniplayer_no_song">Пісня не відтворюється</string>
     <string name="badge_live">НАЖИВО</string>
     <!-- Settings -->
-    <string name="settings_tip_gestures">Керуйте відтворенням швидше за допомогою інтуїтивно зрозумілих пальців і дотиків, додаткові меню не потрібні.</string>
-    <string name="settings_tip_gestures_swipe">Проведіть пальцем угору по міні-плеєру, щоб відкрити повний програвач, а потім проведіть пальцем униз, щоб закрити, коли закінчите.</string>
-    <string name="settings_tip_gestures_artwork">Гортайте обкладинку, щоб перемикати треки, і двічі торкайтеся обкладинки альбому, щоб швидко відтворити або призупинити.</string>
-    <string name="settings_tip_media_scan">Використовуйте сканування медіафайлів, щоб приховати непотрібні файли з бібліотеки</string>
-    <string name="settings_tip_rhythm_guard_off">Захистіть свій слух, увімкнувши Rhythm Guard</string>
-    <string name="settings_tip_rhythm_guard_auto">Rhythm Guard автоматично керує безпечними межами прослуховування</string>
-    <string name="settings_tip_rhythm_guard_manual">Ви вручну контролюєте обмеження Rhythm Guard</string>
     <string name="settings_default_screen">Цільовий екран за умовчанням</string>
     <string name="settings_default_screen_desc">Виберіть початковий екран</string>
     <string name="settings_home_desc">Відкрийте для себе нову музику та рекомендації</string>
@@ -698,7 +673,6 @@
     <!-- Components: Licenses -->
     <string name="licenses_title">Ліцензії з відкритим кодом</string>
     <string name="licenses_desc">Створено з чудовими проектами з відкритим кодом</string>
-    <string name="licenses_apache">Ліцензії з відкритим кодом</string>
     <string name="licenses_attribution">Ця програма ліцензована згідно з GPL-3.0. Бібліотеки мають ліцензії Apache 2.0 або сумісні ліцензії</string>
     <!-- Components: Player Chip Order -->
     <!-- Components: Library Tab Order -->
@@ -926,11 +900,6 @@
     <string name="cd_create_playlist">Створити список відтворення</string>
     <string name="cd_song_info">Інформація про пісню</string>
     <string name="cd_no_song_playing">Пісня не відтворюється</string>
-    <string name="cd_show_actions">Показати дії</string>
-    <string name="cd_toggle_favorite">Перемкнути улюблене</string>
-    <string name="cd_show_album">Показати альбом</string>
-    <string name="cd_show_artist">Показати художника</string>
-    <string name="cd_reorder_chips">Змінити порядок фішок</string>
     <string name="cd_search">Пошук</string>
     <string name="cd_view_all">Переглянути все</string>
     <string name="cd_rhythm_splash">Rhythm</string>
@@ -1246,7 +1215,6 @@
     <string name="player_chip_equalizer">Еквалайзер</string>
     <string name="player_chip_album">Альбом</string>
     <string name="player_chip_artist">Художник</string>
-    <string name="player_chip_one_visible">Принаймні одна фішка має бути видимою</string>
     <!-- AutoEQ & Device Configuration -->
     <string name="autoeq_manage">Керування автоеквалайзером</string>
     <string name="autoeq_configure_desc">Налаштуйте свої аудіопристрої за допомогою оптимізованих профілів AutoEQ для найкращого прослуховування.</string>
@@ -1538,12 +1506,6 @@
     <string name="settings_tablet_layout">Схема планшета на телефоні</string>
     <string name="settings_tablet_layout_desc">Використовуйте міні-плеєр у стилі планшета на телефонах</string>
     <!-- Player Customization -->
-    <string name="settings_chip_order">Порядок і видимість мікросхем</string>
-    <string name="settings_chip_order_desc">Налаштуйте та змініть порядок фішок дій гравця</string>
-    <string name="settings_artwork_overlay">Накладання ілюстрації</string>
-    <string name="settings_artwork_overlay_desc">Показати накладання на обкладинку альбому</string>
-    <string name="settings_song_info_artwork">Інформація про пісню в обкладинці</string>
-    <string name="settings_song_info_artwork_desc">Показати накладення назви та виконавця на обкладинці альбому</string>
     <string name="settings_audio_quality_badges">Значки якості звуку</string>
     <string name="settings_audio_quality_badges_desc">Відображення інформації про кодек і бітрейт</string>
     <string name="settings_show_lyrics_player">Показати текст пісні</string>
@@ -1601,7 +1563,6 @@
     <!-- Expressive Shapes -->
     <string name="settings_shapes_album_art">Обкладинка альбому</string>
     <string name="settings_shapes_player_controls">Елементи керування гравцем</string>
-    <string name="settings_shapes_mini_player">Міні-плеєр</string>
     <!-- Lyrics Source -->
 
     <!-- API Management / Integrations -->
@@ -1759,7 +1720,6 @@
     <string name="exp_cellular_streaming">Дозволити стільниковий потоковий зв’язок</string>
     <string name="exp_codec_monitoring">Моніторинг кодеків</string>
     <string name="exp_codec_monitoring_desc">Реєстрація інформації про аудіокодек і формат для налагодження</string>
-    <string name="exp_developer_debugging">Розробник і налагодження</string>
     <string name="exp_test_crash">Тестовий збій</string>
     <string name="exp_test_crash_desc">Примусово завершити роботу програми, щоб перевірити обробку збоїв і звітування</string>
     <string name="exp_force_player_compact_mode">Примусовий компактний режим гравця</string>
@@ -1792,7 +1752,6 @@
     <string name="externalplaybackactivity_unable_to_open_audio">Не вдається відкрити аудіофайл</string>
     <string name="externalplaybackactivity_unsupported_or_unreadable_audio">Непідтримуваний або нечитабельний аудіофайл</string>
     <string name="externalplaybackactivity_failed_to_play_audio">Не вдалося відтворити аудіофайл</string>
-    <string name="externalplaybackactivity_open_rhythm">Відкрити Rhythm</string>
     <string name="mainactivity_error_opening_file">Помилка відкриття файлу</string>
     <string name="mainactivity_unsupported_file_format">Непідтримуваний формат файлу</string>
     <string name="mainactivity_failed_to_initialize_media">Не вдалося ініціалізувати медіаплеєр</string>
@@ -1824,7 +1783,6 @@
     <string name="multiselectionbottomsheet_go_to_artist">Перейти до виконавця</string>
     <string name="multiselectionbottomsheet_edit_tags">Редагувати теги</string>
     <string name="multiselectionbottomsheet_multiselection">Багатофункціональний вибір</string>
-    <string name="playlistsongoptionsbottomsheet_song_options">Варіанти пісень</string>
     <string name="animatedplaybackcontrols_previous">Попередній</string>
     <string name="homesectionorderbottomsheet_fixed_position">Фіксоване положення</string>
     <string name="homesectionorderbottomsheet_section_order_and_visibility">Порядок розділів і видимість скидаються до стандартних</string>
@@ -1864,7 +1822,6 @@
     <string name="onboardingscreen_enter_server_password">Введіть пароль сервера</string>
     <string name="onboardingscreen_successfully_connected">Успішне підключення!</string>
     <string name="onboardingscreen_connecting">Підключення…</string>
-    <string name="onboardingscreen_connect_verify">Підключитися та перевірити</string>
     <string name="splashscreen_go">Go</string>
     <string name="musicviewmodel_failed_to_add_to">Не вдалося додати до черги: програвач не ініціалізовано</string>
     <string name="musicviewmodel_failed_to_play_next">Не вдалося відтворити далі: гравець не ініціалізовано</string>
@@ -2003,10 +1960,7 @@
     <string name="rhythmguardsettingsscreen_library_data">Дані бібліотеки</string>
     <string name="rhythmguardsettingsscreen_stats_rhythm_guard">Статистика &amp; Rhythm Guard</string>
     <string name="settingsscreen_audio_offload">Розвантаження аудіо</string>
-    <string name="settingsscreen_personalization">Персоналізація</string>
-    <string name="settingsscreen_library_focus">Бібліотечний фокус</string>
     <string name="settingsscreen_audio_equalizer">Еквалайзер звуку</string>
-    <string name="settingsscreen_library_settings">Параметри бібліотеки</string>
     <string name="settingssearch_settings_suggestions">Пропозиції налаштувань</string>
     <string name="updatessettingsscreen_simulating_update_installation_success">Імітація встановлення оновлення (успішно!)</string>
     <string name="updatessettingsscreen_unable_to_open_release">Неможливо відкрити сторінку випуску</string>
@@ -2074,43 +2028,6 @@
     <string name="settings_suggestions">Пропозиції налаштувань</string>
     <string name="settings_suggestions_desc">Показати контекстні пропозиції вгорі</string>
     <string name="settings_performance_desc_optimized">Оптимізуйте тактильні дії, декодування, область виділення та вибірку ілюстрацій, щоб зменшити затримку</string>
-    <string name="moment_morning">сьогодні вранці</string>
-    <string name="moment_afternoon">сьогодні вдень</string>
-    <string name="moment_evening">сьогодні ввечері</string>
-    <string name="moment_night">сьогодні ввечері</string>
-    <string name="pulse_fresh">Свіжа енергія сеансу</string>
-    <string name="pulse_steady">Стабільна канавка</string>
-    <string name="pulse_heavy">Важке прослуховування</string>
-    <string name="pulse_marathon">Режим марафону</string>
-    <!-- Settings Tips Details -->
-    <string name="settings_tip_theme_desc_1">Оновіть свій музичний плеєр яскравим чорним AMOLED і красивими пастельними кольорами.</string>
-    <string name="settings_tip_theme_desc_2">Зробіть Rhythm справді вашим, підібравши акцент програми до вашої системи.</string>
-    <string name="settings_tip_media_scan_desc_1">Уникайте небажаних аудіокліпів. Чітко визначте, які папки ми повинні сканувати на наявність музики.</string>
-    <string name="settings_tip_media_scan_desc_2">Зберігайте голосові нотатки та мелодії подалі від ваших списків відтворення за допомогою папок фокусу.</string>
-    <string name="settings_tip_sleep_timer_desc_1">Засинайте, поки грає музика. Ми автоматично призупинимо його.</string>
-    <string name="settings_tip_sleep_timer_desc_2">Встановіть автоматичний таймер сну перед сном, щоб відтворення ідеально зупинялося.</string>
-    <string name="settings_tip_equalizer_desc_1">Підніміть свій досвід. Підсилюйте баси та регулюйте частоти за допомогою еквалайзера.</string>
-    <string name="settings_tip_equalizer_desc_2">Надійно налаштуйте звук у своїх навушниках за допомогою наших вдосконалених звукових ефектів.</string>
-    <string name="settings_tip_backup_active_desc_1">Автоматичне резервне копіювання активне. Перевірте розділи резервної копії, щоб відновлення залишалося чистим.</string>
-    <string name="settings_tip_backup_active_desc_2">Захист увімкнено: розклад виглядає добре. Перед великими редагуваннями створіть резервну копію вручну.</string>
-    <string name="settings_tip_backup_inactive_desc_1">Автоматичне резервне копіювання вимкнено. Увімкніть його, щоб захистити списки відтворення та статистику Rhythm Guard.</string>
-    <string name="settings_tip_backup_inactive_desc_2">Мережі безпеки ще немає. Увімкніть резервне копіювання, щоб не втратити налаштування.</string>
-    <string name="settings_tip_updates_active_desc_1">Оновлення ввімкнено. Залиште їх увімкненими для виправлення та покращення продуктивності.</string>
-    <string name="settings_tip_updates_active_desc_2">Ви налаштовані на отримання оновлень. Перевірте параметри каналу на стабільність чи свіжість.</string>
-    <string name="settings_tip_updates_inactive_desc_1">Оновлення вимкнено. Знову ввімкніть їх, щоб залишатися захищеними та актуальними.</string>
-    <string name="settings_tip_updates_inactive_desc_2">Ви закріплені на поточній збірці. Увімкніть оновлення, коли будете готові.</string>
-    <string name="settings_tip_queue_active_desc_1">Функція пропуску пальцем у гравці активна. Налаштуйте правила черги для плавніших переходів.</string>
-    <string name="settings_tip_queue_active_desc_2">Пропуск жестів увімкнено. Зіставте поведінку черги з вашим потоком прослуховування.</string>
-    <string name="settings_tip_queue_inactive_desc_1">Проведіть пальцем, щоб пропустити, вимкнено. Керування чергою може допомогти зберегти ефективне відтворення.</string>
-    <string name="settings_tip_queue_inactive_desc_2">Віддаєте перевагу явним елементам керування? Точне налаштування поведінки черги для передбачуваного відтворення.</string>
-    <string name="settings_tip_controls_active_desc_1">Видно кнопки пошуку. Налаштуйте елементи керування гравцем, щоб зменшити безлад.</string>
-    <string name="settings_tip_controls_active_desc_2">Програвач із багатим контролем увімкнено. Налаштуйте макет, щоб ваш великий палець досягав.</string>
-    <string name="settings_tip_controls_inactive_desc_1">Увімкнено мінімальні елементи керування гравцем. Додайте кнопки пошуку, якщо ви пропустите точні стрибки.</string>
-    <string name="settings_tip_controls_inactive_desc_2">Чистий макет активний. Знову ввімкніть елементи керування пошуком для кращого керування відтворенням.</string>
-    <string name="settings_tip_miniplayer_active_desc_1">Прогрес міні-плеєра видно. Виберіть стиль, який відповідає вашій темі.</string>
-    <string name="settings_tip_miniplayer_active_desc_2">Індикатор прогресу активний у міні-програвачі. Далі спробуйте змінити форму та кути.</string>
-    <string name="settings_tip_miniplayer_inactive_desc_1">Прогрес міні-програвача приховано. Увімкніть його для швидкого відстеження.</string>
-    <string name="settings_tip_miniplayer_inactive_desc_2">Компактний режим тепер мінімальний. Увімкніть прогрес для кращої видимості.</string>
     <!-- Lyrics Source Dialog -->
     <string name="lyrics_source_embedded_first">Спочатку вбудовано</string>
     <string name="lyrics_source_embedded_first_desc">Спробуйте метадані аудіофайлів → Онлайн-інтерфейси API → Файли .lrc</string>
@@ -2470,7 +2387,6 @@
     <string name="nearby_server_discovery_scanning">Сканування найближчих серверів…</string>
     <string name="nearby_server_discovery_empty">Серверів поблизу не знайдено. Переконайтеся, що ваш сервер запущений і підключений до тієї самої мережі Wi-Fi.</string>
     <string name="nearby_server_discovery_rescan">Повторне сканування</string>
-    <string name="settings_metadata_editing">Редагування метаданих</string>
     <string name="settings_enable_album_editing">Увімкнути редагування альбому</string>
     <string name="settings_enable_album_editing_desc">Дозволити пакетне редагування метаданих і обкладинок цілих альбомів.</string>
     <!-- F-Droid Update Warning -->

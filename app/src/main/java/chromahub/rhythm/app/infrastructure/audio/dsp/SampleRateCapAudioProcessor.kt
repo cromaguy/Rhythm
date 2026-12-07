@@ -58,8 +58,7 @@ class SampleRateCapAudioProcessor : BaseAudioProcessor() {
         return AudioProcessor.AudioFormat(cap, chCount, inputAudioFormat.encoding)
     }
 
-    @Suppress("OVERRIDE_DEPRECATION")
-    override fun onFlush() {
+    override fun onFlush(streamMetadata: AudioProcessor.StreamMetadata) {
         for (hist in prevHistory) hist.fill(0.0)
         fracPos = 0.0
     }

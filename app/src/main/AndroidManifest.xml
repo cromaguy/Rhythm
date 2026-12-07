@@ -347,7 +347,7 @@
         <provider
             android:name=".infrastructure.provider.RhythmAlbumArtProvider"
             android:authorities="${applicationId}.albumart"
-            android:exported="true"
+            android:exported="false"
             android:grantUriPermissions="true" />
     </application>
 

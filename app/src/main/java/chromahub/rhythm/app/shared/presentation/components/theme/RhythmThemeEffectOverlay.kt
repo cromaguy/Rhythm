@@ -354,7 +354,7 @@ private fun DoomGlitchOverlay(
                     gasClouds.clear()
                     doomParticles.clear()
                     burstIntensity = 0f
-                                        RhythmThemeEffectTrigger.setDoomTakeoverActive(false)
+                    RhythmThemeEffectTrigger.setDoomTakeoverActive(false)
                 }
 
                 while (burstTime < burstDurationSec) {
