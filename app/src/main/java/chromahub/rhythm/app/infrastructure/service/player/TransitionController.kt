@@ -144,15 +144,9 @@ class TransitionController(
         }
     }
 
-    private fun hasActivePlayIntent(player: Player): Boolean {
-        return player.playWhenReady &&
-            player.playbackState != Player.STATE_IDLE &&
-            player.playbackState != Player.STATE_ENDED
-    }
-
     private fun canSchedule(player: Player = engine.masterPlayer): Boolean {
         return TransitionSchedulingPolicy.shouldSchedule(
-            isPlaying = hasActivePlayIntent(player),
+            isPlaying = player.isPlaying,
             crossfadeEnabled = appSettings.crossfade.value,
             isBitPerfect = isBitPerfectActive(),
             isOffloadEnforced = isOffloadEnforced()
@@ -235,7 +229,7 @@ class TransitionController(
                         Log.d(TAG, "Playback resumed. Checking if transition needs scheduling.")
                         engine.masterPlayer.currentMediaItem?.let { scheduleTransitionFor(it) }
                     }
-                } else if (!hasActivePlayIntent(engine.masterPlayer) && !isInDestructiveState()) {
+                } else if (!isInDestructiveState()) {
                     Log.d(TAG, "Playback paused/stopped. Cancelling pending transition polling.")
                     cancelPendingTransition()
                 }
@@ -514,7 +508,7 @@ class TransitionController(
 
             Log.d(TAG, "Scheduled crossfade at ${transitionPoint}ms (preBufferAt=${preBufferPoint}ms, trackDur=$duration, leadTime=${leadTimeMs}ms, bpmRatio=${smartPlan.tempoRatio}, bassSwap=${smartPlan.useBassSwap}). Fade: ${effectiveDuration}ms")
 
-            while (TransitionSchedulingPolicy.shouldKeepPolling(hasActivePlayIntent(player), player.currentPosition, preBufferPoint) && isActive) {
+            while (TransitionSchedulingPolicy.shouldKeepPolling(player.isPlaying, player.currentPosition, preBufferPoint) && isActive) {
                 if (!isLatestSchedule(generation, expectedMediaId, player) || !canSchedule(player)) {
                     abortSchedule(generation, "Aborting schedule before pre-buffer window.")
                     return@launch
@@ -579,7 +573,7 @@ class TransitionController(
                 return@launch
             }
 
-            while (TransitionSchedulingPolicy.shouldKeepPolling(hasActivePlayIntent(player), player.currentPosition, transitionPoint) && isActive) {
+            while (TransitionSchedulingPolicy.shouldKeepPolling(player.isPlaying, player.currentPosition, transitionPoint) && isActive) {
                 if (!isLatestSchedule(generation, expectedMediaId, player) || !canSchedule(player)) {
                     abortSchedule(generation, "Aborting stale/paused schedule while polling transition point.")
                     return@launch
