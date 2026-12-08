@@ -266,17 +266,17 @@ fun buildSettingsSearchIndex(context: Context): List<SearchableSettingItem> {
             id = "rhythm_themes",
             title = context.getString(R.string.search_index_rhythm_themes_title),
             description = context.getString(R.string.search_index_rhythm_themes_desc),
-            keywords = listOf("rhythm themes", "doom", "winter", "christmas", "new year", "seasonal", "festive", "dynamic theme", "labs"),
+            keywords = listOf("rhythm themes", "doom", "winter", "christmas", "new year", "seasonal", "festive", "dynamic theme"),
             icon = MaterialSymbolIcon("auto_awesome"),
             route = SettingsRoutes.RHYTHM_THEMES,
-            parentScreen = context.getString(R.string.settings_labs),
+            parentScreen = context.getString(R.string.settings_theme_customization),
             settingKey = "rhythm_themes"
         ))
         add(SearchableSettingItem(
             id = "rhythm_themes_blend_mode",
             title = context.getString(R.string.search_index_rhythm_themes_blend_title),
             description = context.getString(R.string.search_index_rhythm_themes_blend_desc),
-            keywords = listOf("rhythm themes", "blend", "tint", "full palette", "labs"),
+            keywords = listOf("rhythm themes", "blend", "tint", "full palette"),
             icon = MaterialSymbolIcon("palette"),
             route = SettingsRoutes.RHYTHM_THEMES,
             parentScreen = context.getString(R.string.exp_section_rhythm_themes),
@@ -286,7 +286,7 @@ fun buildSettingsSearchIndex(context: Context): List<SearchableSettingItem> {
             id = "rhythm_themes_effects_enabled",
             title = context.getString(R.string.search_index_rhythm_themes_effects_title),
             description = context.getString(R.string.search_index_rhythm_themes_effects_desc),
-            keywords = listOf("rhythm themes", "visual effects", "animations", "particles", "labs"),
+            keywords = listOf("rhythm themes", "visual effects", "animations", "particles"),
             icon = MaterialSymbolIcon("blur_on"),
             route = SettingsRoutes.RHYTHM_THEMES,
             parentScreen = context.getString(R.string.exp_section_rhythm_themes),
@@ -1921,6 +1921,16 @@ fun buildSettingsSearchIndex(context: Context): List<SearchableSettingItem> {
             route = SettingsRoutes.LYRICS,
             parentScreen = context.getString(R.string.settings_lyrics_source),
             settingKey = "playerLyricsAlignment"
+        ))
+        add(SearchableSettingItem(
+            id = "translation_auto_word",
+            title = context.getString(R.string.lyrics_settings_auto_word_sync),
+            description = context.getString(R.string.lyrics_settings_auto_word_sync_desc),
+            keywords = listOf("lyrics", "word sync", "auto word", "word by word", "karaoke", "sync", "timing"),
+            icon = MaterialSymbolIcon("lyrics"),
+            route = SettingsRoutes.LYRICS,
+            parentScreen = context.getString(R.string.settings_lyrics_source),
+            settingKey = "translation_auto_word"
         ))
         add(SearchableSettingItem(
             id = "lyrics_text_size",

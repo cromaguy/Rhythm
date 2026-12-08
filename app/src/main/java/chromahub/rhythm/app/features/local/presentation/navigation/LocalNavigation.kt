@@ -2470,7 +2470,10 @@ private fun LocalNavigationContent(
                 }
 
                 composable(Screen.TunerThemeCustomization.route) {
-                    ThemeCustomizationSettingsScreen(onBackClick = navigateBackOrToSettings)
+                    ThemeCustomizationSettingsScreen(
+                        onBackClick = navigateBackOrToSettings,
+                        onNavigateToRhythmThemes = { navController.navigate(Screen.TunerRhythmThemes.route) }
+                    )
                 }
 
                 composable(

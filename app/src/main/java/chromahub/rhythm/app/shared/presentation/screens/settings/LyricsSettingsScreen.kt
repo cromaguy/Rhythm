@@ -229,6 +229,7 @@ fun LyricsSettingsScreen(onBackClick: () -> Unit) {
     val showLyricsTranslation by appSettings.showLyricsTranslation.collectAsState()
     val showLyricsRomanization by appSettings.showLyricsRomanization.collectAsState()
     val lyricsWordDisplayStyleKey by appSettings.lyricsWordDisplayStyle.collectAsState()
+    val autoWordSync by appSettings.translationAutoWord.collectAsState()
     val wordDisplayStyles = WordByWordDisplayStyle.entries
 
     CollapsibleHeaderScreen(
@@ -625,6 +626,20 @@ fun LyricsSettingsScreen(onBackClick: () -> Unit) {
                                         )
                                     }
                                 }
+                            )
+                        )
+                        add(
+                            toMaterial3SettingsItem(
+                                context = context,
+                                hapticFeedback = hapticFeedback,
+                                item = SettingItem(
+                                    icon = MaterialSymbolIcon("lyrics"),
+                                    title = context.getString(R.string.lyrics_settings_auto_word_sync),
+                                    description = context.getString(R.string.lyrics_settings_auto_word_sync_desc),
+                                    toggleState = autoWordSync,
+                                    onToggleChange = { appSettings.setTranslationAutoWord(it) },
+                                    settingKey = "translation_auto_word"
+                                )
                             )
                         )
                         add(

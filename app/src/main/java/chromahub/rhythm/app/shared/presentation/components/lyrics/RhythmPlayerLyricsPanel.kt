@@ -218,11 +218,10 @@ internal fun RhythmPlayerLyricsPanel(
 
             else -> {
                 val localAppSettings = remember(context) { AppSettings.getInstance(context) }
-                val localLyricsAlignment by localAppSettings.playerLyricsAlignment.collectAsState()
-                val translationAutoWord = localLyricsAlignment == "AUTO"
-                val wordByWordLyrics = remember(lyrics, translationAutoWord) {
+                val autoWordSync by localAppSettings.translationAutoWord.collectAsState()
+                val wordByWordLyrics = remember(lyrics, autoWordSync) {
                     lyrics.getWordByWordLyricsOrNull() ?: run {
-                        if (translationAutoWord && lyrics.syncedLyrics != null) {
+                        if (autoWordSync && lyrics.syncedLyrics != null) {
                             try {
                                 val options = LrcUtils.LrcParserOptions(
                                     trim = true,

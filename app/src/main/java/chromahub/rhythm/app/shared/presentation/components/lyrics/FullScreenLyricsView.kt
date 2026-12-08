@@ -693,8 +693,7 @@ fun FullScreenLyricsView(
 
                         else -> {
                             val appSettings = remember { AppSettings.getInstance(context) }
-                            val translationAutoWord by appSettings.playerLyricsAlignment.collectAsState()
-                            val autoWordSync = translationAutoWord == "AUTO"
+                            val autoWordSync by appSettings.translationAutoWord.collectAsState()
                             val wordByWordLyrics = remember(lyrics, autoWordSync) {
                                 lyrics.getWordByWordLyricsOrNull() ?: run {
                                     if (autoWordSync && lyrics.syncedLyrics != null) {
@@ -1032,8 +1031,7 @@ fun FullScreenLyricsView(
 
                         else -> {
                             val appSettingsInst = remember { AppSettings.getInstance(context) }
-                            val lyricsAlignment by appSettingsInst.playerLyricsAlignment.collectAsState()
-                            val autoWordSync = lyricsAlignment == "AUTO"
+                            val autoWordSync by appSettingsInst.translationAutoWord.collectAsState()
                             val wordByWordLyrics = remember(lyrics, autoWordSync) {
                                 lyrics.getWordByWordLyricsOrNull() ?: run {
                                     if (autoWordSync && lyrics.syncedLyrics != null) {

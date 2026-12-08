@@ -129,6 +129,9 @@ import chromahub.rhythm.app.shared.presentation.components.common.ExpressiveShap
 import chromahub.rhythm.app.shared.presentation.components.common.ExpressiveShapes
 import chromahub.rhythm.app.shared.presentation.components.common.buildSplashBackdropShapes
 import chromahub.rhythm.app.shared.presentation.components.common.SplashBackgroundOrbs
+import chromahub.rhythm.app.shared.presentation.theme.dynamic.RhythmThemeRegistry
+import chromahub.rhythm.app.shared.presentation.theme.dynamic.RhythmThemeSelectionMode
+import java.time.LocalDate
 import chromahub.rhythm.app.ui.theme.getFontPreviewStyle
 import chromahub.rhythm.app.ui.theme.getFontFamilyByName
 import kotlinx.coroutines.launch
@@ -224,7 +227,10 @@ fun FontSource.getDescription(context: Context): String {
 
 
 @Composable
-fun ThemeCustomizationSettingsScreen(onBackClick: () -> Unit) {
+fun ThemeCustomizationSettingsScreen(
+    onBackClick: () -> Unit,
+    onNavigateToRhythmThemes: (() -> Unit)? = null
+) {
     val context = LocalContext.current
     val appSettings = AppSettings.getInstance(context)
     val haptic = LocalHapticFeedback.current
@@ -242,6 +248,46 @@ fun ThemeCustomizationSettingsScreen(onBackClick: () -> Unit) {
     val floatingNavigationBar by appSettings.floatingNavigationBar.collectAsState()
     val bottomNavIconOnly by appSettings.bottomNavIconOnly.collectAsState()
     val floatingNavSearchLeft by appSettings.floatingNavSearchLeft.collectAsState()
+
+    val uiPrefs = remember(appSettings) { appSettings.uiPrefs }
+    val rhythmThemesMode by uiPrefs.rhythmThemesMode.collectAsState()
+    val rhythmThemesSelectedId by uiPrefs.rhythmThemesSelectedId.collectAsState()
+    val today = remember { LocalDate.now() }
+    val resolvedRhythmThemeMode = RhythmThemeSelectionMode.fromStorage(rhythmThemesMode)
+    val activeRhythmThemePack = remember(resolvedRhythmThemeMode, rhythmThemesSelectedId, today) {
+        RhythmThemeRegistry.resolvePack(
+            today = today,
+            mode = resolvedRhythmThemeMode,
+            manualPackId = rhythmThemesSelectedId
+        )
+    }
+    val nextUpcomingRhythmPack = remember(today) {
+        RhythmThemeRegistry.findNextUpcomingPack(today)
+    }
+    val rhythmThemesStatusDesc = when (resolvedRhythmThemeMode) {
+        RhythmThemeSelectionMode.OFF -> stringResource(R.string.exp_rhythm_themes_status_off)
+        RhythmThemeSelectionMode.MANUAL -> {
+            val packTitle = activeRhythmThemePack?.let { stringResource(it.titleRes) }
+                ?: stringResource(R.string.rhythm_theme_doom_title)
+            stringResource(R.string.exp_rhythm_themes_status_manual, packTitle)
+        }
+        RhythmThemeSelectionMode.AUTO -> {
+            if (activeRhythmThemePack != null) {
+                stringResource(
+                    R.string.exp_rhythm_themes_status_auto_active,
+                    stringResource(activeRhythmThemePack.titleRes)
+                )
+            } else if (nextUpcomingRhythmPack != null) {
+                stringResource(
+                    R.string.exp_rhythm_themes_status_auto_waiting,
+                    stringResource(nextUpcomingRhythmPack.titleRes),
+                    nextUpcomingRhythmPack.scheduleLabel
+                )
+            } else {
+                stringResource(R.string.exp_rhythm_themes_mode_auto)
+            }
+        }
+    }
 
     // Font states
     val fontSource by appSettings.fontSource.collectAsState()
@@ -466,6 +512,13 @@ fun ThemeCustomizationSettingsScreen(onBackClick: () -> Unit) {
                         context.getString(R.string.settings_amoled_theme_desc),
                         toggleState = amoledTheme,
                         onToggleChange = { appSettings.setAmoledTheme(it) }
+                    ),
+                    SettingItem(
+                        MaterialSymbolIcon("auto_awesome", filled = resolvedRhythmThemeMode != RhythmThemeSelectionMode.OFF),
+                        context.getString(R.string.exp_rhythm_themes),
+                        rhythmThemesStatusDesc,
+                        onClick = { onNavigateToRhythmThemes?.invoke() },
+                        settingKey = "rhythm_themes"
                     )
                 )
             ),
@@ -647,6 +700,16 @@ fun ThemeCustomizationSettingsScreen(onBackClick: () -> Unit) {
                                     toMaterial3SettingsItem(
                                         context = context,
                                         item = group.items[1],
+                                        hapticFeedback = haptic
+                                    )
+                                )
+                            }
+
+                            group.items.firstOrNull { it.settingKey == "rhythm_themes" }?.let { item ->
+                                add(
+                                    toMaterial3SettingsItem(
+                                        context = context,
+                                        item = item,
                                         hapticFeedback = haptic
                                     )
                                 )

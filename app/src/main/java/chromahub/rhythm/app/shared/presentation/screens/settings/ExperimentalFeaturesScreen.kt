@@ -174,10 +174,6 @@ import chromahub.rhythm.app.shared.presentation.screens.settings.TunerAnimatedSw
 import chromahub.rhythm.app.shared.presentation.screens.settings.TunerSettingCard
 import chromahub.rhythm.app.shared.presentation.screens.settings.SettingItem
 import chromahub.rhythm.app.shared.presentation.screens.settings.SettingGroup
-import chromahub.rhythm.app.shared.presentation.theme.dynamic.RhythmThemeRegistry
-import chromahub.rhythm.app.shared.presentation.theme.dynamic.RhythmThemeSelectionMode
-import java.time.LocalDate
-
 
 @Composable
 fun ExperimentalFeaturesScreen(
@@ -229,47 +225,8 @@ fun LabsSettingsScreen(
     val autoMixBpmSync by playbackPrefs.autoMixBpmSyncEnabled.collectAsState()
     val unifiedLibraryEnabled by appSettings.unifiedLibraryEnabled.collectAsState()
     val statusBarTickerEnabled by uiPrefs.statusBarTickerEnabled.collectAsState()
-    val rhythmThemesMode by uiPrefs.rhythmThemesMode.collectAsState()
-    val rhythmThemesSelectedId by uiPrefs.rhythmThemesSelectedId.collectAsState()
     val stallMonitorEnabled by appSettings.mainThreadStallMonitorEnabled.collectAsState()
     val playlistSyncUri by appSettings.playlistSyncUri.collectAsState()
-
-    val today = remember { LocalDate.now() }
-    val resolvedSelectionMode = RhythmThemeSelectionMode.fromStorage(rhythmThemesMode)
-    val activeRhythmThemePack = remember(resolvedSelectionMode, rhythmThemesSelectedId, today) {
-        RhythmThemeRegistry.resolvePack(
-            today = today,
-            mode = resolvedSelectionMode,
-            manualPackId = rhythmThemesSelectedId
-        )
-    }
-    val nextUpcomingRhythmPack = remember(today) {
-        RhythmThemeRegistry.findNextUpcomingPack(today)
-    }
-    val rhythmThemesStatusDesc = when (resolvedSelectionMode) {
-        RhythmThemeSelectionMode.OFF -> stringResource(R.string.exp_rhythm_themes_status_off)
-        RhythmThemeSelectionMode.MANUAL -> {
-            val packTitle = activeRhythmThemePack?.let { stringResource(it.titleRes) }
-                ?: stringResource(R.string.rhythm_theme_doom_title)
-            stringResource(R.string.exp_rhythm_themes_status_manual, packTitle)
-        }
-        RhythmThemeSelectionMode.AUTO -> {
-            if (activeRhythmThemePack != null) {
-                stringResource(
-                    R.string.exp_rhythm_themes_status_auto_active,
-                    stringResource(activeRhythmThemePack.titleRes)
-                )
-            } else if (nextUpcomingRhythmPack != null) {
-                stringResource(
-                    R.string.exp_rhythm_themes_status_auto_waiting,
-                    stringResource(nextUpcomingRhythmPack.titleRes),
-                    nextUpcomingRhythmPack.scheduleLabel
-                )
-            } else {
-                stringResource(R.string.exp_rhythm_themes_mode_auto)
-            }
-        }
-    }
 
     val listenBrainzToken by streamingPrefs.listenBrainzToken.collectAsState()
     val libreFmSessionKey by streamingPrefs.libreFmSessionKey.collectAsState()
@@ -462,13 +419,6 @@ fun LabsSettingsScreen(
                             description = context.getString(R.string.exp_force_player_compact_mode_desc),
                             toggleState = forcePlayerCompactMode,
                             onToggleChange = { appSettings.setForcePlayerCompactMode(it) }
-                        ),
-                        SettingItem(
-                            icon = MaterialSymbolIcon("auto_awesome", filled = resolvedSelectionMode != RhythmThemeSelectionMode.OFF),
-                            title = stringResource(R.string.exp_rhythm_themes),
-                            description = rhythmThemesStatusDesc,
-                            onClick = { onNavigateTo(SettingsRoutes.RHYTHM_THEMES) },
-                            settingKey = "rhythm_themes"
                         )
                     )
                 )
