@@ -718,6 +718,7 @@ fun FullScreenLyricsView(
                                 WordByWordLyricsView(
                                     wordByWordLyrics = wordByWordLyrics,
                                     currentPlaybackTime = currentTimeMs,
+                                    isPlaying = isPlaying,
                                     syncOffset = manualSyncOffsetMs,
                                     modifier = Modifier.fillMaxSize(),
                                     onSeek = onLyricsSeek,
@@ -734,6 +735,7 @@ fun FullScreenLyricsView(
                                 SyncedLyricsView(
                                     lyrics = lyricsText,
                                     currentPlaybackTime = currentTimeMs,
+                                    isPlaying = isPlaying,
                                     syncOffset = manualSyncOffsetMs,
                                     modifier = Modifier.fillMaxSize(),
                                     onSeek = onLyricsSeek,
@@ -1052,6 +1054,7 @@ fun FullScreenLyricsView(
                                 WordByWordLyricsView(
                                     wordByWordLyrics = wordByWordLyrics,
                                     currentPlaybackTime = currentTimeMs,
+                                    isPlaying = isPlaying,
                                     syncOffset = manualSyncOffsetMs,
                                     modifier = Modifier.fillMaxSize(),
                                     onSeek = onLyricsSeek,
@@ -1068,6 +1071,7 @@ fun FullScreenLyricsView(
                                 SyncedLyricsView(
                                     lyrics = lyricsText,
                                     currentPlaybackTime = currentTimeMs,
+                                    isPlaying = isPlaying,
                                     syncOffset = manualSyncOffsetMs,
                                     modifier = Modifier.fillMaxSize(),
                                     onSeek = onLyricsSeek,

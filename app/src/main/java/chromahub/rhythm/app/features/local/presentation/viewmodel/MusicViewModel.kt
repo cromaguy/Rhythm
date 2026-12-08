@@ -947,6 +947,9 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
     private val _duration = MutableStateFlow(0L)
     val duration: StateFlow<Long> = _duration.asStateFlow()
 
+    private val _currentPositionMs = MutableStateFlow(0L)
+    val currentPositionMs: StateFlow<Long> = _currentPositionMs.asStateFlow()
+
     // Media loading and seeking states
     private val _isBuffering = MutableStateFlow(false)
     val isBuffering: StateFlow<Boolean> = _isBuffering.asStateFlow()
@@ -4796,6 +4799,8 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
                 lastMonotonicPositionMs
             }
 
+            _currentPositionMs.value = effectivePosition.coerceAtLeast(0L)
+
             val playbackDuration = resolvePlaybackDuration(controller)
             if (playbackDuration > 0) {
                 val currentProgress = effectivePosition.toFloat() / playbackDuration.toFloat()
@@ -7099,6 +7104,7 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
         _isPlaying.value = false
         _progress.value = 0f
         _duration.value = 0L
+        _currentPositionMs.value = 0L
         _currentQueue.value = Queue(emptyList(), -1)
         progressUpdateJob?.cancel()
         // Clear the persisted queue so it won't be restored on screen navigation or app restart

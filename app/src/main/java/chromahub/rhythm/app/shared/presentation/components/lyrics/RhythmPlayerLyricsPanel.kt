@@ -73,6 +73,7 @@ internal fun RhythmPlayerLyricsPanel(
     onlineOnlyLyrics: Boolean,
     currentTimeMs: Long,
     onLyricsSeek: ((Long) -> Unit)?,
+    isPlaying: Boolean = true,
     textSizeMultiplier: Float,
     onRetryLyrics: () -> Unit,
     onShowLyricsEditor: () -> Unit,
@@ -246,6 +247,7 @@ internal fun RhythmPlayerLyricsPanel(
                         WordByWordLyricsView(
                             wordByWordLyrics = wordByWordLyrics,
                             currentPlaybackTime = currentTimeMs,
+                            isPlaying = isPlaying,
                             modifier = Modifier.fillMaxSize(),
                             onSeek = onLyricsSeek,
                             onTapLyricsView = onTapLyricsView,
@@ -294,6 +296,7 @@ internal fun RhythmPlayerLyricsPanel(
                             SyncedLyricsView(
                                 lyrics = lyricsText,
                                 currentPlaybackTime = currentTimeMs,
+                                isPlaying = isPlaying,
                                 modifier = Modifier.fillMaxSize(),
                                 parsedLyricsInput = parsedLyrics,
                                 onSeek = onLyricsSeek,

@@ -462,7 +462,8 @@ fun ExpressivePlayerScreen(
     val progressValue = progress().coerceIn(0f, 1f)
     val resolvedDurationMs = musicViewModel?.duration?.collectAsState()?.value ?: 0L
     val totalTimeMs = song?.duration?.takeIf { it > 0 } ?: resolvedDurationMs.takeIf { it > 0 } ?: 0L
-    val currentTimeMs = (progressValue * totalTimeMs).toLong()
+    val currentTimeMs = musicViewModel?.currentPositionMs?.collectAsState()?.value
+        ?: (progressValue * totalTimeMs).toLong()
     val showBuffering = isMediaLoading || isSeeking
 
     LaunchedEffect(lyricsVisible, lyricsControlsVisible, lastLyricsInteractionTime, autoHideLyricsControls) {
@@ -1420,6 +1421,7 @@ fun ExpressivePlayerScreen(
                         isLoadingLyrics = isLoadingLyrics,
                         onlineOnlyLyrics = onlineOnlyLyrics,
                         currentTimeMs = currentTimeMs,
+                        isPlaying = isPlaying,
                         onLyricsSeek = onLyricsSeek,
                         onTapLyricsView = onTapLyricsView,
                         textSizeMultiplier = playerLyricsTextSize,

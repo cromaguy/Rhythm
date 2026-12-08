@@ -5,38 +5,58 @@
 
 package chromahub.rhythm.app.shared.presentation.components.lyrics
 
-import androidx.compose.animation.core.*
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.interaction.collectIsDraggedAsState
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import chromahub.rhythm.app.R
+import chromahub.rhythm.app.shared.data.model.AppSettings
 import chromahub.rhythm.app.util.LyricLine
 import chromahub.rhythm.app.util.LyricsParser
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-import chromahub.rhythm.app.shared.data.model.AppSettings
-import chromahub.rhythm.app.RhythmApplication
-import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
 import kotlin.math.abs
 
 private sealed class SyncedLyricsItem {
@@ -138,6 +158,9 @@ private fun buildSyncedLyricsItems(lines: List<LyricLine>): List<SyncedLyricsIte
     }
 }
 
+internal fun resolveSyncedLineIndex(lines: List<LyricLine>, timeMs: Long): Int =
+    lines.indexOfLast { it.timestamp <= timeMs }
+
 @Composable
 fun SyncedLyricsView(
     lyrics: String,
@@ -146,30 +169,20 @@ fun SyncedLyricsView(
     listState: LazyListState = rememberLazyListState(),
     parsedLyricsInput: List<LyricLine>? = null,
     onSeek: ((Long) -> Unit)? = null,
-    syncOffset: Long = 0L, // TODO: Add UI controls for adjusting sync offset in real-time
+    syncOffset: Long = 0L,
     showTranslation: Boolean = true,
     showRomanization: Boolean = true,
-    lyricsSource: String? = null, // Source of lyrics (e.g., "LRCLib", "Embedded", "Local File")
-    textSizeMultiplier: Float = 1.0f, // Scale factor for lyrics text size
-    textAlignment: TextAlign = TextAlign.Center, // Alignment of lyrics text
+    lyricsSource: String? = null,
+    textSizeMultiplier: Float = 1.0f,
+    textAlignment: TextAlign = TextAlign.Center,
     onTapLyricsView: (() -> Unit)? = null,
     textColor: Color? = null,
     activeColor: Color? = null,
-    subtitleColor: Color? = null
+    subtitleColor: Color? = null,
+    isPlaying: Boolean = true
 ) {
     val context = LocalContext.current
-    var maxSeenPlaybackTime by remember(lyrics, parsedLyricsInput) { mutableLongStateOf(0L) }
-    val effectivePlaybackTime = remember(currentPlaybackTime) {
-        if (abs(currentPlaybackTime - maxSeenPlaybackTime) > 1500L) {
-            maxSeenPlaybackTime = currentPlaybackTime
-            currentPlaybackTime
-        } else {
-            maxSeenPlaybackTime = maxOf(maxSeenPlaybackTime, currentPlaybackTime)
-            maxSeenPlaybackTime
-        }
-    }
-    val adjustedPlaybackTime = effectivePlaybackTime + syncOffset
-    
+
     val parsedLyrics by produceState(
         initialValue = parsedLyricsInput ?: emptyList(),
         key1 = lyrics,
@@ -190,9 +203,6 @@ fun SyncedLyricsView(
     val lyricNoAnimationVal by appSettings.lyricNoAnimation.collectAsState()
     val tapLyricsToSeek by appSettings.tapLyricsToSeek.collectAsState()
 
-    // Track previous line for smooth transitions
-    val previousLineIndex = remember { mutableIntStateOf(-1) }
-
     val lyricsItems = remember(parsedLyrics) {
         buildSyncedLyricsItems(parsedLyrics)
     }
@@ -206,28 +216,29 @@ fun SyncedLyricsView(
             }
         }
     }
-    
-    // Detect if playback is currently in an instrumental gap
-    val isInGap by remember(adjustedPlaybackTime, lyricsItems) {
-        derivedStateOf {
-            lyricsItems.any { item ->
-                item is SyncedLyricsItem.Gap &&
-                    adjustedPlaybackTime >= item.startTime &&
-                    adjustedPlaybackTime < item.startTime + item.duration
-            }
-        }
-    }
 
-    // Find current line index (using adjustedPlaybackTime for sync offset)
-    val currentLineIndex by remember(adjustedPlaybackTime, parsedLyrics) {
-        derivedStateOf {
-            parsedLyrics.indexOfLast { it.timestamp <= adjustedPlaybackTime }
+    val clock = rememberLyricsPlaybackClock(
+        positionMs = currentPlaybackTime,
+        isPlaying = isPlaying,
+        syncOffsetMs = syncOffset,
+        resetKey = lyrics
+    )
+
+    var currentLineIndex by remember(lyrics) { mutableIntStateOf(-1) }
+    LaunchedEffect(clock, parsedLyrics) {
+        while (true) {
+            withFrameNanos { }
+            val next = resolveSyncedLineIndex(parsedLyrics, clock.value)
+            if (next != currentLineIndex) {
+                currentLineIndex = next
+            }
         }
     }
 
     // Pause auto-scrolling when user manually scrolls
     val isDragged by listState.interactionSource.collectIsDraggedAsState()
     var userScrolledRecently by remember { mutableStateOf(false) }
+    var previousLineIndex by remember { mutableIntStateOf(-1) }
 
     LaunchedEffect(isDragged) {
         if (isDragged) {
@@ -243,21 +254,19 @@ fun SyncedLyricsView(
 
     // Reset user scroll lock and tracked line index on lyrics or song change
     LaunchedEffect(lyrics, parsedLyricsInput) {
-        previousLineIndex.intValue = -1
+        previousLineIndex = -1
         userScrolledRecently = false
     }
 
-    // Enhanced auto-scroll with spring animation
-    LaunchedEffect(currentLineIndex, userScrolledRecently) {
+    LaunchedEffect(currentLineIndex, userScrolledRecently, lyricsItems, lyricNoAnimationVal) {
         if (currentLineIndex >= 0 && parsedLyrics.isNotEmpty()) {
-            val isIndexChange = currentLineIndex != previousLineIndex.intValue
-            // If user explicitly jumped/seeked (jump > 1 line), override scroll lock
-            if (isIndexChange && abs(currentLineIndex - previousLineIndex.intValue) > 1) {
+            val isIndexChange = currentLineIndex != previousLineIndex
+            if (isIndexChange && abs(currentLineIndex - previousLineIndex) > 1) {
                 userScrolledRecently = false
             }
 
             if (!userScrolledRecently) {
-                previousLineIndex.intValue = currentLineIndex
+                previousLineIndex = currentLineIndex
                 val offset = listState.layoutInfo.viewportSize.height / 3
                 val targetItemIndex = (lineToItemIndex[currentLineIndex] ?: currentLineIndex)
                     .coerceIn(0, lyricsItems.lastIndex.coerceAtLeast(0))
@@ -277,7 +286,7 @@ fun SyncedLyricsView(
         if (onSeek != null && tapLyricsToSeek) {
             { timestamp ->
                 userScrolledRecently = false
-                previousLineIndex.intValue = -1
+                previousLineIndex = -1
                 onSeek.invoke(timestamp)
             }
         } else {
@@ -290,7 +299,7 @@ fun SyncedLyricsView(
     }
 
     if (isInstrumental) {
-        InstrumentalPlaceholder(
+        LyricsInstrumentalPlaceholder(
             modifier = modifier,
             titleText = "Instrumental",
             subtitleText = "No vocals detected in this song",
@@ -341,8 +350,6 @@ fun SyncedLyricsView(
                             line = item.line,
                             index = item.index,
                             currentLineIndex = currentLineIndex,
-                            currentPlaybackTime = adjustedPlaybackTime,
-                            parsedLyrics = parsedLyrics,
                             onSeek = handleSeek,
                             showTranslation = showTranslation,
                             showRomanization = showRomanization,
@@ -360,14 +367,15 @@ fun SyncedLyricsView(
                     is SyncedLyricsItem.Gap -> {
                         SyncedVocalGapItem(
                             item = item,
-                            currentPlaybackTime = adjustedPlaybackTime,
+                            clock = clock,
                             noAnimation = lyricNoAnimationVal,
-                            textColor = textColor
+                            textColor = textColor,
+                            onSeek = handleSeek
                         )
                     }
                 }
             }
-            
+
             // Display lyrics source at the bottom
             if (!lyricsSource.isNullOrBlank()) {
                 item {
@@ -388,30 +396,36 @@ fun SyncedLyricsView(
 @Composable
 private fun SyncedVocalGapItem(
     item: SyncedLyricsItem.Gap,
-    currentPlaybackTime: Long,
+    clock: LyricsPlaybackClock,
     noAnimation: Boolean,
-    textColor: Color? = null
+    textColor: Color? = null,
+    onSeek: ((Long) -> Unit)? = null
 ) {
+    var time by remember(item) { mutableLongStateOf(item.startTime) }
+    LaunchedEffect(clock, item) {
+        while (true) {
+            withFrameNanos { }
+            val now = clock.value
+            if (now != time) time = now
+        }
+    }
+
     InstrumentalBreakIndicator(
         startTimeMs = item.startTime,
         durationMs = item.duration,
-        currentPlaybackTime = currentPlaybackTime,
+        currentPlaybackTime = time,
         textColor = textColor,
         activeColor = null,
-        noAnimation = noAnimation
+        noAnimation = noAnimation,
+        onSeek = onSeek
     )
 }
 
-/**
- * Individual synced lyric line with enhanced animations
- */
 @Composable
 private fun SyncedLyricItem(
-    line: chromahub.rhythm.app.util.LyricLine,
+    line: LyricLine,
     index: Int,
     currentLineIndex: Int,
-    currentPlaybackTime: Long,
-    parsedLyrics: List<chromahub.rhythm.app.util.LyricLine>,
     onSeek: ((Long) -> Unit)?,
     showTranslation: Boolean,
     showRomanization: Boolean,
@@ -425,36 +439,17 @@ private fun SyncedLyricItem(
     subtitleColor: Color? = null
 ) {
     val isCurrentLine = currentLineIndex == index
-    val isPreviousLine = currentLineIndex == index + 1
-    val isNextLine = currentLineIndex == index - 1
-    
-    // Distance-based effects
     val distanceFromCurrent = abs(index - currentLineIndex)
-    
-    // Calculate progress through current line
-    val progressToNextLine = if (isCurrentLine && index + 1 < parsedLyrics.size) {
-        val nextLineTimestamp = parsedLyrics[index + 1].timestamp
-        val timeDiff = nextLineTimestamp - line.timestamp
-        if (timeDiff > 0) {
-            ((currentPlaybackTime - line.timestamp).toFloat() / timeDiff).coerceIn(0f, 1f)
-        } else 0f
-    } else 0f
-    
-    // Smooth scale animation with spring physics - Rhythm style
+
     val scale by animateFloatAsState(
-        targetValue = when {
-            isCurrentLine -> 1.10f
-            isNextLine -> 1.03f + (0.07f * progressToNextLine)
-            else -> 1f
-        },
+        targetValue = if (isCurrentLine) 1.10f else 1f,
         animationSpec = if (noAnimation) snap() else spring(
             dampingRatio = Spring.DampingRatioMediumBouncy,
             stiffness = Spring.StiffnessMediumLow
         ),
         label = "lineScale_$index"
     )
-    
-    // Enhanced alpha with distance-based gradual fade
+
     val alpha by animateFloatAsState(
         targetValue = when {
             isCurrentLine -> 1f
@@ -470,21 +465,10 @@ private fun SyncedLyricItem(
         ),
         label = "lineAlpha_$index"
     )
-    
-    // Vertical translation for flowing effect
-    val verticalTranslation by animateFloatAsState(
-        targetValue = if (isCurrentLine) 0f else if (isPreviousLine) -8f else 0f,
-        animationSpec = if (noAnimation) snap() else spring(
-            dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = Spring.StiffnessMedium
-        ),
-        label = "lineTranslationY_$index"
-    )
 
     val isVoice2 = line.voiceTag in listOf("v2", "voice2")
     val isVoice3 = line.voiceTag in listOf("v3", "voice3", "group")
 
-    // Color transition for active line with voice-specific colors
     val lineColor = when {
         isCurrentLine -> {
             when {
@@ -501,17 +485,13 @@ private fun SyncedLyricItem(
             }
         }
     }
-    
-    // Dynamic font weight based on position
+
     val fontWeight = when {
         isCurrentLine -> if (lyricBold) FontWeight.Black else FontWeight.ExtraBold
         distanceFromCurrent <= 1 -> if (lyricBold) FontWeight.ExtraBold else FontWeight.SemiBold
         distanceFromCurrent <= 2 -> if (lyricBold) FontWeight.Bold else FontWeight.Medium
         else -> if (lyricBold) FontWeight.SemiBold else FontWeight.Normal
     }
-    
-    // Subtle letter spacing for emphasis
-    val letterSpacing = if (isCurrentLine) 0.05.sp else 0.sp
 
     val lineTextAlignment = if (textAlignment == TextAlign.Start && isVoice2) {
         TextAlign.End
@@ -528,6 +508,7 @@ private fun SyncedLyricItem(
         tapToSeekEnabled = true,
         hasOverlayTapCallback = onTapLyricsView != null
     )
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -545,7 +526,6 @@ private fun SyncedLyricItem(
             .graphicsLayer {
                 scaleX = scale
                 scaleY = scale
-                translationY = verticalTranslation
             }
             .alpha(alpha),
         horizontalAlignment = columnAlignment
@@ -557,21 +537,20 @@ private fun SyncedLyricItem(
             accentColor = lineColor,
             horizontalAlignment = columnAlignment
         )
-        // Main lyrics text
+
         Text(
             text = line.text,
             style = MaterialTheme.typography.headlineSmall.copy(
                 fontWeight = fontWeight,
                 fontSize = MaterialTheme.typography.headlineSmall.fontSize * textSizeMultiplier,
                 lineHeight = MaterialTheme.typography.headlineSmall.lineHeight * 1.5f * textSizeMultiplier,
-                letterSpacing = letterSpacing
+                letterSpacing = if (isCurrentLine) 0.05.sp else 0.sp
             ),
             color = lineColor,
             textAlign = lineTextAlignment,
             modifier = Modifier.fillMaxWidth()
         )
-        
-        // Translation text (if available and enabled)
+
         if (showTranslation && !line.translation.isNullOrBlank()) {
             Spacer(modifier = Modifier.height(4.dp))
             Text(
@@ -588,12 +567,11 @@ private fun SyncedLyricItem(
                     .alpha(if (isCurrentLine) 0.9f else 0.7f)
             )
         }
-        
+
         val hasDistinctRomanization = showRomanization &&
             !line.romanization.isNullOrBlank() &&
             (line.translation.isNullOrBlank() || line.romanization.trim().lowercase() != line.translation.trim().lowercase())
 
-        // Romanization text (if available and enabled)
         if (hasDistinctRomanization) {
             Spacer(modifier = Modifier.height(4.dp))
             Text(
@@ -620,112 +598,29 @@ private fun isInstrumentalOrNoVocals(lines: List<LyricLine>, rawLyrics: String):
     if (lines.isEmpty()) {
         return canonical.isNotEmpty() && (
             canonical == "instrumental" ||
-            canonical == "no vocals" ||
-            canonical == "music" ||
-            canonical == "instrumental track" ||
-            canonical == "pure instrumental" ||
-            canonical == "no lyrics"
-        )
+                canonical == "no vocals" ||
+                canonical == "music" ||
+                canonical == "instrumental track" ||
+                canonical == "pure instrumental" ||
+                canonical == "no lyrics"
+            )
     }
-    
+
     if (lines.size <= 2) {
         return lines.all { line ->
             val textCanonical = line.text.trim().lowercase().removeSurrounding("[", "]").removeSurrounding("(", ")").trim()
             textCanonical.isEmpty() ||
-            textCanonical == "instrumental" ||
-            textCanonical == "no vocals" ||
-            textCanonical == "music" ||
-            textCanonical == "instrumental break" ||
-            textCanonical == "instrumental track" ||
-            textCanonical == "pure instrumental" ||
-            textCanonical == "no lyrics" ||
-            textCanonical == "♪" ||
-            textCanonical == "♫"
+                textCanonical == "instrumental" ||
+                textCanonical == "no vocals" ||
+                textCanonical == "music" ||
+                textCanonical == "instrumental break" ||
+                textCanonical == "instrumental track" ||
+                textCanonical == "pure instrumental" ||
+                textCanonical == "no lyrics" ||
+                textCanonical == "♪" ||
+                textCanonical == "♫"
         }
     }
-    
+
     return false
-}
-
-@Composable
-private fun InstrumentalPlaceholder(
-    modifier: Modifier = Modifier,
-    titleText: String = "Instrumental",
-    subtitleText: String = "Enjoy the music",
-    textColor: Color? = null,
-    activeColor: Color? = null
-) {
-    val infiniteTransition = rememberInfiniteTransition(label = "instrumentalPulse")
-    val pulseScale by infiniteTransition.animateFloat(
-        initialValue = 0.95f,
-        targetValue = 1.08f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(2000, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "pulseScale"
-    )
-    val pulseAlpha by infiniteTransition.animateFloat(
-        initialValue = 0.4f,
-        targetValue = 0.85f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(2000, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "pulseAlpha"
-    )
-
-    Box(
-        modifier = modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
-    ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
-            modifier = Modifier.padding(32.dp)
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(120.dp)
-                    .graphicsLayer {
-                        scaleX = pulseScale
-                        scaleY = pulseScale
-                        alpha = pulseAlpha
-                    },
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = "♪ ♫ ♪",
-                    style = MaterialTheme.typography.headlineLarge.copy(
-                        fontSize = 42.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        letterSpacing = 4.sp
-                    ),
-                    color = activeColor ?: MaterialTheme.colorScheme.primary,
-                    textAlign = TextAlign.Center
-                )
-            }
-            
-            Spacer(modifier = Modifier.height(20.dp))
-            
-            Text(
-                text = titleText,
-                style = MaterialTheme.typography.titleLarge.copy(
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = 0.5.sp
-                ),
-                color = textColor ?: MaterialTheme.colorScheme.onSurface,
-                textAlign = TextAlign.Center
-            )
-            
-            Spacer(modifier = Modifier.height(8.dp))
-            
-            Text(
-                text = subtitleText,
-                style = MaterialTheme.typography.bodyMedium,
-                color = (textColor ?: MaterialTheme.colorScheme.onSurface).copy(alpha = 0.5f),
-                textAlign = TextAlign.Center
-            )
-        }
-    }
 }

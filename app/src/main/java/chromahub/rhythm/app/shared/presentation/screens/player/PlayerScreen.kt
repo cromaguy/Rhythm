@@ -253,7 +253,7 @@ fun PlayerScreen(
         val progressValue = progress().coerceIn(0f, 1f)
         val vmDurationMs by musicViewModel.duration.collectAsState()
         val totalTimeMs = song?.duration?.takeIf { it > 0 } ?: vmDurationMs.takeIf { it > 0 } ?: 0L
-        val currentTimeMs = (progressValue * totalTimeMs).toLong()
+        val currentTimeMs by musicViewModel.currentPositionMs.collectAsState()
         
         val currentSeconds = currentTimeMs / 1000
         val totalSeconds = totalTimeMs / 1000
@@ -927,7 +927,7 @@ fun PlayerScreen(
         val progressValue = progress().coerceIn(0f, 1f)
         val vmDurationMs by musicViewModel.duration.collectAsState()
         val totalTimeMs = song?.duration?.takeIf { it > 0 } ?: vmDurationMs.takeIf { it > 0 } ?: 0L
-        val currentTimeMs = (progressValue * totalTimeMs).toLong()
+        val currentTimeMs by musicViewModel.currentPositionMs.collectAsState()
 
         FullScreenLyricsView(
             song = song,

@@ -2516,7 +2516,7 @@ private fun MaterialPlayerArtworkOrLyricsStage(
     val resolvedDurationMs by musicViewModel.duration.collectAsState()
 
     val totalTimeMs = song?.duration?.takeIf { it > 0 } ?: resolvedDurationMs.takeIf { it > 0 } ?: 0L
-    val currentTimeMs = (totalTimeMs * progress().coerceIn(0f, 1f)).toLong()
+    val currentTimeMs by musicViewModel.currentPositionMs.collectAsState()
     val onTapLyricsView = if (tapLyricsToFullScreen) onOpenFullScreenLyrics else null
     val lyricsTextAlign = when (playerLyricsAlignment) {
         "START" -> TextAlign.Start
@@ -2593,6 +2593,7 @@ private fun MaterialPlayerArtworkOrLyricsStage(
                 isLoadingLyrics = isLoadingLyrics,
                 onlineOnlyLyrics = onlineOnlyLyrics,
                 currentTimeMs = currentTimeMs,
+                isPlaying = isPlaying,
                 onLyricsSeek = onLyricsSeek,
                 textSizeMultiplier = materialInlineLyricsTextSize,
                 onRetryLyrics = onRetryLyrics,
@@ -2915,7 +2916,7 @@ private fun MaterialPlayerPlaybackControls(
 
     val totalTimeMs = song?.duration?.takeIf { it > 0 } ?: resolvedDurationMs.takeIf { it > 0 } ?: 0L
     val progressValue = progress().coerceIn(0f, 1f)
-    val currentTimeMs = (totalTimeMs * progressValue).toLong()
+    val currentTimeMs by musicViewModel.currentPositionMs.collectAsState()
     val canSeek = totalTimeMs > 0
     val scrubTimeMs = (totalTimeMs * scrubProgress).toLong()
     val currentSeconds = currentTimeMs / 1000
