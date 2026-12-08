@@ -1,0 +1,13 @@
+Rhythm v5.7 - Stable Update
+
+• Rhythm Themes: seasonal Doom and Winter packs
+• Redesigned Rhythm and Expressive players
+• Shareable ReRhythm recap and song share cards
+• Library layout, sorting and scan options
+• Infinite shuffle and auto-play on launch
+• Bit-perfect USB, DSD, AutoEQ and AutoMix
+• Settings search, queue widget and bookmarks
+• Lyrics: TTML, karaoke and harmonies
+• Crossfade, lyrics and audio fixes
+
+Thanks for using Rhythm ;)

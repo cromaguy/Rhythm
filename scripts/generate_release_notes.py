@@ -99,10 +99,14 @@ def clean_changelog_content(raw_notes):
                 if re.search(r"l10n|translation|localiz|update.*lang", item_text, re.IGNORECASE):
                     has_translation = True
                     continue
-                cleaned_items.append(f"- **{current_category}:** {item_text}")
+                # "What's New" is already the release body heading
+                if current_category.lower() == "what's new":
+                    cleaned_items.append(f"- {item_text}")
+                else:
+                    cleaned_items.append(f"- **{current_category}:** {item_text}")
 
     if has_translation:
-        cleaned_items.append("- **Added:** Updated translations")
+        cleaned_items.append("- Updated translations")
                 
     return cleaned_items
 
