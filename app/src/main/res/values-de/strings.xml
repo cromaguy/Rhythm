@@ -9,7 +9,7 @@
     <string name="media3_notification_channel_name">Rhythm Aktuelle Wiedergabe</string>
     <string name="media3_notification_channel_description">Steuerelemente für die Medienwiedergabe, zum Springen und für Albumcover</string>
     <!-- Widget strings -->
-    <string name="widget_description_glance">Rhythm Musik – Steuern Sie die Wiedergabe mit 9 responsiven Layouts, Material 3 Design und Statusaktualisierungen in Echtzeit</string>
+    <string name="widget_description_glance">Kontrolliere deine Musik über den Homescreen - abspielen, pausieren, nächster Titel umd mehr</string>
     <string name="widget_name_glance">Rhythm Musik</string>
     <string name="unknown_artist">Unbekannter Künstler</string>
     <string name="play_pause">Wiedergabe/Pause</string>
@@ -27,13 +27,13 @@
     <string name="settings_notifications_updates_group">App-Updates</string>
     <string name="settings_notifications_rhythm_guard_group">Rhythm Wache Sicherheit</string>
     <string name="settings_notifications_rhythm_pulse_group">Höhepunkte des Hörerlebnises &amp; Tipps</string>
-    <string name="settings_update_notifications_merged_desc">Erhalten Sie Benachrichtigungen, sobald neue Updates installiert werden können</string>
+    <string name="settings_update_notifications_merged_desc">Benachrichtigung für neue Rhythm Updates</string>
     <string name="settings_rhythm_guard_alert_notifications">Hörschutzwarnungen</string>
-    <string name="settings_rhythm_guard_alert_notifications_desc">Zeigt sofort eine Warnung, wenn Lautstärke oder Geräuschaussetzungen einen kritischen Wert übersteigen</string>
+    <string name="settings_rhythm_guard_alert_notifications_desc">Warnung wenn Lautstärke einen kritischen Wert übersteigen</string>
     <string name="settings_rhythm_guard_timer_notifications">Hörpausenassistent</string>
     <string name="settings_rhythm_guard_timer_notifications_desc">Benachrichtigungen und Countdowns für geplante Hörpausen anzeigen</string>
     <string name="settings_rhythm_pulse_notifications">Höhepunkte des Hörerlebnisses &amp; Tipps</string>
-    <string name="settings_rhythm_pulse_notifications_desc">Erhalten Sie personalisierte Hörstatistiken und Wiedergabefunktionen</string>
+    <string name="settings_rhythm_pulse_notifications_desc">Erhalte personalisierte Hörstatistiken und Hilfestellungen</string>
     <string name="settings_rhythm_pulse_interval">Tipp Zustellfrequenz</string>
     <!-- Settings - Queue & Playback -->
     <!-- Settings - Queue -->
@@ -2417,11 +2417,11 @@
     <string name="duration_minutes_format">%1$dm</string>
     <string name="settings_notifications_library_group">Bibliothek &amp; Synchronisierung</string>
     <string name="settings_notifications_system_group">Systemsteuerung</string>
-    <string name="settings_library_operations_notifications">Bibliotheksoperationen &amp; Backups</string>
-    <string name="settings_library_operations_notifications_desc">Zeige Fortschrittsbenachrichtigungen für Medienindizierung und Import/Export von Wiedergabelisten</string>
+    <string name="settings_library_operations_notifications">Bibliothek &amp; Backups</string>
+    <string name="settings_library_operations_notifications_desc">Warnungen für Scans und Backups</string>
     <string name="settings_notification_permission_desc">Erlauben Sie Benachrichtigungen, damit Rhythm Mediensteuerung und Informationen zu Hintergrundaufgaben anzeigen kann.</string>
     <string name="settings_system_notification_channels">Android-Benachrichtigungseinstellungen</string>
-    <string name="settings_system_notification_channels_desc">Konfigurieren Sie Benachrichtigungskanäle, -töne, -vibration und Sperrbildschirmverhalten</string>
+    <string name="settings_system_notification_channels_desc">Öffne Systemeinstellumgen für Benachrichtigungen</string>
     <string name="settings_notification_permission_title">Benachrichtigungsberechtigung benötigt</string>
     <string name="settings_notification_permission_grant">Benachrichtigungen aktivieren</string>
     <string name="error_no_document_app">Kein App zum Auswählen eines Ordners gefunden.</string>
