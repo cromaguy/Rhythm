@@ -1517,7 +1517,7 @@
     <string name="settings_lyrics_transition_desc">Art ↔ Lyrics switch animation</string>
     <string name="settings_lyrics_text_size">Lyrics Text Size</string>
     <string name="settings_lyrics_alignment">Lyrics Alignment</string>
-    <string name="settings_lyrics_alignment_desc">Horizontal text alignment</string>
+    <string name="settings_lyrics_alignment_desc">Auto follows the voice in duets and centres single-voice lyrics</string>
     <string name="settings_show_art_below_lyrics">Show Art Below Lyrics</string>
     <string name="settings_show_art_below_lyrics_desc">Display art beneath the lyrics overlay</string>
     <string name="settings_seek_buttons">Seek Buttons</string>
@@ -2119,6 +2119,7 @@
     <string name="lyrics_settings_fallback_apis_desc">Try other lyric providers if your top choice misses</string>
     <string name="lyrics_settings_display_styling">Display &amp; Styling</string>
     <string name="lyrics_settings_size_percentage">Size: %1$d%%</string>
+    <string name="alignment_auto">Auto</string>
     <string name="alignment_left">Left</string>
     <string name="alignment_center">Center</string>
     <string name="alignment_right">Right</string>
@@ -2135,8 +2136,8 @@
     <string name="lyrics_settings_trim_lyrics_desc">Remove extra blank spaces from lyric lines</string>
     <string name="lyrics_settings_disable_animations">Disable Animations</string>
     <string name="lyrics_settings_disable_animations_desc">Turn off animations in the lyrics view</string>
-    <string name="lyrics_settings_word_by_word_translation">Auto Word Sync</string>
-    <string name="lyrics_settings_word_by_word_translation_desc">Animate individual words on line-synced lyrics</string>
+    <string name="lyrics_settings_word_by_word_translation">Auto Lyrics Alignment</string>
+    <string name="lyrics_settings_word_by_word_translation_desc">Align each word from its line timing, including second voice and backing lines</string>
     <string name="lyrics_settings_info_bullets">Lyric sources:\n• LRCLib — line-by-line synchronized lyrics\n• BetterLyrics — word-by-word synchronized lyrics\n• Lyrically — word-by-word synchronized lyrics\n\nSet your preferred source order in Lyrics API Priority.</string>
 <string name="autoeqpresetpickerbottomsheet_search_presets">Search presets…</string>
     <string name="autoeqpresetpickerbottomsheet_disable">None / Disable AutoEQ</string>

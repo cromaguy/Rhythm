@@ -22,9 +22,63 @@ internal class LyricsPlaybackClock internal constructor(
     val value: Long get() = timeMs.longValue
 }
 
-private const val RESYNC_THRESHOLD_MS = 350.0
-private const val MIN_OBSERVED_RATE = 0.2
-private const val MAX_OBSERVED_RATE = 5.0
+internal class LyricsClockCore(initialMs: Long) {
+
+    private var anchorMediaMs = initialMs.toDouble()
+    private var anchorFrameNs = Long.MIN_VALUE
+    private var lastTargetMs = initialMs
+    private var lastValueMs = initialMs
+
+    private val seekThresholdMs = 250.0
+
+    private val maxLeadMs = 250.0
+
+    private val maxCorrectionMs = 60.0
+
+    fun value(): Long = lastValueMs
+
+    fun onFrame(targetMs: Long, frameNs: Long, playing: Boolean): Long {
+        if (!playing) {
+            anchorMediaMs = targetMs.toDouble()
+            anchorFrameNs = frameNs
+            lastTargetMs = targetMs
+            lastValueMs = targetMs
+            return lastValueMs
+        }
+
+        if (anchorFrameNs == Long.MIN_VALUE) {
+            anchorMediaMs = targetMs.toDouble()
+            anchorFrameNs = frameNs
+            lastTargetMs = targetMs
+            lastValueMs = targetMs
+            return lastValueMs
+        }
+
+        if (targetMs != lastTargetMs) {
+            val predicted = anchorMediaMs + (frameNs - anchorFrameNs) / 1_000_000.0
+            val error = targetMs - predicted
+            val isSeek = targetMs < lastValueMs - seekThresholdMs ||
+                targetMs - lastTargetMs > seekThresholdMs ||
+                abs(error) > seekThresholdMs
+            if (isSeek) {
+                anchorMediaMs = targetMs.toDouble()
+                anchorFrameNs = frameNs
+                lastValueMs = targetMs.coerceAtLeast(0L)
+            } else {
+                anchorMediaMs += error.coerceIn(-maxCorrectionMs, maxCorrectionMs)
+                anchorFrameNs = frameNs
+            }
+            lastTargetMs = targetMs
+        }
+
+        val elapsedMs = (frameNs - anchorFrameNs) / 1_000_000.0
+        val predictedMs = anchorMediaMs + elapsedMs
+        val clamped = predictedMs.coerceIn(targetMs - maxLeadMs, targetMs + maxLeadMs)
+        val value = clamped.coerceAtLeast(lastValueMs.toDouble()).coerceAtLeast(0.0)
+        lastValueMs = value.toLong()
+        return lastValueMs
+    }
+}
 
 @Composable
 internal fun rememberLyricsPlaybackClock(
@@ -43,56 +97,12 @@ internal fun rememberLyricsPlaybackClock(
     }
 
     LaunchedEffect(clockState) {
-        var anchorMediaMs = Double.NaN
-        var anchorFrameNs = 0L
-        var rate = 1.0
-        var lastSampleMediaMs = Long.MIN_VALUE
-        var lastSampleFrameNs = 0L
-
+        val core = LyricsClockCore(clockState.longValue)
         while (true) {
             withFrameNanos { frameNs ->
                 val target = latestPosition.value + latestOffset.value
-
-                if (!latestPlaying.value) {
-                    clockState.longValue = target
-                    anchorMediaMs = Double.NaN
-                    lastSampleMediaMs = Long.MIN_VALUE
-                    return@withFrameNanos
-                }
-
-                if (anchorMediaMs.isNaN()) {
-                    anchorMediaMs = target.toDouble()
-                    anchorFrameNs = frameNs
-                    lastSampleMediaMs = target
-                    lastSampleFrameNs = frameNs
-                    clockState.longValue = target
-                    return@withFrameNanos
-                }
-
-                if (target != lastSampleMediaMs) {
-                    val sampleDtMs = (frameNs - lastSampleFrameNs) / 1_000_000.0
-                    if (sampleDtMs > 20.0) {
-                        val measuredRate = (target - lastSampleMediaMs) / sampleDtMs
-                        if (measuredRate in MIN_OBSERVED_RATE..MAX_OBSERVED_RATE) {
-                            rate = rate * 0.6 + measuredRate * 0.4
-                        }
-                    }
-
-                    val predicted = anchorMediaMs + (frameNs - anchorFrameNs) / 1_000_000.0 * rate
-                    if (abs(target - predicted) > RESYNC_THRESHOLD_MS) {
-                        anchorMediaMs = target.toDouble()
-                        anchorFrameNs = frameNs
-                        clockState.longValue = target
-                    } else {
-                        anchorMediaMs += target - predicted
-                        anchorFrameNs = frameNs
-                    }
-                    lastSampleMediaMs = target
-                    lastSampleFrameNs = frameNs
-                }
-
-                val next = (anchorMediaMs + (frameNs - anchorFrameNs) / 1_000_000.0 * rate).toLong()
-                if (next > clockState.longValue) {
+                val next = core.onFrame(target, frameNs, latestPlaying.value)
+                if (next != clockState.longValue) {
                     clockState.longValue = next
                 }
             }

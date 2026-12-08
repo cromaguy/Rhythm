@@ -906,7 +906,7 @@ class AppSettings private constructor(context: Context) {
     private val _lyricNoAnimation = MutableStateFlow(prefs.getBoolean(KEY_LYRIC_NO_ANIMATION, false))
     val lyricNoAnimation: StateFlow<Boolean> = _lyricNoAnimation.asStateFlow()
 
-    private val _translationAutoWord = MutableStateFlow(prefs.getBoolean(KEY_TRANSLATION_AUTO_WORD, false))
+    private val _translationAutoWord = MutableStateFlow(prefs.getBoolean(KEY_TRANSLATION_AUTO_WORD, true))
     val translationAutoWord: StateFlow<Boolean> = _translationAutoWord.asStateFlow()
     
     // Theme Settings
@@ -5845,7 +5845,7 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
         _lyricBold.value = prefs.getBoolean(KEY_LYRIC_BOLD, false)
         _trimLyrics.value = prefs.getBoolean(KEY_TRIM_LYRICS, true)
         _lyricNoAnimation.value = prefs.getBoolean(KEY_LYRIC_NO_ANIMATION, false)
-        _translationAutoWord.value = prefs.getBoolean(KEY_TRANSLATION_AUTO_WORD, false)
+        _translationAutoWord.value = prefs.getBoolean(KEY_TRANSLATION_AUTO_WORD, true)
         _showLyricsBackgroundArtwork.value = prefs.getBoolean(KEY_SHOW_LYRICS_BACKGROUND_ARTWORK, true)
         _searchHistory.value = prefs.getString(KEY_SEARCH_HISTORY, null)
         _showKeyboardOnSearchOpen.value = prefs.getBoolean(KEY_SHOW_KEYBOARD_ON_SEARCH_OPEN, true)
@@ -6116,7 +6116,7 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
         _gesturePlayerSwipeUpQueue.value = prefs.getBoolean(KEY_GESTURE_PLAYER_SWIPE_UP_QUEUE, true)
         _playerGlassIntensity.value = prefs.getFloat(KEY_PLAYER_GLASS_INTENSITY, 1.0f)
         _playerLyricsTextSize.value = prefs.getFloat(KEY_PLAYER_LYRICS_TEXT_SIZE, 1.0f)
-        _playerLyricsAlignment.value = prefs.getString(KEY_PLAYER_LYRICS_ALIGNMENT, "CENTER") ?: "CENTER"
+        _playerLyricsAlignment.value = prefs.getString(KEY_PLAYER_LYRICS_ALIGNMENT, "AUTO") ?: "AUTO"
         _lyricsWordDisplayStyle.value = chromahub.rhythm.app.util.WordByWordDisplayStyle.fromKey(
             prefs.getString(KEY_LYRICS_WORD_DISPLAY_STYLE, null)
         ).key
@@ -6662,7 +6662,7 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
         prefs.edit { putFloat(KEY_PLAYER_LYRICS_TEXT_SIZE, _playerLyricsTextSize.value) }
     }
 
-    private val _playerLyricsAlignment = MutableStateFlow(prefs.getString(KEY_PLAYER_LYRICS_ALIGNMENT, "CENTER") ?: "CENTER")
+    private val _playerLyricsAlignment = MutableStateFlow(prefs.getString(KEY_PLAYER_LYRICS_ALIGNMENT, "AUTO") ?: "AUTO")
     val playerLyricsAlignment: StateFlow<String> = _playerLyricsAlignment.asStateFlow()
     fun setPlayerLyricsAlignment(value: String) {
         _playerLyricsAlignment.value = value

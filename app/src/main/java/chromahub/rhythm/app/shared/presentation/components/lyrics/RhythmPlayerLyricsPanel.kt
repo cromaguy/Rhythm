@@ -215,7 +215,8 @@ internal fun RhythmPlayerLyricsPanel(
 
             else -> {
                 val localAppSettings = remember(context) { AppSettings.getInstance(context) }
-                val translationAutoWord by localAppSettings.translationAutoWord.collectAsState()
+                val localLyricsAlignment by localAppSettings.playerLyricsAlignment.collectAsState()
+                val translationAutoWord = localLyricsAlignment == "AUTO"
                 val wordByWordLyrics = remember(lyrics, translationAutoWord) {
                     lyrics.getWordByWordLyricsOrNull() ?: run {
                         if (translationAutoWord && lyrics.syncedLyrics != null) {

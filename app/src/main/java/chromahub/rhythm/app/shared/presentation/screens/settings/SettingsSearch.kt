@@ -1973,16 +1973,6 @@ fun buildSettingsSearchIndex(context: Context): List<SearchableSettingItem> {
             settingKey = "autoHideLyricsControls"
         ))
         add(SearchableSettingItem(
-            id = "lyrics_word_by_word_translation",
-            title = context.getString(R.string.lyrics_settings_word_by_word_translation),
-            description = context.getString(R.string.lyrics_settings_word_by_word_translation_desc),
-            keywords = listOf("lyrics", "translation", "word by word", "wordwise", "translate"),
-            icon = MaterialSymbolIcon("translate"),
-            route = SettingsRoutes.LYRICS,
-            parentScreen = context.getString(R.string.settings_lyrics_source),
-            settingKey = "translationAutoWord"
-        ))
-        add(SearchableSettingItem(
             id = "lyrics_background_artwork",
             title = context.getString(R.string.settings_show_lyrics_background_artwork),
             description = context.getString(R.string.settings_show_lyrics_background_artwork_desc),
@@ -1991,16 +1981,6 @@ fun buildSettingsSearchIndex(context: Context): List<SearchableSettingItem> {
             route = SettingsRoutes.LYRICS,
             parentScreen = context.getString(R.string.settings_lyrics_source),
             settingKey = "showLyricsBackgroundArtwork"
-        ))
-        add(SearchableSettingItem(
-            id = "lyrics_art_below",
-            title = context.getString(R.string.settings_show_art_below_lyrics),
-            description = context.getString(R.string.settings_show_art_below_lyrics_desc),
-            keywords = listOf("lyrics", "artwork", "below", "cover art", "display"),
-            icon = RhythmIcons.Album,
-            route = SettingsRoutes.LYRICS,
-            parentScreen = context.getString(R.string.settings_lyrics_source),
-            settingKey = "playerShowArtBelowLyrics"
         ))
         add(SearchableSettingItem(
             id = "lossless_artwork",

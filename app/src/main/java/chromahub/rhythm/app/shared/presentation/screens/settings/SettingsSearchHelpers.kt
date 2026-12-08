@@ -125,7 +125,6 @@ object SettingsInlineToggleRegistry {
         "playerAmbientInfiniteZoom",
         "playerArtworkColorIgnoreTheme",
         "playerProgressThumbRotate",
-        "playerShowArtBelowLyrics",
         "preferSongArtwork",
         "queuePersistenceEnabled",
         "repeatModePersistence",
@@ -152,7 +151,6 @@ object SettingsInlineToggleRegistry {
         "stopPlaybackOnZeroVolume",
         "surround_downmix_enabled",
         "trackErrorCheckerEnabled",
-        "translationAutoWord",
         "trimLyrics",
         "unifiedLibraryEnabled",
         "updatesEnabled",
@@ -247,7 +245,6 @@ object SettingsInlineToggleRegistry {
             "playerAmbientInfiniteZoom" -> InlineBooleanSettingBinding(key, appSettings.playerAmbientInfiniteZoom, appSettings::setPlayerAmbientInfiniteZoom)
             "playerArtworkColorIgnoreTheme" -> InlineBooleanSettingBinding(key, appSettings.playerArtworkColorIgnoreTheme, appSettings::setPlayerArtworkColorIgnoreTheme)
             "playerProgressThumbRotate" -> InlineBooleanSettingBinding(key, appSettings.playerProgressThumbRotate, appSettings::setPlayerProgressThumbRotate)
-            "playerShowArtBelowLyrics" -> InlineBooleanSettingBinding(key, appSettings.playerShowArtBelowLyrics, appSettings::setPlayerShowArtBelowLyrics)
             "preferSongArtwork" -> InlineBooleanSettingBinding(key, appSettings.preferSongArtwork, appSettings::setPreferSongArtwork)
             "queuePersistenceEnabled" -> InlineBooleanSettingBinding(key, appSettings.queuePersistenceEnabled, appSettings::setQueuePersistenceEnabled)
             "repeatModePersistence" -> InlineBooleanSettingBinding(key, appSettings.repeatModePersistence, appSettings::setRepeatModePersistence)
@@ -272,7 +269,6 @@ object SettingsInlineToggleRegistry {
             "stopPlaybackOnAppClose" -> InlineBooleanSettingBinding(key, appSettings.stopPlaybackOnAppClose, appSettings::setStopPlaybackOnAppClose)
             "stopPlaybackOnZeroVolume" -> InlineBooleanSettingBinding(key, appSettings.stopPlaybackOnZeroVolume, appSettings::setStopPlaybackOnZeroVolume)
             "trackErrorCheckerEnabled" -> InlineBooleanSettingBinding(key, appSettings.trackErrorCheckerEnabled, appSettings::setTrackErrorCheckerEnabled)
-            "translationAutoWord" -> InlineBooleanSettingBinding(key, appSettings.translationAutoWord, appSettings::setTranslationAutoWord)
             "trimLyrics" -> InlineBooleanSettingBinding(key, appSettings.trimLyrics, appSettings::setTrimLyrics)
             "unifiedLibraryEnabled" -> InlineBooleanSettingBinding(key, appSettings.unifiedLibraryEnabled, appSettings::setUnifiedLibraryEnabled)
             "updatesEnabled" -> InlineBooleanSettingBinding(key, appSettings.updatesEnabled, appSettings::setUpdatesEnabled)

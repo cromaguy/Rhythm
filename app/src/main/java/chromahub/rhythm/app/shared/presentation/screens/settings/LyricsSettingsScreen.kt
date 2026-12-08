@@ -217,7 +217,6 @@ fun LyricsSettingsScreen(onBackClick: () -> Unit) {
     val keepScreenOnLyrics by appSettings.keepScreenOnLyrics.collectAsState()
     val autoHideLyricsControls by appSettings.autoHideLyricsControls.collectAsState()
     val showLyricsBackgroundArtwork by appSettings.showLyricsBackgroundArtwork.collectAsState()
-    val playerShowArtBelowLyrics by appSettings.playerShowArtBelowLyrics.collectAsState()
     val playerLyricsTransition by appSettings.playerLyricsTransition.collectAsState()
     val playerLyricsTextSize by appSettings.playerLyricsTextSize.collectAsState()
     val playerLyricsAlignment by appSettings.playerLyricsAlignment.collectAsState()
@@ -227,7 +226,6 @@ fun LyricsSettingsScreen(onBackClick: () -> Unit) {
     val lyricBold by appSettings.lyricBold.collectAsState()
     val trimLyrics by appSettings.trimLyrics.collectAsState()
     val lyricNoAnimation by appSettings.lyricNoAnimation.collectAsState()
-    val translationAutoWord by appSettings.translationAutoWord.collectAsState()
     val showLyricsTranslation by appSettings.showLyricsTranslation.collectAsState()
     val showLyricsRomanization by appSettings.showLyricsRomanization.collectAsState()
     val lyricsWordDisplayStyleKey by appSettings.lyricsWordDisplayStyle.collectAsState()
@@ -564,21 +562,24 @@ fun LyricsSettingsScreen(onBackClick: () -> Unit) {
                                         )
                                         ExpressiveButtonGroup(
                                             items = listOf(
+                                                context.getString(R.string.alignment_auto),
                                                 context.getString(R.string.alignment_left),
                                                 context.getString(R.string.alignment_center),
                                                 context.getString(R.string.alignment_right)
                                             ),
                                             selectedIndex = when (playerLyricsAlignment) {
-                                                "START" -> 0
-                                                "END" -> 2
-                                                else -> 1
+                                                "START" -> 1
+                                                "CENTER" -> 2
+                                                "END" -> 3
+                                                else -> 0
                                             },
                                             onItemClick = { index ->
                                                 HapticUtils.performHapticFeedback(context, hapticFeedback, HapticType.LIGHT)
                                                 appSettings.setPlayerLyricsAlignment(when (index) {
-                                                    0 -> "START"
-                                                    2 -> "END"
-                                                    else -> "CENTER"
+                                                    1 -> "START"
+                                                    2 -> "CENTER"
+                                                    3 -> "END"
+                                                    else -> "AUTO"
                                                 })
                                             },
                                             modifier = Modifier.fillMaxWidth()
@@ -669,20 +670,6 @@ fun LyricsSettingsScreen(onBackClick: () -> Unit) {
                                 }
                             )
                         )
-                        add(
-                            toMaterial3SettingsItem(
-                                context = context,
-                                hapticFeedback = hapticFeedback,
-                                item = SettingItem(
-                                    icon = RhythmIcons.Image,
-                                    title = context.getString(R.string.settings_show_art_below_lyrics),
-                                    description = if (isExpressiveActive) context.getString(R.string.lyrics_settings_not_supported_expressive) else context.getString(R.string.settings_show_art_below_lyrics_desc),
-                                    toggleState = playerShowArtBelowLyrics,
-                                    onToggleChange = { appSettings.setPlayerShowArtBelowLyrics(it) },
-                                    enabled = !isExpressiveActive
-                                )
-                            )
-                        )
                     }
 
                     Material3SettingsGroup(
@@ -738,18 +725,8 @@ fun LyricsSettingsScreen(onBackClick: () -> Unit) {
                                 toggleState = lyricNoAnimation,
                                 onToggleChange = { appSettings.setLyricNoAnimation(it) }
                             )
-                        ),
-                        toMaterial3SettingsItem(
-                            context = context,
-                            hapticFeedback = hapticFeedback,
-                            item = SettingItem(
-                                icon = MaterialSymbolIcon("translate"),
-                                title = context.getString(R.string.lyrics_settings_word_by_word_translation),
-                                description = context.getString(R.string.lyrics_settings_word_by_word_translation_desc),
-                                toggleState = translationAutoWord,
-                                onToggleChange = { appSettings.setTranslationAutoWord(it) }
-                            )
                         )
+
                     ),
                     containerColor = MaterialTheme.colorScheme.surfaceContainer
                 )
