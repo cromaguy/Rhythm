@@ -152,53 +152,6 @@ internal fun InstrumentalBreakIndicator(
     }
 }
 
-/**
- * Compact multi-voice speaker or backing vocal chip displayed only on duet,
- * group chorus, or backing vocal lines.
- */
-@Composable
-internal fun SpeakerBadgeRow(
-    voiceTag: String?,
-    isBackground: Boolean,
-    isCurrentLine: Boolean,
-    accentColor: Color,
-    horizontalAlignment: Alignment.Horizontal,
-    modifier: Modifier = Modifier
-) {
-    val label = when {
-        isBackground -> "Backing"
-        voiceTag in listOf("v2", "voice2") -> "Vocal 2"
-        voiceTag in listOf("v3", "voice3", "group") -> "Chorus"
-        else -> null
-    } ?: return
-
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(bottom = 4.dp),
-        contentAlignment = when (horizontalAlignment) {
-            Alignment.Start -> Alignment.CenterStart
-            Alignment.End -> Alignment.CenterEnd
-            else -> Alignment.Center
-        }
-    ) {
-        Surface(
-            shape = RoundedCornerShape(50),
-            color = accentColor.copy(alpha = if (isCurrentLine) 0.18f else 0.08f)
-        ) {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelSmall.copy(
-                    fontWeight = FontWeight.SemiBold,
-                    letterSpacing = 0.4.sp
-                ),
-                color = accentColor.copy(alpha = if (isCurrentLine) 0.95f else 0.68f),
-                modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
-            )
-        }
-    }
-}
-
 @Composable
 internal fun LyricsInstrumentalPlaceholder(
     modifier: Modifier = Modifier,

@@ -74,6 +74,7 @@ internal fun RhythmPlayerLyricsPanel(
     currentTimeMs: Long,
     onLyricsSeek: ((Long) -> Unit)?,
     isPlaying: Boolean = true,
+    positionProvider: (() -> Long)? = null,
     textSizeMultiplier: Float,
     onRetryLyrics: () -> Unit,
     onShowLyricsEditor: () -> Unit,
@@ -86,6 +87,8 @@ internal fun RhythmPlayerLyricsPanel(
     textColor: Color = MaterialTheme.colorScheme.onSurface,
     subtitleColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     activeColor: Color = MaterialTheme.colorScheme.primary,
+    oppositeVoiceColor: Color? = null,
+    chorusVoiceColor: Color? = null,
     buttonContainerColor: Color? = null,
     buttonContentColor: Color? = null,
     plainLyricsPadding: PaddingValues = PaddingValues(24.dp)
@@ -249,6 +252,7 @@ internal fun RhythmPlayerLyricsPanel(
                             wordByWordLyrics = wordByWordLyrics,
                             currentPlaybackTime = currentTimeMs,
                             isPlaying = isPlaying,
+                            positionProvider = positionProvider,
                             modifier = Modifier.fillMaxSize(),
                             onSeek = onLyricsSeek,
                             onTapLyricsView = onTapLyricsView,
@@ -259,7 +263,9 @@ internal fun RhythmPlayerLyricsPanel(
                             showRomanization = showRomanization,
                             textColor = textColor,
                             activeColor = activeColor,
-                            subtitleColor = subtitleColor
+                            subtitleColor = subtitleColor,
+                            oppositeVoiceColor = oppositeVoiceColor,
+                            chorusVoiceColor = chorusVoiceColor
                         )
                     } else {
                         val lyricsText = remember(lyrics) { lyrics.getBestLyrics() ?: "" }
@@ -298,6 +304,7 @@ internal fun RhythmPlayerLyricsPanel(
                                 lyrics = lyricsText,
                                 currentPlaybackTime = currentTimeMs,
                                 isPlaying = isPlaying,
+                                positionProvider = positionProvider,
                                 modifier = Modifier.fillMaxSize(),
                                 parsedLyricsInput = parsedLyrics,
                                 onSeek = onLyricsSeek,
@@ -309,7 +316,9 @@ internal fun RhythmPlayerLyricsPanel(
                                 textAlignment = textAlignment,
                                 textColor = textColor,
                                 activeColor = activeColor,
-                                subtitleColor = subtitleColor
+                                subtitleColor = subtitleColor,
+                                oppositeVoiceColor = oppositeVoiceColor,
+                                chorusVoiceColor = chorusVoiceColor
                             )
                         } else {
                             val tapModifier = if (onTapLyricsView != null) {

@@ -29,13 +29,13 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
-import android.util.Log
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -71,7 +71,10 @@ fun SyncedLyricsView(
     textColor: Color? = null,
     activeColor: Color? = null,
     subtitleColor: Color? = null,
-    isPlaying: Boolean = true
+    oppositeVoiceColor: Color? = null,
+    chorusVoiceColor: Color? = null,
+    isPlaying: Boolean = true,
+    positionProvider: (() -> Long)? = null
 ) {
     val context = LocalContext.current
 
@@ -98,7 +101,7 @@ fun SyncedLyricsView(
         LyricsSyncEngine.fromSyncedLines(parsedLyrics, autoAlignWords)
     }
     val lyricsItems = remember(timeline) { buildTimelineItems(timeline) }
-    val multiVoiceLayout = autoAlignWords && remember(timeline) {
+    val multiVoiceLayout = remember(timeline) {
         timeline.any { it.voice != LyricsVoice.SOLO }
     }
 
@@ -119,14 +122,14 @@ fun SyncedLyricsView(
         positionMs = currentPlaybackTime,
         isPlaying = isPlaying,
         syncOffsetMs = syncOffset,
-        resetKey = lyrics
+        resetKey = lyrics,
+        positionProvider = positionProvider
     )
 
     var currentLineIndex by remember(lyrics) { mutableIntStateOf(-1) }
     LaunchedEffect(clock, timeline) {
-        while (true) {
-            withFrameNanos { }
-            val next = LyricsSyncEngine.resolveLineIndex(timeline, clock.value)
+        snapshotFlow { clock.value }.collect { time ->
+            val next = LyricsSyncEngine.resolveLineIndex(timeline, time)
             if (next != currentLineIndex) currentLineIndex = next
         }
     }
@@ -150,29 +153,45 @@ fun SyncedLyricsView(
         userScrolledRecently = false
     }
 
-    LaunchedEffect(currentLineIndex, userScrolledRecently, lyricsItems, lyricNoAnimationVal) {
-        if (currentLineIndex >= 0 && timeline.isNotEmpty()) {
-            val isIndexChange = currentLineIndex != previousLineIndex
-            if (isIndexChange && abs(currentLineIndex - previousLineIndex) > 1) {
-                userScrolledRecently = false
-            }
-
-            if (!userScrolledRecently) {
-                previousLineIndex = currentLineIndex
-                val targetItemIndex = (itemIndexOfLine[currentLineIndex] ?: currentLineIndex)
-                    .coerceIn(0, lyricsItems.lastIndex.coerceAtLeast(0))
-                if (lyricsItems.isNotEmpty()) {
-                    Log.d("LyricsScroll", "synced line=$currentLineIndex item=$targetItemIndex userScrolled=$userScrolledRecently items=${lyricsItems.size}")
-                    listState.anchorLyricsItem(targetItemIndex, noAnimation = lyricNoAnimationVal)
-                    while (true) {
-                        delay(250L)
-                        if (!listState.isScrollInProgress && listState.isLyricAnchorOff(targetItemIndex)) {
-                            listState.anchorLyricsItem(targetItemIndex, noAnimation = true)
-                        }
-                    }
-                }
-            }
+    LaunchedEffect(currentLineIndex) {
+        val index = currentLineIndex
+        if (index >= 0 && previousLineIndex >= 0 && abs(index - previousLineIndex) > 1) {
+            userScrolledRecently = false
         }
+        if (index >= 0) previousLineIndex = index
+    }
+
+    val anchorTarget = remember(lyricsItems, itemIndexOfLine, currentLineIndex) {
+        if (currentLineIndex < 0) -1 else itemIndexOfLine[currentLineIndex] ?: -1
+    }
+    val nextLineStartMs = remember(timeline, currentLineIndex) {
+        timeline.getOrNull(currentLineIndex + 1)?.startMs ?: Long.MAX_VALUE
+    }
+    val latestAnchorTarget = rememberUpdatedState(anchorTarget)
+    val latestNextLineStart = rememberUpdatedState(nextLineStartMs)
+
+    LaunchedEffect(userScrolledRecently, anchorTarget) {
+        if (!userScrolledRecently || anchorTarget < 0) return@LaunchedEffect
+        snapshotFlow {
+            val visible = listState.layoutInfo.visibleItemsInfo
+            visible.isNotEmpty() && visible.none { it.index == anchorTarget }
+        }.first { it }
+        userScrolledRecently = false
+    }
+
+    LaunchedEffect(lyrics, parsedLyricsInput) {
+        listState.followLyricsAnchor(
+            targetIndex = { latestAnchorTarget.value },
+            timeToNextLineMs = {
+                val next = latestNextLineStart.value
+                if (next == Long.MAX_VALUE) 1_000L
+                else (next - clock.value).coerceAtLeast(60L)
+            },
+            shouldFollow = {
+                !userScrolledRecently && !isDragged && !listState.isScrollInProgress
+            },
+            noAnimation = { lyricNoAnimationVal }
+        )
     }
 
     val handleSeek: ((Long) -> Unit)? = remember(onSeek, tapLyricsToSeek) {
@@ -212,6 +231,8 @@ fun SyncedLyricsView(
             )
         }
     } else {
+        val screenHeightDp = LocalConfiguration.current.screenHeightDp
+        val lyricBottomPadding = 30.dp + (screenHeightDp * 0.65f).dp
         LazyColumn(
             state = listState,
             modifier = modifier.fillMaxSize(),
@@ -220,7 +241,7 @@ fun SyncedLyricsView(
                 TextAlign.End -> Alignment.End
                 else -> Alignment.CenterHorizontally
             },
-            contentPadding = PaddingValues(vertical = 30.dp)
+            contentPadding = PaddingValues(top = 30.dp, bottom = lyricBottomPadding)
         ) {
             itemsIndexed(
                 items = lyricsItems,
@@ -256,6 +277,9 @@ fun SyncedLyricsView(
                                 noAnimation = lyricNoAnimationVal,
                                 wordDisplayStyle = chromahub.rhythm.app.util.WordByWordDisplayStyle.SWEPT_FILL,
                                 multiVoiceLayout = multiVoiceLayout,
+                                voiceAwareAlignment = autoAlignWords,
+                                oppositeVoiceColor = oppositeVoiceColor,
+                                chorusVoiceColor = chorusVoiceColor,
                                 textColor = textColor,
                                 activeColor = activeColor,
                                 subtitleColor = subtitleColor
@@ -277,6 +301,9 @@ fun SyncedLyricsView(
                                     noAnimation = lyricNoAnimationVal,
                                     wordDisplayStyle = chromahub.rhythm.app.util.WordByWordDisplayStyle.SWEPT_FILL,
                                     multiVoiceLayout = multiVoiceLayout,
+                                    voiceAwareAlignment = autoAlignWords,
+                                    oppositeVoiceColor = oppositeVoiceColor,
+                                    chorusVoiceColor = chorusVoiceColor,
                                     textColor = textColor,
                                     activeColor = activeColor,
                                     subtitleColor = subtitleColor
@@ -323,9 +350,7 @@ private fun SyncedVocalGapItem(
 ) {
     var time by remember(item) { mutableLongStateOf(item.startTime) }
     LaunchedEffect(clock, item) {
-        while (true) {
-            withFrameNanos { }
-            val now = clock.value
+        snapshotFlow { clock.value }.collect { now ->
             if (now != time) time = now
         }
     }

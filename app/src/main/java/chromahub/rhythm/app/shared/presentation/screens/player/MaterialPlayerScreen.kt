@@ -2594,6 +2594,7 @@ private fun MaterialPlayerArtworkOrLyricsStage(
                 onlineOnlyLyrics = onlineOnlyLyrics,
                 currentTimeMs = currentTimeMs,
                 isPlaying = isPlaying,
+                positionProvider = { musicViewModel.currentPositionSnapshot() },
                 onLyricsSeek = onLyricsSeek,
                 textSizeMultiplier = materialInlineLyricsTextSize,
                 onRetryLyrics = onRetryLyrics,

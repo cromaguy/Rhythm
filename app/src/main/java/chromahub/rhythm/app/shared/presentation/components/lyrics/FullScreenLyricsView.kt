@@ -95,7 +95,8 @@ fun FullScreenLyricsView(
     onNavigateToLyricsSettings: () -> Unit,
     modifier: Modifier = Modifier,
     canvasArtwork: CanvasArtwork? = null,
-    canvasLoading: Boolean = false
+    canvasLoading: Boolean = false,
+    positionProvider: (() -> Long)? = null
 ) {
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
@@ -720,6 +721,7 @@ fun FullScreenLyricsView(
                                     wordByWordLyrics = wordByWordLyrics,
                                     currentPlaybackTime = currentTimeMs,
                                     isPlaying = isPlaying,
+                                    positionProvider = positionProvider,
                                     syncOffset = manualSyncOffsetMs,
                                     modifier = Modifier.fillMaxSize(),
                                     onSeek = onLyricsSeek,
@@ -737,6 +739,7 @@ fun FullScreenLyricsView(
                                     lyrics = lyricsText,
                                     currentPlaybackTime = currentTimeMs,
                                     isPlaying = isPlaying,
+                                    positionProvider = positionProvider,
                                     syncOffset = manualSyncOffsetMs,
                                     modifier = Modifier.fillMaxSize(),
                                     onSeek = onLyricsSeek,
@@ -1057,6 +1060,7 @@ fun FullScreenLyricsView(
                                     wordByWordLyrics = wordByWordLyrics,
                                     currentPlaybackTime = currentTimeMs,
                                     isPlaying = isPlaying,
+                                    positionProvider = positionProvider,
                                     syncOffset = manualSyncOffsetMs,
                                     modifier = Modifier.fillMaxSize(),
                                     onSeek = onLyricsSeek,
@@ -1074,6 +1078,7 @@ fun FullScreenLyricsView(
                                     lyrics = lyricsText,
                                     currentPlaybackTime = currentTimeMs,
                                     isPlaying = isPlaying,
+                                    positionProvider = positionProvider,
                                     syncOffset = manualSyncOffsetMs,
                                     modifier = Modifier.fillMaxSize(),
                                     onSeek = onLyricsSeek,

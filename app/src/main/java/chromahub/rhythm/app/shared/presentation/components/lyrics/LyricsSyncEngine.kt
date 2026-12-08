@@ -28,15 +28,6 @@ internal enum class LyricsVoice {
     val isBackground: Boolean
         get() = this == BACKING || this == DUET_SECOND_BACKING
 
-    val badgeLabel: String?
-        get() = when (this) {
-            BACKING -> "Backing"
-            DUET_SECOND -> "Vocal 2"
-            DUET_SECOND_BACKING -> "Backing"
-            CHORUS -> "Chorus"
-            SOLO -> null
-        }
-
     companion object {
         fun fromTag(tag: String?, background: Boolean): LyricsVoice {
             val normalized = tag?.trim()?.lowercase()
@@ -125,10 +116,18 @@ internal object LyricsSyncEngine {
             val hasRealWordTiming = timed.size > 1 &&
                 (timed.map { it.startMs }.distinct().size > 1 || words.any { it.isPart })
 
-            val lineEnd = max(
-                max(line.lineEndtime, line.lineTimestamp),
-                timed.maxOfOrNull { it.endMs } ?: line.lineTimestamp
-            )
+            val declaredEnd = max(line.lineEndtime, line.lineTimestamp)
+            val wordMaxEnd = timed.maxOfOrNull { it.endMs } ?: line.lineTimestamp
+            val estimatedEnd = line.lineTimestamp +
+                (text.length * 110L).coerceIn(600L, 9_000L)
+            val lineEnd = when {
+                hasRealWordTiming && line.endIsImplicit ->
+                    max(wordMaxEnd, line.lineTimestamp + MIN_WORD_DURATION_MS)
+                hasRealWordTiming -> max(declaredEnd, wordMaxEnd)
+                declaredEnd > line.lineTimestamp && !line.endIsImplicit -> declaredEnd
+                declaredEnd > line.lineTimestamp -> minOf(declaredEnd, estimatedEnd)
+                else -> estimatedEnd
+            }
 
             val voice = LyricsVoice.fromTag(line.voiceTag, line.background)
 
@@ -203,15 +202,16 @@ internal object LyricsSyncEngine {
         val tokens = tokenize(text)
         if (tokens.isEmpty()) return emptyList()
 
-        val lineEnd = max(endMs, startMs + MIN_WORD_DURATION_MS)
-        val totalMs = (lineEnd - startMs).toDouble()
+        val lineStart = startMs.coerceAtLeast(0L)
+        val lineEnd = max(endMs, lineStart + 1L)
+        val totalMs = (lineEnd - lineStart).toDouble()
 
         if (tokens.size == 1) {
             val range = tokens.first()
             return listOf(
                 SyncWord(
                     text = text.substring(range.first, range.last + 1),
-                    startMs = startMs,
+                    startMs = lineStart,
                     endMs = lineEnd,
                     startChar = range.first,
                     endChar = range.last + 1
@@ -228,17 +228,16 @@ internal object LyricsSyncEngine {
         val pauseMs = if (hasPauses) totalMs * PUNCTUATION_PAUSE_SHARE else 0.0
         val speakMs = totalMs - pauseMs
 
-        var cursor = startMs.toDouble()
+        var cursor = lineStart.toDouble()
         val result = ArrayList<SyncWord>(tokens.size)
         tokens.forEachIndexed { i, range ->
             val weight = if (totalWeight == 0.0) 1.0 else weights[i] / totalWeight
             val speakDuration = speakMs * weight
-            val start = cursor.roundToLong()
-            var end = (cursor + speakDuration).roundToLong()
-            if (i == tokens.lastIndex) {
-                end = lineEnd
+            val start = cursor.roundToLong().coerceIn(lineStart, lineEnd)
+            val end = if (i == tokens.lastIndex) {
+                lineEnd
             } else {
-                end = max(end, start + MIN_WORD_DURATION_MS)
+                (cursor + speakDuration).roundToLong().coerceIn(start, lineEnd)
             }
             result += SyncWord(
                 text = text.substring(range.first, range.last + 1),
@@ -251,7 +250,7 @@ internal object LyricsSyncEngine {
             if (hasPauses) {
                 cursor += pauseMs * (pauseWeights[i] / pauseTotal)
                 if (i < tokens.lastIndex) {
-                    val nextStart = cursor.roundToLong()
+                    val nextStart = cursor.roundToLong().coerceAtMost(lineEnd)
                     if (nextStart > result.last().endMs) {
                         result[result.lastIndex] = result.last().copy(endMs = nextStart)
                     }
@@ -259,10 +258,10 @@ internal object LyricsSyncEngine {
             }
         }
 
-        var previousEnd = startMs - 1
+        var previousEnd = lineStart - 1L
         return result.map { word ->
-            val start = max(word.startMs, previousEnd + 1)
-            val end = max(word.endMs, start + MIN_WORD_DURATION_MS)
+            val start = max(word.startMs, previousEnd + 1L).coerceIn(lineStart, lineEnd)
+            val end = max(word.endMs, start).coerceAtMost(lineEnd)
             previousEnd = end
             word.copy(startMs = start, endMs = end)
         }
@@ -348,7 +347,18 @@ internal object LyricsSyncEngine {
 
     fun resolveLineIndex(lines: List<SyncLine>, timeMs: Long): Int {
         if (lines.isEmpty()) return -1
-        val lastStarted = lines.indexOfLast { timeMs >= it.startMs }
+        var low = 0
+        var high = lines.size - 1
+        var lastStarted = -1
+        while (low <= high) {
+            val mid = (low + high) ushr 1
+            if (lines[mid].startMs <= timeMs) {
+                lastStarted = mid
+                low = mid + 1
+            } else {
+                high = mid - 1
+            }
+        }
         if (lastStarted < 0) return -1
 
         val activeStart = lines[lastStarted].startMs

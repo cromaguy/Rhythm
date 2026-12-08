@@ -54,6 +54,13 @@ enum class SpeakerEntity(
     GroupBackground(isGroup = true, isBackground = true)
 }
 
+fun SpeakerEntity?.toVoiceTag(): String? = when {
+    this == null -> null
+    isVoice2 -> "v2"
+    isGroup -> "v3"
+    else -> "v1"
+}
+
 private sealed class SyntacticLrc {
     data class SyncPoint(val timestamp: ULong) : SyntacticLrc()
     data class LineEndSyncPoint(val timestamp: ULong) : SyntacticLrc()
@@ -159,6 +166,11 @@ private sealed class SyntacticLrc {
                         pos += 3
                         continue
                     }
+                    if (pos + 2 < normalizedText.length && normalizedText.regionMatches(pos, "v4:", 0, 3)) {
+                        out.add(SpeakerTag(SpeakerEntity.Voice1))
+                        pos += 3
+                        continue
+                    }
                     if (pos + 3 < normalizedText.length && normalizedText.regionMatches(pos, " v1:", 0, 4)) {
                         out.add(SpeakerTag(SpeakerEntity.Voice1))
                         pos += 4
@@ -171,6 +183,11 @@ private sealed class SyntacticLrc {
                     }
                     if (pos + 3 < normalizedText.length && normalizedText.regionMatches(pos, " v3:", 0, 4)) {
                         out.add(SpeakerTag(SpeakerEntity.Group))
+                        pos += 4
+                        continue
+                    }
+                    if (pos + 3 < normalizedText.length && normalizedText.regionMatches(pos, " v4:", 0, 4)) {
+                        out.add(SpeakerTag(SpeakerEntity.Voice1))
                         pos += 4
                         continue
                     }

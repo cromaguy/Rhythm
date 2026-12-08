@@ -4811,6 +4811,12 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun currentPositionSnapshot(): Long {
+        val controller = mediaController ?: return _currentPositionMs.value
+        if (!controller.isConnected) return _currentPositionMs.value
+        return runCatching { controller.currentPosition }.getOrDefault(_currentPositionMs.value)
+    }
+
     private fun resolvePlaybackDuration(controller: MediaController): Long {
         val controllerDuration = controller.duration.takeIf { it > 0 }
         if (controllerDuration != null) {

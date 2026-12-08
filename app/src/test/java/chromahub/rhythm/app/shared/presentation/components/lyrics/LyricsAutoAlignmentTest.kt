@@ -57,11 +57,44 @@ class LyricsAutoAlignmentTest {
     }
 
     @Test
-    fun autoAlignedWordsDoNotOverlapWhenLineIsVeryShort() {
+    fun autoAlignedWordsStayInsideAVeryShortLine() {
         val words = LyricsSyncEngine.autoAlignWords("one two three four", 500L, 520L)
 
-        assertTrue(words.all { it.endMs > it.startMs })
+        assertTrue(words.all { it.startMs in 500L..520L && it.endMs in 500L..520L })
+        assertEquals(520L, words.last().endMs)
         words.zipWithNext().forEach { (a, b) -> assertTrue(b.startMs >= a.endMs) }
+    }
+
+    @Test
+    fun autoAlignmentNeverSpillsPastTheLineEnd() {
+        val words = LyricsSyncEngine.autoAlignWords(
+            "one two three four five six seven eight nine ten",
+            10_000L,
+            10_060L
+        )
+
+        assertTrue(words.all { it.startMs in 10_000L..10_060L && it.endMs in 10_000L..10_060L })
+        assertEquals(10_060L, words.last().endMs)
+        words.zipWithNext().forEach { (a, b) -> assertTrue(b.startMs >= a.endMs) }
+    }
+
+    @Test
+    fun wordByWordImplicitEndStopsWithTheVoice() {
+        val lines = LyricsSyncEngine.fromWordByWord(
+            listOf(
+                WordByWordLyricLine(
+                    words = listOf(WordByWordWord("hello", false, 1_000L, 1_000L)),
+                    lineTimestamp = 1_000L,
+                    lineEndtime = 30_000L,
+                    endIsImplicit = true
+                )
+            )
+        )
+
+        assertEquals(1, lines.size)
+        assertTrue(lines[0].endMs < 30_000L)
+        assertTrue(lines[0].words.all { it.endMs <= lines[0].endMs })
+        assertTrue(lines[0].words.all { it.startMs >= 1_000L })
     }
 
     @Test

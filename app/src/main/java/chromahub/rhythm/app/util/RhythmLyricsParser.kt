@@ -54,7 +54,9 @@ object RhythmLyricsParser {
             val gson = Gson()
             val listType = object : TypeToken<List<RhythmLyricsLine>>() {}.type
             val rhythmLyricsLines: List<RhythmLyricsLine> = gson.fromJson(jsonContent, listType)
-            val hasOppositeTurnInSong = rhythmLyricsLines.any { it.oppositeTurn == true }
+            val hasOppositeTurnInSong = rhythmLyricsLines.any {
+                it.oppositeTurn == true || normalizeVoiceTag(it.voiceTag) == "v2"
+            }
             
             val parsedLines = rhythmLyricsLines.mapNotNull { line ->
                 var words = line.text?.mapNotNull { word ->
@@ -100,6 +102,10 @@ object RhythmLyricsParser {
                     }
                 }
                 
+                if (voiceTag == null) {
+                    voiceTag = normalizeVoiceTag(line.voiceTag)
+                }
+
                 if (voiceTag == null) {
                     if (line.oppositeTurn == true) {
                         voiceTag = "v2"
@@ -472,7 +478,8 @@ object RhythmLyricsParser {
                     " ${word.text}"
                 }
             }.trim()
-            "[$timestamp]$text"
+            val voicePrefix = line.voiceTag?.takeIf { it.isNotBlank() }?.let { "$it: " } ?: ""
+            "[$timestamp]$voicePrefix$text"
         }
     }
 
@@ -503,7 +510,8 @@ object RhythmLyricsParser {
             }
 
             buildString {
-                append("[$timestamp]$wordsText")
+                val voicePrefix = line.voiceTag?.takeIf { it.isNotBlank() }?.let { "$it: " } ?: ""
+                append("[$timestamp]$voicePrefix$wordsText")
                 if (!line.romanization.isNullOrBlank()) {
                     if (hasNonLatinScript(wordsText)) {
                         append("\n[$timestamp]${line.romanization}")
@@ -713,6 +721,7 @@ object RhythmLyricsParser {
                 background = if (line.background) true else null,
                 backgroundText = backgroundText,
                 oppositeTurn = if (line.voiceTag in listOf("v2", "voice2")) true else null,
+                voiceTag = line.voiceTag,
                 timestamp = line.lineTimestamp,
                 endtime = line.lineEndtime,
                 endIsImplicit = line.endIsImplicit

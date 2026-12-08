@@ -29,10 +29,12 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.TransformOrigin
-import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -50,17 +52,17 @@ internal fun lyricAlphaForDistance(distance: Int): Float = when (distance) {
     else -> 0.20f
 }
 
+private const val CHORUS_MARKER = "\u201E"
+
 internal fun sungRects(
-    layout: TextLayoutResult,
     line: SyncLine,
+    wordRectsByIndex: List<List<Rect>>,
     activeWordIndex: Int,
     wordFill: Float,
     sweepActiveWord: Boolean,
     highlightPassed: Boolean
 ): List<Rect> {
     if (line.text.isEmpty()) return emptyList()
-    val textLength = layout.layoutInput.text.length
-    if (textLength == 0) return emptyList()
 
     val rects = mutableListOf<Rect>()
     line.words.forEachIndexed { index, word ->
@@ -68,7 +70,7 @@ internal fun sungRects(
         val isPassed = index < activeWordIndex
         when {
             isActive && activeWordIndex >= 0 -> {
-                val wordRects = wordRects(layout, word)
+                val wordRects = wordRectsByIndex.getOrNull(index) ?: return@forEachIndexed
                 if (wordRects.isEmpty()) return@forEachIndexed
                 if (sweepActiveWord && wordFill < 1f) {
                     rects += wordRects.dropLast(1)
@@ -84,7 +86,7 @@ internal fun sungRects(
                     rects += wordRects
                 }
             }
-            isPassed && highlightPassed -> rects += wordRects(layout, word)
+            isPassed && highlightPassed -> rects += wordRectsByIndex.getOrNull(index).orEmpty()
         }
     }
     return rects
@@ -97,11 +99,15 @@ private fun SyncWord.isRtl(): Boolean {
         directionality == Character.DIRECTIONALITY_RIGHT_TO_LEFT_ARABIC.toInt()
 }
 
-private fun wordRects(layout: TextLayoutResult, word: SyncWord): List<Rect> {
+private fun wordRects(
+    layout: TextLayoutResult,
+    word: SyncWord,
+    charOffset: Int = 0
+): List<Rect> {
     val textLength = layout.layoutInput.text.length
     if (textLength == 0) return emptyList()
-    val start = word.startChar.coerceIn(0, textLength - 1)
-    val endExclusive = word.endChar.coerceIn(start + 1, textLength)
+    val start = (word.startChar + charOffset).coerceIn(0, textLength - 1)
+    val endExclusive = (word.endChar + charOffset).coerceIn(start + 1, textLength)
     val firstLine = layout.getLineForOffset(start)
     val lastLine = layout.getLineForOffset(endExclusive - 1)
 
@@ -124,22 +130,12 @@ private fun wordRects(layout: TextLayoutResult, word: SyncWord): List<Rect> {
     return rects
 }
 
-private fun Modifier.clipToRects(rects: List<Rect>): Modifier = drawWithContent {
-    if (rects.isEmpty()) return@drawWithContent
-    rects.forEach { rect ->
-        clipRect(rect.left, rect.top, rect.right, rect.bottom) {
-            this@drawWithContent.drawContent()
-        }
-    }
-}
-
 @Composable
 internal fun SyncLyricLineItem(
     line: SyncLine,
     isActive: Boolean,
     distance: Int,
-    activeWordIndex: Int,
-    wordFill: Float,
+    clock: LyricsPlaybackClock?,
     textSizeMultiplier: Float,
     textAlignment: TextAlign,
     showTranslation: Boolean,
@@ -151,6 +147,9 @@ internal fun SyncLyricLineItem(
     sweepActiveWord: Boolean = true,
     highlightPassed: Boolean = true,
     multiVoiceLayout: Boolean = false,
+    voiceAwareAlignment: Boolean = false,
+    oppositeVoiceColor: Color? = null,
+    chorusVoiceColor: Color? = null,
     textColor: Color? = null,
     activeColor: Color? = null,
     subtitleColor: Color? = null,
@@ -176,8 +175,10 @@ internal fun SyncLyricLineItem(
 
     val voice = line.voice
     val highlightInk = when {
-        voice.isOpposite -> activeColor ?: MaterialTheme.colorScheme.secondary
-        voice == LyricsVoice.CHORUS -> activeColor ?: MaterialTheme.colorScheme.tertiary
+        multiVoiceLayout && voice.isOpposite ->
+            oppositeVoiceColor ?: MaterialTheme.colorScheme.secondary
+        multiVoiceLayout && voice == LyricsVoice.CHORUS ->
+            chorusVoiceColor ?: MaterialTheme.colorScheme.tertiary
         else -> activeColor ?: MaterialTheme.colorScheme.primary
     }
     val unlitInk = when {
@@ -185,6 +186,10 @@ internal fun SyncLyricLineItem(
         voice == LyricsVoice.SOLO -> textColor ?: MaterialTheme.colorScheme.onSurface
         else -> highlightInk.copy(alpha = if (isActive) 0.5f else 0.82f)
     }
+
+    val chorusMarker = multiVoiceLayout && voice == LyricsVoice.CHORUS && line.text.isNotEmpty()
+    val displayText = if (chorusMarker) "$CHORUS_MARKER ${line.text}" else line.text
+    val charOffset = if (chorusMarker) displayText.length - line.text.length else 0
 
     val fontWeight = when {
         isActive -> if (lyricBold) FontWeight.Black else FontWeight.ExtraBold
@@ -204,7 +209,9 @@ internal fun SyncLyricLineItem(
         TextAlign.End -> LyricAnchor.END
         else -> LyricAnchor.CENTER
     }
-    val effectiveAlignment = when (resolveLyricAnchor(voice, multiVoiceLayout, userAnchor)) {
+    val effectiveAlignment = when (
+        resolveLyricAnchor(voice, multiVoiceLayout && voiceAwareAlignment, userAnchor)
+    ) {
         LyricAnchor.START -> TextAlign.Start
         LyricAnchor.END -> TextAlign.End
         LyricAnchor.CENTER -> TextAlign.Center
@@ -222,19 +229,13 @@ internal fun SyncLyricLineItem(
         letterSpacing = if (isActive) 0.04.sp else 0.sp
     )
 
-    var layout by remember(line.text) { mutableStateOf<TextLayoutResult?>(null) }
-    val litRects = remember(layout, activeWordIndex, wordFill, sweepActiveWord, highlightPassed, isActive) {
+    var layout by remember(displayText) { mutableStateOf<TextLayoutResult?>(null) }
+    val wordRectsByIndex = remember(layout, line, charOffset) {
         val result = layout ?: return@remember emptyList()
-        if (!isActive) return@remember emptyList()
-        sungRects(
-            layout = result,
-            line = line,
-            activeWordIndex = activeWordIndex,
-            wordFill = wordFill,
-            sweepActiveWord = sweepActiveWord,
-            highlightPassed = highlightPassed
-        )
+        if (line.text.isEmpty() || result.layoutInput.text.isEmpty()) return@remember emptyList()
+        line.words.map { word -> wordRects(result, word, charOffset) }
     }
+    val liveClock = if (isActive) clock else null
 
     val canHandleRowTap = LyricsInteractionPolicy.shouldAttachRowClick(
         hasSeekCallback = onSeek != null,
@@ -271,39 +272,47 @@ internal fun SyncLyricLineItem(
             .alpha(alpha),
         horizontalAlignment = columnAlignment
     ) {
-        SpeakerBadgeRow(
-            voiceTag = when {
-                voice.isOpposite -> "v2"
-                voice == LyricsVoice.CHORUS -> "v3"
-                else -> null
-            },
-            isBackground = voice.isBackground,
-            isCurrentLine = isActive,
-            accentColor = highlightInk,
-            horizontalAlignment = columnAlignment
-        )
-
         Box(modifier = Modifier.fillMaxWidth()) {
             Text(
-                text = line.text,
+                text = displayText,
                 style = lineStyle,
                 color = unlitInk,
                 textAlign = effectiveAlignment,
                 onTextLayout = { layout = it },
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .then(
+                        if (liveClock != null) {
+                            Modifier.drawWithContent {
+                                drawContent()
+                                val result = layout ?: return@drawWithContent
+                                val now = liveClock.value
+                                val activeWordIndex =
+                                    LyricsSyncEngine.resolveWordIndex(line.words, now)
+                                val wordFill = LyricsSyncEngine.wordFill(
+                                    line.words.getOrNull(activeWordIndex),
+                                    now
+                                )
+                                val litRects = sungRects(
+                                    line = line,
+                                    wordRectsByIndex = wordRectsByIndex,
+                                    activeWordIndex = activeWordIndex,
+                                    wordFill = wordFill,
+                                    sweepActiveWord = sweepActiveWord,
+                                    highlightPassed = highlightPassed
+                                )
+                                if (litRects.isEmpty()) return@drawWithContent
+                                val path = Path()
+                                litRects.forEach { path.addRect(it) }
+                                clipPath(path) {
+                                    drawText(result, color = highlightInk)
+                                }
+                            }
+                        } else {
+                            Modifier
+                        }
+                    )
             )
-
-            if (litRects.isNotEmpty()) {
-                Text(
-                    text = line.text,
-                    style = lineStyle,
-                    color = highlightInk,
-                    textAlign = effectiveAlignment,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clipToRects(litRects)
-                )
-            }
         }
 
         if (showTranslation && !line.translation.isNullOrBlank()) {

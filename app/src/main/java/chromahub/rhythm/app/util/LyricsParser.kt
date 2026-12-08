@@ -456,12 +456,7 @@ object LyricsParser {
                 }
                 
                 val (voiceTag, cleanedText) = extractVoiceTag(mainText)
-                val resolvedVoiceTag = voiceTag ?: when {
-                    mainLine.speaker?.isVoice2 == true -> "v2"
-                    mainLine.speaker?.isGroup == true -> "v3"
-                    mainLine.speaker?.isWidthLimited == true -> "v1"
-                    else -> normalizeVoiceTag(mainLine.speaker?.name)
-                }
+                val resolvedVoiceTag = voiceTag ?: mainLine.speaker.toVoiceTag()
                 LyricLine(
                     timestamp = start.toLong(),
                     text = cleanedText,
@@ -600,7 +595,9 @@ object LyricsParser {
                     lineTimestamp = mainLine.start.toLong(),
                     lineEndtime = mainLine.end.toLong(),
                     translation = translation,
-                    romanization = romanization
+                    romanization = romanization,
+                    voiceTag = mainLine.speaker.toVoiceTag(),
+                    background = mainLine.speaker?.isBackground == true
                 )
             }.sortedBy { it.lineTimestamp }
         }
@@ -666,7 +663,9 @@ data class EnhancedLyricLine(
     val lineTimestamp: Long,
     val lineEndtime: Long,
     val translation: String? = null,
-    val romanization: String? = null
+    val romanization: String? = null,
+    val voiceTag: String? = null,
+    val background: Boolean = false
 )
 
 /**

@@ -95,6 +95,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
 import androidx.navigation.NavController
 import chromahub.rhythm.app.R
 import chromahub.rhythm.app.shared.presentation.components.bottomsheets.ExtraControlBottomSheet
@@ -1248,21 +1249,6 @@ fun ExpressivePlayerScreen(
             )
         }
 
-        ExpressiveTopBar(
-            onBack = {
-                HapticUtils.performHapticFeedback(context, haptic, HapticType.LIGHT)
-                onBack()
-            },
-            containerColor = topBarContainerColor,
-            contentColor = topBarContentColor,
-            // Accent and mono canvases are flat, so the bar only blends into the artwork backdrop.
-            showScrim = isBackdropEnabled,
-            // Collapses away with the sheet instead of floating over a half-expanded player.
-            collapseFraction = if (swipeToDismissEnabled) 1f
-                else ((expansionFractionProvider() - 0.55f) / 0.45f).coerceIn(0f, 1f),
-            modifier = Modifier.align(Alignment.TopCenter).then(swipeMinimizeModifier)
-        )
-
         Column(
             modifier = Modifier.fillMaxSize().statusBarsPadding().then(swipeMinimizeModifier)
         ) {
@@ -1422,6 +1408,9 @@ fun ExpressivePlayerScreen(
                         onlineOnlyLyrics = onlineOnlyLyrics,
                         currentTimeMs = currentTimeMs,
                         isPlaying = isPlaying,
+                        positionProvider = {
+                            musicViewModel?.currentPositionSnapshot() ?: currentTimeMs
+                        },
                         onLyricsSeek = onLyricsSeek,
                         onTapLyricsView = onTapLyricsView,
                         textSizeMultiplier = playerLyricsTextSize,
@@ -1433,6 +1422,8 @@ fun ExpressivePlayerScreen(
                         textColor = onSurfaceColor,
                         subtitleColor = onSurfaceVariantColor,
                         activeColor = if (isDoomTakeover) MaterialTheme.colorScheme.primary else if (isBackdropEnabled) ambientTextColor else primaryColor,
+                        oppositeVoiceColor = if (useAccentBackground) ambientAccentScheme.secondaryContainer else null,
+                        chorusVoiceColor = if (useAccentBackground) ambientAccentScheme.tertiaryContainer else null,
                         buttonContainerColor = when {
                             useAccentBackground -> accentFg
                             needsDarkSurfaces -> ambientControlContainer
@@ -1444,7 +1435,7 @@ fun ExpressivePlayerScreen(
                             else -> null
                         },
                         onNavigateToLyricsSettings = onNavigateToLyricsSettings,
-                        modifier = modifier
+                        modifier = modifier.padding(top = ExpressiveTopBarHeight)
                     )
                 }
 
@@ -2704,6 +2695,24 @@ fun ExpressivePlayerScreen(
                 }
             }
         }
+
+        ExpressiveTopBar(
+            onBack = {
+                HapticUtils.performHapticFeedback(context, haptic, HapticType.LIGHT)
+                onBack()
+            },
+            containerColor = topBarContainerColor,
+            contentColor = topBarContentColor,
+            // Accent and mono canvases are flat, so the bar only blends into the artwork backdrop.
+            showScrim = isBackdropEnabled,
+            // Collapses away with the sheet instead of floating over a half-expanded player.
+            collapseFraction = if (swipeToDismissEnabled) 1f
+                else ((expansionFractionProvider() - 0.55f) / 0.45f).coerceIn(0f, 1f),
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .zIndex(2f)
+                .then(swipeMinimizeModifier)
+        )
     }
 
     if (showAutoEQSuggestion && detectedDevice != null && musicViewModel != null) {

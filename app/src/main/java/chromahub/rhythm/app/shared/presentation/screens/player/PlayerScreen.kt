@@ -933,6 +933,7 @@ fun PlayerScreen(
             song = song,
             isPlaying = isPlaying,
             currentTimeMs = currentTimeMs,
+            positionProvider = { musicViewModel.currentPositionSnapshot() },
             lyrics = lyrics,
             isLoadingLyrics = isLoadingLyrics,
             onPlayPause = onPlayPause,

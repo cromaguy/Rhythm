@@ -1146,7 +1146,6 @@ class RhythmPlayerEngine(
             }
         }
 
-        playerB.pauseAtEndOfMediaItems = true
         playerA.pauseAtEndOfMediaItems = false
 
         playerA.addListener(masterPlayerListener)

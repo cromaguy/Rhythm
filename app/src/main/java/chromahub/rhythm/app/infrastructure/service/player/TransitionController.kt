@@ -558,7 +558,6 @@ class TransitionController(
                     if (isLatestSchedule(generation, expectedMediaId, player) && canSchedule(player)) {
                         Log.w(TAG, "Already past transition point! Triggering immediately.")
                         setState(TransitionState.TRANSITIONING)
-                        engine.setPauseAtEndOfMediaItems(true)
                         engine.performTransition(resolvedSettings.copy(durationMs = adjustedDuration.toInt()))
                         watchForTransitionCompletion(generation)
                     } else {
@@ -579,9 +578,6 @@ class TransitionController(
                     return@launch
                 }
                 val remaining = transitionPoint - player.currentPosition
-                if (remaining <= 2000L) {
-                    engine.setPauseAtEndOfMediaItems(true)
-                }
                 val sleep = TransitionSchedulingPolicy.computeSleepMs(
                     remainingToTargetMs = remaining,
                     speed = player.playbackParameters.speed,
@@ -591,7 +587,6 @@ class TransitionController(
             }
 
             if (isActive && isLatestSchedule(generation, expectedMediaId, player) && canSchedule(player)) {
-                engine.setPauseAtEndOfMediaItems(true)
                 val leadWallMs = TransitionSchedulingPolicy.toWallClockMs(leadTimeMs, playbackSpeed)
                 val preFireDelayMs = TransitionSchedulingPolicy
                     .toWallClockMs((transitionPoint + leadTimeMs) - player.currentPosition, playbackSpeed)
@@ -604,7 +599,6 @@ class TransitionController(
             if (isActive && isLatestSchedule(generation, expectedMediaId, player) && canSchedule(player)) {
                 setState(TransitionState.TRANSITIONING)
                 Log.d(TAG, "FIRING TRANSITION NOW!")
-                engine.setPauseAtEndOfMediaItems(true)
                 engine.performTransition(resolvedSettings.copy(durationMs = effectiveDuration.toInt()))
                 watchForTransitionCompletion(generation)
             } else {

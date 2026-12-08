@@ -270,8 +270,9 @@ object LrcUtils {
 
             mutableMapOf<String, Any?>(
                 "text" to wordMaps,
-                "background" to false,
+                "background" to (line.speaker?.isBackground == true),
                 "backgroundText" to bgList,
+                "voiceTag" to line.speaker.toVoiceTag(),
                 "timestamp" to line.start.toLong(),
                 "endtime" to lineEndtime,
                 "endIsImplicit" to line.endIsImplicit

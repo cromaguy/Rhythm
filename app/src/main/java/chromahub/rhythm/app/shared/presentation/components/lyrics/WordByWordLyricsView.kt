@@ -29,13 +29,13 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
-import android.util.Log
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -273,7 +273,10 @@ fun WordByWordLyricsView(
     textColor: Color? = null,
     activeColor: Color? = null,
     subtitleColor: Color? = null,
-    isPlaying: Boolean = true
+    oppositeVoiceColor: Color? = null,
+    chorusVoiceColor: Color? = null,
+    isPlaying: Boolean = true,
+    positionProvider: (() -> Long)? = null
 ) {
     val context = LocalContext.current
 
@@ -296,7 +299,7 @@ fun WordByWordLyricsView(
         LyricsSyncEngine.fromWordByWord(parsedLyrics, autoAlignWords)
     }
     val timelineItems = remember(timeline) { buildTimelineItems(timeline) }
-    val multiVoiceLayout = autoAlignWords && remember(timeline) {
+    val multiVoiceLayout = remember(timeline) {
         timeline.any { it.voice != LyricsVoice.SOLO }
     }
 
@@ -304,26 +307,34 @@ fun WordByWordLyricsView(
         positionMs = currentPlaybackTime,
         isPlaying = isPlaying,
         syncOffsetMs = syncOffset,
-        resetKey = wordByWordLyrics
+        resetKey = wordByWordLyrics,
+        positionProvider = positionProvider
     )
 
     var currentLineIndex by remember(wordByWordLyrics) { mutableIntStateOf(-1) }
     var activeBackgroundIndices by remember(wordByWordLyrics) { mutableStateOf(emptySet<Int>()) }
 
     LaunchedEffect(clock, timeline) {
-        while (true) {
-            withFrameNanos { }
-            val time = clock.value
+        var lastBackgroundCheckMs = Long.MIN_VALUE
+        snapshotFlow { clock.value }.collect { time ->
             val nextLine = LyricsSyncEngine.resolveLineIndex(timeline, time)
-            if (nextLine != currentLineIndex) currentLineIndex = nextLine
-            val nextBackground = timeline.mapNotNull { line ->
-                if (line.voice.isBackground && time >= line.startMs && time < line.effectiveEndMs) {
-                    line.index
-                } else {
-                    null
-                }
-            }.toSet()
-            if (nextBackground != activeBackgroundIndices) activeBackgroundIndices = nextBackground
+            val lineChanged = nextLine != currentLineIndex
+            if (lineChanged) currentLineIndex = nextLine
+            val checkBackground = lineChanged ||
+                lastBackgroundCheckMs == Long.MIN_VALUE ||
+                time < lastBackgroundCheckMs ||
+                time - lastBackgroundCheckMs >= 120L
+            if (checkBackground) {
+                lastBackgroundCheckMs = time
+                val nextBackground = timeline.mapNotNull { line ->
+                    if (line.voice.isBackground && time >= line.startMs && time < line.effectiveEndMs) {
+                        line.index
+                    } else {
+                        null
+                    }
+                }.toSet()
+                if (nextBackground != activeBackgroundIndices) activeBackgroundIndices = nextBackground
+            }
         }
     }
 
@@ -346,34 +357,52 @@ fun WordByWordLyricsView(
         userScrolledRecently = false
     }
 
-    LaunchedEffect(currentLineIndex, userScrolledRecently, timelineItems, lyricNoAnimationVal) {
-        if (currentLineIndex >= 0 && timeline.isNotEmpty()) {
-            val isIndexChange = currentLineIndex != previousLineIndex
-            if (isIndexChange && abs(currentLineIndex - previousLineIndex) > 1) {
-                userScrolledRecently = false
-            }
-
-            if (!userScrolledRecently) {
-                previousLineIndex = currentLineIndex
-                val targetItemIndex = timelineItems.indexOfFirst { item ->
-                    item is TimelineItem.Line && (
-                        item.index == currentLineIndex ||
-                            item.backgroundLines.any { it.first == currentLineIndex }
-                        )
-                }
-                if (targetItemIndex >= 0) {
-                    Log.d("LyricsScroll", "wbw line=$currentLineIndex item=$targetItemIndex userScrolled=$userScrolledRecently items=${timelineItems.size}")
-                    val anchorIndex = targetItemIndex.coerceIn(0, timelineItems.lastIndex)
-                    listState.anchorLyricsItem(anchorIndex, noAnimation = lyricNoAnimationVal)
-                    while (true) {
-                        delay(250L)
-                        if (!listState.isScrollInProgress && listState.isLyricAnchorOff(anchorIndex)) {
-                            listState.anchorLyricsItem(anchorIndex, noAnimation = true)
-                        }
-                    }
-                }
-            }
+    LaunchedEffect(currentLineIndex) {
+        val index = currentLineIndex
+        if (index >= 0 && previousLineIndex >= 0 && abs(index - previousLineIndex) > 1) {
+            userScrolledRecently = false
         }
+        if (index >= 0) previousLineIndex = index
+    }
+
+    val anchorTarget = remember(timelineItems, currentLineIndex) {
+        val index = currentLineIndex
+        if (index < 0) -1
+        else timelineItems.indexOfFirst { item ->
+            item is TimelineItem.Line && (
+                item.index == index ||
+                    item.backgroundLines.any { it.first == index }
+                )
+        }
+    }
+    val nextLineStartMs = remember(timeline, currentLineIndex) {
+        timeline.getOrNull(currentLineIndex + 1)?.startMs ?: Long.MAX_VALUE
+    }
+    val latestAnchorTarget = rememberUpdatedState(anchorTarget)
+    val latestNextLineStart = rememberUpdatedState(nextLineStartMs)
+
+    LaunchedEffect(userScrolledRecently, anchorTarget) {
+        if (!userScrolledRecently || anchorTarget < 0) return@LaunchedEffect
+        snapshotFlow {
+            val visible = listState.layoutInfo.visibleItemsInfo
+            visible.isNotEmpty() && visible.none { it.index == anchorTarget }
+        }.first { it }
+        userScrolledRecently = false
+    }
+
+    LaunchedEffect(wordByWordLyrics) {
+        listState.followLyricsAnchor(
+            targetIndex = { latestAnchorTarget.value },
+            timeToNextLineMs = {
+                val next = latestNextLineStart.value
+                if (next == Long.MAX_VALUE) 1_000L
+                else (next - clock.value).coerceAtLeast(60L)
+            },
+            shouldFollow = {
+                !userScrolledRecently && !isDragged && !listState.isScrollInProgress
+            },
+            noAnimation = { lyricNoAnimationVal }
+        )
     }
 
     val handleSeek: ((Long) -> Unit)? = remember(onSeek, tapLyricsToSeek) {
@@ -413,6 +442,8 @@ fun WordByWordLyricsView(
             )
         }
     } else {
+        val screenHeightDp = LocalConfiguration.current.screenHeightDp
+        val lyricBottomPadding = 30.dp + (screenHeightDp * 0.65f).dp
         LazyColumn(
             state = listState,
             modifier = modifier.fillMaxSize(),
@@ -421,7 +452,7 @@ fun WordByWordLyricsView(
                 TextAlign.End -> Alignment.End
                 else -> Alignment.CenterHorizontally
             },
-            contentPadding = PaddingValues(vertical = 30.dp)
+            contentPadding = PaddingValues(top = 30.dp, bottom = lyricBottomPadding)
         ) {
             itemsIndexed(
                 items = timelineItems,
@@ -457,6 +488,9 @@ fun WordByWordLyricsView(
                                 noAnimation = lyricNoAnimationVal,
                                 wordDisplayStyle = wordDisplayStyle,
                                 multiVoiceLayout = multiVoiceLayout,
+                                voiceAwareAlignment = autoAlignWords,
+                                oppositeVoiceColor = oppositeVoiceColor,
+                                chorusVoiceColor = chorusVoiceColor,
                                 textColor = textColor,
                                 activeColor = activeColor,
                                 subtitleColor = subtitleColor
@@ -478,6 +512,9 @@ fun WordByWordLyricsView(
                                     noAnimation = lyricNoAnimationVal,
                                     wordDisplayStyle = wordDisplayStyle,
                                     multiVoiceLayout = multiVoiceLayout,
+                                    voiceAwareAlignment = autoAlignWords,
+                                    oppositeVoiceColor = oppositeVoiceColor,
+                                    chorusVoiceColor = chorusVoiceColor,
                                     textColor = textColor,
                                     activeColor = activeColor,
                                     subtitleColor = subtitleColor
@@ -531,39 +568,18 @@ internal fun SyncLyricItem(
     noAnimation: Boolean,
     wordDisplayStyle: WordByWordDisplayStyle,
     multiVoiceLayout: Boolean,
+    voiceAwareAlignment: Boolean,
+    oppositeVoiceColor: Color?,
+    chorusVoiceColor: Color?,
     textColor: Color?,
     activeColor: Color?,
     subtitleColor: Color?
 ) {
-    var activeWordIndex by remember(line) { mutableIntStateOf(-1) }
-    var wordFill by remember(line) { mutableFloatStateOf(0f) }
-    var lastSeenTime by remember(line) { mutableLongStateOf(Long.MIN_VALUE) }
-
-    LaunchedEffect(clock, line) {
-        if (clock == null) {
-            if (activeWordIndex != -1) activeWordIndex = -1
-            if (wordFill != 0f) wordFill = 0f
-            return@LaunchedEffect
-        }
-        while (true) {
-            withFrameNanos { }
-            val time = clock.value
-            val nextIndex = LyricsSyncEngine.resolveWordIndex(line.words, time)
-            val rewound = lastSeenTime != Long.MIN_VALUE && time < lastSeenTime - 400L
-            val resolvedIndex = if (!rewound && nextIndex < activeWordIndex) activeWordIndex else nextIndex
-            val fill = LyricsSyncEngine.wordFill(line.words.getOrNull(resolvedIndex), time)
-            lastSeenTime = time
-            if (resolvedIndex != activeWordIndex) activeWordIndex = resolvedIndex
-            if (abs(fill - wordFill) >= 0.004f) wordFill = fill
-        }
-    }
-
     SyncLyricLineItem(
         line = line,
         isActive = isActive,
         distance = distance,
-        activeWordIndex = activeWordIndex,
-        wordFill = wordFill,
+        clock = if (isActive) clock else null,
         textSizeMultiplier = textSizeMultiplier,
         textAlignment = textAlignment,
         showTranslation = showTranslation,
@@ -575,6 +591,9 @@ internal fun SyncLyricItem(
         sweepActiveWord = wordDisplayStyle == WordByWordDisplayStyle.SWEPT_FILL,
         highlightPassed = wordDisplayStyle != WordByWordDisplayStyle.CURRENT_WORD_ONLY,
         multiVoiceLayout = multiVoiceLayout,
+        voiceAwareAlignment = voiceAwareAlignment,
+        oppositeVoiceColor = oppositeVoiceColor,
+        chorusVoiceColor = chorusVoiceColor,
         textColor = textColor,
         activeColor = activeColor,
         subtitleColor = subtitleColor
@@ -592,9 +611,7 @@ private fun VocalGapItem(
 ) {
     var time by remember(item) { mutableLongStateOf(item.startTime) }
     LaunchedEffect(clock, item) {
-        while (true) {
-            withFrameNanos { }
-            val now = clock.value
+        snapshotFlow { clock.value }.collect { now ->
             if (now != time) time = now
         }
     }

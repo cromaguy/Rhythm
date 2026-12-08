@@ -4018,7 +4018,8 @@ class MusicRepository(context: Context) {
                         val syncedLrc = enhancedLines.joinToString("\n") { line: EnhancedLyricLine ->
                             val timestamp = formatLRCTimestamp(line.lineTimestamp)
                             val text = line.words.joinToString("") { word: EnhancedWord -> word.text }
-                            "[$timestamp]$text"
+                            val voicePrefix = line.voiceTag?.takeIf { it.isNotBlank() }?.let { "$it: " } ?: ""
+                            "[$timestamp]$voicePrefix$text"
                         }
                         
                         Log.d(TAG, "Successfully converted karaoke lyrics to word-by-word format (${enhancedLines.size} lines)")
@@ -4051,7 +4052,8 @@ class MusicRepository(context: Context) {
                             val text = line.words.joinToString("") { word: EnhancedWord ->
                                 if (word.isPart && word.text.isNotEmpty()) word.text else " ${word.text}"
                             }.trim()
-                            "[$timestamp]$text"
+                            val voicePrefix = line.voiceTag?.takeIf { it.isNotBlank() }?.let { "$it: " } ?: ""
+                            "[$timestamp]$voicePrefix$text"
                         }
                         
                         Log.d(TAG, "Successfully converted Enhanced LRC to word-by-word format (${enhancedLines.size} lines)")
@@ -4244,10 +4246,12 @@ class MusicRepository(context: Context) {
             
             val lineMap = mutableMapOf<String, Any>(
                 "text" to words,
-                "background" to false,
+                "background" to line.background,
                 "timestamp" to line.lineTimestamp,
                 "endtime" to line.lineEndtime
             )
+
+            line.voiceTag?.let { lineMap["voiceTag"] = it }
             
             val backgroundText = mutableListOf<String>()
             line.translation?.let { backgroundText.add(it) }
@@ -4266,6 +4270,11 @@ class MusicRepository(context: Context) {
         return LrcUtils.convertSemanticLyricsToWordByWord(syncedLyrics)
     }
     
+    private val karaokeVoiceTagRegex = Regex(
+        """^\s*(?:v(\d+)|voice(\d+))\s*[:.]\s*""",
+        RegexOption.IGNORE_CASE
+    )
+
     /**
      * Parse karaoke lyrics format with syllable-level timestamps [mm:ss.xxx]text[mm:ss.xxx]text
      */
@@ -4314,6 +4323,22 @@ class MusicRepository(context: Context) {
             }
             
             // Adjust end times based on next syllable's start time
+            var lineVoiceTag: String? = null
+            if (words.isNotEmpty()) {
+                val voiceMatcher = karaokeVoiceTagRegex.find(words.first().text)
+                if (voiceMatcher != null) {
+                    lineVoiceTag = RhythmLyricsParser.normalizeVoiceTag(
+                        voiceMatcher.groupValues[1].ifBlank { voiceMatcher.groupValues[2] }
+                    )
+                    val cleaned = words.first().text.removeRange(voiceMatcher.range).trimStart()
+                    if (cleaned.isNotEmpty()) {
+                        words[0] = words.first().copy(text = cleaned)
+                    } else {
+                        words.removeAt(0)
+                    }
+                }
+            }
+
             val adjustedWords = words.mapIndexed { index, word ->
                 if (index < words.size - 1) {
                     // Set end time to the start of the next word
@@ -4341,7 +4366,8 @@ class MusicRepository(context: Context) {
                 enhancedLines.add(EnhancedLyricLine(
                     words = adjustedWords,
                     lineTimestamp = actualLineStart,
-                    lineEndtime = actualLineEnd
+                    lineEndtime = actualLineEnd,
+                    voiceTag = lineVoiceTag
                 ))
             }
         }

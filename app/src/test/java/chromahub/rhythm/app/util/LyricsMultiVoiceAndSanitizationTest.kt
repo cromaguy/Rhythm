@@ -83,6 +83,89 @@ class LyricsMultiVoiceAndSanitizationTest {
     }
 
     @Test
+    fun testEnhancedLrcCarriesVoiceTagsForAllSingers() {
+        val lrc = """
+            [00:14.456]v1: <00:14.456>Ya <00:15.653>no
+            [00:17.010]v2: <00:17.010>No <00:17.110>sé
+            [00:19.417]v3: <00:19.417>Todos
+            [00:21.000]v4: <00:21.000>Otra <00:21.500>vez
+        """.trimIndent()
+
+        val lines = LyricsParser.parseEnhancedLRC(lrc)
+        assertEquals(4, lines.size)
+        assertEquals(listOf("v1", "v2", "v3", "v1"), lines.map { it.voiceTag })
+        assertEquals("Ya no", lines[0].words.joinToString(" ") { it.text })
+        assertFalse(lines.any { line -> line.words.any { it.text.contains("v1:") || it.text.contains("v4:") } })
+    }
+
+    @Test
+    fun testWordByWordJsonVoiceFieldSurvivesWithoutInlineTag() {
+        val json = """
+            [
+                {
+                    "text": [{"text": "Hello", "part": false, "timestamp": 1000, "endtime": 2000}],
+                    "background": false,
+                    "voiceTag": "v2",
+                    "timestamp": 1000,
+                    "endtime": 2000
+                }
+            ]
+        """.trimIndent()
+
+        val parsed = RhythmLyricsParser.parseWordByWordLyrics(json)
+        assertEquals(1, parsed.size)
+        assertEquals("v2", parsed[0].voiceTag)
+
+        val reserialized = RhythmLyricsParser.toWordByWordJson(parsed)
+        assertTrue(reserialized.contains("\"voiceTag\":\"v2\""))
+    }
+
+    @Test
+    fun testSemanticConversionKeepsVoiceAndBackground() {
+        val lead = SemanticLyrics.LyricLine(
+            text = "Lead line",
+            start = 1_000uL,
+            end = 3_000uL,
+            endIsImplicit = false,
+            words = mutableListOf(
+                SemanticLyrics.Word(1_000uL, 2_000uL, 0..3, false),
+                SemanticLyrics.Word(2_000uL, 3_000uL, 5..8, false)
+            ),
+            speaker = SpeakerEntity.Voice1,
+            isTranslated = false
+        )
+        val backing = SemanticLyrics.LyricLine(
+            text = "Answer",
+            start = 4_000uL,
+            end = 6_000uL,
+            endIsImplicit = false,
+            words = mutableListOf(SemanticLyrics.Word(4_000uL, 6_000uL, 0..5, false)),
+            speaker = SpeakerEntity.Voice2Background,
+            isTranslated = false
+        )
+
+        val json = LrcUtils.convertSemanticLyricsToWordByWord(SemanticLyrics.SyncedLyrics(listOf(lead, backing)))
+        assertNotNull(json)
+        val parsed = RhythmLyricsParser.parseWordByWordLyrics(json!!)
+        assertEquals(2, parsed.size)
+        assertEquals("v1", parsed[0].voiceTag)
+        assertFalse(parsed[0].background)
+        assertEquals("v2", parsed[1].voiceTag)
+        assertTrue(parsed[1].background)
+    }
+
+    @Test
+    fun testV4LineSyncedTagIsVoiceOne() {
+        val parsed = LyricsParser.parseLyrics("[00:01.00]v1: One\n[00:03.00]v4: Four")
+
+        assertEquals(2, parsed.size)
+        assertEquals("One", parsed[0].text)
+        assertEquals("v1", parsed[0].voiceTag)
+        assertEquals("Four", parsed[1].text)
+        assertEquals("v1", parsed[1].voiceTag)
+    }
+
+    @Test
     fun testWordByWordOppositeTurnMapping() {
         val json = """
             [
