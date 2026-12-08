@@ -455,6 +455,7 @@
     <string name="updates_channel_stable_desc">Receive only official stable releases.</string>
     <string name="updates_channel_beta_desc">Receive pre-releases and release candidates.</string>
     <string name="updates_channel_nightly_desc">Receive bleeding-edge nightly builds compiled from the main branch.</string>
+    <string name="updates_no_nightly_builds">No nightly builds are available right now</string>
     <string name="onboarding_welcome_to">Welcome to</string>
     <string name="onboarding_welcome_subtitle">Your Music, Your Rhythm</string>
     <string name="onboarding_get_started">Get Started</string>
@@ -620,10 +621,11 @@
     <string name="onboarding_update_notifications_desc">Get notified when new versions are available</string>
     <string name="onboarding_check_interval_desc">How often to check for updates</string>
     <string name="onboarding_update_channel_title">Update Channel</string>
-    <string name="onboarding_update_channel_desc">Stable or beta versions.</string>
+    <string name="onboarding_update_channel_desc">Stable, beta or nightly builds.</string>
     <string name="fetching_latest_version">Fetching latest version from GitHub…</string>
 <string name="option_stable">Stable</string>
     <string name="option_beta">Beta</string>
+    <string name="option_nightly">Nightly</string>
     <string name="option_home">Home</string>
     <string name="option_library">Library</string>
 <string name="onboarding_how_it_works">How It Works</string>

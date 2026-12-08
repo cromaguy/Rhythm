@@ -5624,6 +5624,7 @@ fun EnhancedUpdaterContent(
                                     icon = when (updateChannel) {
                                         "stable" -> RhythmIcons.Public
                                         "beta" -> RhythmIcons.BugReport
+                                        "nightly" -> MaterialSymbolIcon("nights_stay", filled = true)
                                         else -> RhythmIcons.Public
                                     },
                                     title = { Text(context.getString(R.string.onboarding_update_channel_title)) },
@@ -5638,12 +5639,22 @@ fun EnhancedUpdaterContent(
                                             ExpressiveButtonGroup(
                                                 items = listOf(
                                                     context.getString(R.string.option_stable),
-                                                    context.getString(R.string.option_beta)
+                                                    context.getString(R.string.option_beta),
+                                                    context.getString(R.string.option_nightly)
                                                 ),
-                                                selectedIndex = if (updateChannel == "beta") 1 else 0,
+                                                selectedIndex = when (updateChannel.lowercase()) {
+                                                    "beta" -> 1
+                                                    "nightly" -> 2
+                                                    else -> 0
+                                                },
                                                 onItemClick = { index ->
                                                     HapticUtils.performHapticFeedback(context, haptic, HapticType.LIGHT)
-                                                    scope.launch { appSettings.setUpdateChannel(if (index == 0) "stable" else "beta") }
+                                                    val channel = when (index) {
+                                                        1 -> "beta"
+                                                        2 -> "nightly"
+                                                        else -> "stable"
+                                                    }
+                                                    scope.launch { appSettings.setUpdateChannel(channel) }
                                                 },
                                                 modifier = Modifier.fillMaxWidth()
                                             )
@@ -5876,6 +5887,7 @@ fun EnhancedUpdaterContent(
                                     icon = when (updateChannel) {
                                         "stable" -> RhythmIcons.Public
                                         "beta" -> RhythmIcons.BugReport
+                                        "nightly" -> MaterialSymbolIcon("nights_stay", filled = true)
                                         else -> RhythmIcons.Public
                                     },
                                     title = { Text(context.getString(R.string.onboarding_update_channel_title)) },
@@ -5890,12 +5902,22 @@ fun EnhancedUpdaterContent(
                                             ExpressiveButtonGroup(
                                                 items = listOf(
                                                     context.getString(R.string.option_stable),
-                                                    context.getString(R.string.option_beta)
+                                                    context.getString(R.string.option_beta),
+                                                    context.getString(R.string.option_nightly)
                                                 ),
-                                                selectedIndex = if (updateChannel == "beta") 1 else 0,
+                                                selectedIndex = when (updateChannel.lowercase()) {
+                                                    "beta" -> 1
+                                                    "nightly" -> 2
+                                                    else -> 0
+                                                },
                                                 onItemClick = { index ->
                                                     HapticUtils.performHapticFeedback(context, haptic, HapticType.LIGHT)
-                                                    scope.launch { appSettings.setUpdateChannel(if (index == 0) "stable" else "beta") }
+                                                    val channel = when (index) {
+                                                        1 -> "beta"
+                                                        2 -> "nightly"
+                                                        else -> "stable"
+                                                    }
+                                                    scope.launch { appSettings.setUpdateChannel(channel) }
                                                 },
                                                 modifier = Modifier.fillMaxWidth()
                                             )

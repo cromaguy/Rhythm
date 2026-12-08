@@ -29,7 +29,7 @@ import chromahub.rhythm.app.R
 import chromahub.rhythm.app.activities.MainActivity
 import chromahub.rhythm.app.network.GitHubAsset
 import chromahub.rhythm.app.network.GitHubRelease
-import chromahub.rhythm.app.network.GitHubWorkflowRun
+import chromahub.rhythm.app.network.NightlyBuildResolver
 import chromahub.rhythm.app.network.NetworkManager
 import chromahub.rhythm.app.shared.data.model.AppSettings
 import chromahub.rhythm.app.util.ChangelogFilter
@@ -153,7 +153,7 @@ class AppUpdaterViewModel(
     private val maxRetryAttempts = 2
 
     // Update channel (stable or beta)
-    private val _updateChannel = MutableStateFlow("stable")
+    private val _updateChannel = MutableStateFlow(_appSettings.updateChannel.value.lowercase(Locale.ROOT).trim())
     val updateChannel: StateFlow<String> = _updateChannel.asStateFlow()
 
     // Current app version info
@@ -358,7 +358,7 @@ class AppUpdaterViewModel(
         viewModelScope.launch {
             val updatesEnabled = _appSettings.updatesEnabled.first()
             val autoCheckEnabled = _appSettings.autoCheckForUpdates.first()
-            val currentChannel = _appSettings.updateChannel.first()
+            val currentChannel = _appSettings.updateChannel.first().lowercase(Locale.ROOT).trim()
 
             // Master check: if updates are completely disabled, don't check at all
             if (!updatesEnabled) {
@@ -388,28 +388,7 @@ class AppUpdaterViewModel(
                 var candidate: AppVersion? = null
 
                 if (currentChannel == "nightly") {
-                    // 1. Fetch nightly workflow runs
-                    var nightlyCandidate: AppVersion? = null
-                    val runsResponse = gitHubApiService.getWorkflowRuns(githubOwner, githubRepo, "nightly.yml")
-                    if (runsResponse.isSuccessful) {
-                        val latestRun = runsResponse.body()?.workflow_runs?.firstOrNull {
-                            it.status == "completed" && it.conclusion == "success"
-                        }
-                        if (latestRun != null) {
-                            var apkSize: Long = 0
-                            try {
-                                val artifactsResponse = gitHubApiService.getRunArtifacts(githubOwner, githubRepo, latestRun.id)
-                                if (artifactsResponse.isSuccessful) {
-                                    apkSize = artifactsResponse.body()?.artifacts?.firstOrNull {
-                                        it.name == "Rhythm-Nightly-Artifacts"
-                                    }?.size_in_bytes ?: 0
-                                }
-                            } catch (e: Exception) {
-                                Log.e(tag, "Error fetching nightly artifact size", e)
-                            }
-                            nightlyCandidate = convertWorkflowRunToAppVersion(latestRun, apkSize)
-                        }
-                    }
+                    val nightlyCandidate = resolveNightlyCandidate()
 
                     // 2. Also fetch releases (to compare against any equal/higher Stable or Beta releases)
                     var releaseCandidate: AppVersion? = null
@@ -436,7 +415,7 @@ class AppUpdaterViewModel(
                     }
 
                     if (candidate == null) {
-                        _error.value = "No builds or releases found on GitHub"
+                        _error.value = getApplication<Application>().getString(R.string.updates_no_nightly_builds)
                         _isCheckingForUpdates.value = false
                         return@launch
                     }
@@ -625,53 +604,41 @@ class AppUpdaterViewModel(
         )
     }
 
-    private fun extractNightlyRunNumber(versionString: String): Int {
-        val regex = Regex("nightly-r(\\d+)", RegexOption.IGNORE_CASE)
-        return regex
-            .find(versionString)
-            ?.groupValues
-            ?.get(1)
-            ?.toIntOrNull() ?: 0
-    }
+    private suspend fun resolveNightlyCandidate(): AppVersion? {
+        val nightly =
+            try {
+                NightlyBuildResolver.resolveLatest(getApplication())
+            } catch (e: Exception) {
+                Log.e(tag, "Error resolving nightly build", e)
+                return null
+            } ?: return null
 
-    private fun convertWorkflowRunToAppVersion(
-        run: GitHubWorkflowRun,
-        apkSize: Long = 0,
-    ): AppVersion {
         val releaseDateString =
             try {
                 val inputFormat = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US)
                 val outputFormat = SimpleDateFormat("yyyy-MM-dd", Locale.US)
-                val date = inputFormat.parse(run.updated_at)
-                outputFormat.format(date!!)
+                outputFormat.format(inputFormat.parse(nightly.buildDateIso)!!)
             } catch (e: Exception) {
                 "Unknown date"
             }
 
-        val shortSha = run.head_sha.take(7)
-        val cleanedBaseName =
-            BuildConfig.VERSION_NAME
-                .replace(" Beta", "")
-                .replace(Regex("-nightly-r\\d+-[0-9a-f]+", RegexOption.IGNORE_CASE), "")
-        val versionName = "$cleanedBaseName-nightly-r${run.run_number}-$shortSha"
-
-        val downloadUrl = "https://nightly.link/cromaguy/Rhythm/workflows/nightly.yml/main/Rhythm-Nightly-Artifacts.zip"
-
-        val commitMessage = run.head_commit?.message ?: "New features and performance updates"
-        val changelogItems = ChangelogFilter.filterLines(commitMessage.lines())
+        Log.d(
+            tag,
+            "Resolved nightly ${nightly.versionName} (code=${nightly.versionCode}, run=${nightly.runNumber}, artifact=${nightly.artifactSize}B)"
+        )
 
         return AppVersion(
-            versionName = versionName,
-            versionCode = run.run_number,
+            versionName = nightly.versionName,
+            versionCode = nightly.versionCode,
             releaseDate = releaseDateString,
-            whatsNew = changelogItems,
+            whatsNew = nightly.changelog,
             knownIssues = emptyList(),
-            downloadUrl = downloadUrl,
-            apkAssetName = "Rhythm-Nightly-Artifacts.zip",
-            apkSize = apkSize,
-            releaseNotes = commitMessage,
+            downloadUrl = NightlyBuildResolver.DOWNLOAD_URL,
+            apkAssetName = NightlyBuildResolver.ARTIFACT_FILE_NAME,
+            apkSize = nightly.artifactSize,
+            releaseNotes = nightly.releaseNotes,
             isPreRelease = true,
-            buildNumber = run.run_number,
+            buildNumber = nightly.runNumber,
         )
     }
 
