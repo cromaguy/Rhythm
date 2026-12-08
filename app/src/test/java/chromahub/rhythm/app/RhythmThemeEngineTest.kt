@@ -43,7 +43,17 @@ class RhythmThemeEngineTest {
             )
         )
 
-        listOf(14, 18, 22).forEach { day ->
+        assertNull(
+            RhythmThemeRegistry.resolveActiveState(
+                today = LocalDate.of(2026, 12, 9),
+                mode = RhythmThemeSelectionMode.AUTO,
+                manualPackId = RhythmThemeRegistry.ID_DOOM,
+                blendMode = RhythmThemeBlendMode.FULL_PALETTE,
+                effectsEnabled = true
+            )
+        )
+
+        listOf(10, 11, 13, 14, 18, 22).forEach { day ->
             val idleState = RhythmThemeRegistry.resolveActiveState(
                 today = LocalDate.of(2026, 12, day),
                 mode = RhythmThemeSelectionMode.AUTO,

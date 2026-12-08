@@ -23,7 +23,7 @@ object RhythmThemeRegistry {
         titleRes = R.string.rhythm_theme_doom_title,
         priority = 20,
         schedule = RhythmThemeSchedule(
-            start = RhythmMonthDay(12, 14),
+            start = RhythmMonthDay(12, 10),
             end = RhythmMonthDay(12, 22)
         ),
         seedColor = Color(0xFF00C853),
@@ -32,7 +32,7 @@ object RhythmThemeRegistry {
         defaultBlendMode = RhythmThemeBlendMode.FULL_PALETTE,
         effectType = RhythmThemeEffectType.DOOM_GLITCH,
         isReactiveTakeover = true,
-        scheduleLabel = "Dec 14 – Dec 22",
+        scheduleLabel = "Dec 10 – Dec 22",
         launchDialogue = null
     )
 
