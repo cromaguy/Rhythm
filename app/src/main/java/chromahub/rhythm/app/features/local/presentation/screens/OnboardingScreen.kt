@@ -197,6 +197,7 @@ import chromahub.rhythm.app.shared.presentation.components.common.RhythmWavyProg
 import chromahub.rhythm.app.shared.presentation.screens.settings.TunerAnimatedSwitch
 import chromahub.rhythm.app.shared.presentation.screens.settings.LyricsSourceDialog
 import chromahub.rhythm.app.shared.presentation.screens.settings.UpdateChannelDialog
+import chromahub.rhythm.app.shared.presentation.screens.settings.DefaultScreenDialog
 import chromahub.rhythm.app.ui.theme.ColorSchemeOption
 import chromahub.rhythm.app.ui.theme.getPresetColorSchemeOptions
 import chromahub.rhythm.app.shared.presentation.screens.settings.ColorSchemePaletteRow
@@ -2970,6 +2971,14 @@ fun EnhancedAudioPlaybackContent(
                                     icon = MaterialSymbolIcon("cloud", filled = true),
                                     title = { Text(context.getString(R.string.onboarding_lyrics_source_title)) },
                                     description = { Text(lyricsSourcePreference.displayName) },
+                                    trailingContent = {
+                                        Icon(
+                                            imageVector = MaterialSymbolIcon("chevron_right"),
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                                            modifier = Modifier.size(16.dp)
+                                        )
+                                    },
                                     onClick = {
                                         HapticUtils.performHapticFeedback(context, onboardingHaptic, HapticType.LIGHT)
                                         showLyricsSourceDialog = true
@@ -3087,6 +3096,14 @@ fun EnhancedAudioPlaybackContent(
                                     icon = MaterialSymbolIcon("cloud", filled = true),
                                     title = { Text(context.getString(R.string.onboarding_lyrics_source_title)) },
                                     description = { Text(lyricsSourcePreference.displayName) },
+                                    trailingContent = {
+                                        Icon(
+                                            imageVector = MaterialSymbolIcon("chevron_right"),
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                                            modifier = Modifier.size(16.dp)
+                                        )
+                                    },
                                     onClick = {
                                         HapticUtils.performHapticFeedback(context, onboardingHaptic, HapticType.LIGHT)
                                         showLyricsSourceDialog = true
@@ -4157,6 +4174,16 @@ fun EnhancedThemingContent(
     val darkMode by themeViewModel.darkMode.collectAsState()
     val scope = rememberCoroutineScope()
     val scrollState = rememberScrollState()
+    var showDefaultScreenDialog by remember { mutableStateOf(false) }
+    val defaultScreenValue by appSettings.defaultScreen.collectAsState()
+
+    if (showDefaultScreenDialog) {
+        DefaultScreenDialog(
+            onDismiss = { showDefaultScreenDialog = false },
+            appSettings = appSettings,
+            haptic = haptic
+        )
+    }
 
     if (isTablet) {
         // Tablet layout: Left side - icon, title, description, tips, action buttons; Right side - toggles and cards
@@ -4284,20 +4311,32 @@ fun EnhancedThemingContent(
                 )
 
                 // Default Landing Screen dropdown
-                SettingsDropdownItem(
-                    title = context.getString(R.string.onboarding_default_screen_title),
-                    description = context.getString(R.string.onboarding_default_screen_desc),
-                    selectedOption = if (appSettings.defaultScreen.collectAsState().value == "library") context.getString(R.string.option_library) else context.getString(R.string.option_home),
-                    icon = RhythmIcons.HomeFilled,
-                    options = listOf(context.getString(R.string.option_home), context.getString(R.string.option_library)),
-                    onOptionSelected = { selectedOption ->
-                        val selectedScreen = if (selectedOption == context.getString(R.string.option_library)) {
-                            "library"
-                        } else {
-                            "home"
-                        }
-                        appSettings.setDefaultScreen(selectedScreen)
-                    }
+                Material3SettingsGroup(
+                    items = listOf(
+                        Material3SettingsItem(
+                            icon = RhythmIcons.HomeFilled,
+                            title = { Text(context.getString(R.string.onboarding_default_screen_title)) },
+                            description = {
+                                Text(
+                                    if (defaultScreenValue == "library") context.getString(R.string.common_library)
+                                    else context.getString(R.string.common_home)
+                                )
+                            },
+                            trailingContent = {
+                                Icon(
+                                    imageVector = MaterialSymbolIcon("chevron_right"),
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                                    modifier = Modifier.size(16.dp)
+                                )
+                            },
+                            onClick = {
+                                HapticUtils.performHapticFeedback(context, haptic, HapticType.LIGHT)
+                                showDefaultScreenDialog = true
+                            }
+                        )
+                    ),
+                    containerColor = MaterialTheme.colorScheme.surface
                 )
             }
         }
@@ -4367,20 +4406,32 @@ fun EnhancedThemingContent(
             Spacer(modifier = Modifier.height(16.dp))
 
             // Default Landing Screen dropdown
-            SettingsDropdownItem(
-                title = context.getString(R.string.onboarding_default_screen_title),
-                description = context.getString(R.string.onboarding_default_screen_desc),
-                selectedOption = if (appSettings.defaultScreen.collectAsState().value == "library") context.getString(R.string.option_library) else context.getString(R.string.option_home),
-                icon = RhythmIcons.HomeFilled,
-                options = listOf(context.getString(R.string.option_home), context.getString(R.string.option_library)),
-                onOptionSelected = { selectedOption ->
-                    val selectedScreen = if (selectedOption == context.getString(R.string.option_library)) {
-                        "library"
-                    } else {
-                        "home"
-                    }
-                    appSettings.setDefaultScreen(selectedScreen)
-                }
+            Material3SettingsGroup(
+                items = listOf(
+                    Material3SettingsItem(
+                        icon = RhythmIcons.HomeFilled,
+                        title = { Text(context.getString(R.string.onboarding_default_screen_title)) },
+                        description = {
+                            Text(
+                                if (defaultScreenValue == "library") context.getString(R.string.common_library)
+                                else context.getString(R.string.common_home)
+                            )
+                        },
+                        trailingContent = {
+                            Icon(
+                                imageVector = MaterialSymbolIcon("chevron_right"),
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                                modifier = Modifier.size(16.dp)
+                            )
+                        },
+                        onClick = {
+                            HapticUtils.performHapticFeedback(context, haptic, HapticType.LIGHT)
+                            showDefaultScreenDialog = true
+                        }
+                    )
+                ),
+                containerColor = MaterialTheme.colorScheme.surface
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -5658,6 +5709,14 @@ fun EnhancedUpdaterContent(
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     },
+                                    trailingContent = {
+                                        Icon(
+                                            imageVector = MaterialSymbolIcon("chevron_right"),
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                                            modifier = Modifier.size(16.dp)
+                                        )
+                                    },
                                     onClick = {
                                         HapticUtils.performHapticFeedback(context, haptic, HapticType.LIGHT)
                                         showUpdateChannelDialog = true
@@ -5898,6 +5957,14 @@ fun EnhancedUpdaterContent(
                                             text = updateChannel.replaceFirstChar { if (it.isLowerCase()) it.titlecase() else it.toString() },
                                             style = MaterialTheme.typography.bodyMedium,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    },
+                                    trailingContent = {
+                                        Icon(
+                                            imageVector = MaterialSymbolIcon("chevron_right"),
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                                            modifier = Modifier.size(16.dp)
                                         )
                                     },
                                     onClick = {
