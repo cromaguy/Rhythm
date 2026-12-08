@@ -142,7 +142,7 @@ fun GoSettingsScreen(
                     else
                         MaterialTheme.colorScheme.surfaceContainer
                 ),
-                shape = RoundedCornerShape(28.dp),
+                shape = ActiveItemShape,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 24.dp)

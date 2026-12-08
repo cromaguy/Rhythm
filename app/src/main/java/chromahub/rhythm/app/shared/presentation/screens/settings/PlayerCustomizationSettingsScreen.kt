@@ -536,6 +536,7 @@ fun PlayerCustomizationSettingsScreen(onBackClick: () -> Unit) {
                         Material3SettingsItem(
                             icon = MaterialSymbolIcon("timer"),
                             title = { Text(context.getString(R.string.settings_seek_interval)) },
+                            enabled = playerShowSeekButtons,
                             description = {
                                 Column {
                                     Text(
@@ -560,7 +561,8 @@ fun PlayerCustomizationSettingsScreen(onBackClick: () -> Unit) {
                                                 appSettings.setPlayerSeekIntervalSeconds(it)
                                             }
                                         },
-                                        modifier = Modifier.fillMaxWidth()
+                                        modifier = Modifier.fillMaxWidth(),
+                                        enabled = playerShowSeekButtons
                                     )
                                 }
                             }

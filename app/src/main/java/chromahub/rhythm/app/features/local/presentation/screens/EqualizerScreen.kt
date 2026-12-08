@@ -267,6 +267,7 @@ import chromahub.rhythm.app.shared.presentation.components.dialogs.CreatePlaylis
 import chromahub.rhythm.app.shared.presentation.components.dialogs.QueueActionDialog
 import chromahub.rhythm.app.shared.presentation.components.player.MiniPlayer
 import chromahub.rhythm.app.ui.LocalMiniPlayerPadding
+import chromahub.rhythm.app.ui.theme.ActiveItemShape
 import chromahub.rhythm.app.shared.presentation.components.icons.RhythmIcons.Delete
 import chromahub.rhythm.app.features.local.presentation.screens.LibraryScreen
 import chromahub.rhythm.app.shared.presentation.components.common.SmallTabAnimation
@@ -772,7 +773,7 @@ fun EqualizerScreen(
                     else
                         MaterialTheme.colorScheme.surfaceContainer
                 ),
-                shape = RoundedCornerShape(28.dp), 
+                shape = ActiveItemShape,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = if (isTablet) 28.dp else 24.dp)
