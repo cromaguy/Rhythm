@@ -1137,122 +1137,12 @@ fun UpdatesSettingsScreen(onBackClick: () -> Unit) {
     }
 
     if (showChannelDialog) {
-        val sheetState = rememberBottomSheetState(
-            initialValue = SheetValue.Hidden,
-            enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)
+        UpdateChannelDialog(
+            onDismiss = { showChannelDialog = false },
+            appSettings = appSettings,
+            context = context,
+            haptic = haptics
         )
-
-        RhythmAdaptiveModalSheet(
-            adaptiveType = SheetAdaptiveType.COMPACT_DIALOG,
-            modifier = Modifier.widthIn(max = 640.dp).fillMaxWidth(),
-            onDismissRequest = { showChannelDialog = false },
-            sheetState = sheetState,
-            dragHandle = {
-                BottomSheetDefaults.DragHandle(color = MaterialTheme.colorScheme.primary)
-            },
-            shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-            containerColor = MaterialTheme.colorScheme.surfaceContainer
-        ) {
-            StandardBottomSheetHeader(
-                title = context.getString(R.string.updates_channel_title),
-                subtitle = context.getString(R.string.updates_channel_desc),
-                visible = true
-            )
-
-            val scrollState = rememberScrollState()
-
-            AdaptiveSheetScrollContainer(
-                scrollState = scrollState,
-                modifier = Modifier.fillMaxWidth()
-            ) { endPadding ->
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .verticalScroll(scrollState)
-                        .padding(start = 24.dp, end = 24.dp + endPadding, bottom = 24.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    val channels = listOf(
-                        "stable" to context.getString(R.string.updates_channel_stable_desc),
-                        "beta" to context.getString(R.string.updates_channel_beta_desc),
-                        "nightly" to context.getString(R.string.updates_channel_nightly_desc)
-                    )
-
-                    channels.forEachIndexed { index, (channel, description) ->
-                        val isSelected = updateChannel == channel
-                        val channelIcon = when (channel) {
-                            "nightly" -> MaterialSymbolIcon("nights_stay", filled = true)
-                            "beta" -> MaterialSymbolIcon("science", filled = true)
-                            else -> MaterialSymbolIcon("verified", filled = true)
-                        }
-
-                        Card(
-                            onClick = {
-                                HapticUtils.performHapticFeedback(context, haptics, HapticType.LIGHT)
-                                appSettings.setUpdateChannel(channel)
-                                showChannelDialog = false
-                            },
-                            colors = CardDefaults.cardColors(
-                                containerColor = if (isSelected)
-                                    MaterialTheme.colorScheme.primaryContainer
-                                else
-                                    MaterialTheme.colorScheme.surfaceContainerHigh
-                            ),
-                            shape = if (isSelected) ActiveItemShape else groupedBottomSheetItemShape(index, channels.size),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(20.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Icon(
-                                    imageVector = channelIcon,
-                                    contentDescription = null,
-                                    tint = if (isSelected)
-                                        MaterialTheme.colorScheme.onPrimaryContainer
-                                    else
-                                        MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.size(if (isSelected) 30.dp else 26.dp)
-                                )
-
-                                Spacer(modifier = Modifier.width(16.dp))
-
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        text = channel.replaceFirstChar { if (it.isLowerCase()) it.titlecase() else it.toString() },
-                                        style = MaterialTheme.typography.titleMedium,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = if (isSelected)
-                                            MaterialTheme.colorScheme.onPrimaryContainer
-                                        else
-                                            MaterialTheme.colorScheme.onSurface
-                                    )
-                                    Text(
-                                        text = description,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = if (isSelected)
-                                            MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
-                                        else
-                                            MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-
-                                if (isSelected) {
-                                    Icon(
-                                        imageVector = RhythmIcons.CheckCircle,
-                                        contentDescription = stringResource(R.string.streaming_selected),
-                                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                        modifier = Modifier.size(24.dp)
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
     }
 
     if (showIntervalDialog) {

@@ -195,6 +195,8 @@ import chromahub.rhythm.app.features.streaming.presentation.components.rememberL
 import chromahub.rhythm.app.infrastructure.network.LocalNetworkAccessPolicy
 import chromahub.rhythm.app.shared.presentation.components.common.RhythmWavyProgressLoader
 import chromahub.rhythm.app.shared.presentation.screens.settings.TunerAnimatedSwitch
+import chromahub.rhythm.app.shared.presentation.screens.settings.LyricsSourceDialog
+import chromahub.rhythm.app.shared.presentation.screens.settings.UpdateChannelDialog
 import chromahub.rhythm.app.ui.theme.ColorSchemeOption
 import chromahub.rhythm.app.ui.theme.getPresetColorSchemeOptions
 import chromahub.rhythm.app.shared.presentation.screens.settings.ColorSchemePaletteRow
@@ -2821,6 +2823,17 @@ fun EnhancedAudioPlaybackContent(
     val isAudioOffloadActive by appSettings.isAudioOffloadActive.collectAsState()
     val autoEQProfile by appSettings.autoEQProfile.collectAsState()
     val scrollState = rememberScrollState()
+    val onboardingHaptic = LocalHapticFeedback.current
+    var showLyricsSourceDialog by remember { mutableStateOf(false) }
+
+    if (showLyricsSourceDialog) {
+        LyricsSourceDialog(
+            onDismiss = { showLyricsSourceDialog = false },
+            appSettings = appSettings,
+            context = context,
+            haptic = onboardingHaptic
+        )
+    }
 
     if (isTablet) {
         // Tablet layout: Left side - icon, title, description, tips, action buttons; Right side - toggles and dropdowns
@@ -2951,19 +2964,19 @@ fun EnhancedAudioPlaybackContent(
                     exit = shrinkVertically() + fadeOut()
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        SettingsDropdownItem(
-                            title = context.getString(R.string.onboarding_lyrics_source_title),
-                            description = context.getString(R.string.onboarding_lyrics_source_desc),
-                            selectedOption = lyricsSourcePreference.displayName,
-                            icon = MaterialSymbolIcon("cloud", filled = true),
-                            options = chromahub.rhythm.app.shared.data.model.LyricsSourcePreference.values().map { it.displayName },
-                            onOptionSelected = { displayName ->
-                                val preference = chromahub.rhythm.app.shared.data.model.LyricsSourcePreference.values()
-                                    .find { it.displayName == displayName }
-                                if (preference != null) {
-                                    appSettings.setLyricsSourcePreference(preference)
-                                }
-                            }
+                        Material3SettingsGroup(
+                            items = listOf(
+                                Material3SettingsItem(
+                                    icon = MaterialSymbolIcon("cloud", filled = true),
+                                    title = { Text(context.getString(R.string.onboarding_lyrics_source_title)) },
+                                    description = { Text(lyricsSourcePreference.displayName) },
+                                    onClick = {
+                                        HapticUtils.performHapticFeedback(context, onboardingHaptic, HapticType.LIGHT)
+                                        showLyricsSourceDialog = true
+                                    }
+                                )
+                            ),
+                            containerColor = MaterialTheme.colorScheme.surface
                         )
 
                         Card(
@@ -3068,19 +3081,19 @@ fun EnhancedAudioPlaybackContent(
                     exit = shrinkVertically() + fadeOut()
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        SettingsDropdownItem(
-                            title = context.getString(R.string.onboarding_lyrics_source_title),
-                            description = context.getString(R.string.onboarding_lyrics_source_desc),
-                            selectedOption = lyricsSourcePreference.displayName,
-                            icon = MaterialSymbolIcon("cloud", filled = true),
-                            options = chromahub.rhythm.app.shared.data.model.LyricsSourcePreference.values().map { it.displayName },
-                            onOptionSelected = { displayName ->
-                                val preference = chromahub.rhythm.app.shared.data.model.LyricsSourcePreference.values()
-                                    .find { it.displayName == displayName }
-                                if (preference != null) {
-                                    appSettings.setLyricsSourcePreference(preference)
-                                }
-                            }
+                        Material3SettingsGroup(
+                            items = listOf(
+                                Material3SettingsItem(
+                                    icon = MaterialSymbolIcon("cloud", filled = true),
+                                    title = { Text(context.getString(R.string.onboarding_lyrics_source_title)) },
+                                    description = { Text(lyricsSourcePreference.displayName) },
+                                    onClick = {
+                                        HapticUtils.performHapticFeedback(context, onboardingHaptic, HapticType.LIGHT)
+                                        showLyricsSourceDialog = true
+                                    }
+                                )
+                            ),
+                            containerColor = MaterialTheme.colorScheme.surface
                         )
 
                         Card(
@@ -5380,7 +5393,17 @@ fun EnhancedUpdaterContent(
     val error by updaterViewModel.error.collectAsState()
 
     var showFdroidWarningDialog by remember { mutableStateOf(false) }
+    var showUpdateChannelDialog by remember { mutableStateOf(false) }
     val scrollState = rememberScrollState()
+
+    if (showUpdateChannelDialog) {
+        UpdateChannelDialog(
+            onDismiss = { showUpdateChannelDialog = false },
+            appSettings = appSettings,
+            context = context,
+            haptic = LocalHapticFeedback.current
+        )
+    }
 
     // Infinite transition for continuous animations
     val infiniteTransition = rememberInfiniteTransition(label = "update_animations")
@@ -5629,36 +5652,15 @@ fun EnhancedUpdaterContent(
                                     },
                                     title = { Text(context.getString(R.string.onboarding_update_channel_title)) },
                                     description = {
-                                        Column(modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
-                                            Text(
-                                                text = context.getString(R.string.onboarding_update_channel_desc),
-                                                style = MaterialTheme.typography.bodyMedium,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                                            )
-                                            Spacer(modifier = Modifier.height(12.dp))
-                                            ExpressiveButtonGroup(
-                                                items = listOf(
-                                                    context.getString(R.string.option_stable),
-                                                    context.getString(R.string.option_beta),
-                                                    context.getString(R.string.option_nightly)
-                                                ),
-                                                selectedIndex = when (updateChannel.lowercase()) {
-                                                    "beta" -> 1
-                                                    "nightly" -> 2
-                                                    else -> 0
-                                                },
-                                                onItemClick = { index ->
-                                                    HapticUtils.performHapticFeedback(context, haptic, HapticType.LIGHT)
-                                                    val channel = when (index) {
-                                                        1 -> "beta"
-                                                        2 -> "nightly"
-                                                        else -> "stable"
-                                                    }
-                                                    scope.launch { appSettings.setUpdateChannel(channel) }
-                                                },
-                                                modifier = Modifier.fillMaxWidth()
-                                            )
-                                        }
+                                        Text(
+                                            text = updateChannel.replaceFirstChar { if (it.isLowerCase()) it.titlecase() else it.toString() },
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    },
+                                    onClick = {
+                                        HapticUtils.performHapticFeedback(context, haptic, HapticType.LIGHT)
+                                        showUpdateChannelDialog = true
                                     }
                                 ),
                                 Material3SettingsItem(
@@ -5892,36 +5894,15 @@ fun EnhancedUpdaterContent(
                                     },
                                     title = { Text(context.getString(R.string.onboarding_update_channel_title)) },
                                     description = {
-                                        Column(modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
-                                            Text(
-                                                text = context.getString(R.string.onboarding_update_channel_desc),
-                                                style = MaterialTheme.typography.bodyMedium,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                                            )
-                                            Spacer(modifier = Modifier.height(12.dp))
-                                            ExpressiveButtonGroup(
-                                                items = listOf(
-                                                    context.getString(R.string.option_stable),
-                                                    context.getString(R.string.option_beta),
-                                                    context.getString(R.string.option_nightly)
-                                                ),
-                                                selectedIndex = when (updateChannel.lowercase()) {
-                                                    "beta" -> 1
-                                                    "nightly" -> 2
-                                                    else -> 0
-                                                },
-                                                onItemClick = { index ->
-                                                    HapticUtils.performHapticFeedback(context, haptic, HapticType.LIGHT)
-                                                    val channel = when (index) {
-                                                        1 -> "beta"
-                                                        2 -> "nightly"
-                                                        else -> "stable"
-                                                    }
-                                                    scope.launch { appSettings.setUpdateChannel(channel) }
-                                                },
-                                                modifier = Modifier.fillMaxWidth()
-                                            )
-                                        }
+                                        Text(
+                                            text = updateChannel.replaceFirstChar { if (it.isLowerCase()) it.titlecase() else it.toString() },
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    },
+                                    onClick = {
+                                        HapticUtils.performHapticFeedback(context, haptic, HapticType.LIGHT)
+                                        showUpdateChannelDialog = true
                                     }
                                 ),
                                 Material3SettingsItem(

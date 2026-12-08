@@ -220,6 +220,11 @@ fun LyricsSourceDialog(
                         context.getString(R.string.lyrics_source_api_first),
                         context.getString(R.string.lyrics_source_api_first_desc),
                         RhythmIcons.CloudDownload
+                    ),
+                    chromahub.rhythm.app.shared.data.model.LyricsSourcePreference.LOCAL_FIRST to Triple(
+                        context.getString(R.string.lyrics_settings_local_first),
+                        context.getString(R.string.lyrics_settings_local_first_desc),
+                        RhythmIcons.Storage
                     )
                 )
 
