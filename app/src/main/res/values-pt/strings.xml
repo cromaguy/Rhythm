@@ -6,7 +6,7 @@
     <string name="library">Biblioteca</string>
     <string name="search">Pesquisa</string>
     <!-- Media3 notification configuration -->
-    <string name="media3_notification_channel_name">Rhythm Música</string>
+    <string name="media3_notification_channel_name">Rhythm Agora tocar</string>
     <string name="media3_notification_channel_description">Controles de reprodução de mídia</string>
     <!-- Widget strings -->
     <string name="widget_description_glance">Rhythm Música - controle a reprodução com 9 layouts responsivos, design Material 3 e atualizações de estado em tempo real</string>
