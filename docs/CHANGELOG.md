@@ -10,6 +10,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - 
 
+## [5.7.521.1434] - 2026-12-09
+
+### What's New
+- **Lyrics polish**: line-synced lyrics now highlight as whole lines unless Auto Word Sync is on, and long instrumental breaks show the wavy break indicator instead of keeping the last line highlighted.
+- **Correct translations**: embedded enhanced-LRC songs, including Korean tracks with English translations, now show the original lyric as the main line with the translation underneath, while keeping the real word timings.
+- **Auto Word Sync**: now off by default, so plain synced lyrics no longer mimic word-by-word karaoke; enable it from Lyrics settings when you want synthetic per-word timing.
+- **Translations**: updated community translations.
+
 ## [5.7.520.1430] - 2026-12-08
 
 ### What's New

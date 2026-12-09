@@ -1,0 +1,11 @@
+Rhythm v5.7: Stable Update
+
+• Synced lyrics stay in step when Auto Word Sync is off
+• Fixed original and translation order for embedded lyrics
+• New wavy instrumental break indicator; previous line dims
+• Auto Word Sync is now off by default
+• Updated translations
+
+Thanks for using Rhythm ;)
+
+Merry Christmas! 🎄

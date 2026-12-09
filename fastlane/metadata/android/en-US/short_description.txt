@@ -1,1 +1,1 @@
-Your Music, Your Rhythm - Privacy-first player with Material 3 design.
+Your Music, Your Rhythm. A private, open source music player.
