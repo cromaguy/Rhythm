@@ -411,8 +411,12 @@ object LyricsParser {
         if (parsed is SemanticLyrics.SyncedLyrics) {
             val grouped = parsed.text.groupBy { it.start }
             return grouped.map { (start, lines) ->
-                val mainLine = lines.firstOrNull { !it.isTranslated } ?: lines.first()
+                val mainLine = lines.firstOrNull { it.words != null && !it.isTranslated }
+                    ?: lines.firstOrNull { it.words != null }
+                    ?: lines.firstOrNull { !it.isTranslated }
+                    ?: lines.first()
                 val mainText = mainLine.text.trim()
+                val mainHasWordTimings = mainLine.words != null
                 
                 var translation: String? = null
                 var romanization: String? = null
@@ -434,6 +438,9 @@ object LyricsParser {
                                 romanization,
                                 line.substring(1, line.length - 1).trim()
                             ).ifBlank { null }
+                        }
+                        mainHasWordTimings && lineObj.words == null -> {
+                            translation = appendSupplementalUnique(translation, line).ifBlank { null }
                         }
                         // If main text has non-Latin script and candidate line is Latin-based (e.g. Romaji/Pinyin/Romaja),
                         // it is romanization (even with CJK/full-width punctuation like 、 or 。 or accented chars)
@@ -506,8 +513,12 @@ object LyricsParser {
         if (parsed is SemanticLyrics.SyncedLyrics) {
             val grouped = parsed.text.groupBy { it.start }
             return grouped.map { (start, lines) ->
-                val mainLine = lines.firstOrNull { !it.isTranslated } ?: lines.first()
+                val mainLine = lines.firstOrNull { it.words != null && !it.isTranslated }
+                    ?: lines.firstOrNull { it.words != null }
+                    ?: lines.firstOrNull { !it.isTranslated }
+                    ?: lines.first()
                 val mainText = mainLine.text.trim()
+                val mainHasWordTimings = mainLine.words != null
                 
                 var translation: String? = null
                 var romanization: String? = null
@@ -529,6 +540,9 @@ object LyricsParser {
                                 romanization,
                                 line.substring(1, line.length - 1).trim()
                             ).ifBlank { null }
+                        }
+                        mainHasWordTimings && lineObj.words == null -> {
+                            translation = appendSupplementalUnique(translation, line).ifBlank { null }
                         }
                         // If main text has non-Latin script and candidate line is Latin-based (e.g. Romaji/Pinyin/Romaja),
                         // it is romanization (even with CJK/full-width punctuation like 、 or 。 or accented chars)

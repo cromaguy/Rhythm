@@ -44,6 +44,7 @@ import chromahub.rhythm.app.R
 import chromahub.rhythm.app.shared.data.model.AppSettings
 import chromahub.rhythm.app.util.LyricLine
 import chromahub.rhythm.app.util.LyricsParser
+import chromahub.rhythm.app.util.WordByWordDisplayStyle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
@@ -96,9 +97,15 @@ fun SyncedLyricsView(
     val tapLyricsToSeek by appSettings.tapLyricsToSeek.collectAsState()
 
     val lyricsAlignment by appSettings.playerLyricsAlignment.collectAsState()
-    val autoAlignWords = lyricsAlignment == "AUTO"
-    val timeline = remember(parsedLyrics, autoAlignWords) {
-        LyricsSyncEngine.fromSyncedLines(parsedLyrics, autoAlignWords)
+    val voiceAwareAlignment = lyricsAlignment == "AUTO"
+    val autoWordSync by appSettings.translationAutoWord.collectAsState()
+    val timeline = remember(parsedLyrics, autoWordSync) {
+        LyricsSyncEngine.fromSyncedLines(parsedLyrics, autoWordSync)
+    }
+    val lineWordDisplayStyle = if (autoWordSync) {
+        WordByWordDisplayStyle.SWEPT_FILL
+    } else {
+        WordByWordDisplayStyle.WORD_STEP
     }
     val lyricsItems = remember(timeline) { buildTimelineItems(timeline) }
     val multiVoiceLayout = remember(timeline) {
@@ -127,10 +134,13 @@ fun SyncedLyricsView(
     )
 
     var currentLineIndex by remember(lyrics) { mutableIntStateOf(-1) }
-    LaunchedEffect(clock, timeline) {
+    var instrumentalGapActive by remember(lyrics) { mutableStateOf(false) }
+    LaunchedEffect(clock, timeline, lyricsItems) {
         snapshotFlow { clock.value }.collect { time ->
             val next = LyricsSyncEngine.resolveLineIndex(timeline, time)
             if (next != currentLineIndex) currentLineIndex = next
+            val inGap = isInstrumentalGapAt(lyricsItems, time)
+            if (inGap != instrumentalGapActive) instrumentalGapActive = inGap
         }
     }
 
@@ -260,12 +270,17 @@ fun SyncedLyricsView(
             ) { _, item ->
                 when (item) {
                     is TimelineItem.Line -> {
-                        val isLeadActive = currentLineIndex == item.index
+                        val isLeadActive = !instrumentalGapActive && currentLineIndex == item.index
+                        val leadDistance = when {
+                            isLeadActive -> 0
+                            instrumentalGapActive && item.index == currentLineIndex -> 2
+                            else -> abs(item.index - currentLineIndex)
+                        }
                         Column(modifier = Modifier.fillMaxWidth()) {
                             SyncLyricItem(
                                 line = item.line,
                                 isActive = isLeadActive,
-                                distance = if (isLeadActive) 0 else abs(item.index - currentLineIndex),
+                                distance = leadDistance,
                                 clock = if (isLeadActive) clock else null,
                                 textSizeMultiplier = textSizeMultiplier,
                                 textAlignment = textAlignment,
@@ -275,9 +290,9 @@ fun SyncedLyricsView(
                                 onTapLyricsView = onTapLyricsView,
                                 lyricBold = lyricBoldVal,
                                 noAnimation = lyricNoAnimationVal,
-                                wordDisplayStyle = chromahub.rhythm.app.util.WordByWordDisplayStyle.SWEPT_FILL,
+                                wordDisplayStyle = lineWordDisplayStyle,
                                 multiVoiceLayout = multiVoiceLayout,
-                                voiceAwareAlignment = autoAlignWords,
+                                voiceAwareAlignment = voiceAwareAlignment,
                                 oppositeVoiceColor = oppositeVoiceColor,
                                 chorusVoiceColor = chorusVoiceColor,
                                 textColor = textColor,
@@ -285,11 +300,16 @@ fun SyncedLyricsView(
                                 subtitleColor = subtitleColor
                             )
                             item.backgroundLines.forEach { (backgroundIndex, backgroundLine) ->
-                                val isBackgroundActive = backgroundIndex == currentLineIndex
+                                val isBackgroundActive = !instrumentalGapActive && backgroundIndex == currentLineIndex
+                                val backgroundDistance = when {
+                                    isBackgroundActive -> 0
+                                    instrumentalGapActive && backgroundIndex == currentLineIndex -> 2
+                                    else -> abs(backgroundIndex - currentLineIndex)
+                                }
                                 SyncLyricItem(
                                     line = backgroundLine,
                                     isActive = isBackgroundActive,
-                                    distance = if (isBackgroundActive) 0 else abs(backgroundIndex - currentLineIndex),
+                                    distance = backgroundDistance,
                                     clock = if (isBackgroundActive) clock else null,
                                     textSizeMultiplier = textSizeMultiplier,
                                     textAlignment = textAlignment,
@@ -299,9 +319,9 @@ fun SyncedLyricsView(
                                     onTapLyricsView = onTapLyricsView,
                                     lyricBold = lyricBoldVal,
                                     noAnimation = lyricNoAnimationVal,
-                                    wordDisplayStyle = chromahub.rhythm.app.util.WordByWordDisplayStyle.SWEPT_FILL,
+                                    wordDisplayStyle = lineWordDisplayStyle,
                                     multiVoiceLayout = multiVoiceLayout,
-                                    voiceAwareAlignment = autoAlignWords,
+                                    voiceAwareAlignment = voiceAwareAlignment,
                                     oppositeVoiceColor = oppositeVoiceColor,
                                     chorusVoiceColor = chorusVoiceColor,
                                     textColor = textColor,
@@ -318,6 +338,7 @@ fun SyncedLyricsView(
                             clock = clock,
                             noAnimation = lyricNoAnimationVal,
                             textColor = textColor,
+                            activeColor = activeColor,
                             onSeek = handleSeek
                         )
                     }
@@ -346,6 +367,7 @@ private fun SyncedVocalGapItem(
     clock: LyricsPlaybackClock,
     noAnimation: Boolean,
     textColor: Color? = null,
+    activeColor: Color? = null,
     onSeek: ((Long) -> Unit)? = null
 ) {
     var time by remember(item) { mutableLongStateOf(item.startTime) }
@@ -360,7 +382,7 @@ private fun SyncedVocalGapItem(
         durationMs = item.duration,
         currentPlaybackTime = time,
         textColor = textColor,
-        activeColor = null,
+        activeColor = activeColor,
         noAnimation = noAnimation,
         onSeek = onSeek
     )

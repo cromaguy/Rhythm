@@ -6,6 +6,7 @@
 package chromahub.rhythm.app.shared.presentation.components.lyrics
 
 import chromahub.rhythm.app.util.LyricLine
+import chromahub.rhythm.app.util.LyricsParser
 import chromahub.rhythm.app.util.WordByWordLyricLine
 import chromahub.rhythm.app.util.WordByWordWord
 import org.junit.Assert.assertEquals
@@ -121,6 +122,85 @@ class LyricsAutoAlignmentTest {
         assertEquals(3, first.words.size)
         assertTrue(first.words.last().endMs < 20_000L)
         assertTrue(first.words.last().endMs <= first.effectiveEndMs)
+    }
+
+    @Test
+    fun droppingBlankTimedLinesDoesNotShiftActiveLineIndex() {
+        val lines = LyricsSyncEngine.fromSyncedLines(
+            listOf(
+                LyricLine(timestamp = 50_840L, text = "first"),
+                LyricLine(timestamp = 91_220L, text = " "),
+                LyricLine(timestamp = 104_610L, text = "second")
+            ),
+            autoAlign = false
+        )
+
+        assertEquals(listOf(0, 1), lines.map { it.index })
+        assertEquals(1, LyricsSyncEngine.resolveLineIndex(lines, 104_610L))
+        assertEquals("second", lines[1].text)
+    }
+
+    @Test
+    fun longInstrumentalBreakInsertsAGapInLineSyncedTimeline() {
+        val lines = LyricsSyncEngine.fromSyncedLines(
+            listOf(
+                LyricLine(timestamp = 0L, text = "one"),
+                LyricLine(timestamp = 5_000L, text = "two"),
+                LyricLine(timestamp = 10_000L, text = "three"),
+                LyricLine(timestamp = 15_000L, text = "four"),
+                LyricLine(timestamp = 60_000L, text = "after break")
+            ),
+            autoAlign = false
+        )
+
+        val gap = buildTimelineItems(lines).filterIsInstance<TimelineItem.Gap>().single()
+        assertTrue(gap.startTime in 15_000L until 60_000L)
+        assertEquals(60_000L - gap.startTime, gap.duration)
+    }
+
+    @Test
+    fun translationsAndRomanizationsSurviveBothTimelines() {
+        val lrc = """
+            [00:01.00]Hello world
+            [00:01.00](नमस्ते दुनिया)
+            [00:05.00]夜に駆ける
+            [00:05.00]Yoru ni kakeru
+        """.trimIndent()
+        val parsed = LyricsParser.parseLyrics(lrc)
+
+        val synced = LyricsSyncEngine.fromSyncedLines(parsed, autoAlign = false)
+        assertEquals("नमस्ते दुनिया", synced.first { it.text == "Hello world" }.translation)
+        assertEquals("Yoru ni kakeru", synced.first { it.text == "夜に駆ける" }.romanization)
+
+        val wordByWord = LyricsSyncEngine.fromWordByWord(
+            listOf(
+                WordByWordLyricLine(
+                    words = listOf(WordByWordWord("Hello", false, 1_000L, 2_000L)),
+                    lineTimestamp = 1_000L,
+                    lineEndtime = 2_000L,
+                    translation = "नमस्ते",
+                    romanization = "Halo"
+                )
+            )
+        )
+        assertEquals("नमस्ते", wordByWord.single().translation)
+        assertEquals("Halo", wordByWord.single().romanization)
+    }
+
+    @Test
+    fun lineSyncedLyricsStayWholeLineWhenAutoWordSyncIsOff() {
+        val lines = LyricsSyncEngine.fromSyncedLines(
+            listOf(
+                LyricLine(timestamp = 1_000L, text = "first line here"),
+                LyricLine(timestamp = 20_000L, text = "much later")
+            ),
+            autoAlign = false
+        )
+
+        val first = lines[0]
+        assertEquals(1, first.words.size)
+        assertEquals("first line here", first.words[0].text)
+        assertEquals(1_000L, first.words[0].startMs)
     }
 
     @Test
@@ -268,6 +348,49 @@ class LyricsAutoAlignmentTest {
             LyricAnchor.END,
             resolveLyricAnchor(LyricsVoice.BACKING, multiVoice = false, userAnchor = LyricAnchor.END)
         )
+    }
+
+    @Test
+    fun embeddedEnhancedLrcPrefersWordTimedOriginalOverLeadingTranslation() {
+        val lrc = """
+            [00:21.14]I remember that winding path
+            [00:21.14]<00:21.14>생<00:21.89>각<00:23.77>난<00:24.79>다 <00:27.85>그 <00:29.20>오<00:29.75>솔<00:30.35>길<00:32.27>
+            [01:03.87]A heartbreaking memory
+            [01:03.87]<01:03.87>가<01:04.80>슴 <01:05.34>아<01:05.91>픈 <01:08.04>추<01:08.79>억<01:11.29>
+            [02:16.90]I remember those eyes
+            [02:16.90]<02:16.90>생<02:17.65>각<02:19.24>난<02:20.40>다 <02:23.42>그 <02:24.96>눈<02:25.51>동<02:26.11>자<02:27.55>
+        """.trimIndent()
+
+        val enhanced = LyricsParser.parseEnhancedLRC(lrc)
+        assertEquals(3, enhanced.size)
+        val first = enhanced.first()
+        assertEquals("생", first.words.first().text)
+        assertTrue(first.words.size > 1)
+        assertEquals("I remember that winding path", first.translation)
+        assertEquals(32_269L, first.lineEndtime)
+
+        val beforeBreak = enhanced.first { it.lineTimestamp == 63_870L }
+        assertEquals("A heartbreaking memory", beforeBreak.translation)
+        assertEquals(71_289L, beforeBreak.lineEndtime)
+
+        val synced = LyricsParser.parseLyrics(lrc)
+        val syncedBeforeBreak = synced.first { it.timestamp == 63_870L }
+        assertEquals("가슴 아픈 추억", syncedBeforeBreak.text)
+        assertEquals("A heartbreaking memory", syncedBeforeBreak.translation)
+        assertEquals(71_289L, syncedBeforeBreak.endTime)
+
+        val json = chromahub.rhythm.app.util.MetadataHeuristics.convertEnhancedLRCToWordByWord(enhanced)
+        val wordByWord = chromahub.rhythm.app.util.RhythmLyricsParser.parseWordByWordLyrics(json)
+        val wordBeforeBreak = wordByWord.first { it.lineTimestamp == 63_870L }
+        assertEquals("A heartbreaking memory", wordBeforeBreak.translation)
+        assertTrue(wordBeforeBreak.words.size > 1)
+        assertEquals(71_289L, wordBeforeBreak.lineEndtime)
+        assertFalse(wordBeforeBreak.endIsImplicit)
+
+        val gap = buildGroupedWordByWordItems(wordByWord)
+            .filterIsInstance<LyricsItem.Gap>()
+            .first { it.startTime == 71_289L }
+        assertEquals(136_900L - 71_289L, gap.duration)
     }
 
     private fun SyncWord.duration(): Long = endMs - startMs

@@ -4254,8 +4254,8 @@ class MusicRepository(context: Context) {
             line.voiceTag?.let { lineMap["voiceTag"] = it }
             
             val backgroundText = mutableListOf<String>()
-            line.translation?.let { backgroundText.add(it) }
-            line.romanization?.let { backgroundText.add(it) }
+            line.translation?.let { backgroundText.add("($it)") }
+            line.romanization?.let { backgroundText.add("[$it]") }
             if (backgroundText.isNotEmpty()) {
                 lineMap["backgroundText"] = backgroundText
             }

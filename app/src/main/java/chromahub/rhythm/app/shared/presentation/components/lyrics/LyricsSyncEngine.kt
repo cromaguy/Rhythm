@@ -147,7 +147,7 @@ internal object LyricsSyncEngine {
                 },
                 autoAligned = !hasRealWordTiming
             )
-        }
+        }.mapIndexed { position, line -> line.copy(index = position) }
 
     fun fromSyncedLines(
         lines: List<LyricLine>,
@@ -174,7 +174,7 @@ internal object LyricsSyncEngine {
                 index = index,
                 text = line.text,
                 startMs = line.timestamp,
-                endMs = max(rawEnd, line.timestamp + MIN_WORD_DURATION_MS),
+                endMs = max(singEnd, line.timestamp + MIN_WORD_DURATION_MS),
                 endIsImplicit = endIsImplicit,
                 voice = LyricsVoice.fromTag(line.voiceTag, background = false),
                 translation = line.translation,
@@ -186,7 +186,7 @@ internal object LyricsSyncEngine {
                 },
                 autoAligned = true
             )
-        }
+        }.mapIndexed { position, line -> line.copy(index = position) }
     }
 
     private fun wholeLineWord(text: String, startMs: Long, endMs: Long): SyncWord = SyncWord(

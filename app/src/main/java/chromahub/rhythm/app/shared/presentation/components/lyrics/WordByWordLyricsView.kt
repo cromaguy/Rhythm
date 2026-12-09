@@ -172,6 +172,13 @@ internal fun buildTimelineItems(lines: List<SyncLine>): List<TimelineItem> {
     return items
 }
 
+internal fun isInstrumentalGapAt(items: List<TimelineItem>, timeMs: Long): Boolean =
+    items.any { item ->
+        item is TimelineItem.Gap &&
+            timeMs >= item.startTime &&
+            timeMs < item.startTime + item.duration
+    }
+
 internal fun resolveWordByWordLineIndex(
     lines: List<WordByWordLyricLine>,
     timeMs: Long
@@ -294,9 +301,10 @@ fun WordByWordLyricsView(
     }
 
     val lyricsAlignment by appSettings.playerLyricsAlignment.collectAsState()
-    val autoAlignWords = lyricsAlignment == "AUTO"
-    val timeline = remember(parsedLyrics, autoAlignWords) {
-        LyricsSyncEngine.fromWordByWord(parsedLyrics, autoAlignWords)
+    val voiceAwareAlignment = lyricsAlignment == "AUTO"
+    val autoWordSync by appSettings.translationAutoWord.collectAsState()
+    val timeline = remember(parsedLyrics, autoWordSync) {
+        LyricsSyncEngine.fromWordByWord(parsedLyrics, autoWordSync)
     }
     val timelineItems = remember(timeline) { buildTimelineItems(timeline) }
     val multiVoiceLayout = remember(timeline) {
@@ -313,13 +321,16 @@ fun WordByWordLyricsView(
 
     var currentLineIndex by remember(wordByWordLyrics) { mutableIntStateOf(-1) }
     var activeBackgroundIndices by remember(wordByWordLyrics) { mutableStateOf(emptySet<Int>()) }
+    var instrumentalGapActive by remember(wordByWordLyrics) { mutableStateOf(false) }
 
-    LaunchedEffect(clock, timeline) {
+    LaunchedEffect(clock, timeline, timelineItems) {
         var lastBackgroundCheckMs = Long.MIN_VALUE
         snapshotFlow { clock.value }.collect { time ->
             val nextLine = LyricsSyncEngine.resolveLineIndex(timeline, time)
             val lineChanged = nextLine != currentLineIndex
             if (lineChanged) currentLineIndex = nextLine
+            val inGap = isInstrumentalGapAt(timelineItems, time)
+            if (inGap != instrumentalGapActive) instrumentalGapActive = inGap
             val checkBackground = lineChanged ||
                 lastBackgroundCheckMs == Long.MIN_VALUE ||
                 time < lastBackgroundCheckMs ||
@@ -471,12 +482,17 @@ fun WordByWordLyricsView(
             ) { _, item ->
                 when (item) {
                     is TimelineItem.Line -> {
-                        val isLeadActive = currentLineIndex == item.index
+                        val isLeadActive = !instrumentalGapActive && currentLineIndex == item.index
+                        val leadDistance = when {
+                            isLeadActive -> 0
+                            instrumentalGapActive && item.index == currentLineIndex -> 2
+                            else -> abs(item.index - currentLineIndex)
+                        }
                         Column(modifier = Modifier.fillMaxWidth()) {
                             SyncLyricItem(
                                 line = item.line,
                                 isActive = isLeadActive,
-                                distance = if (isLeadActive) 0 else abs(item.index - currentLineIndex),
+                                distance = leadDistance,
                                 clock = if (isLeadActive) clock else null,
                                 textSizeMultiplier = textSizeMultiplier,
                                 textAlignment = textAlignment,
@@ -488,7 +504,7 @@ fun WordByWordLyricsView(
                                 noAnimation = lyricNoAnimationVal,
                                 wordDisplayStyle = wordDisplayStyle,
                                 multiVoiceLayout = multiVoiceLayout,
-                                voiceAwareAlignment = autoAlignWords,
+                                voiceAwareAlignment = voiceAwareAlignment,
                                 oppositeVoiceColor = oppositeVoiceColor,
                                 chorusVoiceColor = chorusVoiceColor,
                                 textColor = textColor,
@@ -496,11 +512,16 @@ fun WordByWordLyricsView(
                                 subtitleColor = subtitleColor
                             )
                             item.backgroundLines.forEach { (backgroundIndex, backgroundLine) ->
-                                val isBackgroundActive = backgroundIndex in activeBackgroundIndices
+                                val isBackgroundActive = !instrumentalGapActive && backgroundIndex in activeBackgroundIndices
+                                val backgroundDistance = when {
+                                    isBackgroundActive -> 0
+                                    instrumentalGapActive && backgroundIndex == currentLineIndex -> 2
+                                    else -> abs(backgroundIndex - currentLineIndex)
+                                }
                                 SyncLyricItem(
                                     line = backgroundLine,
                                     isActive = isBackgroundActive,
-                                    distance = if (isBackgroundActive) 0 else abs(backgroundIndex - currentLineIndex),
+                                    distance = backgroundDistance,
                                     clock = if (isBackgroundActive) clock else null,
                                     textSizeMultiplier = textSizeMultiplier,
                                     textAlignment = textAlignment,
@@ -512,7 +533,7 @@ fun WordByWordLyricsView(
                                     noAnimation = lyricNoAnimationVal,
                                     wordDisplayStyle = wordDisplayStyle,
                                     multiVoiceLayout = multiVoiceLayout,
-                                    voiceAwareAlignment = autoAlignWords,
+                                    voiceAwareAlignment = voiceAwareAlignment,
                                     oppositeVoiceColor = oppositeVoiceColor,
                                     chorusVoiceColor = chorusVoiceColor,
                                     textColor = textColor,

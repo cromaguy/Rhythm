@@ -906,7 +906,7 @@ class AppSettings private constructor(context: Context) {
     private val _lyricNoAnimation = MutableStateFlow(prefs.getBoolean(KEY_LYRIC_NO_ANIMATION, false))
     val lyricNoAnimation: StateFlow<Boolean> = _lyricNoAnimation.asStateFlow()
 
-    private val _translationAutoWord = MutableStateFlow(prefs.getBoolean(KEY_TRANSLATION_AUTO_WORD, true))
+    private val _translationAutoWord = MutableStateFlow(prefs.getBoolean(KEY_TRANSLATION_AUTO_WORD, false))
     val translationAutoWord: StateFlow<Boolean> = _translationAutoWord.asStateFlow()
     
     // Theme Settings
@@ -5845,7 +5845,7 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
         _lyricBold.value = prefs.getBoolean(KEY_LYRIC_BOLD, false)
         _trimLyrics.value = prefs.getBoolean(KEY_TRIM_LYRICS, true)
         _lyricNoAnimation.value = prefs.getBoolean(KEY_LYRIC_NO_ANIMATION, false)
-        _translationAutoWord.value = prefs.getBoolean(KEY_TRANSLATION_AUTO_WORD, true)
+        _translationAutoWord.value = prefs.getBoolean(KEY_TRANSLATION_AUTO_WORD, false)
         _showLyricsBackgroundArtwork.value = prefs.getBoolean(KEY_SHOW_LYRICS_BACKGROUND_ARTWORK, true)
         _searchHistory.value = prefs.getString(KEY_SEARCH_HISTORY, null)
         _showKeyboardOnSearchOpen.value = prefs.getBoolean(KEY_SHOW_KEYBOARD_ON_SEARCH_OPEN, true)
