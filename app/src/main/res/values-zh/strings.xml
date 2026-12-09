@@ -985,10 +985,10 @@
     <string name="settings_artist_parsing_desc">分隔符，显示</string>
     <string name="settings_rhythm_stats">Rhythm 统计</string>
     <string name="settings_rhythm_stats_desc">收听时间、热门曲目和趋势</string>
-    <string name="settings_rhythm_guard">Rhythm 守卫</string>
+    <string name="settings_rhythm_guard">Rhythm Guard</string>
     <string name="settings_rhythm_guard_list_desc">由 Rhythm 统计数据提供支持的听力健康护栏</string>
     <string name="settings_rhythm_guard_mode_title">保护模式</string>
-    <string name="settings_rhythm_guard_mode_desc">选择 Rhythm Guard 如何管理听力健康状况</string>
+    <string name="settings_rhythm_guard_mode_desc">选择 Rhythm Guard 管理听力健康的方式</string>
     <string name="settings_rhythm_guard_mode_auto">自动</string>
     <string name="settings_rhythm_guard_mode_manual">手册</string>
     <string name="settings_rhythm_guard_age_label">年龄概况：%1$d</string>
