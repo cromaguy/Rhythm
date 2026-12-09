@@ -8,6 +8,12 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 # Required for 16 KB memory page alignment on Android 15+ devices.
 add_link_options("-Wl,-z,max-page-size=16384")
 
+# Reproducible builds: the NDK toolchain appends -Wl,--build-id=sha1; its hash
+# includes absolute build paths from the unstripped debug info. The packaged
+# library is stripped anyway, so disable the note. This is appended after the
+# NDK's flag, and lld uses the last --build-id value.
+add_link_options("-Wl,--build-id=none")
+
 add_library(
     rhythm_native_audio
     SHARED
