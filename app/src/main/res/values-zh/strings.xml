@@ -459,7 +459,7 @@
     <string name="onboarding_rhythm_guard_tip_3">手动模式使您可以完全控制警告和阈值。</string>
     <string name="onboarding_step_progress">%1$d / %2$d</string>
     <string name="onboarding_media_scan_title">过滤您的音乐库</string>
-    <string name="onboarding_media_scan_desc">控制哪些音频文件出现在您的媒体库中。使用黑名单模式隐藏不需要的文件（铃声、通知），或使用白名单模式仅显示特定的音乐文件夹。</string>
+    <string name="onboarding_media_scan_desc">选择要在媒体库中显示的音频文件。</string>
     <string name="onboarding_media_scan_current_mode">选择黑名单或白名单模式</string>
     <string name="onboarding_media_scan_blacklist">黑名单模式：隐藏特定歌曲和文件夹（铃声、通知）</string>
     <string name="onboarding_media_scan_whitelist">白名单模式：仅显示选定文件夹中的歌曲</string>
@@ -482,7 +482,7 @@
     <string name="onboarding_permissions_granted_desc">所有必要的权限均已授予。您已准备好继续！</string>
     <string name="onboarding_redirect_settings_desc">要授予所需的权限，请导航至您设备上的应用程序设置。</string>
     <string name="onboarding_rationale_desc">Rhythm 需要某些权限才能正常运行。请提供这些权限以继续。</string>
-    <string name="onboarding_permissions_required_desc">为了充分利用Rhythm的功能，我们需要您的许可才能访问某些设备功能。</string>
+    <string name="onboarding_permissions_required_desc">Rhythm 需要访问您的音乐和通知。</string>
     <string name="onboarding_permission_music_title">音乐库访问权限</string>
     <string name="onboarding_permission_music_desc">读取本地音乐文件并在应用中显示</string>
     <string name="onboarding_permission_bluetooth_title">蓝牙连接权限</string>
@@ -494,7 +494,7 @@
     <string name="onboarding_permission_tip_1">授予所有权限以获得最佳体验</string>
     <string name="onboarding_permission_tip_2">您可以稍后在“设置”中更改权限</string>
     <!-- Onboarding Audio &amp; Playback -->
-    <string name="onboarding_default_screen_title">默认登陆屏幕</string>
+    <string name="onboarding_default_screen_title">默认启动页面</string>
     <string name="onboarding_default_screen_desc">选择启动 Rhythm 时打开的屏幕</string>
     <string name="onboarding_system_volume_title">系统音量控制</string>
     <string name="onboarding_system_volume_desc">允许设备的物理音量按钮控制Rhythm的播放音量。</string>
@@ -767,7 +767,7 @@
     <string name="settings_library_tab_order_desc">选项卡排列</string>
     <string name="settings_section_user_interface">导航和控制</string>
     <string name="settings_language">语言</string>
-    <string name="settings_language_desc">英语、西班牙语</string>
+    <string name="settings_language_desc">切换应用语言</string>
     <string name="settings_haptic_feedback">触觉反馈</string>
     <string name="settings_haptic_feedback_desc">点击反馈</string>
     <string name="settings_section_queue_playback">队列与播放</string>
@@ -1734,7 +1734,7 @@
     <string name="deviceconfigurationbottomsheet_brand_optional">品牌（可选）</string>
     <string name="deviceconfigurationbottomsheet_eg_sony">例如，索尼</string>
     <string name="deviceconfigurationbottomsheet_select_autoeq_profile">选择 AutoEQ 配置文件</string>
-    <string name="multiselectionbottomsheet_go_to_album">前往相册</string>
+    <string name="multiselectionbottomsheet_go_to_album">前往专辑</string>
     <string name="multiselectionbottomsheet_go_to_artist">前往艺术家</string>
     <string name="multiselectionbottomsheet_edit_tags">编辑标签</string>
     <string name="multiselectionbottomsheet_multiselection">多选</string>
@@ -2534,4 +2534,12 @@
     <string name="settings_auto_play_on_launch_desc">打开 Rhythm 时自动恢复队列播放</string>
     <string name="settings_infinite_shuffle">无限随机播放</string>
     <string name="settings_infinite_shuffle_desc">随机播放到达队列末尾时，持续从音乐库追加随机歌曲</string>
+    <string name="onboardingscreen_mode_local_desc">播放存储在您设备上的音频文件</string>
+    <string name="onboarding_path_title">我们应该设置多少内容？</string>
+    <string name="onboarding_path_express">快速设置</string>
+    <string name="onboarding_path_express_desc">仅设置必要项，随后畅享音乐。</string>
+    <string name="onboarding_path_guided">引导式设置</string>
+    <string name="onboarding_path_guided_desc">仅设置尚未完成的部分。</string>
+    <string name="onboarding_path_complete">完整设置</string>
+    <string name="onboarding_path_complete_desc">设置所有项目及更多选项。</string>
 </resources>
