@@ -114,7 +114,11 @@ jobs:
               continue
             fi
 
-            if ! gh pr merge "$PR" --repo "$REPO" --squash --delete-branch \
+            # Merge (never squash) Weblate PRs. Weblate needs the original
+            # translation commits to land in main's history so its next pull can
+            # fast-forward; squashing rewrites them and leaves Weblate stuck in
+            # a conflicting rebase on every subsequent sync.
+            if ! gh pr merge "$PR" --repo "$REPO" --merge --delete-branch \
                 --subject "chore(i18n): sync translations from Weblate" \
                 --body "Auto-merged by weblate-sync.yml workflow."; then
               echo "::error::Failed to merge Weblate PR #$PR"
