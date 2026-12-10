@@ -219,6 +219,36 @@ class ReplayGainAudioProcessorTest {
     }
 
     @Test
+    fun queueInput_boostGainOnLoudSamples_doesNotWrapSign() {
+        val format = createStereo16BitFormat()
+
+        // +3 dB non-RG preamp boost, no tags, reduceGain off -> integer gain path, target ~1.412
+        processor.setMode(ReplayGainUtil.Mode.Track)
+        processor.setNonRgGain(3)
+        processor.configure(format)
+        processor.flush(AudioProcessor.StreamMetadata.DEFAULT)
+
+        // Input 2 stereo frames: loud positive samples ramped up by the boost
+        val input = createByteBufferWithShorts(30000, 32767, -30000, -32767)
+        processor.queueInput(input)
+
+        val output = processor.output
+        val shortBuffer = output.asShortBuffer()
+        assertEquals(4, shortBuffer.remaining())
+
+        val s0 = shortBuffer.get()
+        val s1 = shortBuffer.get()
+        val s2 = shortBuffer.get()
+        val s3 = shortBuffer.get()
+
+        // Sign must never wrap: positive samples stay positive, negative stay negative
+        assertTrue("positive sample wrapped: $s0", s0 > 0)
+        assertTrue("positive sample wrapped: $s1", s1 > 0)
+        assertTrue("negative sample wrapped: $s2", s2 < 0)
+        assertTrue("negative sample wrapped: $s3", s3 < 0)
+    }
+
+    @Test
     fun queueInput_whenTargetGainDiffersFromCurrentGain_smoothlyRampsGain() {
         val sampleRate = 44100
         val format = createStereo16BitFormat(sampleRate)
