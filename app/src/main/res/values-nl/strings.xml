@@ -6,10 +6,10 @@
     <string name="library">Bibliotheek</string>
     <string name="search">Zoeken</string>
     <!-- Media3 notification configuration -->
-    <string name="media3_notification_channel_name">Rhythm Muziek</string>
+    <string name="media3_notification_channel_name">Rhythm speelt nu</string>
     <string name="media3_notification_channel_description">Bedieningselementen voor het afspelen van media</string>
     <!-- Widget strings -->
-    <string name="widget_description_glance">Rhythm Muziek - Regel het afspelen met 9 responsieve lay-outs, Material 3 ontwerp en realtime statusupdates</string>
+    <string name="widget_description_glance">Zie wat er afgespeeld wordt en bedien je muziek vanaf je startscherm — afspelen, pauzeren, overslaan en meer.</string>
     <string name="widget_name_glance">Rhythm Muziek</string>
     <string name="unknown_artist">Onbekende kunstenaar</string>
     <string name="play_pause">Afspelen/pauzeren</string>
@@ -25,16 +25,16 @@
     <!-- Settings - Notifications -->
     <string name="settings_notifications">Meldingen</string>
     <string name="settings_notifications_updates_group">App-updates</string>
-    <string name="settings_notifications_rhythm_guard_group">Rhythm Bewaker</string>
-    <string name="settings_notifications_rhythm_pulse_group">Rhythm Tips</string>
-    <string name="settings_update_notifications_merged_desc">Ontvang meldingen voor nieuwe versies en resultaten van achtergrondupdatecontroles</string>
-    <string name="settings_rhythm_guard_alert_notifications">Veiligheidswaarschuwingen</string>
-    <string name="settings_rhythm_guard_alert_notifications_desc">Toon een melding wanneer Rhythm Guard een riskant volume of blootstelling detecteert</string>
-    <string name="settings_rhythm_guard_timer_notifications">Pauzetimermeldingen</string>
-    <string name="settings_rhythm_guard_timer_notifications_desc">Toon meldingen voor geplande pauzes en actieve time-outaftellingen</string>
-    <string name="settings_rhythm_pulse_notifications">Rhythm Tipsmeldingen</string>
-    <string name="settings_rhythm_pulse_notifications_desc">Ontvang vriendelijke herinneringen en luistertips.</string>
-    <string name="settings_rhythm_pulse_interval">Tips-interval</string>
+    <string name="settings_notifications_rhythm_guard_group">Rhythm bewaker veiligheid</string>
+    <string name="settings_notifications_rhythm_pulse_group">Luisterhoogtepunten &amp; tips</string>
+    <string name="settings_update_notifications_merged_desc">Ontvang meldingen wanneer er updates klaarstaan voor Rhythm</string>
+    <string name="settings_rhythm_guard_alert_notifications">Gehoorbeschermingswaarschuwingen</string>
+    <string name="settings_rhythm_guard_alert_notifications_desc">Waarschuwen wannneer het luisteren veilige limieten overschrijdt</string>
+    <string name="settings_rhythm_guard_timer_notifications">Luisterpauzeassistent</string>
+    <string name="settings_rhythm_guard_timer_notifications_desc">Toon aftelmeldingen gedurende geplande pauzes</string>
+    <string name="settings_rhythm_pulse_notifications">Luisterhoogtepunten &amp; tips</string>
+    <string name="settings_rhythm_pulse_notifications_desc">Ontvang luisterhoogtepunten en handige tips.</string>
+    <string name="settings_rhythm_pulse_interval">Tipfrequentie</string>
     <!-- Settings - Queue & Playback -->
     <!-- Settings - Queue -->
     <string name="settings_queue">Wachtrij</string>
@@ -2415,4 +2415,11 @@
         <item quantity="other">%1$d afspeellijsten</item>
     </plurals>
     <string name="duration_minutes_format">%1$dm</string>
+    <string name="widget_tip_cookie_corners">Kies wat de onderhoeken van de cookie-widget doen — overslaan, husselen, herhalen, favoriet maken of verberg ze</string>
+    <string name="settings_notifications_library_group">Bibliotheek &amp; synchroniseren</string>
+    <string name="settings_notifications_system_group">Systeembediening</string>
+    <string name="settings_library_operations_notifications">Bibliotheek &amp; backups</string>
+    <string name="settings_library_operations_notifications_desc">Waarschuwingen voor scans en backups</string>
+    <string name="settings_system_notification_channels">Android-meldingsinstellingen</string>
+    <string name="settings_notification_permission_grant">Meldingen inschakelen</string>
 </resources>
