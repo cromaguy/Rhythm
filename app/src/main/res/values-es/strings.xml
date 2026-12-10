@@ -2710,7 +2710,7 @@
     <string name="settings_smart_playlist_forgotten_favorites_desc">Canciones favoritas que no has escuchado recientemente</string>
     <string name="settings_save_top_songs_as_playlist">Guardar en lista de reproducción</string>
     <string name="settings_crossfade_configuration">Configuración</string>
-    <string name="settings_smart_playlist_most_played">Más Escuchado</string>
+    <string name="settings_smart_playlist_most_played">Más reproduccidas</string>
     <string name="settings_smart_playlist_most_played_desc">Tus canciones más reproducidas de todos los tiempos</string>
     <plurals name="settings_saved_top_songs_playlist">
         <item quantity="one">Creada lista de reproducción \'%1$s\' con %2$d canción</item>
@@ -2720,4 +2720,11 @@
     <string name="folder_blocked_success">Carpeta bloqueada: %1$s</string>
     <string name="action_pause">Pausar</string>
     <string name="action_resume">Reanudar</string>
+    <string name="settings_crossfade_duration_help">Ajustar duración de la transición entre el inicio y final de las canciones</string>
+    <string name="settings_show_liked_in_playlists">Mostrar favoritas en la lista de reproducción</string>
+    <string name="settings_show_liked_in_playlists_desc">Mostrar las canciones favoritas de la lista de reproducción</string>
+    <string name="settings_smart_playlist_on_repeat_desc">Canciones más escuchadas en los últimos 14 días</string>
+    <string name="settings_smart_playlist_forgotten_favorites">Favoritas olvidadas</string>
+    <string name="settings_smart_playlist_recently_played_desc">Historial cronológico de tus canciones recientemente escuchadas</string>
+    <string name="settings_smart_playlists">Lista inteligente</string>
 </resources>
