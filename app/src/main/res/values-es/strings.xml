@@ -1586,7 +1586,7 @@
     <string name="settings_exp_codec_monitoring">Monitoreo de códec</string>
     <string name="settings_exp_codec_monitoring_desc">Registrar información de audio</string>
     <string name="settings_exp_audio_device_logging">Registro de dispositivo de audio</string>
-    <string name="settings_exp_audio_device_logging_desc">Registrar cambios de dispositivo</string>
+    <string name="settings_exp_audio_device_logging_desc">Registrar los cambios de salida de audio en los registros de diagnóstico</string>
     <string name="settings_exp_test_crash">Simular fallo</string>
     <string name="settings_exp_test_crash_desc">Genera un fallo de prueba para comprobar los informes de fallos</string>
     <string name="settings_broadcast_status_enabled">Habilitar transmisión de estado</string>
