@@ -38,27 +38,27 @@
     <!-- Settings - Queue & Playback -->
     <!-- Settings - Queue -->
     <string name="settings_queue">Wachtrij</string>
-    <string name="settings_queue_desc">Wachtrijregels, automatisch genereren, gedrag</string>
+    <string name="settings_queue_desc">Wachtrijgedrag, husselen en automatisch genereren</string>
     <string name="settings_queue_title">Wachtrij-instellingen</string>
     <!-- Settings - Playback -->
     <string name="settings_playback">Afspelen</string>
-    <string name="settings_playback_desc">Afspeelstatussen, crossfade, tijdformattering</string>
+    <string name="settings_playback_desc">Afspeelgedrag, crossfade en tijdweergave</string>
     <string name="settings_playback_title">Afspeelinstellingen</string>
-    <string name="settings_queue_behavior">Wachtrijregels en shuffle</string>
+    <string name="settings_queue_behavior">Nummers starten</string>
     <string name="settings_use_exoplayer_shuffle">Shuffle-engine</string>
     <string name="settings_use_exoplayer_shuffle_desc">Gebruik de tijdlijn van de speler voor de willekeurige volgorde.</string>
-    <string name="settings_auto_queue">Contextwachtrij</string>
-    <string name="settings_auto_queue_desc">Bouw een bijbehorende wachtrij wanneer het afspelen begint.</string>
-    <string name="settings_context_queue_preference">Voorkeur voor contextwachtrij</string>
-    <string name="settings_context_queue_preference_desc">Kies welke metagegevens de contextwachtrij als eerste prioriteit moet geven.</string>
-    <string name="settings_context_pref_artist_first">Kunstenaar eerst</string>
-    <string name="settings_context_pref_genre_first">Genre eerst</string>
-    <string name="settings_context_queue_persistence">Persistentie van contextwachtrijen</string>
-    <string name="settings_context_queue_persistence_desc">Kies of de contextwachtrij beschikbaar moet blijven nadat het afspelen is beëindigd.</string>
-    <string name="settings_context_persistence_persistent">Aanhoudend</string>
-    <string name="settings_context_persistence_ephemeral">Kortstondig</string>
-    <string name="settings_clear_queue_on_new_song">Wachtrij bij afspelen vervangen</string>
-    <string name="settings_clear_queue_on_new_song_desc">Het starten van een track vervangt de huidige wachtrij.</string>
+    <string name="settings_auto_queue">Automatisch toevoegen</string>
+    <string name="settings_auto_queue_desc">Vergelijkbare nummers toevoegen na het huidige nummer</string>
+    <string name="settings_context_queue_preference">Vergelijkbare nummers van</string>
+    <string name="settings_context_queue_preference_desc">Kies wat telt als vergelijkbare muziek.</string>
+    <string name="settings_context_pref_artist_first">Artiest</string>
+    <string name="settings_context_pref_genre_first">Genre</string>
+    <string name="settings_context_queue_persistence">Behouden na sluiten</string>
+    <string name="settings_context_queue_persistence_desc">Herstel de toegevoegde nummers wanneer je de app weer opent.</string>
+    <string name="settings_context_persistence_persistent">Behouden</string>
+    <string name="settings_context_persistence_ephemeral">Verwerpen</string>
+    <string name="settings_clear_queue_on_new_song">Wachtrij wissen voor nieuwe nummers</string>
+    <string name="settings_clear_queue_on_new_song_desc">Vervang de wachtrij wanneer er een ander nummer wordt afgespeeld</string>
     <string name="settings_playback_persistence">Afspeelstatus</string>
     <string name="settings_remember_repeat_mode">Aanhoudende herhaalmodus</string>
     <string name="settings_remember_repeat_mode_desc">Herstel de herhaalmodus na opnieuw opstarten.</string>
@@ -70,13 +70,13 @@
     <string name="settings_gapless_playback">Ononderbroken afspelen</string>
     <string name="settings_gapless_playback_desc">Wissel van nummer zonder stilte.</string>
     <string name="settings_crossfade">Track-crossfade</string>
-    <string name="settings_crossfade_desc">Meng uitgaande en inkomende nummers.</string>
+    <string name="settings_crossfade_desc">Nummers geleidelijk in elkaar over laten gaan</string>
     <string name="settings_crossfade_duration">Duur van fade</string>
     <string name="settings_crossfade_duration_desc">%1$.1f seconden</string>
     <string name="settings_crossfade_repeat_one">Crossfade in herhaling één</string>
-    <string name="settings_crossfade_repeat_one_desc">Crossfade toestaan bij het herhalen van één track.</string>
+    <string name="settings_crossfade_repeat_one_desc">Crossfade zelfs toepassen bij het herhalen van één nummer</string>
     <string name="settings_crossfade_on_skip">Crossfade bij overslaan</string>
-    <string name="settings_crossfade_on_skip_desc">Pas crossfade toe als je handmatig nummers overslaat.</string>
+    <string name="settings_crossfade_on_skip_desc">Crossfade toepassen als je handmatig nummers overslaat</string>
     <string name="settings_stop_playback_on_close">Stoppen bij app sluiten</string>
     <string name="settings_stop_playback_on_close_desc">Stop muziek wanneer de app wordt gesloten.</string>
     <string name="settings_time_display">Tijdformaat</string>
@@ -108,12 +108,12 @@
     <string name="settings_custom">Aangepast</string>
     <string name="settings_default">Standaard</string>
     <string name="settings_enable_default_playlists">Standaardafspeellijsten inschakelen</string>
-    <string name="settings_enable_default_playlists_desc">Maak automatisch recent toegevoegde en meest afgespeelde afspeellijsten</string>
+    <string name="settings_enable_default_playlists_desc">Automatisch slimme playlists maken en bijhouden</string>
     <!-- Operation Progress -->
     <string name="operation_exporting_playlists">Een back-up maken van uw aangepaste afspeellijsten…</string>
     <string name="operation_exporting_playlists_location">Een back-up maken van afspeellijsten naar opslag…</string>
     <string name="operation_importing_playlist">Afspeellijstbestand importeren…</string>
-    <string name="notification_operations_channel_name">Rhythm Bibliotheek</string>
+    <string name="notification_operations_channel_name">Rhythm-bibliotheeksynchronisering</string>
     <string name="notification_operations_channel_desc">Voortgang en resultaten voor bibliotheekscans en afspeellijstacties</string>
     <string name="notification_media_scan_title">Rhythm Bibliotheekscan</string>
     <string name="notification_media_scan_stage_songs">Apparaatopslag scannen voor audiotracks…</string>
@@ -2422,4 +2422,11 @@
     <string name="settings_library_operations_notifications_desc">Waarschuwingen voor scans en backups</string>
     <string name="settings_system_notification_channels">Android-meldingsinstellingen</string>
     <string name="settings_notification_permission_grant">Meldingen inschakelen</string>
+    <string name="settings_respect_album_on_play">Albums en artiesten op volgorde afspelen</string>
+    <string name="settings_respect_album_on_play_desc">Doorgaan met afspelen van de rest van het album of de artiest</string>
+    <string name="settings_keep_shuffle_on_selection">Husselen behouden bij het selecteren van een nummer</string>
+    <string name="settings_keep_shuffle_on_selection_desc">Houd husselen ingeschakeld bij het selecteren van een nieuw nummer.</string>
+    <string name="settings_mono_audio">Mono-audio</string>
+    <string name="settings_mono_audio_desc">Combineer stereokanalen voor luisteren met één oor</string>
+    <string name="device_mono_audio_title">Mono-audio op dit apparaat</string>
 </resources>
