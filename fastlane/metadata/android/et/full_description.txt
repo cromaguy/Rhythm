@@ -1,30 +1,20 @@
 Sinu muusika, sinu rütm
 
-Kasuta oma muusikakogu täiesti uuel viisil. Rhythm on kaunis ja avatud lähtekoodiga Material You kujunduskeeles muusikapleier melomaanidele, mis toetab nii kohalikku kui ka voogesituse taasesitust. Naudi kvaliteetset heli ilma välise jälitamiseta ja täiesti ilma reklaamideta.
+Rhythm on kaunis muusikamängija Androidile. See ühendab sinu kohaliku muusikakogu ja voogesitusserverid üheks rahulikuks, Material 3 Expressive’i stiilis kasutuskogemuseks.
 
-🔊 Audiofiili tasemel heli
-• Kõrge eraldusvõimega heli: Säilita algupärased diskreetimissagedused ja bitisügavused puhta, muutmata heli jaoks.
-• Täiustatud ekvalaiser: Täienda oma helikogemust 10-ribalise ekvalaiseri ja enam kui 6000 AutoEQ eelseadistusega, mis on kohandatud sinu konkreetsetele kõrvaklappidele.
-• Tipptasemel taasesitus: Naudi tõelist katkestusteta taasesitust ja kõigi peamiste vormingute tuge (FLAC, ALAC, Opus, WAV, MP3, OGG ja Dolby Atmos/EAC3-JOC).
+Kuula just nii, nagu soovid
+Mängi FLAC-, ALAC-, Opus-, WAV-, MP3-, OGG-, AIFF- ja DSD-faile ilma pausideta ja kõrge resolutsiooniga. Ühenda USB-DAC bititäpseks taasesituseks, kujunda heli kümne sagedusribaga ekvalaiseriga või vali oma kõrvaklappidele sobiv profiil üle 6000 AutoEQ-profiili hulgast.
 
-🎨 Imeilus Material 3 kujundus
-• Dünaamilised värvid: Rakenduse kujundus kohandub kaunilt sinu taustapildi (Android 12+) ja hetkel esitatava albumi kaanepildiga.
-• Sujuv kasutajaliides: Koge väljendusrikkaid kujundeid, sujuvaid animatsioone ja kaasahaaravat segajateta laulusõnade vaadet.
-• Kohanduvad vidinad: Juhi oma muusikat otse avaekraanilt tänapäevases Material 3 kujunduses vidinaga.
+Muusikakogu, mis tundub just sinu omana
+Sirvi laule, albumeid, artiste, esitusloendeid, žanreid ja kaustu. Skaneeri soovi korral, määra ruudustiku suurus ja hoia kõik korras lemmikute, järjehoidjate ja kuulamisstatistika abil. Kui tahad, siis tee oma seadistustest varukoopia.
 
-📚 Nutikas muusikakogu ja laulusõnad
-• Kahel moel taasesitus: Vaheta sujuvalt oma kohaliku muusikakogu ja voogesitusserverite vahel (Subsonic, Navidrome, Jellyfin).
-• Sünkroonitud laulusõnad: Laula kaasa sõnade kaupa esiletõstmisega LRCLibi kaudu või kasuta kohalikku muutmisvaadet kohandatud nihkete jaoks.
-• Täiuslik korrastamine: Sirvi oma muusikat lugude, meeldimiste, esitusloendite, albumite, esitajate, albumi esitajate, kuupäevade või kaustade järgi.
-• Võimas mitmikvalik:** Halda oma esitusjärjekorda, jaga või kustuta korraga mitu lugu hulgitöötluse abil.
-• Usaldusväärne skaneerimine: Täismahuline multimeediaskanner tagab, et ühtegi lugu ei jää kunagi leidmata, sealhulgas saad lubatud vorminguid seadistada.
+Laulusõnad, mis peavad järge
+Jälgi sünkroonitud laulusõnu LRCLibist, sisseehitatud siltidest ja TTML-ist, koos sõna-sõnalt esiletõstmise, tõlgete ja vaiksete instrumentaalpauside indikaatoriga. Puuduta rida, et otsida või jagada laulusõnakaarti.
 
-⚙️ Rohkelt funktsionaalsust
-• Rhythm Guard: Lõimitud kuulmiskaitsesüsteem vanusepõhise helitugevuse kaitsega.
-• Sisseehitatud metaandmete muutmisvaade koos Deezeri ja YouTube Musicu kaanekujunduse lõimingutega.
-• Unetaimer, taasesituse statistika ja töökindlust parandavad tööriistad kokkujooksmisvaba kasutuskogemuse jaoks.
-• Lihtne järjekorra haldamine ning M3U esitusloendite import ja eksport.
-• Rakendusesisesed automaatsed uuendused otse GitHubist.
+Loodud ühendamiseks
+Voogesta Subsonicuga ühilduvatest serveritest ja Jellyfinist, laadi albumeid alla vallasrežiimis kuulamiseks ja lisa muusikat esitusjärjekorda oma avavaatest. Sisse on ehitatud risthajutamine, automaatne miksimine, esitusvaljus tundlikkus, unetamer ja Rhythm Guardi kuulmiskaitse.
 
-🔒 100% privaatne
-Rhythm austab sinu andmeid. Rakenduses pole reklaame, analüütikat ega kontosid. Rakendus töötab täielikult võrguühenduseta ning on uhkelt avaldatud avatud lähtekoodi litsentsi alusel (GPL v3).
+Loomuomane privaatsus
+Pole reklaame. Pole analüütikat. Pole kontosid. Rhythm töötab täielikult ilma võrguühenduseta ja on uhkusega avaldatud avatud lähtekoodiga GPL v3 alusel.
+
+Sinu muusika, sinu Rhythm
