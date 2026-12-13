@@ -56,7 +56,7 @@ class LibraryTabPolicyTest {
         val hidden = setOf("ALBUM_ARTISTS", "SONGS")
 
         assertEquals(
-            listOf("ALBUMS", "LIKED", "ARTISTS", "PLAYLISTS"),
+            listOf("ALBUMS", "LIKED", "EXPLORER", "ARTISTS", "PLAYLISTS"),
             LibraryTabPolicy.resolveVisibleTabIds(
                 tabOrder = customOrder,
                 hiddenTabs = hidden,
@@ -89,17 +89,17 @@ class LibraryTabPolicyTest {
     @Test
     fun resolveVisibleTabIds_guaranteesNonEmptyFallbackWhenAllAllowedTabsHidden() {
         val order = listOf("EXPLORER", "ALBUMS", "SONGS")
-        val hiddenEverythingExceptExplorer = setOf("ALBUMS", "SONGS")
+        val hiddenAll = setOf("EXPLORER", "ALBUMS", "SONGS")
 
         val streamingFallback = LibraryTabPolicy.resolveVisibleTabIds(
             tabOrder = order,
-            hiddenTabs = hiddenEverythingExceptExplorer,
+            hiddenTabs = hiddenAll,
             isStreamingMode = true,
             unifiedLibraryEnabled = false
         )
         assertEquals(1, streamingFallback.size)
         assertTrue(streamingFallback.first() in LibraryTabPolicy.STREAMING_ALLOWED_TABS)
-        assertFalse(streamingFallback.contains("EXPLORER"))
+        assertTrue(LibraryTabPolicy.STREAMING_ALLOWED_TABS.contains("EXPLORER"))
     }
 
     @Test

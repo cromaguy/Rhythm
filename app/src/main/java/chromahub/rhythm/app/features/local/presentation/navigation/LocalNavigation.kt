@@ -163,6 +163,7 @@ import chromahub.rhythm.app.features.streaming.presentation.screens.toLibraryAlb
 import chromahub.rhythm.app.features.streaming.presentation.screens.toLibraryArtist
 import chromahub.rhythm.app.features.streaming.presentation.screens.toLibraryPlaylist
 import chromahub.rhythm.app.features.streaming.presentation.screens.toLibrarySong
+import chromahub.rhythm.app.features.streaming.presentation.screens.toStreamingSongFallback
 import chromahub.rhythm.app.features.streaming.presentation.model.StreamingServiceOptions
 import chromahub.rhythm.app.features.streaming.presentation.viewmodel.StreamingMusicViewModel
 import androidx.core.net.toUri
@@ -1112,7 +1113,10 @@ private fun LocalNavigationContent(
     }
     val playStreamingMappedQueue: (List<chromahub.rhythm.app.shared.data.model.Song>, Int, Boolean) -> Unit =
         { mappedSongs, startIndex, shuffle ->
-            val originals = mappedSongs.mapNotNull { streamingSongById[it.id] }
+            val fallbackSource = streamingMusicViewModel.currentService.value
+            val originals = mappedSongs.map { song ->
+                streamingSongById[song.id] ?: song.toStreamingSongFallback(fallbackSource)
+            }
             if (originals.isNotEmpty()) {
                 streamingMusicViewModel.playQueue(originals, startIndex, shuffle, pinStartIndex = shuffle)
             }
@@ -4064,27 +4068,23 @@ private fun LocalNavigationContent(
                             }
                         },
                         onStreamingPlayNext = { song ->
-                            streamingSongById[song.id]?.let { original ->
-                                streamingMusicViewModel.playNext(original, viewModel)
-                            }
+                            val resolved = streamingSongById[song.id] ?: song.toStreamingSongFallback(streamingMusicViewModel.currentService.value)
+                            streamingMusicViewModel.playNext(resolved, viewModel)
                         },
                         onStreamingAddToQueue = { song ->
-                            streamingSongById[song.id]?.let { original ->
-                                streamingMusicViewModel.addSongToQueue(original, viewModel)
-                            }
+                            val resolved = streamingSongById[song.id] ?: song.toStreamingSongFallback(streamingMusicViewModel.currentService.value)
+                            streamingMusicViewModel.addSongToQueue(resolved, viewModel)
                         },
                         onStreamingToggleFavorite = if (isStreamingMode) ({ song ->
-                            streamingSongById[song.id]?.let { original ->
-                                val isLiked = streamingLikedSongIds.contains(original.id)
-                                if (isLiked) streamingMusicViewModel.unlikeSong(original)
-                                else streamingMusicViewModel.likeSong(original)
-                            }
+                            val resolved = streamingSongById[song.id] ?: song.toStreamingSongFallback(streamingMusicViewModel.currentService.value)
+                            val isLiked = streamingLikedSongIds.contains(resolved.id)
+                            if (isLiked) streamingMusicViewModel.unlikeSong(resolved)
+                            else streamingMusicViewModel.likeSong(resolved)
                         }) else null,
                         onStreamingSetFavorite = if (isStreamingMode) ({ song, shouldLike ->
-                            streamingSongById[song.id]?.let { original ->
-                                if (shouldLike) streamingMusicViewModel.likeSong(original)
-                                else streamingMusicViewModel.unlikeSong(original)
-                            }
+                            val resolved = streamingSongById[song.id] ?: song.toStreamingSongFallback(streamingMusicViewModel.currentService.value)
+                            if (shouldLike) streamingMusicViewModel.likeSong(resolved)
+                            else streamingMusicViewModel.unlikeSong(resolved)
                         }) else null,
                         streamingFavoriteSongIds = streamingLikedSongIds,
                         streamingDownloadedSongIds = streamingDownloadedSongIds,
@@ -4093,14 +4093,17 @@ private fun LocalNavigationContent(
                             if (streamingDownloadedSongIds.contains(song.id)) {
                                 streamingMusicViewModel.removeDownload(song.id)
                             } else {
-                                val orig = streamingSongById[song.id]
-                                if (orig != null) {
-                                    streamingMusicViewModel.downloadSong(orig)
-                                } else {
-                                    streamingMusicViewModel.downloadSongById(song.id)
-                                }
+                                val orig = streamingSongById[song.id] ?: song.toStreamingSongFallback(streamingMusicViewModel.currentService.value)
+                                streamingMusicViewModel.downloadSong(orig)
                             }
-                        }) else null
+                        }) else null,
+                        streamingServiceId = streamingServiceId,
+                        onLoadRemoteFolder = { folderId ->
+                            streamingMusicViewModel.getRemoteFolderContents(folderId)
+                        },
+                        onCollectRemoteFolderSongs = { folderId ->
+                            streamingMusicViewModel.collectRemoteFolderSongs(folderId).map { it.toLibrarySong() }
+                        }
                     )
                 }
 

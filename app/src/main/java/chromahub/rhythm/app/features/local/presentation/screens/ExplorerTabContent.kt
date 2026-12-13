@@ -77,6 +77,8 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
 import androidx.core.net.toUri
+import chromahub.rhythm.app.features.streaming.domain.model.StreamingFolderContents
+import chromahub.rhythm.app.features.streaming.presentation.screens.toLibrarySong
 import chromahub.rhythm.app.infrastructure.provider.RhythmAlbumArtProvider
 import java.util.Locale
 
@@ -178,10 +180,22 @@ fun SingleCardExplorerContent(
     onSongLongPress: (Song) -> Unit = {},
     onSongSelectionToggle: (Song) -> Unit = {},
     multiSelectionState: chromahub.rhythm.app.features.local.presentation.viewmodel.MultiSelectionStateHolder? = null,
-    explorerSortOrder: ExplorerSortOrder = ExplorerSortOrder.FILENAME_ASC
+    explorerSortOrder: ExplorerSortOrder = ExplorerSortOrder.FILENAME_ASC,
+    isStreamingMode: Boolean = false,
+    unifiedLibraryEnabled: Boolean = false,
+    streamingServiceId: String = "",
+    streamingServiceName: String = "",
+    streamingServiceConnected: Boolean = false,
+    onLoadRemoteFolder: (suspend (folderId: String?) -> Result<StreamingFolderContents>)? = null,
+    onCollectRemoteFolderSongs: (suspend (folderId: String) -> List<Song>)? = null,
+    onStreamingAddToQueue: ((Song) -> Unit)? = null
 ) {
     val context = LocalContext.current
     val activity = context as Activity
+    val folderActionScope = rememberCoroutineScope()
+    val isPureStreamingExplorer = isStreamingMode && !unifiedLibraryEnabled
+    val showRemoteRootInUnified = !isStreamingMode && unifiedLibraryEnabled && streamingServiceConnected && onLoadRemoteFolder != null
+    val resolvedServiceId = streamingServiceId.trim().lowercase().ifBlank { "streaming" }
     
     // State for creating playlist from folder
     var showCreatePlaylistDialog by remember { mutableStateOf(false) }
@@ -217,8 +231,7 @@ fun SingleCardExplorerContent(
         showPermissionDialog = !hasStoragePermission
     }
 
-    // Permission not granted - show request UI
-    if (!hasStoragePermission || showPermissionDialog) {
+    if (!isPureStreamingExplorer && (!hasStoragePermission || showPermissionDialog)) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -380,136 +393,186 @@ fun SingleCardExplorerContent(
     val directoryCache = remember { mutableMapOf<String?, List<ExplorerItem>>() }
     var lastCacheVersion by remember { mutableIntStateOf(-1) }
     var debounceJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
+    var remoteLoadError by remember { mutableStateOf<String?>(null) }
+    val remoteContextKey = "$isStreamingMode|$unifiedLibraryEnabled|$resolvedServiceId|$streamingServiceConnected"
+    var lastRemoteContextKey by remember { mutableStateOf(remoteContextKey) }
 
     val preferSongArtwork by appSettings.preferSongArtwork.collectAsState()
     val losslessArtwork by appSettings.isLosslessArtworkActive.collectAsState()
+
+    LaunchedEffect(remoteContextKey) {
+        if (lastRemoteContextKey != remoteContextKey) {
+            directoryCache.clear()
+            remoteLoadError = null
+            lastRemoteContextKey = remoteContextKey
+            if (RemoteExplorerPath.isRemotePath(currentPath)) {
+                val pathService = RemoteExplorerPath.serviceId(currentPath)
+                if (!streamingServiceConnected || (pathService != null && !pathService.equals(resolvedServiceId, ignoreCase = true))) {
+                    onPathChanged(null)
+                }
+            }
+        }
+    }
+
+    suspend fun loadExplorerItemsForPath(targetPath: String?): Pair<List<ExplorerItem>, String?> {
+        val isRemoteTarget = RemoteExplorerPath.isRemotePath(targetPath) || (isPureStreamingExplorer && targetPath == null)
+        if (isRemoteTarget) {
+            val loader = onLoadRemoteFolder
+            if (loader == null || !streamingServiceConnected) {
+                return emptyList<ExplorerItem>() to "Streaming service is not connected"
+            }
+            val remoteFolderId = RemoteExplorerPath.currentFolderId(targetPath)
+            val result = loader.invoke(remoteFolderId)
+            return result.fold(
+                onSuccess = { contents ->
+                    val activeSvc = RemoteExplorerPath.serviceId(targetPath) ?: resolvedServiceId
+                    val folderItems = contents.folders.map { folder ->
+                        ExplorerItem(
+                            name = folder.name,
+                            path = RemoteExplorerPath.appendSegment(targetPath, activeSvc, folder.id, folder.name),
+                            isDirectory = true,
+                            itemCount = folder.itemCount,
+                            type = ExplorerItemType.FOLDER,
+                            song = null
+                        )
+                    }
+                    val songItems = contents.songs.map { streamingSong ->
+                        val mappedSong = streamingSong.toLibrarySong()
+                        ExplorerItem(
+                            name = mappedSong.title,
+                            path = mappedSong.uri.toString(),
+                            isDirectory = false,
+                            itemCount = 1,
+                            type = ExplorerItemType.FILE,
+                            song = mappedSong,
+                            lastModifiedMs = mappedSong.dateModified
+                        )
+                    }
+                    (folderItems + songItems) to null
+                },
+                onFailure = { error ->
+                    emptyList<ExplorerItem>() to (error.message ?: "Failed to load remote folders")
+                }
+            )
+        }
+
+        return if (targetPath == null) {
+            val localRoots = getStorageRoots(context, mediaScanMode, whitelistedFolders)
+            if (showRemoteRootInUnified) {
+                val remoteRoot = ExplorerItem(
+                    name = streamingServiceName.ifBlank { "Cloud Library" },
+                    path = RemoteExplorerPath.serviceRootPath(resolvedServiceId),
+                    isDirectory = true,
+                    itemCount = 0,
+                    type = ExplorerItemType.STORAGE,
+                    song = null
+                )
+                (localRoots + remoteRoot) to null
+            } else {
+                localRoots to null
+            }
+        } else {
+            getDirectoryContentsOptimized(
+                directoryPath = targetPath,
+                songPathMap = songPathMap,
+                context = context,
+                mediaScanMode = mediaScanMode,
+                whitelistedFolders = whitelistedFolders,
+                preferSongArtwork = preferSongArtwork,
+                losslessArtwork = losslessArtwork
+            ) to null
+        }
+    }
 
     LaunchedEffect(reloadTrigger) {
         if (reloadTrigger > 0) {
             hasStoragePermission = StoragePathUtils.hasAudioStoragePermission(context)
             directoryCache.clear()
             val cacheKey = currentPath
-            directoryCache.remove(cacheKey)
             debounceJob?.cancel()
-            
-            if (currentPath == null) {
-                val storageItems = getStorageRoots(context, mediaScanMode, whitelistedFolders)
-                currentItems = storageItems
-                directoryCache[cacheKey] = storageItems
-                isLoadingDirectory = false
-            } else {
-                if (isPathMapLoading) {
-                    isLoadingDirectory = true
-                    return@LaunchedEffect
-                }
-                
+            val isRemoteTarget = RemoteExplorerPath.isRemotePath(currentPath) || (isPureStreamingExplorer && currentPath == null)
+            if (currentPath != null && !isRemoteTarget && isPathMapLoading) {
                 isLoadingDirectory = true
-                try {
-                    val items = withContext(Dispatchers.IO) {
-                        getDirectoryContentsOptimized(
-                            directoryPath = currentPath,
-                            songPathMap = songPathMap,
-                            context = context,
-                            mediaScanMode = mediaScanMode,
-                            whitelistedFolders = whitelistedFolders,
-                            preferSongArtwork = preferSongArtwork,
-                            losslessArtwork = losslessArtwork
-                        )
-                    }
-                    val sortedItems = items.sortedWith(
-                        compareBy<ExplorerItem> { it.type != ExplorerItemType.FOLDER }
-                            .thenBy { it.name.lowercase() }
-                    )
-                    currentItems = sortedItems
-                    directoryCache[cacheKey] = sortedItems
-                } catch (e: Exception) {
-                    currentItems = emptyList()
-                } finally {
-                    isLoadingDirectory = false
+                return@LaunchedEffect
+            }
+
+            isLoadingDirectory = true
+            try {
+                val (items, loadErr) = withContext(Dispatchers.IO) {
+                    loadExplorerItemsForPath(currentPath)
                 }
+                remoteLoadError = loadErr
+                val sortedItems = ExplorerSortPolicy.sortItems(items, explorerSortOrder)
+                currentItems = sortedItems
+                if (loadErr == null) {
+                    directoryCache[cacheKey] = sortedItems
+                }
+            } catch (_: Exception) {
+                currentItems = emptyList()
+            } finally {
+                isLoadingDirectory = false
+                isInitialLoading = false
             }
         }
     }
 
-    LaunchedEffect(currentPath, songPathMap, mediaScanMode, whitelistedFolders, hasStoragePermission) {
+    LaunchedEffect(currentPath, songPathMap, mediaScanMode, whitelistedFolders, hasStoragePermission, remoteContextKey) {
         debounceJob?.cancel()
-        if (!hasStoragePermission) {
+        val isRemoteTarget = RemoteExplorerPath.isRemotePath(currentPath) || (isPureStreamingExplorer && currentPath == null)
+        if (!isPureStreamingExplorer && !isRemoteTarget && !hasStoragePermission) {
             isLoadingDirectory = false
             isInitialLoading = false
             return@LaunchedEffect
         }
         val cacheKey = currentPath
-        
-        if (currentPath == null) {
+
+        if (currentPath != null && !isRemoteTarget && isPathMapLoading) {
             isLoadingDirectory = true
-            val storageItems = withContext(Dispatchers.IO) {
-                getStorageRoots(context, mediaScanMode, whitelistedFolders)
-            }
-            currentItems = storageItems
-            directoryCache[cacheKey] = storageItems
+            return@LaunchedEffect
+        }
+
+        if (!isRemoteTarget && lastCacheVersion != songPathMapVersion) {
+            android.util.Log.d("LibraryScreen", "SongPathMap version changed, clearing cache")
+            directoryCache.clear()
+            lastCacheVersion = songPathMapVersion
+        }
+
+        val cached = directoryCache[cacheKey]
+        if (cached != null) {
+            remoteLoadError = null
             isLoadingDirectory = false
             isInitialLoading = false
+            currentItems = cached
         } else {
-            if (isPathMapLoading) {
-                isLoadingDirectory = true
-                return@LaunchedEffect
-            }
-            
-            if (lastCacheVersion != songPathMapVersion) {
-                android.util.Log.d("LibraryScreen", "SongPathMap version changed, clearing cache")
-                directoryCache.clear()
-                lastCacheVersion = songPathMapVersion
-            }
-            
-            val cached = directoryCache[cacheKey]
-            if (cached != null) {
-                isLoadingDirectory = false
-                currentItems = cached
-            } else {
-                isLoadingDirectory = true
-                currentItems = emptyList()
-                
-                debounceJob = launch {
-                    try {
-                        val items = withContext(Dispatchers.IO) {
-                            getDirectoryContentsOptimized(
-                                directoryPath = currentPath,
-                                songPathMap = songPathMap,
-                                context = context,
-                                mediaScanMode = mediaScanMode,
-                                whitelistedFolders = whitelistedFolders,
-                                preferSongArtwork = preferSongArtwork,
-                                losslessArtwork = losslessArtwork
-                            )
-                        }
-                        
-                        val sortedItems = items.sortedWith(
-                            compareBy<ExplorerItem> { it.type != ExplorerItemType.FOLDER }
-                                .thenBy { it.name.lowercase() }
-                        )
-                        
-                        if (isActive) {
-                            currentItems = sortedItems
+            isLoadingDirectory = true
+            currentItems = emptyList()
+
+            debounceJob = launch {
+                try {
+                    val (items, loadErr) = withContext(Dispatchers.IO) {
+                        loadExplorerItemsForPath(currentPath)
+                    }
+                    val sortedItems = ExplorerSortPolicy.sortItems(items, explorerSortOrder)
+                    if (isActive) {
+                        remoteLoadError = loadErr
+                        currentItems = sortedItems
+                        if (loadErr == null) {
                             if (directoryCache.size >= 20) {
                                 directoryCache.remove(directoryCache.keys.first())
                             }
                             directoryCache[cacheKey] = sortedItems
                         }
-                    } catch (e: Exception) {
-                        if (isActive) {
-                            android.util.Log.e("LibraryScreen", "Error loading directory $currentPath", e)
-                            isInitialLoading = false
-                            val previousCache = directoryCache[cacheKey]
-                            if (previousCache != null) {
-                                currentItems = previousCache
-                            } else {
-                                currentItems = emptyList()
-                            }
-                        }
-                    } finally {
-                        if (isActive) {
-                            isLoadingDirectory = false
-                        }
+                    }
+                } catch (e: Exception) {
+                    if (isActive) {
+                        android.util.Log.e("LibraryScreen", "Error loading directory $currentPath", e)
+                        isInitialLoading = false
+                        currentItems = directoryCache[cacheKey] ?: emptyList()
+                    }
+                } finally {
+                    if (isActive) {
+                        isLoadingDirectory = false
+                        isInitialLoading = false
                     }
                 }
             }
@@ -529,9 +592,65 @@ fun SingleCardExplorerContent(
         onFolderSongsChanged(currentFolderSongs)
     }
 
+    fun resolveParentNavigationPath(path: String): String? {
+        return if (RemoteExplorerPath.isRemotePath(path)) {
+            RemoteExplorerPath.parentPath(path, allowServiceRoot = !isPureStreamingExplorer)
+        } else {
+            getParentPath(path)
+        }
+    }
+
+    val onCreatePlaylistFromFolder: ((ExplorerItem) -> Unit)? = if (isStreamingMode) null else { folderItem ->
+        if (RemoteExplorerPath.isRemotePath(folderItem.path)) {
+            val remoteId = RemoteExplorerPath.currentFolderId(folderItem.path)
+            val collector = onCollectRemoteFolderSongs
+            if (remoteId != null && collector != null) {
+                folderActionScope.launch {
+                    val folderSongs = collector.invoke(remoteId)
+                    if (folderSongs.isNotEmpty()) {
+                        folderSongsForPlaylist = folderSongs
+                        playlistNamePrefix = folderItem.name
+                        showCreatePlaylistDialog = true
+                    }
+                }
+            }
+        } else {
+            val folderSongs = findSongsInFolder(folderItem.path, songPathMap, songs, context)
+            if (folderSongs.isNotEmpty()) {
+                folderSongsForPlaylist = folderSongs
+                playlistNamePrefix = folderItem.name
+                showCreatePlaylistDialog = true
+            }
+        }
+    }
+
+    val onQueueFolder: (ExplorerItem) -> Unit = { folderItem ->
+        if (RemoteExplorerPath.isRemotePath(folderItem.path)) {
+            val remoteId = RemoteExplorerPath.currentFolderId(folderItem.path)
+            val collector = onCollectRemoteFolderSongs
+            if (remoteId != null && collector != null) {
+                folderActionScope.launch {
+                    val folderSongs = collector.invoke(remoteId)
+                    if (folderSongs.isNotEmpty()) {
+                        if (isStreamingMode && onStreamingAddToQueue != null) {
+                            folderSongs.forEach { onStreamingAddToQueue(it) }
+                        } else {
+                            musicViewModel.addSongsToQueue(folderSongs)
+                        }
+                    }
+                }
+            }
+        } else {
+            val folderSongs = findSongsInFolder(folderItem.path, songPathMap, songs, context)
+            if (folderSongs.isNotEmpty()) {
+                musicViewModel.addSongsToQueue(folderSongs)
+            }
+        }
+    }
+
     BackHandler(enabled = currentPath != null && !isSelectionMode) {
         HapticUtils.performHapticFeedback(context, haptics, HapticType.HEAVY)
-        onPathChanged(getParentPath(currentPath!!))
+        onPathChanged(resolveParentNavigationPath(currentPath!!))
     }
 
     AnimatedContent(
@@ -662,18 +781,30 @@ fun SingleCardExplorerContent(
 
             if (!isInitialLoading && activePath == null && pinnedFolders.isNotEmpty()) {
                 val existingPinnedFolders = pinnedFolders.filter { pinnedPath ->
-                    try {
-                        val file = File(pinnedPath)
-                        file.exists() && file.isDirectory && file.canRead()
-                    } catch (e: Exception) {
+                    if (RemoteExplorerPath.isRemotePath(pinnedPath)) {
+                        (isStreamingMode || unifiedLibraryEnabled) && streamingServiceConnected &&
+                            RemoteExplorerPath.serviceId(pinnedPath).equals(resolvedServiceId, ignoreCase = true)
+                    } else if (isPureStreamingExplorer) {
                         false
+                    } else {
+                        try {
+                            val file = File(pinnedPath)
+                            file.exists() && file.isDirectory && file.canRead()
+                        } catch (e: Exception) {
+                            false
+                        }
                     }
                 }
 
                 if (existingPinnedFolders.isNotEmpty()) {
                     val pinnedFolderItems = existingPinnedFolders.map { folderPath ->
-                        val folderName = File(folderPath).name
-                        val itemCount = countAudioFilesInDirectoryShallow(File(folderPath), audioExtensions)
+                        val isRemotePin = RemoteExplorerPath.isRemotePath(folderPath)
+                        val folderName = if (isRemotePin) {
+                            RemoteExplorerPath.currentFolderName(folderPath) ?: folderPath
+                        } else {
+                            File(folderPath).name
+                        }
+                        val itemCount = if (isRemotePin) 0 else countAudioFilesInDirectoryShallow(File(folderPath), audioExtensions)
                         ExplorerItem(
                             name = folderName,
                             path = folderPath,
@@ -728,20 +859,8 @@ fun SingleCardExplorerContent(
                             onPinToggle = {
                                 appSettings.removeFolderFromPinned(item.path)
                             },
-                            onPlayFolder = { folderItem ->
-                                val folderSongs = findSongsInFolder(folderItem.path, songPathMap, songs, context)
-                                if (folderSongs.isNotEmpty()) {
-                                    folderSongsForPlaylist = folderSongs
-                                    playlistNamePrefix = folderItem.name
-                                    showCreatePlaylistDialog = true
-                                }
-                            },
-                            onAddFolderToQueue = { folderItem ->
-                                val folderSongs = findSongsInFolder(folderItem.path, songPathMap, songs, context)
-                                if (folderSongs.isNotEmpty()) {
-                                    musicViewModel.addSongsToQueue(folderSongs)
-                                }
-                            },
+                            onPlayFolder = onCreatePlaylistFromFolder,
+                            onAddFolderToQueue = onQueueFolder,
                             currentSong = currentSong,
                             isPlaying = isPlaying,
                             itemShape = groupedLibraryItemShape(index, pinnedFolderItems.size)
@@ -750,9 +869,14 @@ fun SingleCardExplorerContent(
                 }
             }
 
-            if (!isPathLoading && activePath != null) {
+            val nonStorageItems = if (activePath == null) {
+                itemsForActivePath.filter { it.type != ExplorerItemType.STORAGE }
+            } else {
+                itemsForActivePath
+            }
+            if (!isPathLoading && nonStorageItems.isNotEmpty()) {
                 itemsIndexed(
-                    items = itemsForActivePath,
+                    items = nonStorageItems,
                     key = { _, item -> 
                         if (item.type == ExplorerItemType.FILE && item.song != null) {
                             "song_${item.song.id}"
@@ -804,27 +928,11 @@ fun SingleCardExplorerContent(
                                 }
                             }
                         } else null,
-                        onPlayFolder = if (item.type == ExplorerItemType.FOLDER) {
-                            { folderItem ->
-                                val folderSongs = findSongsInFolder(folderItem.path, songPathMap, songs, context)
-                                if (folderSongs.isNotEmpty()) {
-                                    folderSongsForPlaylist = folderSongs
-                                    playlistNamePrefix = folderItem.name
-                                    showCreatePlaylistDialog = true
-                                }
-                            }
-                        } else null,
-                        onAddFolderToQueue = if (item.type == ExplorerItemType.FOLDER) {
-                            { folderItem ->
-                                val folderSongs = findSongsInFolder(folderItem.path, songPathMap, songs, context)
-                                if (folderSongs.isNotEmpty()) {
-                                    musicViewModel.addSongsToQueue(folderSongs)
-                                }
-                            }
-                        } else null,
+                        onPlayFolder = if (item.type == ExplorerItemType.FOLDER) onCreatePlaylistFromFolder else null,
+                        onAddFolderToQueue = if (item.type == ExplorerItemType.FOLDER) onQueueFolder else null,
                         currentSong = currentSong,
                         isPlaying = isPlaying,
-                        itemShape = groupedLibraryItemShape(index, itemsForActivePath.size),
+                        itemShape = groupedLibraryItemShape(index, nonStorageItems.size),
                         isSelected = item.song?.let { selectedSongIds.contains(it.id) } ?: false,
                         isSelectionMode = isSelectionMode,
                         selectionIndex = item.song?.let { multiSelectionState?.getSelectionIndex(it.id) },
@@ -889,7 +997,7 @@ fun SingleCardExplorerContent(
                                 Spacer(modifier = Modifier.height(6.dp))
 
                                 Text(
-                                    text = if (activePath == null)
+                                    text = remoteLoadError ?: if (activePath == null)
                                         context.getString(R.string.explorer_no_storage_desc)
                                     else
                                         context.getString(R.string.explorer_empty_folder_desc),
@@ -898,7 +1006,7 @@ fun SingleCardExplorerContent(
                                     textAlign = TextAlign.Center
                                 )
 
-                                if (!hasStoragePermission || activePath == null) {
+                                if (!isPureStreamingExplorer && !RemoteExplorerPath.isRemotePath(activePath) && (!hasStoragePermission || activePath == null)) {
                                     Surface(
                                         color = MaterialTheme.colorScheme.surfaceContainerHighest,
                                         shape = RoundedCornerShape(12.dp),
@@ -930,7 +1038,7 @@ fun SingleCardExplorerContent(
                                     ExpressiveOutlinedButton(
                                         onClick = {
                                             HapticUtils.performHapticFeedback(context, haptics, HapticType.HEAVY)
-                                            onPathChanged(getParentPath(activePath))
+                                            onPathChanged(resolveParentNavigationPath(activePath))
                                         },
                                         contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp)
                                     ) {
@@ -2047,14 +2155,22 @@ fun ExplorerBreadcrumb(
     onNavigateTo: (String) -> Unit,
     onGoHome: () -> Unit,
     modifier: Modifier = Modifier,
-    scrollState: LazyListState = rememberLazyListState()
+    scrollState: LazyListState = rememberLazyListState(),
+    isPureStreamingMode: Boolean = false,
+    streamingServiceName: String = ""
 ) {
     val context = LocalContext.current
     val haptics = LocalHapticFeedback.current
     val rawSegments = path.split("/").filter { it.isNotEmpty() }
 
-    val displaySegments: List<Pair<String, String>> = remember(path) {
-        if (rawSegments.size >= 3 && rawSegments[0].equals("storage", true)
+    val displaySegments: List<Pair<String, String>> = remember(path, isPureStreamingMode, streamingServiceName) {
+        if (RemoteExplorerPath.isRemotePath(path)) {
+            RemoteExplorerPath.breadcrumbSegments(
+                path = path,
+                serviceDisplayName = streamingServiceName,
+                includeServiceRoot = !isPureStreamingMode
+            )
+        } else if (rawSegments.size >= 3 && rawSegments[0].equals("storage", true)
             && rawSegments[1].equals("emulated", true) && rawSegments[2] == "0"
         ) {
             val basePath = "/storage/emulated/0"
@@ -2302,6 +2418,7 @@ fun ExplorerItemCard(
                         ) {
                             Icon(
                                 imageVector = when {
+                                    RemoteExplorerPath.isRemotePath(item.path) -> MaterialSymbolIcon("cloud")
                                     item.name == "Internal Storage" -> RhythmIcons.Storage
                                     item.name.contains("USB", ignoreCase = true) -> MaterialSymbolIcon("usb")
                                     else -> MaterialSymbolIcon("sd_storage")

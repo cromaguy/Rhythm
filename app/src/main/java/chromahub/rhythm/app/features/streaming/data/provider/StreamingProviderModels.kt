@@ -66,6 +66,26 @@ data class ProviderArtist(
 )
 
 /**
+ * Lightweight folder entry model returned by streaming server folder browsing APIs.
+ */
+data class ProviderFolderItem(
+    val providerId: String,
+    val name: String,
+    val parentId: String? = null,
+    val isDirectory: Boolean = true,
+    val songCount: Int = 0,
+    val artworkUrl: String? = null
+)
+
+/**
+ * Child folders and audio tracks contained within a streaming server folder.
+ */
+data class ProviderFolderContents(
+    val folders: List<ProviderFolderItem> = emptyList(),
+    val songs: List<ProviderSong> = emptyList()
+)
+
+/**
  * Result of a successful provider connection/authentication.
  */
 data class ProviderConnectionResult(

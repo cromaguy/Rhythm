@@ -25,6 +25,8 @@ import chromahub.rhythm.app.features.streaming.data.provider.UserTrustManager
 import chromahub.rhythm.app.features.streaming.domain.model.BrowseCategory
 import chromahub.rhythm.app.features.streaming.domain.model.StreamingAlbum
 import chromahub.rhythm.app.features.streaming.domain.model.StreamingArtist
+import chromahub.rhythm.app.features.streaming.domain.model.StreamingFolder
+import chromahub.rhythm.app.features.streaming.domain.model.StreamingFolderContents
 import chromahub.rhythm.app.features.streaming.domain.model.StreamingPlaylist
 import chromahub.rhythm.app.features.streaming.domain.model.StreamingServiceId
 import chromahub.rhythm.app.features.streaming.domain.model.StreamingSong
@@ -1038,8 +1040,41 @@ class StreamingMusicRepositoryImpl(
                 (it.albumArtist.equals(albumArtist, ignoreCase = true) || it.artist.equals(albumArtist, ignoreCase = true))
             }
         }
-        
         return emptyList()
+    }
+
+    override suspend fun getFolderContents(folderId: String?): Result<StreamingFolderContents> {
+        val serviceId = activeServiceId()
+        if (!isServiceConnected(serviceId)) {
+            return Result.failure(IllegalStateException("Streaming service is not connected"))
+        }
+        if (appSettings.offlineMode.value || !NetworkUtils.isNetworkAvailable(context)) {
+            return Result.failure(IllegalStateException("Offline mode active or network unavailable"))
+        }
+
+        val sourceType = serviceToSourceType(serviceId)
+        val providerResult = when (serviceId) {
+            StreamingServiceId.SUBSONIC -> subsonicClient.getFolderContents(folderId)
+            StreamingServiceId.JELLYFIN -> jellyfinClient.getFolderContents(folderId)
+            else -> Result.failure(IllegalStateException("Folder browsing is not supported for $serviceId"))
+        }
+
+        return providerResult.map { contents ->
+            val folders = contents.folders.map { item ->
+                StreamingFolder(
+                    id = item.providerId,
+                    name = item.name,
+                    parentId = item.parentId,
+                    itemCount = item.songCount,
+                    artworkUri = item.artworkUrl,
+                    sourceType = sourceType
+                )
+            }
+            val songs = mapProviderSongs(serviceId, contents.songs)
+            songs.forEach { songCache[it.id] = it }
+            trimSongCache()
+            StreamingFolderContents(folders = folders, songs = songs)
+        }
     }
 
     override suspend fun getArtistAlbums(artistId: String): List<StreamingAlbum> {

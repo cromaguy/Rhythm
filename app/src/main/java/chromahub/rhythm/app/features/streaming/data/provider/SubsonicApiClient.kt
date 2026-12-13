@@ -242,6 +242,49 @@ class SubsonicApiClient internal constructor(
         }
     }
 
+    suspend fun getFolderContents(folderId: String? = null): Result<ProviderFolderContents> {
+        if (!isConnected()) {
+            return Result.failure(IllegalStateException("Subsonic service is not connected"))
+        }
+
+        return withContext(Dispatchers.IO) {
+            when {
+                folderId.isNullOrBlank() -> {
+                    val foldersResult = requestAndParse("getMusicFolders", emptyMap()) { response ->
+                        parseMusicFolders(response)
+                    }
+                    val rootFolders = foldersResult.getOrNull().orEmpty()
+                    when {
+                        foldersResult.isFailure -> return@withContext requestAndParse("getIndexes", emptyMap()) { response ->
+                            parseIndexesFolderContents(response, parentId = null)
+                        }
+                        rootFolders.size > 1 -> Result.success(ProviderFolderContents(folders = rootFolders))
+                        rootFolders.size == 1 -> {
+                            val singleMfId = rootFolders.first().providerId.removePrefix(MUSIC_FOLDER_ID_PREFIX)
+                            requestAndParse("getIndexes", mapOf("musicFolderId" to singleMfId)) { response ->
+                                parseIndexesFolderContents(response, parentId = folderId)
+                            }
+                        }
+                        else -> requestAndParse("getIndexes", emptyMap()) { response ->
+                            parseIndexesFolderContents(response, parentId = null)
+                        }
+                    }
+                }
+                folderId.startsWith(MUSIC_FOLDER_ID_PREFIX) -> {
+                    val mfId = folderId.removePrefix(MUSIC_FOLDER_ID_PREFIX)
+                    requestAndParse("getIndexes", mapOf("musicFolderId" to mfId)) { response ->
+                        parseIndexesFolderContents(response, parentId = folderId)
+                    }
+                }
+                else -> {
+                    requestAndParse("getMusicDirectory", mapOf("id" to folderId)) { response ->
+                        parseMusicDirectory(response, parentId = folderId)
+                    }
+                }
+            }
+        }
+    }
+
     suspend fun getAlbumList(type: String = "newest", limit: Int = 50): Result<List<ProviderAlbum>> {
         if (!isConnected()) {
             return Result.failure(IllegalStateException("Subsonic service is not connected"))
@@ -1054,6 +1097,100 @@ class SubsonicApiClient internal constructor(
         return builder.build().toString()
     }
 
+    internal fun parseMusicFolders(wrapper: JSONObject): List<ProviderFolderItem> {
+        val raw = wrapper.optJSONObject("musicFolders")?.opt("musicFolder")
+        return jsonObjects(raw).mapNotNull { folder ->
+            val id = folder.opt("id")?.toString()?.trim().orEmpty()
+            if (id.isBlank()) return@mapNotNull null
+            val name = folder.optString("name", "Music Library").ifBlank { "Folder $id" }
+            ProviderFolderItem(
+                providerId = "$MUSIC_FOLDER_ID_PREFIX$id",
+                name = name,
+                parentId = null,
+                isDirectory = true,
+                songCount = 0,
+                artworkUrl = null
+            )
+        }
+    }
+
+    internal fun parseIndexesFolderContents(
+        wrapper: JSONObject,
+        parentId: String?
+    ): ProviderFolderContents {
+        val indexesObj = wrapper.optJSONObject("indexes") ?: return ProviderFolderContents()
+        val folders = LinkedHashMap<String, ProviderFolderItem>()
+
+        fun addFolderEntries(raw: Any?) {
+            jsonObjects(raw).forEach { entry ->
+                val id = entry.opt("id")?.toString()?.trim().orEmpty()
+                val name = entry.optString("name", "").trim()
+                if (id.isNotBlank() && name.isNotBlank() && !folders.containsKey(id)) {
+                    val coverId = entry.optString("coverArt").takeIf { it.isNotBlank() }
+                    folders[id] = ProviderFolderItem(
+                        providerId = id,
+                        name = name,
+                        parentId = parentId,
+                        isDirectory = true,
+                        songCount = 0,
+                        artworkUrl = coverId?.let { buildCoverArtUrl(it, 500) }
+                    )
+                }
+            }
+        }
+
+        addFolderEntries(indexesObj.opt("shortcut"))
+        jsonObjects(indexesObj.opt("index")).forEach { indexBucket ->
+            addFolderEntries(indexBucket.opt("artist"))
+        }
+
+        val songs = parseSongList(indexesObj.opt("child"))
+        return ProviderFolderContents(
+            folders = folders.values.toList(),
+            songs = songs
+        )
+    }
+
+    internal fun parseMusicDirectory(
+        wrapper: JSONObject,
+        parentId: String?
+    ): ProviderFolderContents {
+        val directoryObj = wrapper.optJSONObject("directory") ?: return ProviderFolderContents()
+        val children = jsonObjects(directoryObj.opt("child"))
+        val folders = mutableListOf<ProviderFolderItem>()
+        val songs = mutableListOf<ProviderSong>()
+
+        for (child in children) {
+            val isDir = child.optBoolean("isDir", false)
+            if (isDir) {
+                val id = child.opt("id")?.toString()?.trim().orEmpty()
+                if (id.isBlank()) continue
+                val name = child.optString("title", child.optString("name", id)).ifBlank { id }
+                val coverId = child.optString("coverArt").takeIf { it.isNotBlank() }
+                folders.add(
+                    ProviderFolderItem(
+                        providerId = id,
+                        name = name,
+                        parentId = parentId,
+                        isDirectory = true,
+                        songCount = child.optInt("songCount", 0),
+                        artworkUrl = coverId?.let { buildCoverArtUrl(it, 500) }
+                    )
+                )
+            } else {
+                parseSingleSong(child)?.let { songs.add(it) }
+            }
+        }
+
+        return ProviderFolderContents(folders = folders, songs = songs)
+    }
+
+    private fun jsonObjects(element: Any?): List<JSONObject> = when (element) {
+        is JSONArray -> (0 until element.length()).mapNotNull { element.optJSONObject(it) }
+        is JSONObject -> listOf(element)
+        else -> emptyList()
+    }
+
     private fun parseSongList(songsElement: Any?): List<ProviderSong> {
         if (songsElement == null) return emptyList()
         return buildList {
@@ -1302,6 +1439,7 @@ class SubsonicApiClient internal constructor(
         private val URL_AUTH_PARAMS = setOf("u", "t", "s", "p", "v", "c", "f")
         private const val URL_REF_ID_PLACEHOLDER = "RHYTHMURLREFID"
         private const val CLIENT_ID = "Rhythm"
+        internal const val MUSIC_FOLDER_ID_PREFIX = "musicFolder::"
 
         /** Parallel getAlbum requests during a library sync. */
         private const val LIBRARY_FETCH_CONCURRENCY = 4

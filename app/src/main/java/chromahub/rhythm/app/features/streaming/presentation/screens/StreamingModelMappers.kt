@@ -9,6 +9,7 @@ import android.content.Context
 import android.net.Uri
 import androidx.core.net.toUri
 import chromahub.rhythm.app.R
+import chromahub.rhythm.app.core.domain.model.SourceType
 import chromahub.rhythm.app.features.streaming.domain.model.StreamingAlbum
 import chromahub.rhythm.app.features.streaming.domain.model.StreamingArtist
 import chromahub.rhythm.app.features.streaming.domain.model.StreamingPlaylist
@@ -54,6 +55,35 @@ fun StreamingSong.toLibrarySong(): Song {
         albumArtist = albumArtist,
         trackNumber = trackNumber ?: 0,
         year = year ?: 0,
+        genre = genre,
+        bitrate = bitrate,
+        sampleRate = sampleRate,
+        channels = channels,
+        codec = codec
+    )
+}
+
+fun Song.toStreamingSongFallback(defaultSourceType: SourceType): StreamingSong {
+    val resolvedSource = when {
+        id.startsWith("subsonic::") -> SourceType.SUBSONIC
+        id.startsWith("jellyfin::") -> SourceType.JELLYFIN
+        else -> defaultSourceType
+    }
+    return StreamingSong(
+        id = id,
+        title = title,
+        artist = artist,
+        album = album,
+        duration = duration,
+        artworkUri = artworkUri?.toString(),
+        sourceType = resolvedSource,
+        streamingUrl = uri.toString(),
+        previewUrl = null,
+        externalId = id.substringAfter("::", id),
+        albumId = albumId.takeIf { it.isNotBlank() },
+        albumArtist = albumArtist,
+        trackNumber = trackNumber.takeIf { it > 0 },
+        year = year.takeIf { it > 0 },
         genre = genre,
         bitrate = bitrate,
         sampleRate = sampleRate,

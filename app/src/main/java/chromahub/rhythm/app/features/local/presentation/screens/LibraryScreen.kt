@@ -372,7 +372,10 @@ fun LibraryScreen(
     streamingDownloadingSongIds: Set<String> = emptySet(),
     onStreamingToggleDownload: ((Song) -> Unit)? = null,
     unifiedLibraryEnabled: Boolean = false,
-    streamingSongIds: Set<String> = emptySet()
+    streamingSongIds: Set<String> = emptySet(),
+    streamingServiceId: String = "",
+    onLoadRemoteFolder: (suspend (folderId: String?) -> Result<chromahub.rhythm.app.features.streaming.domain.model.StreamingFolderContents>)? = null,
+    onCollectRemoteFolderSongs: (suspend (folderId: String) -> List<Song>)? = null
 ) {
     val context = LocalContext.current
     val appSettings = remember { AppSettings.getInstance(context) }
@@ -1825,7 +1828,9 @@ fun LibraryScreen(
                                             HapticUtils.performHapticFeedback(context, haptics, HapticType.HEAVY)
                                             explorerPath = null
                                         },
-                                        scrollState = breadcrumbScrollState
+                                        scrollState = breadcrumbScrollState,
+                                        isPureStreamingMode = isStreamingMode && !unifiedLibraryEnabled,
+                                        streamingServiceName = streamingServiceName
                                     )
                                 }
                             }
@@ -1833,8 +1838,9 @@ fun LibraryScreen(
 
                         Box(modifier = Modifier.weight(1f).clipToBounds()) {
                             val streamingContentEmpty = songs.isEmpty() && albums.isEmpty() && artists.isEmpty() && playlists.isEmpty()
+                            val currentTabIsExplorer = visibleTabIds.getOrNull(selectedTabIndex) == "EXPLORER"
                             when {
-                                isStreamingMode && streamingContentEmpty && (!streamingServiceConnected || streamingError != null) -> {
+                                isStreamingMode && streamingContentEmpty && (!streamingServiceConnected || streamingError != null) && !(currentTabIsExplorer && streamingServiceConnected) -> {
                                     EmptyState(
                                         message = context.getString(R.string.streaming_home_selected_service_unavailable),
                                         icon = RhythmIcons.Connectivity.WifiOff,
@@ -1847,7 +1853,7 @@ fun LibraryScreen(
                                         onRefresh = { onConfigureService(streamingServiceName) }
                                     )
                                 }
-                                isStreamingMode && streamingContentEmpty && streamingIsLoading -> {
+                                isStreamingMode && streamingContentEmpty && streamingIsLoading && !currentTabIsExplorer -> {
                                     EmptyState(
                                         message = context.getString(R.string.streaming_library_syncing),
                                         icon = MaterialSymbolIcon("sync"),
@@ -2133,7 +2139,10 @@ fun LibraryScreen(
                                             songsToAddToPlaylist = listOf(song)
                                             showAddToPlaylistSheet = true
                                         },
-                                        onAddToQueue = onAddToQueue,
+                                        onAddToQueue = { song ->
+                                            val songIsStreaming = isStreamingMode || (unifiedLibraryEnabled && UnifiedLibraryMerger.isStreamingSong(song, streamingSongIds))
+                                            if (songIsStreaming) onStreamingAddToQueue?.invoke(song) else onAddToQueue(song)
+                                        },
                                         onShowSongInfo = { song ->
                                             selectedSong = song
                                             showSongInfoSheet = true
@@ -2157,7 +2166,15 @@ fun LibraryScreen(
                                         onSongLongPress = onSongLongPress,
                                         onSongSelectionToggle = onSongSelectionToggle,
                                         multiSelectionState = multiSelectionState,
-                                        explorerSortOrder = explorerSortOrder
+                                        explorerSortOrder = explorerSortOrder,
+                                        isStreamingMode = isStreamingMode,
+                                        unifiedLibraryEnabled = unifiedLibraryEnabled,
+                                        streamingServiceId = streamingServiceId,
+                                        streamingServiceName = streamingServiceName,
+                                        streamingServiceConnected = streamingServiceConnected,
+                                        onLoadRemoteFolder = onLoadRemoteFolder,
+                                        onCollectRemoteFolderSongs = onCollectRemoteFolderSongs,
+                                        onStreamingAddToQueue = onStreamingAddToQueue
                                     )
                                 }
                             }
@@ -2570,7 +2587,10 @@ fun SingleCardSongsContent(
     streamingDownloadingSongIds: Set<String> = emptySet(),
     onStreamingToggleDownload: ((Song) -> Unit)? = null,
     unifiedLibraryEnabled: Boolean = false,
-    streamingSongIds: Set<String> = emptySet()
+    streamingSongIds: Set<String> = emptySet(),
+    streamingServiceId: String = "",
+    onLoadRemoteFolder: (suspend (folderId: String?) -> Result<chromahub.rhythm.app.features.streaming.domain.model.StreamingFolderContents>)? = null,
+    onCollectRemoteFolderSongs: (suspend (folderId: String) -> List<Song>)? = null
 ) {
     val context = LocalContext.current
     val appSettings = remember { AppSettings.getInstance(context) }
@@ -7021,7 +7041,10 @@ fun YearGroupedSongsContent(
     streamingDownloadingSongIds: Set<String> = emptySet(),
     onStreamingToggleDownload: ((Song) -> Unit)? = null,
     unifiedLibraryEnabled: Boolean = false,
-    streamingSongIds: Set<String> = emptySet()
+    streamingSongIds: Set<String> = emptySet(),
+    streamingServiceId: String = "",
+    onLoadRemoteFolder: (suspend (folderId: String?) -> Result<chromahub.rhythm.app.features.streaming.domain.model.StreamingFolderContents>)? = null,
+    onCollectRemoteFolderSongs: (suspend (folderId: String) -> List<Song>)? = null
 ) {
     val context = LocalContext.current
     var songForOverflow by remember { mutableStateOf<Song?>(null) }

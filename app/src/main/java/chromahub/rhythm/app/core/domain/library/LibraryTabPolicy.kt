@@ -28,7 +28,8 @@ object LibraryTabPolicy {
         "PLAYLISTS",
         "ALBUMS",
         "ARTISTS",
-        "ALBUM_ARTISTS"
+        "ALBUM_ARTISTS",
+        "EXPLORER"
     )
 
     private val KNOWN_ROUTE_TAB_IDS: Set<String> = DEFAULT_TAB_ORDER.toSet() + "DATES"

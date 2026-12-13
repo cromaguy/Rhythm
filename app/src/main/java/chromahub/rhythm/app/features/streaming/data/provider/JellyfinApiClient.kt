@@ -25,7 +25,25 @@ import chromahub.rhythm.app.shared.data.model.LyricsData
 /**
  * Jellyfin API client for authentication, search and stream URL generation.
  */
-class JellyfinApiClient(context: Context) {
+class JellyfinApiClient internal constructor(
+    context: Context,
+    private val okHttpClient: OkHttpClient,
+    private val probeHttpClient: OkHttpClient
+) {
+
+    constructor(context: Context) : this(
+        context = context,
+        okHttpClient = UserTrustManager.buildUserTrustingHttpClientBuilder()
+            .connectTimeout(15, TimeUnit.SECONDS)
+            .readTimeout(30, TimeUnit.SECONDS)
+            .writeTimeout(15, TimeUnit.SECONDS)
+            .build(),
+        probeHttpClient = UserTrustManager.buildUserTrustingHttpClientBuilder()
+            .connectTimeout(4, TimeUnit.SECONDS)
+            .readTimeout(4, TimeUnit.SECONDS)
+            .followRedirects(true)
+            .build()
+    )
 
     private data class Credentials(
         val serverUrl: String,
@@ -39,18 +57,6 @@ class JellyfinApiClient(context: Context) {
 
     @Volatile
     private var credentials: Credentials? = loadCredentials()
-
-    private val okHttpClient = UserTrustManager.buildUserTrustingHttpClientBuilder()
-        .connectTimeout(15, TimeUnit.SECONDS)
-        .readTimeout(30, TimeUnit.SECONDS)
-        .writeTimeout(15, TimeUnit.SECONDS)
-        .build()
-
-    private val probeHttpClient = UserTrustManager.buildUserTrustingHttpClientBuilder()
-        .connectTimeout(4, TimeUnit.SECONDS)
-        .readTimeout(4, TimeUnit.SECONDS)
-        .followRedirects(true)
-        .build()
 
     fun isConnected(): Boolean = credentials != null
 
@@ -170,6 +176,67 @@ class JellyfinApiClient(context: Context) {
 
         return requestJson("/Users/${cred.userId}/Items", params).map { response ->
             parseAudioItems(response)
+        }
+    }
+
+    suspend fun getFolderContents(folderId: String? = null): Result<ProviderFolderContents> {
+        val cred = credentials ?: return Result.failure(IllegalStateException("Jellyfin service is not connected"))
+
+        return withContext(Dispatchers.IO) {
+            try {
+                if (folderId.isNullOrBlank()) {
+                    val viewsResult = requestJson("/Users/${cred.userId}/Views")
+                    val viewsFolders = viewsResult.getOrNull()?.let { parseViewsAsFolderContents(it) }
+                    if (viewsFolders != null && viewsFolders.folders.isNotEmpty()) {
+                        return@withContext Result.success(viewsFolders)
+                    }
+                    if (viewsResult.isFailure) {
+                        val fallbackParams = buildFolderItemsParams(parentId = null, limit = 500, startIndex = 0)
+                        val fallbackResponse = requestJson("/Users/${cred.userId}/Items", fallbackParams)
+                        if (fallbackResponse.isSuccess) {
+                            return@withContext Result.success(parseFolderItems(fallbackResponse.getOrThrow(), parentId = null))
+                        }
+                        return@withContext Result.failure(viewsResult.exceptionOrNull() ?: Exception("Failed to load Jellyfin folders"))
+                    }
+                }
+
+                val folders = LinkedHashMap<String, ProviderFolderItem>()
+                val songs = LinkedHashMap<String, ProviderSong>()
+                val pageSize = 500
+                var startIndex = 0
+                val maxItems = 10_000
+
+                while (folders.size + songs.size < maxItems) {
+                    val params = buildFolderItemsParams(
+                        parentId = folderId,
+                        limit = pageSize,
+                        startIndex = startIndex
+                    )
+                    val response = requestJson("/Users/${cred.userId}/Items", params).getOrThrow()
+                    val rawCount = response.optJSONArray("Items")?.length() ?: 0
+                    if (rawCount == 0) break
+
+                    val pageContents = parseFolderItems(response, parentId = folderId)
+                    pageContents.folders.forEach { folders.putIfAbsent(it.providerId, it) }
+                    pageContents.songs.forEach { songs.putIfAbsent(it.providerId, it) }
+
+                    val totalRecordCount = response.optInt("TotalRecordCount", -1)
+                    startIndex += rawCount
+                    if ((totalRecordCount >= 0 && startIndex >= totalRecordCount) || rawCount < pageSize) {
+                        break
+                    }
+                }
+
+                Result.success(
+                    ProviderFolderContents(
+                        folders = folders.values.toList(),
+                        songs = songs.values.toList()
+                    )
+                )
+            } catch (e: Exception) {
+                Log.e(TAG, "Jellyfin getFolderContents failed for folderId=$folderId", e)
+                Result.failure(e)
+            }
         }
     }
 
@@ -1038,81 +1105,171 @@ class JellyfinApiClient(context: Context) {
         }
     }
 
+    private fun buildFolderItemsParams(
+        parentId: String?,
+        limit: Int,
+        startIndex: Int
+    ): Map<String, String> = buildMap {
+        if (!parentId.isNullOrBlank()) {
+            put("ParentId", parentId)
+        }
+        put("Recursive", "false")
+        put("IncludeItemTypes", "Folder,CollectionFolder,MusicAlbum,MusicArtist,BoxSet,Audio")
+        put("Fields", "MediaSources,Genres,Path,Artists,AlbumArtist,AlbumId,Album,RunTimeTicks,ProductionYear,UserData,ParentId,ChildCount,ImageTags")
+        put("enableUserData", "true")
+        put("enableImages", "true")
+        put("SortBy", "IsFolder,SortName")
+        put("SortOrder", "Ascending")
+        put("Limit", limit.coerceIn(1, 500).toString())
+        if (startIndex > 0) {
+            put("StartIndex", startIndex.toString())
+        }
+    }
+
+    internal fun parseViewsAsFolderContents(response: JSONObject): ProviderFolderContents {
+        val items = response.optJSONArray("Items") ?: return ProviderFolderContents()
+        val folders = buildList {
+            for (i in 0 until items.length()) {
+                val view = items.optJSONObject(i) ?: continue
+                val id = view.optString("Id", view.optString("id", ""))
+                if (id.isBlank()) continue
+                val collectionType = view.optString("CollectionType", "").lowercase()
+                if (collectionType.isNotBlank() && collectionType !in AUDIO_VIEW_COLLECTION_TYPES) {
+                    continue
+                }
+                val name = view.optString("Name", view.optString("name", id)).ifBlank { id }
+                val hasPrimary = view.optJSONObject("ImageTags")?.has("Primary") == true
+                add(
+                    ProviderFolderItem(
+                        providerId = id,
+                        name = name,
+                        parentId = null,
+                        isDirectory = true,
+                        songCount = view.optInt("ChildCount", 0),
+                        artworkUrl = if (hasPrimary) buildImageUrl(id) else null
+                    )
+                )
+            }
+        }
+        return ProviderFolderContents(folders = folders, songs = emptyList())
+    }
+
+    internal fun parseFolderItems(
+        response: JSONObject,
+        parentId: String?
+    ): ProviderFolderContents {
+        val items = response.optJSONArray("Items") ?: return ProviderFolderContents()
+        val folders = mutableListOf<ProviderFolderItem>()
+        val songs = mutableListOf<ProviderSong>()
+
+        for (i in 0 until items.length()) {
+            val item = items.optJSONObject(i) ?: continue
+            val itemType = item.optString("Type", "")
+            val mediaType = item.optString("MediaType", "")
+            val isFolder = item.optBoolean("IsFolder", false)
+
+            if (itemType.equals("Audio", ignoreCase = true) ||
+                (!isFolder && mediaType.equals("Audio", ignoreCase = true))
+            ) {
+                parseAudioItem(item)?.let { songs.add(it) }
+            } else if (isFolder || itemType in FOLDER_ITEM_TYPES) {
+                val id = item.optString("Id", item.optString("id", ""))
+                if (id.isBlank()) continue
+                val name = item.optString("Name", item.optString("name", id)).ifBlank { id }
+                val hasPrimary = item.optJSONObject("ImageTags")?.has("Primary") == true
+                folders.add(
+                    ProviderFolderItem(
+                        providerId = id,
+                        name = name,
+                        parentId = parentId,
+                        isDirectory = true,
+                        songCount = item.optInt("ChildCount", 0),
+                        artworkUrl = if (hasPrimary) buildImageUrl(id) else null
+                    )
+                )
+            }
+        }
+
+        return ProviderFolderContents(folders = folders, songs = songs)
+    }
+
     private fun parseAudioItems(response: JSONObject): List<ProviderSong> {
         val items = response.optJSONArray("Items") ?: return emptyList()
         return buildList {
             for (i in 0 until items.length()) {
                 val song = items.optJSONObject(i) ?: continue
-                val id = song.optString("Id", song.optString("id", ""))
-                if (id.isBlank()) continue
-
-                val title = song.optString("Name", song.optString("name", "Unknown title"))
-                val artist = parseArtist(song)
-                val album = song.optString("Album", song.optString("album", "Unknown album"))
-                val durationMs = song.optLong("RunTimeTicks", 0L) / 10_000L
-                val isFavorite = song
-                    .optJSONObject("UserData")
-                    ?.optBoolean("IsFavorite", false)
-                    ?: false
-
-                val trackNum = song.optInt("IndexNumber", song.optInt("Index", 0)).takeIf { it > 0 }
-                val yearVal = song.optInt("ProductionYear", 0).takeIf { it > 0 }
-                val genres = song.optJSONArray("Genres")
-                val genreVal = if (genres != null && genres.length() > 0) {
-                    val first = genres.opt(0)
-                    when (first) {
-                        is String -> first
-                        is JSONObject -> first.optString("Name", "")
-                        else -> null
-                    }
-                } else null
-
-                val mediaSources = song.optJSONArray("MediaSources")
-                val firstSource = mediaSources?.optJSONObject(0)
-                val bitrateVal = firstSource?.optInt("Bitrate", 0)?.takeIf { it > 0 }
-                val codecVal = firstSource?.optString("Container")?.takeIf { it.isNotBlank() }
-
-                val mediaStreams = firstSource?.optJSONArray("MediaStreams")
-                var sampleRateVal: Int? = null
-                var channelsVal: Int? = null
-                if (mediaStreams != null) {
-                    for (j in 0 until mediaStreams.length()) {
-                        val stream = mediaStreams.optJSONObject(j)
-                        if (stream?.optString("Type") == "Audio") {
-                            sampleRateVal = stream.optInt("SampleRate", 0).takeIf { it > 0 }
-                            channelsVal = stream.optInt("Channels", 0).takeIf { it > 0 }
-                            break
-                        }
-                    }
-                }
-
-                val songAlbumId = song.optString("AlbumId", "").takeIf { it.isNotBlank() }
-                    ?: song.optString("ParentId", "").takeIf { it.isNotBlank() }
-                val hasSongPrimary = song.optJSONObject("ImageTags")?.has("Primary") == true
-                val imageItemId = if (hasSongPrimary) id else (songAlbumId ?: id)
-
-                add(
-                    ProviderSong(
-                        providerId = id,
-                        title = title,
-                        artist = artist,
-                        album = album,
-                        durationMs = durationMs,
-                        artworkUrl = buildImageUrl(imageItemId),
-                        albumId = songAlbumId,
-                        albumArtist = song.optString("AlbumArtist", "").takeIf { it.isNotBlank() },
-                        isFavorite = isFavorite,
-                        trackNumber = trackNum,
-                        year = yearVal,
-                        genre = genreVal,
-                        bitrate = bitrateVal,
-                        sampleRate = sampleRateVal,
-                        channels = channelsVal,
-                        codec = codecVal
-                    )
-                )
+                parseAudioItem(song)?.let { add(it) }
             }
         }
+    }
+
+    private fun parseAudioItem(song: JSONObject): ProviderSong? {
+        val id = song.optString("Id", song.optString("id", ""))
+        if (id.isBlank()) return null
+
+        val title = song.optString("Name", song.optString("name", "Unknown title"))
+        val artist = parseArtist(song)
+        val album = song.optString("Album", song.optString("album", "Unknown album"))
+        val durationMs = song.optLong("RunTimeTicks", 0L) / 10_000L
+        val isFavorite = song
+            .optJSONObject("UserData")
+            ?.optBoolean("IsFavorite", false)
+            ?: false
+
+        val trackNum = song.optInt("IndexNumber", song.optInt("Index", 0)).takeIf { it > 0 }
+        val yearVal = song.optInt("ProductionYear", 0).takeIf { it > 0 }
+        val genres = song.optJSONArray("Genres")
+        val genreVal = if (genres != null && genres.length() > 0) {
+            val first = genres.opt(0)
+            when (first) {
+                is String -> first
+                is JSONObject -> first.optString("Name", "")
+                else -> null
+            }
+        } else null
+
+        val mediaSources = song.optJSONArray("MediaSources")
+        val firstSource = mediaSources?.optJSONObject(0)
+        val bitrateVal = firstSource?.optInt("Bitrate", 0)?.takeIf { it > 0 }
+        val codecVal = firstSource?.optString("Container")?.takeIf { it.isNotBlank() }
+
+        val mediaStreams = firstSource?.optJSONArray("MediaStreams")
+        var sampleRateVal: Int? = null
+        var channelsVal: Int? = null
+        if (mediaStreams != null) {
+            for (j in 0 until mediaStreams.length()) {
+                val stream = mediaStreams.optJSONObject(j)
+                if (stream?.optString("Type") == "Audio") {
+                    sampleRateVal = stream.optInt("SampleRate", 0).takeIf { it > 0 }
+                    channelsVal = stream.optInt("Channels", 0).takeIf { it > 0 }
+                    break
+                }
+            }
+        }
+
+        val songAlbumId = song.optString("AlbumId", "").takeIf { it.isNotBlank() }
+            ?: song.optString("ParentId", "").takeIf { it.isNotBlank() }
+        val hasSongPrimary = song.optJSONObject("ImageTags")?.has("Primary") == true
+        val imageItemId = if (hasSongPrimary) id else (songAlbumId ?: id)
+
+        return ProviderSong(
+            providerId = id,
+            title = title,
+            artist = artist,
+            album = album,
+            durationMs = durationMs,
+            artworkUrl = buildImageUrl(imageItemId),
+            albumId = songAlbumId,
+            albumArtist = song.optString("AlbumArtist", "").takeIf { it.isNotBlank() },
+            isFavorite = isFavorite,
+            trackNumber = trackNum,
+            year = yearVal,
+            genre = genreVal,
+            bitrate = bitrateVal,
+            sampleRate = sampleRateVal,
+            channels = channelsVal,
+            codec = codecVal
+        )
     }
 
     private fun parseArtist(song: JSONObject): String {
@@ -1370,6 +1527,9 @@ class JellyfinApiClient(context: Context) {
         private const val CLIENT_VERSION = "1.0"
         private const val DEVICE_NAME = "Android"
         private const val DEVICE_ID = "Rhythm-Android"
+
+        private val AUDIO_VIEW_COLLECTION_TYPES = setOf("music", "audiobooks", "playlists")
+        private val FOLDER_ITEM_TYPES = setOf("Folder", "CollectionFolder", "MusicAlbum", "MusicArtist", "UserView", "BoxSet")
 
         /**
          * Generates sensible candidate URLs from user input to test for Jellyfin server reachability.

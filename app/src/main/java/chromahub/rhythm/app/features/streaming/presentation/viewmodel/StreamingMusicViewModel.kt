@@ -25,6 +25,7 @@ import chromahub.rhythm.app.features.streaming.domain.model.BulkDownloadPlanner
 import chromahub.rhythm.app.features.streaming.domain.model.BulkDownloadProgress
 import chromahub.rhythm.app.features.streaming.domain.model.StreamingAlbum
 import chromahub.rhythm.app.features.streaming.domain.model.StreamingArtist
+import chromahub.rhythm.app.features.streaming.domain.model.StreamingFolderContents
 import chromahub.rhythm.app.features.streaming.domain.model.StreamingPlaylist
 import chromahub.rhythm.app.features.streaming.domain.model.StreamingServiceId
 import chromahub.rhythm.app.features.streaming.domain.model.StreamingServiceRules
@@ -2471,6 +2472,37 @@ class StreamingMusicViewModel(application: Application) : AndroidViewModel(appli
                 _error.value = "Failed to play next: ${e.message}"
             }
         }
+    }
+
+    suspend fun getRemoteFolderContents(folderId: String?): Result<StreamingFolderContents> {
+        return repository.getFolderContents(folderId)
+    }
+
+    suspend fun collectRemoteFolderSongs(
+        folderId: String,
+        maxDepth: Int = 3,
+        maxFolders: Int = 40
+    ): List<StreamingSong> {
+        val collected = LinkedHashMap<String, StreamingSong>()
+        val visited = HashSet<String>()
+        val queue = ArrayDeque<Pair<String, Int>>()
+        queue.add(folderId to 0)
+
+        while (queue.isNotEmpty() && visited.size < maxFolders) {
+            val (currentId, depth) = queue.removeFirst()
+            if (!visited.add(currentId)) continue
+
+            val contents = repository.getFolderContents(currentId).getOrNull() ?: continue
+            contents.songs.forEach { song -> collected.putIfAbsent(song.id, song) }
+            if (depth < maxDepth) {
+                contents.folders.forEach { child ->
+                    if (!visited.contains(child.id)) {
+                        queue.add(child.id to depth + 1)
+                    }
+                }
+            }
+        }
+        return collected.values.toList()
     }
 
     /**
