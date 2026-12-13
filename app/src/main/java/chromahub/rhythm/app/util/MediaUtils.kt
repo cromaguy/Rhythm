@@ -124,9 +124,9 @@ object MediaUtils {
     private val NO_FOLDER_COVER_SENTINEL = File("")
     private val folderCoverCache = ConcurrentHashMap<String, File>()
 
-    private const val RAW_ART_CACHE_MAX_BYTES = 24L * 1024 * 1024
-    private const val RAW_ART_MAX_ENTRY_BYTES = 8L * 1024 * 1024
-    private const val RAW_ART_CACHE_MAX_ENTRIES = 1024
+    private const val RAW_ART_CACHE_MAX_BYTES = 8L * 1024 * 1024
+    private const val RAW_ART_MAX_ENTRY_BYTES = 4L * 1024 * 1024
+    private const val RAW_ART_CACHE_MAX_ENTRIES = 256
     private const val ART_L2_DIR = "rhythm_art_l2"
     private const val ART_L2_MAX_BYTES = 32L * 1024 * 1024
     private const val ART_L2_MAX_FILES = 400
@@ -180,9 +180,9 @@ object MediaUtils {
     internal fun getRawArtworkCacheSizeForTesting(): Int = synchronized(rawArtworkCacheLock) { rawArtworkCache.size }
     internal fun putRawArtworkForTesting(key: String, value: ByteArray) = putRawArtwork(key, value)
 
-    private const val FOLDER_COVER_BYTES_MAX_ENTRIES = 256
-    private const val FOLDER_COVER_BYTES_MAX_BYTES = 12L * 1024 * 1024
-    private const val FOLDER_COVER_MAX_ENTRY_BYTES = 4L * 1024 * 1024
+    private const val FOLDER_COVER_BYTES_MAX_ENTRIES = 64
+    private const val FOLDER_COVER_BYTES_MAX_BYTES = 4L * 1024 * 1024
+    private const val FOLDER_COVER_MAX_ENTRY_BYTES = 2L * 1024 * 1024
 
     private val folderCoverBytesLock = Any()
     private var folderCoverBytesTotal = 0L

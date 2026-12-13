@@ -98,6 +98,7 @@ class RhythmPlayerEngine(
     companion object {
         private const val TAG = "RhythmPlayerEngine"
         private const val PREF_OFFLOAD_FAILED_FINGERPRINT = "offload_failed_build_fingerprint"
+        internal const val DECK_TARGET_BUFFER_BYTES = 6 * 1024 * 1024
     }
 
     private val streamHealthTracker = StreamHealthTracker()
@@ -532,9 +533,10 @@ class RhythmPlayerEngine(
         hapticsTapProcessor: MusicHapticsTapProcessor? = null
     ): ExoPlayer {
         val loadControl = DefaultLoadControl.Builder()
-            .setBufferDurationsMs(15_000, 30_000, 1_500, 2_500)
-            .setBackBuffer(10_000, false)
-            .setPrioritizeTimeOverSizeThresholds(true)
+            .setBufferDurationsMs(8_000, 16_000, 1_000, 2_000)
+            .setBackBuffer(5_000, false)
+            .setTargetBufferBytes(DECK_TARGET_BUFFER_BYTES)
+            .setPrioritizeTimeOverSizeThresholds(false)
             .build()
 
         val appSettings = AppSettings.getInstance(appContext)
@@ -1003,7 +1005,22 @@ class RhythmPlayerEngine(
                 pendingTargetIndex in 0 until outgoingMediaItemCount -> pendingTargetIndex
                 else -> currentOutgoingIndex
             }
-            incomingPlayer.setMediaItems(fullQueue, incomingQueueIndex, 0L)
+            val singlePreparedMatches = incomingPlayer.mediaItemCount == 1 &&
+                incomingMediaId != null &&
+                incomingMediaId == fullQueue[incomingQueueIndex].mediaId
+            if (singlePreparedMatches) {
+                if (incomingQueueIndex > 0) {
+                    incomingPlayer.addMediaItems(0, fullQueue.subList(0, incomingQueueIndex))
+                }
+                if (incomingQueueIndex + 1 < fullQueue.size) {
+                    incomingPlayer.addMediaItems(
+                        incomingQueueIndex + 1,
+                        fullQueue.subList(incomingQueueIndex + 1, fullQueue.size)
+                    )
+                }
+            } else {
+                incomingPlayer.setMediaItems(fullQueue, incomingQueueIndex, 0L)
+            }
             if (outgoingPlayer.shuffleModeEnabled) {
                 extractShuffleIndices(outgoingPlayer)?.let { indices ->
                     incomingPlayer.setShuffleOrder(RhythmShuffleOrder(indices))

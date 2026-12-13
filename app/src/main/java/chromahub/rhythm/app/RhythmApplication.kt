@@ -57,6 +57,19 @@ class RhythmApplication : Application(), ImageLoaderFactory {
         lateinit var instance: RhythmApplication
             private set
 
+        internal const val TRIM_LEVEL_RUNNING_MODERATE = 5
+        internal const val TRIM_LEVEL_RUNNING_LOW = 10
+        internal const val TRIM_LEVEL_RUNNING_CRITICAL = 15
+
+        internal fun shouldReleaseArtworkCachesOnTrim(level: Int): Boolean {
+            return level >= TRIM_LEVEL_RUNNING_MODERATE
+        }
+
+        internal fun shouldTrimDiskCacheOnTrim(level: Int): Boolean {
+            return level == TRIM_LEVEL_RUNNING_CRITICAL ||
+                level >= ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN
+        }
+
         private val _isUiForeground = MutableStateFlow(false)
         val isUiForeground: StateFlow<Boolean> = _isUiForeground.asStateFlow()
 
@@ -329,36 +342,40 @@ class RhythmApplication : Application(), ImageLoaderFactory {
         }
         
         Log.w(TAG, "onTrimMemory: $levelName")
-        
-        // Trim levels are inverted: lower numbers mean MORE pressure (5 = critical,
-        // 10 = low, 15 = moderate). Release image caches whenever the app is under
-        // real pressure OR fully backgrounded — this is the main OOM fix when many
-        // apps are open.
-        val isBackgroundOrCritical = level >= ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN
-        if (isBackgroundOrCritical) {
-            CoroutineScope(Dispatchers.Main).launch {
-                try {
-                    Coil.imageLoader(applicationContext).memoryCache?.clear()
-                } catch (e: Exception) {
-                    Log.w(TAG, "Error clearing Coil memory cache", e)
-                }
-                MediaUtils.clearRawArtworkCache()
-                GlanceShapeBitmaps.clearCache()
-                RhythmMusicWidget.clearArtCache()
-                RhythmCookieWidget.clearArtCache()
-            }
+
+        if (shouldReleaseArtworkCachesOnTrim(level)) {
+            releaseArtworkMemoryCaches()
         }
-        
-        // Light cleanup when the app moves to the background
-        if (level == ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN || level == ComponentCallbacks2.TRIM_MEMORY_BACKGROUND) {
-            Log.d(TAG, "App backgrounded - trimming caches")
+
+        if (shouldTrimDiskCacheOnTrim(level)) {
+            Log.d(TAG, "Trimming disk cache for level=$levelName")
             CoroutineScope(Dispatchers.IO).launch {
                 try {
                     CacheManager.autoTrimCache(applicationContext, currentMaxCacheSize())
                 } catch (e: Exception) {
-                    Log.e(TAG, "Error during background cache trim", e)
+                    Log.e(TAG, "Error during cache trim", e)
                 }
             }
+        }
+    }
+
+    override fun onLowMemory() {
+        super.onLowMemory()
+        Log.w(TAG, "onLowMemory: releasing artwork memory caches")
+        releaseArtworkMemoryCaches()
+    }
+
+    private fun releaseArtworkMemoryCaches() {
+        CoroutineScope(Dispatchers.Main).launch {
+            try {
+                Coil.imageLoader(applicationContext).memoryCache?.clear()
+            } catch (e: Exception) {
+                Log.w(TAG, "Error clearing Coil memory cache", e)
+            }
+            MediaUtils.clearRawArtworkCache()
+            GlanceShapeBitmaps.clearCache()
+            RhythmMusicWidget.clearArtCache()
+            RhythmCookieWidget.clearArtCache()
         }
     }
 }

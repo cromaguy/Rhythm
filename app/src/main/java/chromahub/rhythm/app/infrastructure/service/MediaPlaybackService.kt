@@ -1208,7 +1208,7 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
                     for (i in 0 until player.mediaItemCount) {
                         mediaItems.add(player.getMediaItemAt(i))
                     }
-                    preloadController.addOrUpdateQueue(mediaItems)
+                    preloadController.addOrUpdateQueue(mediaItems, player.currentMediaItemIndex)
                     changed
                 } else {
                     reason == Player.TIMELINE_CHANGE_REASON_PLAYLIST_CHANGED
@@ -2634,8 +2634,15 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
             }
 
             val startPos = if (positionMs != C.TIME_UNSET && positionMs > 0L) positionMs else 0L
-            val fullQueue = (0 until playerToUse.mediaItemCount).map { playerToUse.getMediaItemAt(it) }
-            val shuffleIndices = if (playerToUse.shuffleModeEnabled) {
+            val prebufferFullQueue =
+                chromahub.rhythm.app.infrastructure.service.player.TransitionSchedulingPolicy
+                    .shouldPrebufferFullQueue(playerToUse.mediaItemCount)
+            val fullQueue = if (prebufferFullQueue) {
+                (0 until playerToUse.mediaItemCount).map { playerToUse.getMediaItemAt(it) }
+            } else {
+                null
+            }
+            val shuffleIndices = if (prebufferFullQueue && playerToUse.shuffleModeEnabled) {
                 rhythmPlayerEngine.extractShuffleIndices(playerToUse)
             } else {
                 null

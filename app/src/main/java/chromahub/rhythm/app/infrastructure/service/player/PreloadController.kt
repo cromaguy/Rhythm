@@ -14,16 +14,26 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.source.preload.DefaultPreloadManager
 import androidx.media3.exoplayer.source.preload.TargetPreloadStatusControl
-import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
-import androidx.media3.datasource.DefaultDataSource
-import androidx.media3.datasource.DefaultHttpDataSource
-import androidx.media3.datasource.ResolvingDataSource
-import androidx.media3.datasource.DataSpec
-import chromahub.rhythm.app.features.streaming.di.StreamingMusicModule
 import chromahub.rhythm.app.shared.data.model.AppSettings
-import kotlinx.coroutines.runBlocking
-import java.util.concurrent.ConcurrentHashMap
-import androidx.core.net.toUri
+
+internal object PreloadWindowPolicy {
+    const val MAX_PRELOAD_LIMIT = 5
+    private const val WINDOW_LOOKBEHIND = 1
+    private const val WINDOW_LOOKAHEAD_PADDING = 1
+
+    fun computeWindowRange(queueSize: Int, currentPlayingIndex: Int, preloadLimit: Int): IntRange {
+        if (queueSize <= 0) return IntRange.EMPTY
+        val cappedLimit = preloadLimit.coerceIn(0, MAX_PRELOAD_LIMIT)
+        if (currentPlayingIndex !in 0 until queueSize) {
+            val end = (cappedLimit + WINDOW_LOOKAHEAD_PADDING).coerceAtMost(queueSize - 1)
+            return 0..end
+        }
+        val start = (currentPlayingIndex - WINDOW_LOOKBEHIND).coerceAtLeast(0)
+        val end = (currentPlayingIndex + cappedLimit + WINDOW_LOOKAHEAD_PADDING)
+            .coerceAtMost(queueSize - 1)
+        return start..end
+    }
+}
 
 @OptIn(UnstableApi::class)
 class PreloadController(
@@ -36,6 +46,8 @@ class PreloadController(
 
     private var preloadManager: DefaultPreloadManager? = null
     private val targetPreloadStatusControl = PlaylistTargetPreloadStatusControl()
+    private var queueSnapshot: List<MediaItem> = emptyList()
+    private val registeredItems = LinkedHashMap<Int, MediaItem>()
 
     init {
         initialize()
@@ -43,7 +55,7 @@ class PreloadController(
 
     fun initialize() {
         try {
-            val limit = appSettings.preloadLimit.value
+            val limit = appSettings.preloadLimit.value.coerceIn(0, PreloadWindowPolicy.MAX_PRELOAD_LIMIT)
             targetPreloadStatusControl.preloadLimit = limit
 
             val mediaSourceFactory = RhythmMediaDataSourceFactory.createMediaSourceFactory(context)
@@ -61,31 +73,79 @@ class PreloadController(
 
     fun setPlayingIndex(index: Int) {
         targetPreloadStatusControl.currentPlayingIndex = index
-        preloadManager?.setCurrentPlayingIndex(index)
-        preloadManager?.invalidate()
+        val manager = preloadManager ?: return
+        manager.setCurrentPlayingIndex(index)
+        syncWindow(manager, index)
+        manager.invalidate()
     }
 
-    fun addOrUpdateQueue(mediaItems: List<MediaItem>) {
+    fun addOrUpdateQueue(
+        mediaItems: List<MediaItem>,
+        currentPlayingIndex: Int = targetPreloadStatusControl.currentPlayingIndex
+    ) {
         val manager = preloadManager ?: return
-        
-        // Add items to preload manager with their list index as ranking data
-        mediaItems.forEachIndexed { index, mediaItem ->
-            manager.add(mediaItem, index)
+        manager.reset()
+        registeredItems.clear()
+        queueSnapshot = mediaItems.toList()
+        targetPreloadStatusControl.currentPlayingIndex = currentPlayingIndex
+        val window = PreloadWindowPolicy.computeWindowRange(
+            queueSize = queueSnapshot.size,
+            currentPlayingIndex = currentPlayingIndex,
+            preloadLimit = targetPreloadStatusControl.preloadLimit
+        )
+        for (index in window) {
+            val item = queueSnapshot[index]
+            manager.add(item, index)
+            registeredItems[index] = item
         }
         manager.invalidate()
     }
 
     fun remove(mediaItem: MediaItem) {
         preloadManager?.remove(mediaItem)
+        val iterator = registeredItems.entries.iterator()
+        while (iterator.hasNext()) {
+            if (iterator.next().value == mediaItem) {
+                iterator.remove()
+            }
+        }
     }
 
     fun getPreloadedMediaSource(mediaItem: MediaItem): androidx.media3.exoplayer.source.MediaSource? {
         return preloadManager?.getMediaSource(mediaItem)
     }
 
+    fun clear() {
+        preloadManager?.reset()
+        registeredItems.clear()
+        queueSnapshot = emptyList()
+    }
+
     fun release() {
+        registeredItems.clear()
+        queueSnapshot = emptyList()
         preloadManager?.release()
         preloadManager = null
+    }
+
+    private fun syncWindow(manager: DefaultPreloadManager, currentPlayingIndex: Int) {
+        if (queueSnapshot.isEmpty()) return
+        val desiredWindow = PreloadWindowPolicy.computeWindowRange(
+            queueSize = queueSnapshot.size,
+            currentPlayingIndex = currentPlayingIndex,
+            preloadLimit = targetPreloadStatusControl.preloadLimit
+        )
+        val staleIndices = registeredItems.keys.filter { it !in desiredWindow }
+        for (staleIdx in staleIndices) {
+            registeredItems.remove(staleIdx)?.let { manager.remove(it) }
+        }
+        for (idx in desiredWindow) {
+            if (!registeredItems.containsKey(idx)) {
+                val item = queueSnapshot[idx]
+                manager.add(item, idx)
+                registeredItems[idx] = item
+            }
+        }
     }
 
     private class PlaylistTargetPreloadStatusControl : TargetPreloadStatusControl<Int, DefaultPreloadManager.PreloadStatus> {

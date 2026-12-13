@@ -14,6 +14,11 @@ internal object TransitionSchedulingPolicy {
     private const val MIN_COARSE_SLEEP_MS = 250L
     private const val MAX_COARSE_SLEEP_MS = 3_000L
     private const val MIN_SPEED = 0.25f
+    const val MAX_PREBUFFER_FULL_QUEUE_SIZE = 50
+
+    fun shouldPrebufferFullQueue(queueSize: Int): Boolean {
+        return queueSize in 1..MAX_PREBUFFER_FULL_QUEUE_SIZE
+    }
 
     fun shouldSchedule(
         isPlaying: Boolean,

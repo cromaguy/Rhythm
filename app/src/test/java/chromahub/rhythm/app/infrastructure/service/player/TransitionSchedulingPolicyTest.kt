@@ -196,4 +196,26 @@ class TransitionSchedulingPolicyTest {
         assertEquals(4_000L, TransitionSchedulingPolicy.toWallClockMs(1_000L, 0.1f))
         assertEquals(0L, TransitionSchedulingPolicy.toWallClockMs(-50L, 1.0f))
     }
+
+    @Test
+    fun shouldPrebufferFullQueue_skipsCloningForLargeQueues() {
+        assertFalse(TransitionSchedulingPolicy.shouldPrebufferFullQueue(0))
+        assertTrue(TransitionSchedulingPolicy.shouldPrebufferFullQueue(1))
+        assertTrue(TransitionSchedulingPolicy.shouldPrebufferFullQueue(50))
+        assertFalse(TransitionSchedulingPolicy.shouldPrebufferFullQueue(51))
+        assertFalse(TransitionSchedulingPolicy.shouldPrebufferFullQueue(5_000))
+    }
+
+    @Test
+    fun preloadWindowPolicy_boundsWindowRegardlessOfQueueSize() {
+        assertEquals(IntRange.EMPTY, PreloadWindowPolicy.computeWindowRange(0, 0, 3))
+        assertEquals(0..4, PreloadWindowPolicy.computeWindowRange(5_000, -1, 3))
+        assertEquals(99..104, PreloadWindowPolicy.computeWindowRange(5_000, 100, 3))
+        assertEquals(494..499, PreloadWindowPolicy.computeWindowRange(500, 495, 20))
+    }
+
+    @Test
+    fun deckTargetBufferBytes_isBoundedPerDeck() {
+        assertTrue(RhythmPlayerEngine.DECK_TARGET_BUFFER_BYTES in (2 * 1024 * 1024)..(8 * 1024 * 1024))
+    }
 }
