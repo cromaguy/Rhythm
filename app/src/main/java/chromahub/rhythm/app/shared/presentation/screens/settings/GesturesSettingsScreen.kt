@@ -193,7 +193,6 @@ fun GesturesSettingsScreen(onBackClick: () -> Unit) {
     var showSongSwipeActionSheet by remember { mutableStateOf(false) }
 
     // Lyrics Gestures
-    val tapLyricsToFullScreen by appSettings.tapLyricsToFullScreen.collectAsState()
     val tapLyricsToSeek by appSettings.tapLyricsToSeek.collectAsState()
     val autoHideLyricsControls by appSettings.autoHideLyricsControls.collectAsState()
 
@@ -399,16 +398,6 @@ fun GesturesSettingsScreen(onBackClick: () -> Unit) {
                 Spacer(modifier = Modifier.height(24.dp))
 
                 val lyricsItems = listOf(
-                    SettingItem(
-                        icon = MaterialSymbolIcon("fullscreen", filled = true),
-                        title = context.getString(R.string.playercustomizationsettingsscreen_tap_lyrics_for_immersive),
-                        description = context.getString(R.string.lyrics_settings_open_fullscreen_desc),
-                        toggleState = tapLyricsToFullScreen,
-                        onToggleChange = {
-                            HapticUtils.performHapticFeedback(context, haptic, HapticType.LIGHT)
-                            appSettings.setTapLyricsToFullScreen(it)
-                        }
-                    ),
                     SettingItem(
                         icon = MaterialSymbolIcon("ads_click", filled = true),
                         title = context.getString(R.string.settings_lyrics_tap_seek),

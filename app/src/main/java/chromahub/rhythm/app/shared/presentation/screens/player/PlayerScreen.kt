@@ -13,13 +13,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.material3.SheetValue
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.fillMaxSize
-import chromahub.rhythm.app.shared.presentation.components.lyrics.FullScreenLyricsView
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -178,17 +172,12 @@ fun PlayerScreen(
     expansionFractionProvider: () -> Float = { expansionFraction }
 ) {
     val playerThemeId by appSettings.playerThemeId.collectAsState()
-    var showFullScreenLyrics by remember { mutableStateOf(false) }
 
-    val handleBackNavigation by remember(showFullScreenLyrics, expansionFractionProvider) {
-        derivedStateOf { showFullScreenLyrics || expansionFractionProvider() > 0.5f }
+    val handleBackNavigation by remember(expansionFractionProvider) {
+        derivedStateOf { expansionFractionProvider() > 0.5f }
     }
     BackHandler(enabled = handleBackNavigation) {
-        if (showFullScreenLyrics) {
-            showFullScreenLyrics = false
-        } else {
-            onBack()
-        }
+        onBack()
     }
 
     val context = LocalContext.current
@@ -424,7 +413,6 @@ fun PlayerScreen(
             onToggleRepeat = onToggleRepeat,
             onToggleLyrics = { showLyricsView = !showLyricsView },
             onSongInfoClick = { showSongInfoSheet = true },
-            onOpenFullScreenLyrics = { showFullScreenLyrics = true },
             onShowAlbumBottomSheet = {
                 song?.let { currentSong ->
                     val playerInStack = try {
@@ -512,8 +500,8 @@ fun PlayerScreen(
             appSettings = appSettings,
             musicViewModel = musicViewModel,
             isStreamingMode = isStreamingMode,
-            canvasArtwork = if (showFullScreenLyrics) null else canvasArtwork,
-            canvasLoading = if (showFullScreenLyrics) false else canvasLoading,
+            canvasArtwork = canvasArtwork,
+            canvasLoading = canvasLoading,
             swipeToDismissEnabled = swipeToDismissEnabled && gesturePlayerSwipeDismiss,
             expansionFraction = expansionFraction,
             expansionFractionProvider = expansionFractionProvider,
@@ -892,50 +880,11 @@ fun PlayerScreen(
             musicViewModel = musicViewModel,
             navController = navController,
             isStreamingMode = isStreamingMode,
-            onOpenFullScreenLyrics = { showFullScreenLyrics = true },
-            canvasArtwork = if (showFullScreenLyrics) null else canvasArtwork,
-            canvasLoading = if (showFullScreenLyrics) false else canvasLoading,
+            canvasArtwork = canvasArtwork,
+            canvasLoading = canvasLoading,
             swipeToDismissEnabled = swipeToDismissEnabled,
             expansionFractionProvider = expansionFractionProvider,
             modifier = modifier
-        )
-    }
-
-    AnimatedVisibility(
-        visible = showFullScreenLyrics,
-        enter = slideInVertically(initialOffsetY = { it }) + fadeIn(),
-        exit = slideOutVertically(targetOffsetY = { it }) + fadeOut(),
-        modifier = Modifier.fillMaxSize()
-    ) {
-        FullScreenLyricsView(
-            song = song,
-            isPlaying = isPlaying,
-            currentTimeMs = musicViewModel.currentPositionSnapshot(),
-            positionProvider = { musicViewModel.currentPositionSnapshot() },
-            lyrics = lyrics,
-            isLoadingLyrics = isLoadingLyrics,
-            onPlayPause = onPlayPause,
-            onSkipNext = onSkipNext,
-            onSkipPrevious = onSkipPrevious,
-            onSeek = onSeek,
-            onLyricsSeek = onLyricsSeek,
-            onRetryLyrics = onRetryLyrics,
-            onClose = { showFullScreenLyrics = false },
-            onShowLyricsEditor = { showLyricsEditorDialog = true },
-            onNavigateToLyricsSettings = {
-                try {
-                    navController.navigate(Screen.TunerLyrics.route) {
-                        popUpTo(Screen.Player.route) {
-                            inclusive = true
-                        }
-                    }
-                } catch (e: Exception) {
-                    android.util.Log.e("PlayerScreen", "Failed to navigate to lyrics settings", e)
-                }
-            },
-            canvasArtwork = canvasArtwork,
-            canvasLoading = canvasLoading,
-            modifier = Modifier.fillMaxSize()
         )
     }
 

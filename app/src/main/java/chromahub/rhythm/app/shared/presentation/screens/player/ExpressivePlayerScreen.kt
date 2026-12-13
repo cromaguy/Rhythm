@@ -498,7 +498,6 @@ fun ExpressivePlayerScreen(
     canvasLoading: Boolean = false,
     onTotalTimeClick: () -> Unit = {},
     musicViewModel: MusicViewModel? = null,
-    onOpenFullScreenLyrics: () -> Unit = {},
     isStreamingMode: Boolean = false,
     swipeToDismissEnabled: Boolean = true,
     expansionFraction: Float = 1f,
@@ -557,7 +556,6 @@ fun ExpressivePlayerScreen(
     val showLyricsTranslation by appSettings.showLyricsTranslation.collectAsState()
     val showLyricsRomanization by appSettings.showLyricsRomanization.collectAsState()
     val playerLyricsTransition by appSettings.playerLyricsTransition.collectAsState()
-    val tapLyricsToFullScreen by appSettings.tapLyricsToFullScreen.collectAsState()
     val autoHideLyricsControls by appSettings.autoHideLyricsControls.collectAsState()
     val playerLyricsAlignment by appSettings.playerLyricsAlignment.collectAsState()
     val keepScreenOnLyrics by appSettings.keepScreenOnLyrics.collectAsState()

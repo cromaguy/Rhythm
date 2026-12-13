@@ -81,4 +81,21 @@ class ExpressivePlayerAndLyricsPolicyTest {
             )
         )
     }
+
+    @Test
+    fun lyricsInteractionPolicy_nudgesAndFormatsSyncOffsetCleanly() {
+        assertEquals(-500L, LyricsInteractionPolicy.nudgeSyncOffsetMs(0L, -500L))
+        assertEquals(500L, LyricsInteractionPolicy.nudgeSyncOffsetMs(0L, 500L))
+        assertEquals(
+            LyricsInteractionPolicy.MIN_SYNC_OFFSET_MS,
+            LyricsInteractionPolicy.nudgeSyncOffsetMs(-9_800L, -500L)
+        )
+        assertEquals(
+            LyricsInteractionPolicy.MAX_SYNC_OFFSET_MS,
+            LyricsInteractionPolicy.nudgeSyncOffsetMs(9_800L, 500L)
+        )
+        assertEquals("+0.0s", LyricsInteractionPolicy.formatSyncOffsetSeconds(0L))
+        assertEquals("-0.5s", LyricsInteractionPolicy.formatSyncOffsetSeconds(-500L))
+        assertEquals("+1.5s", LyricsInteractionPolicy.formatSyncOffsetSeconds(1_500L))
+    }
 }
