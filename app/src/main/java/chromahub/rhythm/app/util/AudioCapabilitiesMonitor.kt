@@ -15,6 +15,7 @@ import android.media.AudioManager
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
+import androidx.core.content.ContextCompat
 
 /**
  * Monitor audio device changes
@@ -106,7 +107,7 @@ class AudioCapabilitiesMonitor(private val context: Context) {
             addAction(Intent.ACTION_HEADSET_PLUG)
             addAction(AudioManager.ACTION_AUDIO_BECOMING_NOISY)
         }
-        context.registerReceiver(headsetReceiver, filter)
+        ContextCompat.registerReceiver(context, headsetReceiver, filter, ContextCompat.RECEIVER_EXPORTED)
         
         // Register audio device callback (public API since API 23)
         registerAudioDeviceCallbackCompat()

@@ -1789,7 +1789,10 @@ class AppUpdaterViewModel(
             return
         }
 
-        val downloadState = activeDownload!!
+        val downloadState = activeDownload ?: run {
+            _error.value = "No download to resume"
+            return
+        }
         Log.d(
             tag,
             "Resuming download: ${downloadState.fileName} from ${downloadState.downloadedBytes} bytes (retry: ${downloadState.retryCount})",

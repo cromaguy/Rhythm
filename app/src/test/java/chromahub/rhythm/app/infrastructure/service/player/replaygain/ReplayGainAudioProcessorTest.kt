@@ -10,6 +10,7 @@ import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Timeline
 import androidx.media3.common.audio.AudioProcessor
+import androidx.media3.common.util.Util
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -268,5 +269,77 @@ class ReplayGainAudioProcessorTest {
         assertTrue("First frame ($firstFrameVal) should be greater than last frame ($lastFrameVal)",
             firstFrameVal > lastFrameVal)
         assertEquals(newTargetGain, processor.currentGain, 0.01f)
+    }
+
+    @Test
+    fun queueInput_clampsIntegerPcmOverflowAcrossAllBitDepths() {
+        processor.setReduceGain(false)
+        processor.setMode(ReplayGainUtil.Mode.Track)
+        processor.setNonRgGain(12)
+
+        processor.configure(AudioProcessor.AudioFormat(44100, 2, C.ENCODING_PCM_8BIT))
+        processor.flush(AudioProcessor.StreamMetadata.DEFAULT)
+        val in8 = ByteBuffer.allocateDirect(2).apply {
+            put(100.toByte())
+            put((-100).toByte())
+            flip()
+        }
+        processor.queueInput(in8)
+        val out8 = processor.output
+        assertEquals(Byte.MAX_VALUE, out8.get())
+        assertEquals(Byte.MIN_VALUE, out8.get())
+
+        processor.configure(createStereo16BitFormat())
+        processor.flush(AudioProcessor.StreamMetadata.DEFAULT)
+        processor.queueInput(createByteBufferWithShorts(20000, -20000))
+        val out16 = processor.output.asShortBuffer()
+        assertEquals(Short.MAX_VALUE, out16.get())
+        assertEquals(Short.MIN_VALUE, out16.get())
+
+        processor.configure(AudioProcessor.AudioFormat(48000, 2, C.ENCODING_PCM_24BIT))
+        processor.flush(AudioProcessor.StreamMetadata.DEFAULT)
+        val in24 = ByteBuffer.allocateDirect(6).order(ByteOrder.nativeOrder())
+        Util.putInt24(in24, 6_000_000)
+        Util.putInt24(in24, -6_000_000)
+        in24.flip()
+        processor.queueInput(in24)
+        val out24 = processor.output
+        assertEquals(8_388_607, Util.getInt24(out24, 0))
+        assertEquals(-8_388_608, Util.getInt24(out24, 3))
+
+        processor.configure(AudioProcessor.AudioFormat(96000, 2, C.ENCODING_PCM_32BIT))
+        processor.flush(AudioProcessor.StreamMetadata.DEFAULT)
+        val in32 = ByteBuffer.allocateDirect(8).order(ByteOrder.nativeOrder()).apply {
+            putInt(1_500_000_000)
+            putInt(-1_500_000_000)
+            flip()
+        }
+        processor.queueInput(in32)
+        val out32 = processor.output.asIntBuffer()
+        assertEquals(Int.MAX_VALUE, out32.get())
+        assertEquals(Int.MIN_VALUE, out32.get())
+    }
+
+    @Test
+    fun queueInput_rampClampsIntegerPcmOverflowAt16And24Bit() {
+        processor.setReduceGain(false)
+        processor.setMode(ReplayGainUtil.Mode.Track)
+        processor.setNonRgGain(4) // ~1.58x
+        processor.configure(AudioProcessor.AudioFormat(48000, 2, C.ENCODING_PCM_24BIT))
+        processor.flush(AudioProcessor.StreamMetadata.DEFAULT)
+
+        processor.setNonRgGain(12)
+        val frameCount = 4
+        val in24 = ByteBuffer.allocateDirect(frameCount * 2 * 3).order(ByteOrder.nativeOrder())
+        repeat(frameCount) {
+            Util.putInt24(in24, 7_000_000)
+            Util.putInt24(in24, -7_000_000)
+        }
+        in24.flip()
+
+        processor.queueInput(in24)
+        val out24 = processor.output
+        assertEquals(8_388_607, Util.getInt24(out24, (frameCount - 1) * 6))
+        assertEquals(-8_388_608, Util.getInt24(out24, (frameCount - 1) * 6 + 3))
     }
 }

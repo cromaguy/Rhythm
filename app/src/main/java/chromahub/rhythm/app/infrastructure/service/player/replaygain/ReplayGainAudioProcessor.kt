@@ -5,21 +5,71 @@
 
 package chromahub.rhythm.app.infrastructure.service.player.replaygain
 
+import android.util.Log
 import androidx.media3.common.C
 import androidx.media3.common.Format
 import androidx.media3.common.Timeline
 import androidx.media3.common.audio.AudioProcessor
 import androidx.media3.common.audio.BaseAudioProcessor
-import androidx.media3.common.util.Log
 import androidx.media3.common.util.Util
 import androidx.media3.exoplayer.audio.ToFloatPcmAudioProcessor
 import java.nio.ByteBuffer
 import kotlin.math.abs
+import kotlin.math.roundToLong
 
 @androidx.media3.common.util.UnstableApi
 class ReplayGainAudioProcessor : BaseAudioProcessor() {
     companion object {
         private const val TAG = "ReplayGainAP"
+        private const val PCM_24_MIN = -8_388_608L
+        private const val PCM_24_MAX = 8_388_607L
+
+        private fun writeScaledSample(
+            inputBuffer: ByteBuffer,
+            outputBuffer: ByteBuffer,
+            encoding: Int,
+            gain: Float
+        ) {
+            val g = gain.toDouble()
+            when (encoding) {
+                C.ENCODING_PCM_8BIT -> outputBuffer.put(
+                    (inputBuffer.get().toDouble() * g)
+                        .roundToLong()
+                        .coerceIn(Byte.MIN_VALUE.toLong(), Byte.MAX_VALUE.toLong())
+                        .toByte()
+                )
+
+                C.ENCODING_PCM_16BIT, C.ENCODING_PCM_16BIT_BIG_ENDIAN -> outputBuffer.putShort(
+                    (inputBuffer.getShort().toDouble() * g)
+                        .roundToLong()
+                        .coerceIn(Short.MIN_VALUE.toLong(), Short.MAX_VALUE.toLong())
+                        .toShort()
+                )
+
+                C.ENCODING_PCM_24BIT, C.ENCODING_PCM_24BIT_BIG_ENDIAN -> {
+                    val sample = Util.getInt24(inputBuffer, inputBuffer.position())
+                    val clamped = (sample.toDouble() * g)
+                        .roundToLong()
+                        .coerceIn(PCM_24_MIN, PCM_24_MAX)
+                        .toInt()
+                    Util.putInt24(outputBuffer, clamped)
+                    inputBuffer.position(inputBuffer.position() + 3)
+                }
+
+                C.ENCODING_PCM_32BIT, C.ENCODING_PCM_32BIT_BIG_ENDIAN -> outputBuffer.putInt(
+                    (inputBuffer.getInt().toDouble() * g)
+                        .roundToLong()
+                        .coerceIn(Int.MIN_VALUE.toLong(), Int.MAX_VALUE.toLong())
+                        .toInt()
+                )
+
+                C.ENCODING_PCM_FLOAT -> outputBuffer.putFloat(inputBuffer.getFloat() * gain)
+
+                C.ENCODING_PCM_DOUBLE -> outputBuffer.putDouble(inputBuffer.getDouble() * g)
+
+                else -> throw IllegalStateException("unreachable, bad encoding")
+            }
+        }
     }
 
     private var compressor: AdaptiveDynamicRangeCompression? = null
@@ -81,40 +131,7 @@ class ReplayGainAudioProcessor : BaseAudioProcessor() {
                     if (!needsRamp) {
                         val g = localTargetGain
                         while (inputBuffer.hasRemaining()) {
-                            when (inputAudioFormat.encoding) {
-                                C.ENCODING_PCM_8BIT -> outputBuffer.put(
-                                    (inputBuffer.get() * g).toInt().toByte()
-                                )
-
-                                C.ENCODING_PCM_16BIT, C.ENCODING_PCM_16BIT_BIG_ENDIAN ->
-                                    outputBuffer.putShort(
-                                        (inputBuffer.getShort() * g).toInt().toShort()
-                                    )
-
-                                C.ENCODING_PCM_24BIT, C.ENCODING_PCM_24BIT_BIG_ENDIAN -> {
-                                    Util.putInt24(
-                                        outputBuffer, (Util.getInt24(
-                                            inputBuffer,
-                                            inputBuffer.position()
-                                        ) * g).toInt()
-                                            .shl(8).shr(8)
-                                    )
-                                    inputBuffer.position(inputBuffer.position() + 3)
-                                }
-
-                                C.ENCODING_PCM_32BIT, C.ENCODING_PCM_32BIT_BIG_ENDIAN ->
-                                    outputBuffer.putInt((inputBuffer.getInt() * g).toInt())
-
-                                C.ENCODING_PCM_FLOAT -> outputBuffer.putFloat(
-                                    inputBuffer.getFloat() * g
-                                )
-
-                                C.ENCODING_PCM_DOUBLE -> outputBuffer.putDouble(
-                                    inputBuffer.getDouble() * g
-                                )
-
-                                else -> throw IllegalStateException("unreachable, bad encoding")
-                            }
+                            writeScaledSample(inputBuffer, outputBuffer, inputAudioFormat.encoding, g)
                         }
                         currentGain = localTargetGain
                     } else {
@@ -124,40 +141,12 @@ class ReplayGainAudioProcessor : BaseAudioProcessor() {
                         for (f in 0 until frameCount) {
                             effectiveGain += gainStep
                             for (c in 0 until channels) {
-                                when (inputAudioFormat.encoding) {
-                                    C.ENCODING_PCM_8BIT -> outputBuffer.put(
-                                        (inputBuffer.get() * effectiveGain).toInt().toByte()
-                                    )
-
-                                    C.ENCODING_PCM_16BIT, C.ENCODING_PCM_16BIT_BIG_ENDIAN ->
-                                        outputBuffer.putShort(
-                                            (inputBuffer.getShort() * effectiveGain).toInt().toShort()
-                                        )
-
-                                    C.ENCODING_PCM_24BIT, C.ENCODING_PCM_24BIT_BIG_ENDIAN -> {
-                                        Util.putInt24(
-                                            outputBuffer, (Util.getInt24(
-                                                inputBuffer,
-                                                inputBuffer.position()
-                                            ) * effectiveGain).toInt()
-                                                .shl(8).shr(8)
-                                        )
-                                        inputBuffer.position(inputBuffer.position() + 3)
-                                    }
-
-                                    C.ENCODING_PCM_32BIT, C.ENCODING_PCM_32BIT_BIG_ENDIAN ->
-                                        outputBuffer.putInt((inputBuffer.getInt() * effectiveGain).toInt())
-
-                                    C.ENCODING_PCM_FLOAT -> outputBuffer.putFloat(
-                                        inputBuffer.getFloat() * effectiveGain
-                                    )
-
-                                    C.ENCODING_PCM_DOUBLE -> outputBuffer.putDouble(
-                                        inputBuffer.getDouble() * effectiveGain
-                                    )
-
-                                    else -> throw IllegalStateException("unreachable, bad encoding")
-                                }
+                                writeScaledSample(
+                                    inputBuffer,
+                                    outputBuffer,
+                                    inputAudioFormat.encoding,
+                                    effectiveGain
+                                )
                             }
                         }
                         currentGain = localTargetGain

@@ -25,6 +25,7 @@ import android.content.pm.PackageManager
 import android.bluetooth.BluetoothClass
 import android.content.Intent
 import android.provider.Settings
+import androidx.core.content.ContextCompat
 
 /**
  * Utility class to manage audio output devices
@@ -70,7 +71,10 @@ class AudioDeviceManager(private val context: Context) {
     
     // Add a flag to track if the device was manually selected by the user
     private var isManuallySelected = false
-    
+    private val mainHandler = android.os.Handler(android.os.Looper.getMainLooper())
+    private var audioDeviceCallback: android.media.AudioDeviceCallback? = null
+    private var clearDisconnectedRunnable: Runnable? = null
+
     // Receiver for audio becoming noisy events
     private val audioNoisyReceiver = object : android.content.BroadcastReceiver() {
         override fun onReceive(context: android.content.Context?, intent: android.content.Intent?) {
@@ -88,13 +92,13 @@ class AudioDeviceManager(private val context: Context) {
         // Register for audio becoming noisy broadcasts (e.g., headphones unplugged)
         try {
             val filter = android.content.IntentFilter(android.media.AudioManager.ACTION_AUDIO_BECOMING_NOISY)
-            context.registerReceiver(audioNoisyReceiver, filter)
+            ContextCompat.registerReceiver(context, audioNoisyReceiver, filter, ContextCompat.RECEIVER_EXPORTED)
         } catch (e: Exception) {
             Log.e(TAG, "Error registering audio becoming noisy receiver: ${e.message}", e)
         }
         
         // Register AudioDeviceCallback for reactive device change detection (API 23+)
-        audioManager.registerAudioDeviceCallback(object : android.media.AudioDeviceCallback() {
+        val callback = object : android.media.AudioDeviceCallback() {
             override fun onAudioDevicesAdded(addedDevices: Array<out AudioDeviceInfo>?) {
                 addedDevices?.let { devices ->
                     for (device in devices) {
@@ -120,13 +124,15 @@ class AudioDeviceManager(private val context: Context) {
                         }
                     }
                 }
-                // Clear stale entries after 5 minutes
-                android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
-                    recentlyDisconnectedDeviceTypes.clear()
-                }, 5 * 60 * 1000L)
+                clearDisconnectedRunnable?.let { mainHandler.removeCallbacks(it) }
+                val runnable = Runnable { recentlyDisconnectedDeviceTypes.clear() }
+                clearDisconnectedRunnable = runnable
+                mainHandler.postDelayed(runnable, 5 * 60 * 1000L)
                 refreshDevices()
             }
-        }, android.os.Handler(android.os.Looper.getMainLooper()))
+        }
+        audioDeviceCallback = callback
+        audioManager.registerAudioDeviceCallback(callback, mainHandler)
     }
     
     /**
@@ -1272,10 +1278,10 @@ class AudioDeviceManager(private val context: Context) {
             // Register the receiver
             try {
                 val filter = android.content.IntentFilter(android.media.AudioManager.ACTION_SCO_AUDIO_STATE_UPDATED)
-                context.registerReceiver(scoReceiver, filter)
+                ContextCompat.registerReceiver(context, scoReceiver, filter, ContextCompat.RECEIVER_EXPORTED)
                 
                 // Unregister after 5 seconds to avoid leaks
-                android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+                mainHandler.postDelayed({
                     try {
                         context.unregisterReceiver(scoReceiver)
                         Log.d(TAG, "Unregistered SCO state receiver")
@@ -1735,6 +1741,15 @@ class AudioDeviceManager(private val context: Context) {
     // Clean up when no longer needed
     fun cleanup() {
         try {
+            audioDeviceCallback?.let { callback ->
+                try {
+                    audioManager.unregisterAudioDeviceCallback(callback)
+                } catch (_: Exception) {}
+            }
+            audioDeviceCallback = null
+            clearDisconnectedRunnable?.let { mainHandler.removeCallbacks(it) }
+            clearDisconnectedRunnable = null
+
             // Unregister broadcast receiver
             try {
                 context.unregisterReceiver(audioNoisyReceiver)
