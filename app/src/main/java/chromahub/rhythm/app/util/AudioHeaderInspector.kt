@@ -77,6 +77,12 @@ object AudioHeaderInspector {
 
     fun hasRecognizedContainerMagic(bytes: ByteArray): Boolean {
         if (bytes.size < 4) return false
+        val b0 = bytes[0].toInt() and 0xFF
+        val b1 = bytes[1].toInt() and 0xFF
+        val b2 = bytes[2].toInt() and 0xFF
+        val b3 = bytes[3].toInt() and 0xFF
+        val isAsfWma = b0 == 0x30 && b1 == 0x26 && b2 == 0xB2 && b3 == 0x75
+        val isEbmlMka = b0 == 0x1A && b1 == 0x45 && b2 == 0xDF && b3 == 0xA3
         return matchesAscii(bytes, 0, "fLaC") ||
             matchesAscii(bytes, 0, "RIFF") ||
             matchesAscii(bytes, 0, "RF64") ||
@@ -85,8 +91,14 @@ object AudioHeaderInspector {
             matchesAscii(bytes, 0, "DSD ") ||
             matchesAscii(bytes, 0, "FRM8") ||
             matchesAscii(bytes, 0, "ID3") ||
+            matchesAscii(bytes, 0, "wvpk") ||
+            matchesAscii(bytes, 0, "MAC ") ||
+            matchesAscii(bytes, 0, "TTA1") ||
+            matchesAscii(bytes, 0, "tBaK") ||
+            isAsfWma ||
+            isEbmlMka ||
             (bytes.size >= 8 && matchesAscii(bytes, 4, "ftyp")) ||
-            ((bytes[0].toInt() and 0xFF) == 0xFF && (bytes[1].toInt() and 0xE0) == 0xE0)
+            (b0 == 0xFF && (b1 and 0xE0) == 0xE0)
     }
 
     private fun parseFlac(data: ByteArray, flacStart: Int, fileSizeBytes: Long): InspectedHeader? {

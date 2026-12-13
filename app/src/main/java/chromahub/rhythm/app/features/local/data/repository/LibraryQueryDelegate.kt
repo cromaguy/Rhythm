@@ -110,11 +110,11 @@ class LibraryQueryDelegate(
             return if (main.isNotBlank()) main else trimmed
         }
 
-        fun getAlbumGroupingKey(song: Song): String {
+        fun getAlbumGroupingKey(song: Song, groupByFolder: Boolean = false): String {
             val normAlbum = song.album.trim().lowercase(Locale.ROOT).ifBlank { "unknown album" }
             val rootAlbumFolder = getRootAlbumFolder(song.path)
             val isGeneric = rootAlbumFolder != null && isGenericRootDirectory(rootAlbumFolder)
-            if (rootAlbumFolder != null && !isGeneric) {
+            if (groupByFolder && rootAlbumFolder != null && !isGeneric) {
                 return "folder_${rootAlbumFolder}|${normAlbum}"
             }
             val normAlbumArtist = song.albumArtist?.trim()
@@ -126,6 +126,9 @@ class LibraryQueryDelegate(
             val primaryArtist = extractPrimaryArtist(song.artist).lowercase(Locale.ROOT)
             if (primaryArtist.isNotBlank() && primaryArtist != "unknown artist") {
                 return "artist_${primaryArtist}|${normAlbum}"
+            }
+            if (rootAlbumFolder != null && !isGeneric) {
+                return "folder_${rootAlbumFolder}|${normAlbum}"
             }
             val normAlbumId = song.albumId.trim().takeIf { it.isNotBlank() && it != "0" && it != "-1" }
             if (normAlbumId != null && normAlbumId.all { it.isDigit() }) {

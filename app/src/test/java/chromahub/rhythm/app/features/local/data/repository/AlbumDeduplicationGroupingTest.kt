@@ -61,8 +61,12 @@ class AlbumDeduplicationGroupingTest {
         val key1 = MusicRepository.getAlbumGroupingKey(track1)
         val key2 = MusicRepository.getAlbumGroupingKey(track2)
 
-        assertEquals("Tracks in dedicated album folder must share the same album grouping key", key1, key2)
-        assertEquals("folder_/storage/emulated/0/music/adele - 30|30", key1)
+        assertEquals("Tracks sharing normalized album and primary artist tags must group together", key1, key2)
+        assertEquals("artist_adele|30", key1)
+        assertEquals(
+            "folder_/storage/emulated/0/music/adele - 30|30",
+            LibraryQueryDelegate.getAlbumGroupingKey(track1, groupByFolder = true)
+        )
     }
 
     @Test
@@ -189,5 +193,41 @@ class AlbumDeduplicationGroupingTest {
         assertFalse(MusicRepository.isGenericRootDirectory("/storage/emulated/0/Music/Adele - 30"))
         assertFalse(MusicRepository.isGenericRootDirectory("/storage/emulated/0/Download/The Beatles"))
         assertFalse(MusicRepository.isGenericRootDirectory("/sdcard/Music/Rock/Queen"))
+    }
+
+    @Test
+    fun testEditedTagsAcrossSeparateFoldersMergeGlobally() {
+        val discTrackInternal = createSong(
+            id = "10",
+            title = "Time",
+            artist = "Hans Zimmer feat. Czarina Russell",
+            album = "Inception (Deluxe)",
+            path = "/storage/emulated/0/Music/Soundtracks/01 - Time.flac",
+            albumArtist = "Hans Zimmer"
+        )
+        val bonusTrackDownloads = createSong(
+            id = "11",
+            title = "Dream Is Collapsing",
+            artist = "Hans Zimmer",
+            album = "Inception (Deluxe)",
+            path = "/storage/emulated/0/Download/02 - Dream.mp3",
+            albumArtist = "Hans Zimmer"
+        )
+        val sdCardTrack = createSong(
+            id = "12",
+            title = "Mombasa",
+            artist = "Hans Zimmer",
+            album = "Inception (Deluxe)",
+            path = "/storage/ABCD-1234/FLAC/03 - Mombasa.flac",
+            albumArtist = "Hans Zimmer"
+        )
+
+        val keyInternal = LibraryQueryDelegate.getAlbumGroupingKey(discTrackInternal)
+        val keyDownloads = LibraryQueryDelegate.getAlbumGroupingKey(bonusTrackDownloads)
+        val keySd = LibraryQueryDelegate.getAlbumGroupingKey(sdCardTrack)
+
+        assertEquals("albumartist_hans zimmer|inception (deluxe)", keyInternal)
+        assertEquals(keyInternal, keyDownloads)
+        assertEquals(keyInternal, keySd)
     }
 }

@@ -143,4 +143,15 @@ class AudioHeaderInspectorTest {
         )
         assertEquals(false, AudioFormatDetector.hasCompleteHeaderInfo(incompleteLosslessNoDepth))
     }
+
+    @Test
+    fun hasRecognizedContainerMagic_coversLosslessAndLegacyContainers() {
+        assertTrue(AudioHeaderInspector.hasRecognizedContainerMagic("wvpk....".toByteArray()))
+        assertTrue(AudioHeaderInspector.hasRecognizedContainerMagic("MAC ....".toByteArray()))
+        assertTrue(AudioHeaderInspector.hasRecognizedContainerMagic("TTA1....".toByteArray()))
+        assertTrue(AudioHeaderInspector.hasRecognizedContainerMagic("tBaK....".toByteArray()))
+        assertTrue(AudioHeaderInspector.hasRecognizedContainerMagic(byteArrayOf(0x30, 0x26, 0xB2.toByte(), 0x75)))
+        assertTrue(AudioHeaderInspector.hasRecognizedContainerMagic(byteArrayOf(0x1A, 0x45, 0xDF.toByte(), 0xA3.toByte())))
+        assertEquals(false, AudioHeaderInspector.hasRecognizedContainerMagic("JUNK".toByteArray()))
+    }
 }

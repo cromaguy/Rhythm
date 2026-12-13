@@ -125,14 +125,15 @@ class LibraryMetadataManager(
                 } else null
 
                 // Early format check — unsupported formats cannot be tag-edited
-                val fileExtension = run {
-                    val projection = arrayOf(android.provider.MediaStore.Audio.Media.DATA)
-                    appContext.contentResolver.query(song.uri, projection, null, null, null)
-                        ?.use { c -> if (c.moveToFirst()) c.getString(0) else null }
-                        ?.substringAfterLast('.', "")
-                        ?.lowercase()
-                        ?: song.uri.lastPathSegment?.substringAfterLast('.', "") ?: ""
-                }
+                val fileExtension = song.path?.substringAfterLast('.', "")?.lowercase()?.takeIf { it.isNotBlank() }
+                    ?: run {
+                        val projection = arrayOf(android.provider.MediaStore.Audio.Media.DATA)
+                        appContext.contentResolver.query(song.uri, projection, null, null, null)
+                            ?.use { c -> if (c.moveToFirst()) c.getString(0) else null }
+                            ?.substringAfterLast('.', "")
+                            ?.lowercase()
+                            ?: song.uri.lastPathSegment?.substringAfterLast('.', "")?.lowercase() ?: ""
+                    }
                 if (fileExtension.isNotEmpty() && !MediaUtils.isSupportedByJaudiotagger(fileExtension)) {
                     withContext(Dispatchers.Main) {
                         val msg = ".$fileExtension files are not supported for metadata editing. Supported: MP3, FLAC, OGG, WAV, M4A, WMA"
@@ -172,59 +173,59 @@ class LibraryMetadataManager(
                     )
                 }
 
-                val updatedArtworkUri = when {
-                    removeArtwork -> {
-                        clearCachedArtwork(appContext, song.id)
-                        persistArtworkOverrideRemoved(appContext, song.id)
-                        MediaUtils.deleteCachedEmbeddedArtwork(appContext.cacheDir, song.uri)
-                        null
-                    }
-                    tempArtworkUri != null -> {
-                        try {
-                            val cachedUri = saveArtworkToCache(appContext, song, tempArtworkUri) ?: tempArtworkUri
-                            persistArtworkOverrideUri(appContext, song.id, cachedUri)
+                if (success) {
+                    val updatedArtworkUri = when {
+                        removeArtwork -> {
+                            clearCachedArtwork(appContext, song.id)
+                            persistArtworkOverrideRemoved(appContext, song.id)
                             MediaUtils.deleteCachedEmbeddedArtwork(appContext.cacheDir, song.uri)
-                            cachedUri
+                            null
+                        }
+                        tempArtworkUri != null -> {
+                            try {
+                                val cachedUri = saveArtworkToCache(appContext, song, tempArtworkUri) ?: tempArtworkUri
+                                persistArtworkOverrideUri(appContext, song.id, cachedUri)
+                                MediaUtils.deleteCachedEmbeddedArtwork(appContext.cacheDir, song.uri)
+                                cachedUri
+                            } catch (e: Exception) {
+                                Log.w(TAG, "Failed to cache updated artwork for ${song.title}", e)
+                                tempArtworkUri
+                            }
+                        }
+                        else -> song.artworkUri
+                    }
+
+                    val updatedSong = song.copy(
+                        title = title,
+                        artist = artist,
+                        album = album,
+                        genre = genre,
+                        year = year,
+                        trackNumber = trackNumber,
+                        artworkUri = updatedArtworkUri,
+                        albumArtist = finalAlbumArtist,
+                        discNumber = discNumber
+                    )
+
+                    updateCurrentSongMetadata(updatedSong)
+
+                    if (genre.isNotBlank()) {
+                        try {
+                            val genrePrefs = appContext.getSharedPreferences("genre_cache", Context.MODE_PRIVATE)
+                            genrePrefs.edit { putString("genre_${song.id}", genre) }
                         } catch (e: Exception) {
-                            Log.w(TAG, "Failed to cache updated artwork for ${song.title}", e)
-                            tempArtworkUri
+                            Log.w(TAG, "Failed to update genre cache for song ${song.id}", e)
                         }
                     }
-                    else -> song.artworkUri
-                }
-                
-                // Always update in-memory data
-                val updatedSong = song.copy(
-                    title = title,
-                    artist = artist,
-                    album = album,
-                    genre = genre,
-                    year = year,
-                    trackNumber = trackNumber,
-                    artworkUri = updatedArtworkUri,
-                    albumArtist = finalAlbumArtist,
-                    discNumber = discNumber
-                )
-                
-                updateCurrentSongMetadata(updatedSong)
-                
-                // Update genre cache so it persists across library rescans
-                if (genre.isNotBlank()) {
-                    try {
-                        val genrePrefs = appContext.getSharedPreferences("genre_cache", Context.MODE_PRIVATE)
-                        genrePrefs.edit { putString("genre_${song.id}", genre) }
-                    } catch (e: Exception) {
-                        Log.w(TAG, "Failed to update genre cache for song ${song.id}", e)
-                    }
-                }
-                
-                withContext(Dispatchers.Main) {
-                    resumePlaybackAfterWrite?.invoke(song.id, playbackState)
-                    if (success) {
+
+                    withContext(Dispatchers.Main) {
+                        resumePlaybackAfterWrite?.invoke(song.id, playbackState)
                         Log.d(TAG, "Successfully updated file metadata for: $title by $artist")
                         onSuccess(true)
-                    } else {
-                        // File update failed - on Android 11+, try the permission request approach
+                    }
+                } else {
+                    withContext(Dispatchers.Main) {
+                        resumePlaybackAfterWrite?.invoke(song.id, playbackState)
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                             Log.d(TAG, "File write failed on Android 11+, attempting createWriteRequest approach")
                             val pendingRequest = withContext(Dispatchers.IO) {
@@ -244,7 +245,7 @@ class LibraryMetadataManager(
                                     newDiscNumber = discNumber
                                 )
                             }
-                            
+
                             if (pendingRequest != null) {
                                 Log.d(TAG, "Created pending write request, triggering permission dialog")
                                 _pendingWriteRequest.value = pendingRequest
@@ -260,14 +261,13 @@ class LibraryMetadataManager(
                         }
                     }
                 }
-                
+
             } catch (e: RecoverableSecurityExceptionWrapper) {
-                // Android 11+ scoped storage restriction - file not owned by app
                 Log.w(TAG, "RecoverableSecurityException - attempting createWriteRequest approach")
                 withContext(Dispatchers.Main) {
                     resumePlaybackAfterWrite?.invoke(song.id, playbackState)
                 }
-                
+
                 val appContext = context.applicationContext
                 val finalAlbumArtist = if (!albumArtist.isNullOrBlank()) {
                     albumArtist
@@ -276,38 +276,7 @@ class LibraryMetadataManager(
                 } else {
                     song.albumArtist
                 }
-                
-                // Update in-memory data first
-                val updatedSong = song.copy(
-                    title = title,
-                    artist = artist,
-                    album = album,
-                    genre = genre,
-                    year = year,
-                    trackNumber = trackNumber,
-                    artworkUri = when {
-                        removeArtwork -> {
-                            clearCachedArtwork(appContext, song.id)
-                            persistArtworkOverrideRemoved(appContext, song.id)
-                            null
-                        }
-                        artworkUri != null -> {
-                            try {
-                                val cachedUri = saveArtworkToCache(appContext, song, artworkUri) ?: artworkUri
-                                persistArtworkOverrideUri(appContext, song.id, cachedUri)
-                                cachedUri
-                            } catch (_: Exception) {
-                                artworkUri
-                            }
-                        }
-                        else -> song.artworkUri
-                    },
-                    albumArtist = finalAlbumArtist,
-                    discNumber = discNumber
-                )
-                updateCurrentSongMetadata(updatedSong)
-                
-                // Try to create a write request for Android 11+
+
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                     val pendingRequest = withContext(Dispatchers.IO) {
                         MediaUtils.createWriteRequestForSong(
@@ -326,7 +295,7 @@ class LibraryMetadataManager(
                             newDiscNumber = discNumber
                         )
                     }
-                    
+
                     withContext(Dispatchers.Main) {
                         if (pendingRequest != null) {
                             Log.d(TAG, "Created pending write request after RecoverableSecurityException")
@@ -334,12 +303,12 @@ class LibraryMetadataManager(
                             onPermissionRequired?.invoke(pendingRequest)
                                 ?: onError("Permission required to modify this file. Please grant access when prompted.")
                         } else {
-                            onError("Cannot modify this file. Changes saved to library only.")
+                            onError("Cannot modify this file. Permission to write tags is required.")
                         }
                     }
                 } else {
                     withContext(Dispatchers.Main) {
-                        onError("Cannot modify this file: permission denied. Changes saved to library only.")
+                        onError("Cannot modify this file: permission denied.")
                     }
                 }
             } catch (e: Exception) {
@@ -419,7 +388,8 @@ class LibraryMetadataManager(
                         year = pendingRequest.newYear,
                         trackNumber = pendingRequest.newTrackNumber,
                         artworkUri = updatedArtworkUri,
-                        albumArtist = pendingRequest.newAlbumArtist
+                        albumArtist = pendingRequest.newAlbumArtist,
+                        discNumber = pendingRequest.newDiscNumber
                     )
                     updateCurrentSongMetadata(updatedSong)
                     
@@ -953,14 +923,15 @@ class LibraryMetadataManager(
                 val appContext = context
 
                 // Early format check — OGG Opus and other unsupported codecs cannot be tag-edited
-                val fileExtension = run {
-                    val projection = arrayOf(android.provider.MediaStore.Audio.Media.DATA)
-                    appContext.contentResolver.query(song.uri, projection, null, null, null)
-                        ?.use { c -> if (c.moveToFirst()) c.getString(0) else null }
-                        ?.substringAfterLast('.', "")
-                        ?.lowercase()
-                        ?: song.uri.lastPathSegment?.substringAfterLast('.', "") ?: ""
-                }
+                val fileExtension = song.path?.substringAfterLast('.', "")?.lowercase()?.takeIf { it.isNotBlank() }
+                    ?: run {
+                        val projection = arrayOf(android.provider.MediaStore.Audio.Media.DATA)
+                        appContext.contentResolver.query(song.uri, projection, null, null, null)
+                            ?.use { c -> if (c.moveToFirst()) c.getString(0) else null }
+                            ?.substringAfterLast('.', "")
+                            ?.lowercase()
+                            ?: song.uri.lastPathSegment?.substringAfterLast('.', "")?.lowercase() ?: ""
+                    }
                 if (fileExtension.isNotEmpty() && !MediaUtils.isSupportedByJaudiotagger(fileExtension)) {
                     withContext(Dispatchers.Main) {
                         resumePlaybackAfterWrite?.invoke(songId, playbackState)

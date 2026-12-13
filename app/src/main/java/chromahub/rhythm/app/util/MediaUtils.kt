@@ -2083,12 +2083,7 @@ object MediaUtils {
                     }
 
                     if (scanFilePath != null) {
-                        android.media.MediaScannerConnection.scanFile(
-                            context,
-                            arrayOf(scanFilePath),
-                            null,
-                            null
-                        )
+                        awaitMediaScan(context, scanFilePath)
                         Log.d(TAG, "Media scanner triggered for updated file: $scanFilePath")
                     } else {
                         Log.w(TAG, "Could not get file path for media scanner")
@@ -2403,15 +2398,12 @@ object MediaUtils {
                 }
             }
 
-            contentResolver.update(pendingRequest.song.uri, values, null, null)
-
-            // Clean up temp file
-            if (tempFile.exists()) {
-                tempFile.delete()
-                Log.d(TAG, "Temp file cleaned up")
+            try {
+                contentResolver.update(pendingRequest.song.uri, values, null, null)
+            } catch (e: Exception) {
+                Log.w(TAG, "MediaStore row update failed after file writeback; continuing with rescan", e)
             }
 
-            // Trigger media scanner
             val filePath = when (pendingRequest.song.uri.scheme) {
                 "content" -> {
                     val projection = arrayOf(MediaStore.Audio.Media.DATA)
@@ -2430,13 +2422,8 @@ object MediaUtils {
             }
 
             if (filePath != null) {
-                android.media.MediaScannerConnection.scanFile(
-                    context,
-                    arrayOf(filePath),
-                    null,
-                    null
-                )
-                Log.d(TAG, "Media scanner triggered for: $filePath")
+                awaitMediaScan(context, filePath)
+                Log.d(TAG, "Media scanner completed for: $filePath")
             }
 
             Log.d(TAG, "Successfully completed metadata write for: ${pendingRequest.song.title}")
@@ -2444,12 +2431,28 @@ object MediaUtils {
 
         } catch (e: Exception) {
             Log.e(TAG, "Failed to complete write after permission granted", e)
-            // Clean up temp file on error
-            try {
-                File(pendingRequest.tempFilePath).delete()
-            } catch (ignored: Exception) {
-            }
             false
+        } finally {
+            try {
+                val staged = File(pendingRequest.tempFilePath)
+                if (staged.exists()) {
+                    staged.delete()
+                }
+            } catch (_: Exception) {}
+        }
+    }
+
+    private fun awaitMediaScan(context: Context, filePath: String) {
+        val latch = CountDownLatch(1)
+        try {
+            android.media.MediaScannerConnection.scanFile(
+                context,
+                arrayOf(filePath),
+                null
+            ) { _, _ -> latch.countDown() }
+            latch.await(3_000L, TimeUnit.MILLISECONDS)
+        } catch (e: Exception) {
+            Log.w(TAG, "MediaScannerConnection wait interrupted for $filePath", e)
         }
     }
 
@@ -3470,90 +3473,96 @@ object MediaUtils {
     ): Boolean {
         return try {
             Log.d(TAG, "TAGLIB: Opening file for edit: ${file.absolutePath}")
-            ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_WRITE).use { fd ->
-                val metadataFd = fd.dup()
-                val existingMetadata = try {
-                    TagLib.getMetadata(metadataFd.detachFd())
-                } catch (e: Exception) {
-                    Log.w(TAG, "TAGLIB: Failed to read existing metadata, will overwrite", e)
-                    null
+            val existingMetadata = try {
+                ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY).use { roFd ->
+                    TagLib.getMetadata(roFd.detachFd())
                 }
-                val propertyMap = HashMap(existingMetadata?.propertyMap ?: emptyMap())
+            } catch (e: Exception) {
+                Log.w(TAG, "TAGLIB: Failed to read existing metadata, will overwrite", e)
+                null
+            }
+            val propertyMap = HashMap(existingMetadata?.propertyMap ?: emptyMap())
 
-                propertyMap["TITLE"] = arrayOf(newTitle)
-                propertyMap["ARTIST"] = arrayOf(newArtist)
-                propertyMap["ALBUM"] = arrayOf(newAlbum)
-                
-                if (!newAlbumArtist.isNullOrBlank()) {
-                    propertyMap["ALBUMARTIST"] = arrayOf(newAlbumArtist)
-                } else {
-                    propertyMap.remove("ALBUMARTIST")
-                }
-                
-                if (!newComposer.isNullOrBlank()) {
-                    propertyMap["COMPOSER"] = arrayOf(newComposer)
-                } else {
-                    propertyMap.remove("COMPOSER")
-                }
-                
-                if (newGenre.isNotBlank()) {
-                    propertyMap["GENRE"] = arrayOf(newGenre)
-                } else {
-                    propertyMap.remove("GENRE")
-                }
-                
-                if (newTrackNumber > 0) {
-                    propertyMap["TRACKNUMBER"] = arrayOf(newTrackNumber.toString())
-                } else {
-                    propertyMap.remove("TRACKNUMBER")
-                }
-                
-                if (newDiscNumber > 0) {
-                    propertyMap["DISCNUMBER"] = arrayOf(newDiscNumber.toString())
-                } else {
-                    propertyMap.remove("DISCNUMBER")
-                }
-                
-                if (newYear > 0) {
-                    propertyMap["DATE"] = arrayOf(newYear.toString())
-                } else {
-                    propertyMap.remove("DATE")
-                }
+            propertyMap["TITLE"] = arrayOf(newTitle)
+            propertyMap["ARTIST"] = arrayOf(newArtist)
+            propertyMap["ALBUM"] = arrayOf(newAlbum)
 
-                val saveFd = fd.dup()
-                val metadataSaved = TagLib.savePropertyMap(saveFd.detachFd(), propertyMap)
-                if (!metadataSaved) {
-                    Log.e(TAG, "TAGLIB: Failed to save property map")
-                    return false
-                }
+            propertyMap.remove("ALBUM ARTIST")
+            propertyMap.remove("ALBUM_ARTIST")
+            if (!newAlbumArtist.isNullOrBlank()) {
+                propertyMap["ALBUMARTIST"] = arrayOf(newAlbumArtist)
+            } else {
+                propertyMap.remove("ALBUMARTIST")
+            }
 
-                // Handle Artwork
-                if (removeArtwork) {
-                    val pictureFd = fd.dup()
-                    TagLib.savePictures(pictureFd.detachFd(), emptyArray())
-                    Log.d(TAG, "TAGLIB: Removed artwork")
-                } else if (artworkUri != null) {
-                    try {
-                        val mimeType = context.contentResolver.getType(artworkUri) ?: "image/jpeg"
-                        val artworkBytes = context.contentResolver.openInputStream(artworkUri)?.use { it.readBytes() }
-                        if (artworkBytes != null && artworkBytes.isNotEmpty()) {
-                            val picture = Picture(
-                                data = artworkBytes,
-                                description = "Front Cover",
-                                pictureType = "Front Cover",
-                                mimeType = mimeType
-                            )
-                            val pictureFd = fd.dup()
-                            val coverSaved = TagLib.savePictures(pictureFd.detachFd(), arrayOf(picture))
-                            if (!coverSaved) {
-                                Log.w(TAG, "TAGLIB: Failed to save cover art")
-                            } else {
-                                Log.d(TAG, "TAGLIB: Successfully saved cover art")
-                            }
+            if (!newComposer.isNullOrBlank()) {
+                propertyMap["COMPOSER"] = arrayOf(newComposer)
+            } else {
+                propertyMap.remove("COMPOSER")
+            }
+
+            if (newGenre.isNotBlank()) {
+                propertyMap["GENRE"] = arrayOf(newGenre)
+            } else {
+                propertyMap.remove("GENRE")
+            }
+
+            if (newTrackNumber > 0) {
+                propertyMap["TRACKNUMBER"] = arrayOf(newTrackNumber.toString())
+            } else {
+                propertyMap.remove("TRACKNUMBER")
+            }
+
+            if (newDiscNumber > 0) {
+                propertyMap["DISCNUMBER"] = arrayOf(newDiscNumber.toString())
+            } else {
+                propertyMap.remove("DISCNUMBER")
+            }
+
+            if (newYear > 0) {
+                val yearText = newYear.toString()
+                propertyMap["DATE"] = arrayOf(yearText)
+                propertyMap["YEAR"] = arrayOf(yearText)
+            } else {
+                propertyMap.remove("DATE")
+                propertyMap.remove("YEAR")
+            }
+
+            val metadataSaved = ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_WRITE).use { rwFd ->
+                TagLib.savePropertyMap(rwFd.detachFd(), propertyMap)
+            }
+            if (!metadataSaved) {
+                Log.e(TAG, "TAGLIB: Failed to save property map")
+                return false
+            }
+
+            if (removeArtwork) {
+                ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_WRITE).use { pwFd ->
+                    TagLib.savePictures(pwFd.detachFd(), emptyArray())
+                }
+                Log.d(TAG, "TAGLIB: Removed artwork")
+            } else if (artworkUri != null) {
+                try {
+                    val mimeType = context.contentResolver.getType(artworkUri) ?: "image/jpeg"
+                    val artworkBytes = context.contentResolver.openInputStream(artworkUri)?.use { it.readBytes() }
+                    if (artworkBytes != null && artworkBytes.isNotEmpty()) {
+                        val picture = Picture(
+                            data = artworkBytes,
+                            description = "Front Cover",
+                            pictureType = "Front Cover",
+                            mimeType = mimeType
+                        )
+                        val coverSaved = ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_WRITE).use { pwFd ->
+                            TagLib.savePictures(pwFd.detachFd(), arrayOf(picture))
                         }
-                    } catch (e: Exception) {
-                        Log.w(TAG, "TAGLIB: Failed to embed cover art", e)
+                        if (!coverSaved) {
+                            Log.w(TAG, "TAGLIB: Failed to save cover art")
+                        } else {
+                            Log.d(TAG, "TAGLIB: Successfully saved cover art")
+                        }
                     }
+                } catch (e: Exception) {
+                    Log.w(TAG, "TAGLIB: Failed to embed cover art", e)
                 }
             }
 
@@ -3575,39 +3584,39 @@ object MediaUtils {
     private fun embedLyricsWithTagLib(file: File, lyrics: String): Boolean {
         return try {
             Log.d(TAG, "TAGLIB: Opening file for lyrics embed: ${file.absolutePath}")
-            ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_WRITE).use { fd ->
-                val metadataFd = fd.dup()
-                val existingMetadata = try {
-                    TagLib.getMetadata(metadataFd.detachFd())
-                } catch (e: Exception) {
-                    Log.w(TAG, "TAGLIB: Failed to read existing metadata for lyrics", e)
-                    null
+            val existingMetadata = try {
+                ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY).use { roFd ->
+                    TagLib.getMetadata(roFd.detachFd())
                 }
-                val propertyMap = HashMap(existingMetadata?.propertyMap ?: emptyMap())
-                val ext = file.extension.lowercase(java.util.Locale.ROOT)
+            } catch (e: Exception) {
+                Log.w(TAG, "TAGLIB: Failed to read existing metadata for lyrics", e)
+                null
+            }
+            val propertyMap = HashMap(existingMetadata?.propertyMap ?: emptyMap())
+            val ext = file.extension.lowercase(java.util.Locale.ROOT)
 
-                if (lyrics.isNotBlank()) {
-                    propertyMap["LYRICS"] = arrayOf(lyrics)
-                    if (ext in setOf("m4a", "mp4", "m4b", "alac", "aac")) {
-                        propertyMap["©lyr"] = arrayOf(lyrics)
-                    } else if (ext in setOf("flac", "ogg", "oga", "opus")) {
-                        propertyMap["UNSYNCEDLYRICS"] = arrayOf(lyrics)
-                    }
-                } else {
-                    propertyMap.remove("LYRICS")
-                    propertyMap.remove("UNSYNCEDLYRICS")
-                    propertyMap.remove("SYNCEDLYRICS")
-                    propertyMap.remove("©lyr")
-                    propertyMap.remove("\u00A9lyr")
-                    propertyMap.remove("lyr")
+            if (lyrics.isNotBlank()) {
+                propertyMap["LYRICS"] = arrayOf(lyrics)
+                if (ext in setOf("m4a", "mp4", "m4b", "alac", "aac")) {
+                    propertyMap["©lyr"] = arrayOf(lyrics)
+                } else if (ext in setOf("flac", "ogg", "oga", "opus")) {
+                    propertyMap["UNSYNCEDLYRICS"] = arrayOf(lyrics)
                 }
+            } else {
+                propertyMap.remove("LYRICS")
+                propertyMap.remove("UNSYNCEDLYRICS")
+                propertyMap.remove("SYNCEDLYRICS")
+                propertyMap.remove("©lyr")
+                propertyMap.remove("\u00A9lyr")
+                propertyMap.remove("lyr")
+            }
 
-                val saveFd = fd.dup()
-                val metadataSaved = TagLib.savePropertyMap(saveFd.detachFd(), propertyMap)
-                if (!metadataSaved) {
-                    Log.e(TAG, "TAGLIB: Failed to save property map with lyrics")
-                    return false
-                }
+            val metadataSaved = ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_WRITE).use { rwFd ->
+                TagLib.savePropertyMap(rwFd.detachFd(), propertyMap)
+            }
+            if (!metadataSaved) {
+                Log.e(TAG, "TAGLIB: Failed to save property map with lyrics")
+                return false
             }
             try {
                 java.io.RandomAccessFile(file, "rw").use { raf ->

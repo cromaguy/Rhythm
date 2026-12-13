@@ -74,7 +74,8 @@ class ArchitectureDelegatesTest {
 
         val discSong = song("10", path = "/storage/emulated/0/Music/Daft Punk/Discovery/CD 01/01.flac")
         assertTrue(LibraryQueryDelegate.getRootAlbumFolder(discSong.path)?.endsWith("/discovery") == true)
-        assertTrue(LibraryQueryDelegate.getAlbumGroupingKey(discSong).startsWith("folder_"))
+        assertTrue(LibraryQueryDelegate.getAlbumGroupingKey(discSong).startsWith("artist_"))
+        assertTrue(LibraryQueryDelegate.getAlbumGroupingKey(discSong, groupByFolder = true).startsWith("folder_"))
         assertEquals("Daft Punk", LibraryQueryDelegate.extractPrimaryArtist("Daft Punk feat. Pharrell"))
     }
 }
