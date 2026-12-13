@@ -178,4 +178,91 @@ class PlaybackStatsRepositoryTest {
         recordTestSong(repo, id = "valid_song", title = "Valid Song", durationMs = 30_000L, timestamp = 1_000_000L)
         assertEquals(listOf("valid_song"), repo.getRecentlyPlayedSongIds())
     }
+
+    @Test
+    fun repeatOneAdjacentPlays_areCountedIndividuallyWithoutCollapsing() = runBlocking {
+        val repo = PlaybackStatsRepository.createForTesting(mockContext, testHistoryFile, testScope)
+        val now = 2_000_000_000_000L
+        val songDuration = 180_000L
+        val firstEnd = now - 600_000L
+
+        for (i in 0 until 4) {
+            recordTestSong(
+                repo,
+                id = "repeat_song",
+                title = "On Repeat",
+                artist = "Loop Artist",
+                album = "Loop Album",
+                genre = "Electronic",
+                durationMs = songDuration,
+                timestamp = firstEnd + i * songDuration
+            )
+        }
+
+        val summary = repo.loadSummary(StatsTimeRange.ALL_TIME, nowMillis = now)
+        assertEquals(4, summary.totalPlayCount)
+        assertEquals(720_000L, summary.totalDurationMs)
+        assertEquals(4, summary.topSongs.first().playCount)
+        assertEquals(4, summary.topArtists.first().playCount)
+        assertEquals(4, summary.topAlbums.first().playCount)
+        assertEquals(4, summary.topGenres.first().playCount)
+
+        val songSummary = repo.getSongPlaybackStats("repeat_song", StatsTimeRange.ALL_TIME, nowMillis = now)
+        assertEquals(4, songSummary?.playCount)
+        assertEquals(720_000L, songSummary?.totalDurationMs)
+        assertTrue(summary.timeline.sumOf { it.playCount } >= 4)
+    }
+
+    @Test
+    fun repeatOneCrossfadePlays_countEachLoopWithoutDoubleCountingDuration() = runBlocking {
+        val repo = PlaybackStatsRepository.createForTesting(mockContext, testHistoryFile, testScope)
+        val now = 2_000_000_000_000L
+        val songDuration = 180_000L
+        val crossfadeOverlap = 6_000L
+        val t0 = now - 600_000L
+
+        for (i in 0 until 3) {
+            recordTestSong(
+                repo,
+                id = "xfade_song",
+                title = "Crossfade Loop",
+                artist = "DJ Artist",
+                album = "Mix",
+                durationMs = songDuration,
+                timestamp = t0 + (songDuration - crossfadeOverlap) * i
+            )
+        }
+
+        val summary = repo.loadSummary(StatsTimeRange.ALL_TIME, nowMillis = now)
+        val expectedWallClock = songDuration + 2 * (songDuration - crossfadeOverlap)
+        assertEquals(3, summary.totalPlayCount)
+        assertEquals(expectedWallClock, summary.totalDurationMs)
+        assertEquals(3, summary.topSongs.first().playCount)
+        assertEquals(expectedWallClock, summary.topSongs.first().totalDurationMs)
+    }
+
+    @Test
+    fun duplicateRecordingsOfSamePlay_areStillDeduplicated() = runBlocking {
+        val repo = PlaybackStatsRepository.createForTesting(mockContext, testHistoryFile, testScope)
+        val now = 2_000_000_000_000L
+
+        recordTestSong(
+            repo,
+            id = "dup_song",
+            title = "Single Play",
+            durationMs = 180_000L,
+            timestamp = now - 10_000L
+        )
+        recordTestSong(
+            repo,
+            id = "dup_song",
+            title = "Single Play",
+            durationMs = 179_500L,
+            timestamp = now - 9_800L
+        )
+
+        val summary = repo.loadSummary(StatsTimeRange.ALL_TIME, nowMillis = now)
+        assertEquals(1, summary.totalPlayCount)
+        assertEquals(1, summary.topSongs.first().playCount)
+    }
 }

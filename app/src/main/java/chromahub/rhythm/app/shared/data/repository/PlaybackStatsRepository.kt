@@ -114,6 +114,9 @@ class PlaybackStatsRepository internal constructor(
         
         // Session gap threshold (30 minutes)
         private val SESSION_GAP_THRESHOLD_MS = TimeUnit.MINUTES.toMillis(30)
+
+        internal const val MAX_LOOP_OVERLAP_MS = 15_000L
+        internal const val MIN_DISTINCT_LOOP_TAIL_MS = 3_000L
         
         fun getInstance(context: Context): PlaybackStatsRepository {
             return instance ?: synchronized(this) {
@@ -483,9 +486,17 @@ class PlaybackStatsRepository internal constructor(
         }.sortedByDescending { it.totalDurationMs }.take(5)
         
         // Top artists (supports multi-artist tags like "Kendrick Lamar; SZA")
-        val appSettings = chromahub.rhythm.app.shared.data.model.AppSettings.getInstance(appContext)
-        val artistSeparatorEnabled = appSettings.artistSeparatorEnabled.value
-        val delimiters = if (artistSeparatorEnabled) appSettings.artistSeparatorDelimiters.value else ""
+        val appSettings = if (mirrorToRoom) {
+            runCatching { chromahub.rhythm.app.shared.data.model.AppSettings.getInstance(appContext) }.getOrNull()
+        } else {
+            null
+        }
+        val artistSeparatorEnabled = appSettings?.artistSeparatorEnabled?.value ?: false
+        val delimiters = if (appSettings != null && artistSeparatorEnabled) {
+            appSettings.artistSeparatorDelimiters.value
+        } else {
+            ""
+        }
         val artistDurations = mutableMapOf<String, Long>()
         val artistPlayCounts = mutableMapOf<String, Int>()
         val artistSongSets = mutableMapOf<String, MutableSet<String>>()
@@ -591,8 +602,7 @@ class PlaybackStatsRepository internal constructor(
             lastDay = day
         }
         
-        // Calculate sessions
-        val sessions = computeListeningSessions(mergedSpans)
+        val sessions = computeListeningSessions(allSpans)
         val totalSessions = sessions.size
         val totalSessionDuration = sessions.sumOf { it.totalDuration }
         val averageSessionDuration = if (totalSessions > 0) totalSessionDuration / totalSessions else 0L
@@ -608,7 +618,7 @@ class PlaybackStatsRepository internal constructor(
         val peakDayDuration = peakDay?.value?.sumOf { it.durationMs } ?: 0L
         
         // Timeline entries (by day for week/month, by hour for today)
-        val timeline = createTimelineEntries(range, mergedSpans, zoneId, nowMillis)
+        val timeline = createTimelineEntries(range, mergedSpans, allSpans, zoneId, nowMillis)
         
         // Daily distribution (hour buckets)
         val dailyDistribution = computeDailyDistribution(mergedSpans, zoneId)
@@ -888,31 +898,41 @@ class PlaybackStatsRepository internal constructor(
     
     private fun mergeSongEvents(events: List<PlaybackEvent>): List<PlaybackSegment> {
         if (events.isEmpty()) return emptyList()
-        
+
         val sorted = events.sortedBy { it.startMillis() }
         val songId = sorted.first().songId
         val segments = mutableListOf<PlaybackSegment>()
-        
+
         var currentStart = sorted.first().startMillis()
         var currentEnd = sorted.first().endMillis()
-        
+
         for (i in 1 until sorted.size) {
             val event = sorted[i]
             val eventStart = event.startMillis()
             val eventEnd = event.endMillis()
-            
-            if (eventStart <= currentEnd) {
-                // Overlapping or adjacent - extend current segment
-                currentEnd = max(currentEnd, eventEnd)
-            } else {
-                // Gap - save current segment and start new one
+
+            if (eventStart >= currentEnd) {
                 segments.add(PlaybackSegment(songId, currentStart, currentEnd))
                 currentStart = eventStart
                 currentEnd = eventEnd
+            } else {
+                val overlapMs = currentEnd - eventStart
+                val newTailMs = eventEnd - currentEnd
+                val startAdvanceMs = eventStart - currentStart
+                val isDistinctLoopIteration = overlapMs <= MAX_LOOP_OVERLAP_MS &&
+                    newTailMs >= MIN_DISTINCT_LOOP_TAIL_MS &&
+                    startAdvanceMs >= MIN_DISTINCT_LOOP_TAIL_MS
+                if (isDistinctLoopIteration) {
+                    segments.add(PlaybackSegment(songId, currentStart, currentEnd))
+                    currentStart = currentEnd
+                    currentEnd = eventEnd
+                } else {
+                    currentEnd = max(currentEnd, eventEnd)
+                }
             }
         }
         segments.add(PlaybackSegment(songId, currentStart, currentEnd))
-        
+
         return segments
     }
     
@@ -974,16 +994,17 @@ class PlaybackStatsRepository internal constructor(
             val span = sorted[i]
             
             if (span.startMillis - sessionEnd > SESSION_GAP_THRESHOLD_MS) {
-                // New session
                 sessions.add(ListeningSession(sessionStart, sessionEnd, sessionDuration, songCount))
                 sessionStart = span.startMillis
                 sessionEnd = span.endMillis
                 sessionDuration = span.durationMs
                 songCount = 1
             } else {
-                // Same session
-                sessionEnd = max(sessionEnd, span.endMillis)
-                sessionDuration += span.durationMs
+                val nonOverlapStart = max(sessionEnd, span.startMillis)
+                if (span.endMillis > nonOverlapStart) {
+                    sessionDuration += (span.endMillis - nonOverlapStart)
+                    sessionEnd = span.endMillis
+                }
                 songCount++
             }
         }
@@ -994,7 +1015,8 @@ class PlaybackStatsRepository internal constructor(
     
     private fun createTimelineEntries(
         range: StatsTimeRange,
-        spans: List<PlaybackSpan>,
+        durationSpans: List<PlaybackSpan>,
+        playSpans: List<PlaybackSpan>,
         zoneId: ZoneId,
         nowMillis: Long
     ): List<TimelineEntry> {
@@ -1002,18 +1024,18 @@ class PlaybackStatsRepository internal constructor(
         
         return when (range) {
             StatsTimeRange.TODAY -> {
-                // Hour buckets for today
                 (0..23).map { hour ->
                     val hourStart = now.toLocalDate().atStartOfDay(zoneId).plusHours(hour.toLong())
                     val hourEnd = hourStart.plusHours(1)
-                    val duration = spans.sumOf { span ->
-                        val overlapStart = max(span.startMillis, hourStart.toInstant().toEpochMilli())
-                        val overlapEnd = min(span.endMillis, hourEnd.toInstant().toEpochMilli())
+                    val hourStartMs = hourStart.toInstant().toEpochMilli()
+                    val hourEndMs = hourEnd.toInstant().toEpochMilli()
+                    val duration = durationSpans.sumOf { span ->
+                        val overlapStart = max(span.startMillis, hourStartMs)
+                        val overlapEnd = min(span.endMillis, hourEndMs)
                         (overlapEnd - overlapStart).coerceAtLeast(0L)
                     }
-                    val playCount = spans.count { span ->
-                        span.startMillis < hourEnd.toInstant().toEpochMilli() &&
-                        span.endMillis > hourStart.toInstant().toEpochMilli()
+                    val playCount = playSpans.count { span ->
+                        span.startMillis < hourEndMs && span.endMillis > hourStartMs
                     }
                     TimelineEntry(
                         label = String.format(Locale.US, "%02d:00", hour),
@@ -1023,19 +1045,19 @@ class PlaybackStatsRepository internal constructor(
                 }
             }
             StatsTimeRange.WEEK -> {
-                // Day buckets for the week
                 (0..6).map { daysAgo ->
                     val date = now.toLocalDate().minusDays(daysAgo.toLong())
                     val dayStart = date.atStartOfDay(zoneId)
                     val dayEnd = dayStart.plusDays(1)
-                    val duration = spans.sumOf { span ->
-                        val overlapStart = max(span.startMillis, dayStart.toInstant().toEpochMilli())
-                        val overlapEnd = min(span.endMillis, dayEnd.toInstant().toEpochMilli())
+                    val dayStartMs = dayStart.toInstant().toEpochMilli()
+                    val dayEndMs = dayEnd.toInstant().toEpochMilli()
+                    val duration = durationSpans.sumOf { span ->
+                        val overlapStart = max(span.startMillis, dayStartMs)
+                        val overlapEnd = min(span.endMillis, dayEndMs)
                         (overlapEnd - overlapStart).coerceAtLeast(0L)
                     }
-                    val playCount = spans.count { span ->
-                        span.startMillis < dayEnd.toInstant().toEpochMilli() &&
-                        span.endMillis > dayStart.toInstant().toEpochMilli()
+                    val playCount = playSpans.count { span ->
+                        span.startMillis < dayEndMs && span.endMillis > dayStartMs
                     }
                     TimelineEntry(
                         label = date.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault()),
@@ -1045,19 +1067,24 @@ class PlaybackStatsRepository internal constructor(
                 }.reversed()
             }
             else -> {
-                // Week buckets for month/all time
-                val slices = spans.flatMap { sliceSpanByDay(it, zoneId) }
-                val weekGroups = slices.groupBy { slice ->
-                    val weekOfMonth = (slice.date.dayOfMonth - 1) / 7 + 1
-                    "Week $weekOfMonth"
+                val slices = durationSpans.flatMap { sliceSpanByDay(it, zoneId) }
+                val weekDurations = slices.groupBy { slice ->
+                    "Week ${(slice.date.dayOfMonth - 1) / 7 + 1}"
+                }.mapValues { (_, group) -> group.sumOf { it.durationMs } }
+                val weekCounts = mutableMapOf<String, Int>()
+                playSpans.forEach { span ->
+                    val date = Instant.ofEpochMilli(span.startMillis).atZone(zoneId).toLocalDate()
+                    val week = "Week ${(date.dayOfMonth - 1) / 7 + 1}"
+                    weekCounts[week] = (weekCounts[week] ?: 0) + 1
                 }
-                weekGroups.map { (week, slices) ->
+                val weeks = (weekDurations.keys + weekCounts.keys).distinct().sorted()
+                weeks.map { week ->
                     TimelineEntry(
                         label = week,
-                        totalDurationMs = slices.sumOf { it.durationMs },
-                        playCount = slices.size
+                        totalDurationMs = weekDurations[week] ?: 0L,
+                        playCount = weekCounts[week] ?: 0
                     )
-                }.sortedBy { it.label }
+                }
             }
         }
     }

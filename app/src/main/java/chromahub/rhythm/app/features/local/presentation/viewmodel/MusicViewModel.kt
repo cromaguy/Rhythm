@@ -40,6 +40,7 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionCommand
 import androidx.media3.session.SessionToken
+import chromahub.rhythm.app.core.domain.playback.PlaybackLoopStatsPolicy
 import chromahub.rhythm.app.infrastructure.service.player.QueueTimelinePolicy
 import chromahub.rhythm.app.R
 import chromahub.rhythm.app.RhythmApplication
@@ -4660,8 +4661,15 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
                 mediaItem?.mediaId != null &&
                 mediaItem.mediaId == _currentSong.value?.id
             ) {
-                val isRepeatOneSwap = mediaController?.repeatMode == Player.REPEAT_MODE_ONE &&
-                    (mediaController?.currentPosition ?: Long.MAX_VALUE) < 2000L
+                val controller = mediaController
+                val isRepeatOneSwap = PlaybackLoopStatsPolicy.shouldRecordPlaylistChangeAsLoopSwap(
+                    repeatMode = controller?.repeatMode ?: Player.REPEAT_MODE_OFF,
+                    queueSize = controller?.mediaItemCount ?: 0,
+                    currentMediaId = _currentSong.value?.id,
+                    newMediaId = mediaItem.mediaId,
+                    newPositionMs = controller?.currentPosition ?: Long.MAX_VALUE,
+                    elapsedPlayTimeMs = calculateActualPlaybackTime()
+                )
                 if (!isRepeatOneSwap) {
                     Log.d(TAG, "Ignoring playlist change transition for same song: ${mediaItem.mediaId}")
                     return
@@ -4805,6 +4813,37 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
             _repeatMode.value = repeatMode
             if (appSettings.repeatModePersistence.value) {
                 appSettings.setSavedRepeatMode(repeatMode)
+            }
+        }
+
+        override fun onPositionDiscontinuity(
+            oldPosition: Player.PositionInfo,
+            newPosition: Player.PositionInfo,
+            reason: Int
+        ) {
+            if (isRestoringQueue) return
+            val controller = mediaController ?: return
+            val currentId = currentPlaybackSongId ?: _currentSong.value?.id
+            val activeMediaItem = controller.currentMediaItem
+            val elapsedMs = calculateActualPlaybackTime()
+            if (
+                PlaybackLoopStatsPolicy.shouldRecordAutoLoopDiscontinuity(
+                    reason = reason,
+                    oldMediaItemIndex = oldPosition.mediaItemIndex,
+                    newMediaItemIndex = newPosition.mediaItemIndex,
+                    oldMediaId = currentId,
+                    newMediaId = activeMediaItem?.mediaId ?: _currentSong.value?.id,
+                    newPositionMs = newPosition.positionMs,
+                    elapsedPlayTimeMs = elapsedMs
+                )
+            ) {
+                val loopedSong = activeMediaItem?.let(::resolveSongFromMediaItem)
+                    ?: _currentSong.value
+                    ?: return
+                finalizePlaybackTracking()
+                _progress.value = 0f
+                startPlaybackTracking(loopedSong.id)
+                updateRecentlyPlayed(loopedSong)
             }
         }
 
