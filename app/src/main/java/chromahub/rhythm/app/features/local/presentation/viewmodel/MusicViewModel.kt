@@ -20,6 +20,7 @@ import android.media.audiofx.AudioEffect
 import android.net.Uri
 import android.provider.MediaStore
 import android.util.Log
+import chromahub.rhythm.app.core.domain.playlist.PlaylistDeletionTracker
 import chromahub.rhythm.app.infrastructure.service.player.MissingLocalMediaClassifier
 import chromahub.rhythm.app.shared.data.model.AutoEQDatabase
 import chromahub.rhythm.app.shared.data.model.AutoEQProfile
@@ -2932,12 +2933,13 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
                                 )
             
                                 when {
-                                    resolvedSong != null && filteredSongsSet.contains(resolvedSong.id) -> {
+                                    resolvedSong != null && filteredSongsSet.contains(resolvedSong.id) && !playlistDeletionTracker.matches(resolvedSong) -> {
                                         if (directMatch == null && resolvedSong.id != playlistSong.id) {
                                             remappedByStableKey++
                                         }
                                         resolvedSong
                                     }
+                                    playlistDeletionTracker.matches(playlistSong) || isConfirmedDeletedLocalSong(playlistSong) -> null
                                     preserveMissingSongs -> {
                                         preservedMissing++
                                         playlistSong
@@ -3257,7 +3259,9 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
                 }
                 
                 if (deletedStatus == 1) {
+                    pruneDeletedSongState(song)
                     repository.deleteSong(song)
+                    savePlaylistsToRoom(_playlists.value)
                     refreshLibrary(showMediaScanLoader = false)
                     withContext(Dispatchers.Main) {
                         android.widget.Toast.makeText(context, context.getString(R.string.song_deleted_successfully), android.widget.Toast.LENGTH_SHORT).show()
@@ -3286,7 +3290,9 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
                         }
                     }
                 }
+                pruneDeletedSongState(song)
                 repository.deleteSong(song)
+                savePlaylistsToRoom(_playlists.value)
                 refreshLibrary(showMediaScanLoader = false)
                 _pendingDeleteRequest.value = null
                 withContext(Dispatchers.Main) {
@@ -3653,8 +3659,14 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
                 val songStableKeyBasicMap = lazy(LazyThreadSafetyMode.NONE) { _songs.value.associateBy { playlistSongStableKeyBasic(it) } }
                 val playlists = filteredDbPlaylists.map { entity ->
                     val songIds = playlistDao.getSongIdsForPlaylist(entity.id)
-                    val playlistSongs = songIds.map { songId ->
-                        songMap[songId] ?: run {
+                    val playlistSongs = songIds.mapNotNull { songId ->
+                        if (playlistDeletionTracker.matchesId(songId)) {
+                            return@mapNotNull null
+                        }
+                        val matchedFromSongs = songMap[songId]
+                        if (matchedFromSongs != null) {
+                            matchedFromSongs
+                        } else {
                             val songEntity = repository.songDao.getSongById(songId)
                             if (songEntity != null) {
                                 val dbSong = Song(
@@ -3679,16 +3691,19 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
                                     discNumber = songEntity.discNumber,
                                     path = songEntity.path
                                 )
-                                // Try to match the DB song (e.g. restored from backup) to a local scanned song by stable key
-                                resolveSongByStableKeys(
+                                val resolved = resolveSongByStableKeys(
                                     dbSong,
                                     songStableKeyMap,
                                     songStableKeyMedMap,
                                     songStableKeyLightMap,
                                     songStableKeyBasicMap
                                 ) ?: dbSong
+                                if (playlistDeletionTracker.matches(resolved) || (_songs.value.isNotEmpty() && isConfirmedDeletedLocalSong(resolved))) {
+                                    null
+                                } else {
+                                    resolved
+                                }
                             } else {
-                                // Stub song to preserve unresolved entries temporarily (e.g. unmounted SD card)
                                 Song(
                                     id = songId,
                                     title = getApplication<Application>().getString(R.string.unresolved_song),
@@ -3810,18 +3825,19 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
             _playlists.update { currentPlaylists ->
                 currentPlaylists.map { playlist ->
                     val updatedSongs = playlist.songs.mapNotNull { playlistSong ->
-                        // Find the current version of the song by ID
                         val currentSong = songMap[playlistSong.id]
-                        if (currentSong != null) {
-                            // Check if metadata has changed
-                            if (currentSong != playlistSong) {
-                                updatedCount++
+                        when {
+                            currentSong != null && !playlistDeletionTracker.matches(currentSong) -> {
+                                if (currentSong != playlistSong) {
+                                    updatedCount++
+                                }
+                                currentSong
                             }
-                            currentSong
-                        } else {
-                            // Song no longer exists in library, keep the old version
-                            // (user might have deleted the file but want to keep it in playlist)
-                            playlistSong
+                            playlistDeletionTracker.matches(playlistSong) || isConfirmedDeletedLocalSong(playlistSong) -> {
+                                updatedCount++
+                                null
+                            }
+                            else -> playlistSong
                         }
                     }
                     
@@ -3846,6 +3862,69 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
     private val playlistSaveChannel = Channel<Unit>(Channel.CONFLATED)
     private var playlistSaveWorkerJob: Job? = null
     private val explicitlyDeletedPlaylistIds = java.util.Collections.synchronizedSet(mutableSetOf<String>())
+    private val playlistDeletionTracker = PlaylistDeletionTracker()
+
+    private fun pruneDeletedSongState(song: Song) {
+        playlistDeletionTracker.recordDeleted(song)
+        _songs.update { list -> list.filterNot { playlistDeletionTracker.matches(it) } }
+        _playlists.update { list -> list.map { playlistDeletionTracker.prunePlaylist(it) } }
+        _recentlyPlayed.update { list -> list.filterNot { playlistDeletionTracker.matches(it) } }
+        if (_favoriteSongs.value.contains(song.id)) {
+            _favoriteSongs.update { favs -> favs - song.id }
+            saveFavoriteSongs()
+        }
+    }
+
+    private fun isConfirmedDeletedLocalSong(song: Song): Boolean {
+        val uriString = song.uri.toString()
+        val isStreaming = PlaylistDeletionTracker.isStreamingUri(uriString)
+        if (isStreaming) return false
+        val context = getApplication<Application>()
+        if (!StoragePathUtils.hasAudioStoragePermission(context)) {
+            return false
+        }
+        val normPath = PlaylistDeletionTracker.extractNormalizedPath(song)
+        return PlaylistDeletionTracker.isLocalSongConfirmedDeleted(
+            isStreaming = false,
+            normalizedPath = normPath,
+            uriString = uriString,
+            fileExists = { path -> File(path).exists() },
+            volumeRootExists = { root -> File(root).exists() },
+            isContentUriPresent = {
+                try {
+                    context.contentResolver.query(
+                        song.uri,
+                        arrayOf(MediaStore.Audio.Media._ID),
+                        null,
+                        null,
+                        null
+                    )?.use { cursor -> cursor.moveToFirst() } ?: false
+                } catch (_: Exception) {
+                    true
+                }
+            }
+        )
+    }
+
+    private fun isLocalSongPresentOnDisk(song: Song): Boolean {
+        val normPath = PlaylistDeletionTracker.extractNormalizedPath(song)
+        if (!normPath.isNullOrBlank()) {
+            return File(normPath).exists()
+        }
+        val uri = song.uri
+        if (uri == Uri.EMPTY) return false
+        return try {
+            getApplication<Application>().contentResolver.query(
+                uri,
+                arrayOf(MediaStore.Audio.Media._ID),
+                null,
+                null,
+                null
+            )?.use { cursor -> cursor.moveToFirst() } ?: false
+        } catch (_: Exception) {
+            false
+        }
+    }
 
     private fun ensurePlaylistSaveWorker() {
         if (playlistSaveWorkerJob?.isActive == true) return
@@ -3899,7 +3978,8 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
                         }
                     }
                     
-                    currentPlaylists.forEach { playlist ->
+                    val sanitizedPlaylists = currentPlaylists.map { playlistDeletionTracker.prunePlaylist(it) }
+                    sanitizedPlaylists.forEach { playlist ->
                         val entity = PlaylistEntity(
                             id = playlist.id,
                             name = playlist.name,
@@ -3924,12 +4004,12 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
                         }
                     }
 
-                    // Persist distinct songs across all playlists in chunks to avoid redundant allocations
-                    val distinctDbSongEntities = currentPlaylists.asSequence()
-                        .flatMap { it.songs.asSequence() }
-                        .distinctBy { it.id }
-                        .map { it.toEntity() }
-                        .toList()
+                    val activeLibraryIds = _songs.value.asSequence().map { it.id }.toSet()
+                    val distinctDbSongEntities = playlistDeletionTracker.filterSongsForPersistence(
+                        playlists = sanitizedPlaylists,
+                        activeLibrarySongIds = activeLibraryIds,
+                        isSongPresentLocally = ::isLocalSongPresentOnDisk
+                    ).map { it.toEntity() }
 
                     if (distinctDbSongEntities.isNotEmpty()) {
                         distinctDbSongEntities.chunked(500).forEach { chunk ->
