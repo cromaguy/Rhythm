@@ -123,6 +123,9 @@ class MediaScanEngine(
             MediaStore.Audio.Media.SIZE,
             MediaStore.Audio.Media.DATA
         ).apply {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                add(MediaStore.MediaColumns.VOLUME_NAME)
+            }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                 add(MediaStore.Audio.Media.GENRE)
                 add(MediaStore.Audio.Media.ALBUM_ARTIST)
@@ -164,6 +167,7 @@ class MediaScanEngine(
                 val colCdTrackNumber = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) cursor.getColumnIndex(MediaStore.Audio.Media.CD_TRACK_NUMBER) else -1
                 val colRelPath = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) cursor.getColumnIndex(MediaStore.MediaColumns.RELATIVE_PATH) else -1
                 val colDispName = cursor.getColumnIndex(MediaStore.MediaColumns.DISPLAY_NAME)
+                val colVolumeName = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) cursor.getColumnIndex(MediaStore.MediaColumns.VOLUME_NAME) else -1
 
             var processed = 0
             var lastProgressEmitTime = 0L
@@ -178,8 +182,13 @@ class MediaScanEngine(
                         val rel = cursor.getString(colRelPath)
                         val disp = cursor.getString(colDispName)
                         if (!rel.isNullOrBlank() && !disp.isNullOrBlank()) {
-                            val extStorage = android.os.Environment.getExternalStorageDirectory().absolutePath
-                            path = "$extStorage/$rel$disp"
+                            val volName = if (colVolumeName >= 0) cursor.getString(colVolumeName) else null
+                            val baseRoot = if (!volName.isNullOrBlank() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && volName != MediaStore.VOLUME_EXTERNAL_PRIMARY) {
+                                StoragePathUtils.resolveRemovableStoragePath(context, volName)
+                            } else {
+                                android.os.Environment.getExternalStorageDirectory().absolutePath
+                            }
+                            path = "$baseRoot/$rel$disp"
                         }
                     }
                     val normPath = path?.let { StoragePathUtils.sanitizeAndNormalizePath(it) }
@@ -420,7 +429,8 @@ class MediaScanEngine(
                     seenIds = seenIds,
                     allowedFormats = allowedFormats,
                     minimumDuration = minimumDuration,
-                    includeHiddenWhitelistedMedia = appSettings.includeHiddenWhitelistedMedia.value
+                    includeHiddenWhitelistedMedia = appSettings.includeHiddenWhitelistedMedia.value,
+                    baseProgressCount = scannedSongs.size
                 )
                 scannedSongs.addAll(unindexedSongs)
             }
@@ -511,21 +521,25 @@ class MediaScanEngine(
         }
     }
 
-    private fun scanWhitelistedFoldersOnDisk(
+    private suspend fun scanWhitelistedFoldersOnDisk(
         whitelistedFolders: List<String>,
         seenPaths: MutableSet<String>,
         seenIds: MutableSet<String>,
         allowedFormats: Set<String>?,
         minimumDuration: Long,
-        includeHiddenWhitelistedMedia: Boolean
+        includeHiddenWhitelistedMedia: Boolean,
+        baseProgressCount: Int = 0
     ): List<SongEntity> {
         val discovered = mutableListOf<SongEntity>()
+        val pathsToMediaScan = mutableListOf<String>()
         val defaultAudioExtensions = setOf(
             "mp3", "m4a", "flac", "ogg", "opus", "opa", "wav", "aac", "alac", "aiff", "aif", "wma", "mka",
             "ac3", "ac4", "oga", "mid", "midi", "adts", "m4b"
         )
         val preferSongArtwork = appSettings.preferSongArtwork.value
         val losslessArtwork = appSettings.isLosslessArtworkActive.value
+        var inspectedCount = 0
+        var lastProgressEmitTime = 0L
 
         for (folderPath in whitelistedFolders) {
             val root = File(folderPath)
@@ -534,7 +548,7 @@ class MediaScanEngine(
             }
 
             try {
-                root.walkTopDown()
+                val iterator = root.walkTopDown()
                     .onEnter { dir ->
                         if (!includeHiddenWhitelistedMedia && dir.name.startsWith(".")) {
                             false
@@ -542,50 +556,67 @@ class MediaScanEngine(
                             true
                         }
                     }
-                    .forEach { file ->
-                        if (!file.isFile) return@forEach
-                        if (!includeHiddenWhitelistedMedia && file.name.startsWith(".")) return@forEach
+                    .iterator()
 
-                        val ext = file.extension.lowercase(Locale.ROOT)
-                        val isSupported = if (allowedFormats != null) {
-                            allowedFormats.contains(ext)
-                        } else {
-                            defaultAudioExtensions.contains(ext)
-                        }
-                        if (!isSupported) return@forEach
+                while (iterator.hasNext()) {
+                    val file = iterator.next()
+                    if (!file.isFile) continue
+                    if (!includeHiddenWhitelistedMedia && file.name.startsWith(".")) continue
 
-                        val absolutePath = file.absolutePath
-                        val normPath = StoragePathUtils.sanitizeAndNormalizePath(absolutePath)
-                        if (seenPaths.contains(normPath)) return@forEach
+                    val ext = file.extension.lowercase(Locale.ROOT)
+                    val isSupported = if (allowedFormats != null) {
+                        allowedFormats.contains(ext)
+                    } else {
+                        defaultAudioExtensions.contains(ext)
+                    }
+                    if (!isSupported) continue
 
-                        val existing = dateAddedResolver.findExistingByPath(normPath)
-                        val fileId = "file_${normPath.hashCode()}"
+                    val absolutePath = file.absolutePath
+                    val normPath = StoragePathUtils.sanitizeAndNormalizePath(absolutePath)
+                    if (seenPaths.contains(normPath)) continue
 
-                        if (existing != null && file.lastModified() == existing.dateModified && existing.duration >= minimumDuration) {
-                            val resolvedId = existing.id.ifEmpty { fileId }
-                            discovered.add(existing.copy(id = resolvedId))
-                            seenPaths.add(normPath)
-                            seenIds.add(resolvedId)
-                            return@forEach
-                        }
+                    inspectedCount++
+                    val existing = dateAddedResolver.findExistingByPath(normPath)
+                    val fileId = "file_${normPath.hashCode()}"
 
+                    if (existing != null && file.lastModified() == existing.dateModified && existing.duration >= minimumDuration) {
+                        val resolvedId = existing.id.ifEmpty { fileId }
+                        discovered.add(existing.copy(id = resolvedId))
+                        seenPaths.add(normPath)
+                        seenIds.add(resolvedId)
+                    } else {
                         val entity = createSongEntityFromFile(file, fileId, preferSongArtwork, losslessArtwork, minimumDuration)
                         if (entity != null) {
                             discovered.add(entity)
                             seenPaths.add(normPath)
                             seenIds.add(fileId)
-
-                            try {
-                                android.media.MediaScannerConnection.scanFile(context, arrayOf(file.absolutePath), null, null)
-                            } catch (_: Exception) {}
+                            pathsToMediaScan.add(file.absolutePath)
                         }
                     }
+
+                    val nowTime = System.currentTimeMillis()
+                    if (nowTime - lastProgressEmitTime >= 150) {
+                        val currentCount = baseProgressCount + discovered.size
+                        _scanProgress.value = ScanProgress(currentCount, currentCount, ScanPhase.Songs, 0)
+                        lastProgressEmitTime = nowTime
+                    }
+                    if (inspectedCount % 25 == 0) {
+                        yield()
+                    }
+                }
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 Log.w(TAG, "Error scanning whitelisted folder on disk: $folderPath", e)
             }
         }
 
-        if (discovered.isNotEmpty()) {
+        if (pathsToMediaScan.isNotEmpty()) {
+            pathsToMediaScan.chunked(100).forEach { chunk ->
+                try {
+                    android.media.MediaScannerConnection.scanFile(context, chunk.toTypedArray(), null, null)
+                } catch (_: Exception) {}
+            }
             Log.d(TAG, "Added ${discovered.size} songs from direct whitelisted folders scan")
         }
         return discovered
@@ -607,10 +638,31 @@ class MediaScanEngine(
         var year = 0
         var trackNumber = 0
         var discNumber = 1
+        var bitrateBps: Int? = null
+        var sampleRateHz: Int? = null
+        var channelCount: Int? = null
 
         try {
-            android.os.ParcelFileDescriptor.open(file, android.os.ParcelFileDescriptor.MODE_READ_ONLY).use { fd ->
-                val metadata = com.kyant.taglib.TagLib.getMetadata(fd.detachFd())
+            android.os.ParcelFileDescriptor.open(file, android.os.ParcelFileDescriptor.MODE_READ_ONLY).use { pfd ->
+                val audioProps = try {
+                    com.kyant.taglib.TagLib.getAudioProperties(
+                        android.os.ParcelFileDescriptor.dup(pfd.fileDescriptor).detachFd(),
+                        com.kyant.taglib.AudioPropertiesReadStyle.Fast
+                    )
+                } catch (_: Throwable) {
+                    null
+                }
+                if (audioProps != null) {
+                    if (audioProps.length > 0) duration = audioProps.length.toLong()
+                    if (audioProps.bitrate > 0) bitrateBps = audioProps.bitrate * 1000
+                    if (audioProps.sampleRate > 0) sampleRateHz = audioProps.sampleRate
+                    if (audioProps.channels > 0) channelCount = audioProps.channels
+                }
+
+                val metadata = com.kyant.taglib.TagLib.getMetadata(
+                    android.os.ParcelFileDescriptor.dup(pfd.fileDescriptor).detachFd(),
+                    false
+                )
                 val propertyMap = metadata?.propertyMap ?: emptyMap()
 
                 propertyMap["TITLE"]?.firstOrNull()?.trim()?.takeIf { it.isNotBlank() }?.let {
@@ -650,45 +702,47 @@ class MediaScanEngine(
             }
         } catch (_: Throwable) {}
 
-        try {
-            val retriever = android.media.MediaMetadataRetriever()
-            retriever.setDataSource(file.absolutePath)
+        if (duration <= 0L || title == file.nameWithoutExtension || artist == "Unknown Artist" || album == "Unknown Album") {
             try {
-                if (duration <= 0L) {
-                    duration = retriever.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull() ?: 0L
-                }
-                if (title == file.nameWithoutExtension) {
-                    retriever.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_TITLE)?.trim()?.let {
-                        if (it.isNotBlank()) title = chromahub.rhythm.app.util.MetadataHeuristics.normalizeMetadataText(it) ?: it
+                val retriever = android.media.MediaMetadataRetriever()
+                retriever.setDataSource(file.absolutePath)
+                try {
+                    if (duration <= 0L) {
+                        duration = retriever.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull() ?: 0L
                     }
-                }
-                if (artist == "Unknown Artist") {
-                    retriever.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_ARTIST)?.trim()?.let {
-                        if (it.isNotBlank()) artist = chromahub.rhythm.app.util.MetadataHeuristics.normalizeMetadataText(it) ?: it
+                    if (title == file.nameWithoutExtension) {
+                        retriever.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_TITLE)?.trim()?.let {
+                            if (it.isNotBlank()) title = chromahub.rhythm.app.util.MetadataHeuristics.normalizeMetadataText(it) ?: it
+                        }
                     }
-                }
-                if (album == "Unknown Album") {
-                    retriever.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_ALBUM)?.trim()?.let {
-                        if (it.isNotBlank()) album = chromahub.rhythm.app.util.MetadataHeuristics.normalizeMetadataText(it) ?: it
+                    if (artist == "Unknown Artist") {
+                        retriever.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_ARTIST)?.trim()?.let {
+                            if (it.isNotBlank()) artist = chromahub.rhythm.app.util.MetadataHeuristics.normalizeMetadataText(it) ?: it
+                        }
                     }
-                }
-                if (albumArtist.isNullOrBlank()) {
-                    retriever.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_ALBUMARTIST)?.trim()?.let {
-                        if (it.isNotBlank()) albumArtist = chromahub.rhythm.app.util.MetadataHeuristics.normalizeMetadataText(it) ?: it
+                    if (album == "Unknown Album") {
+                        retriever.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_ALBUM)?.trim()?.let {
+                            if (it.isNotBlank()) album = chromahub.rhythm.app.util.MetadataHeuristics.normalizeMetadataText(it) ?: it
+                        }
                     }
-                }
-                if (genre.isNullOrBlank()) {
-                    retriever.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_GENRE)?.trim()?.let {
-                        if (it.isNotBlank()) genre = chromahub.rhythm.app.util.MetadataHeuristics.normalizeMetadataText(it) ?: it
+                    if (albumArtist.isNullOrBlank()) {
+                        retriever.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_ALBUMARTIST)?.trim()?.let {
+                            if (it.isNotBlank()) albumArtist = chromahub.rhythm.app.util.MetadataHeuristics.normalizeMetadataText(it) ?: it
+                        }
                     }
+                    if (genre.isNullOrBlank()) {
+                        retriever.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_GENRE)?.trim()?.let {
+                            if (it.isNotBlank()) genre = chromahub.rhythm.app.util.MetadataHeuristics.normalizeMetadataText(it) ?: it
+                        }
+                    }
+                    if (year == 0) {
+                        year = retriever.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_YEAR)?.toIntOrNull() ?: 0
+                    }
+                } finally {
+                    try { retriever.release() } catch (_: Exception) {}
                 }
-                if (year == 0) {
-                    year = retriever.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_YEAR)?.toIntOrNull() ?: 0
-                }
-            } finally {
-                try { retriever.release() } catch (_: Exception) {}
-            }
-        } catch (_: Exception) {}
+            } catch (_: Exception) {}
+        }
 
         if (minimumDuration > 0 && duration < minimumDuration) return null
         if (duration <= 0L) {
@@ -734,9 +788,9 @@ class MediaScanEngine(
             dateAdded = dateAdded,
             dateModified = dateModified,
             albumArtist = albumArtist,
-            bitrate = null,
-            sampleRate = null,
-            channels = null,
+            bitrate = bitrateBps,
+            sampleRate = sampleRateHz,
+            channels = channelCount,
             codec = file.extension.uppercase(Locale.ROOT),
             discNumber = discNumber,
             path = file.absolutePath

@@ -68,8 +68,11 @@ object AudioFormatDetector {
 
         try {
             val inspected = try {
-                val fileSize = context.contentResolver.openAssetFileDescriptor(uri, "r")?.use { it.length }
-                    ?.takeIf { it > 0L } ?: (song?.bitrate?.takeIf { it > 0 }?.let { 0L } ?: 0L)
+                val afdLength = context.contentResolver.openAssetFileDescriptor(uri, "r")?.use { it.length }
+                    ?.takeIf { it > 0L }
+                val fileSize = afdLength
+                    ?: (if (uri.scheme == "file") uri.path?.let { java.io.File(it).length() }?.takeIf { it > 0L } else null)
+                    ?: 0L
                 context.contentResolver.openInputStream(uri)?.use { stream ->
                     AudioHeaderInspector.inspect(stream, fileSize)
                 }
@@ -77,8 +80,40 @@ object AudioFormatDetector {
                 null
             }
 
+            if (hasCompleteHeaderInfo(inspected, song?.bitrate)) {
+                val safeInspected = inspected!!
+                val resolvedBitrateKbps = when {
+                    safeInspected.bitrateKbps > 0 -> safeInspected.bitrateKbps
+                    (song?.bitrate ?: 0) > 0 -> (song!!.bitrate!! / 1000)
+                    safeInspected.isLossless && safeInspected.sampleRateHz > 0 && safeInspected.channelCount > 0 && safeInspected.bitDepth > 0 ->
+                        ((safeInspected.sampleRateHz.toLong() * safeInspected.channelCount * safeInspected.bitDepth) / 1000L).toInt()
+                    else -> 0
+                }
+                val isHiRes = (safeInspected.isLossless && (safeInspected.sampleRateHz >= 48_000 || safeInspected.bitDepth >= 24 || resolvedBitrateKbps >= 2000)) ||
+                    safeInspected.codec == "DSD"
+                return AudioFormatInfo(
+                    codec = safeInspected.codec,
+                    isLossless = safeInspected.isLossless,
+                    isDolby = false,
+                    isDTS = false,
+                    isHiRes = isHiRes,
+                    bitDepth = safeInspected.bitDepth,
+                    sampleRateHz = safeInspected.sampleRateHz,
+                    channelCount = safeInspected.channelCount,
+                    bitrateKbps = resolvedBitrateKbps,
+                    formatName = safeInspected.codec
+                )
+            }
+
             val extractorInfo = detectUsingMediaExtractor(context, uri)
-            val retrieverInfo = detectUsingMetadataRetriever(context, uri)
+            val needsRetrieverFallback = inspected == null && (
+                extractorInfo == null ||
+                    extractorInfo.codec == "Unknown" ||
+                    extractorInfo.sampleRateHz <= 0 ||
+                    extractorInfo.bitrateKbps <= 0 ||
+                    (extractorInfo.isLossless && extractorInfo.bitDepth <= 0)
+                )
+            val retrieverInfo = if (needsRetrieverFallback) detectUsingMetadataRetriever(context, uri) else null
 
             if (inspected != null) {
                 val baseSampleRate = if (inspected.sampleRateHz > 0) inspected.sampleRateHz else (extractorInfo?.sampleRateHz ?: 0)
@@ -116,6 +151,21 @@ object AudioFormatDetector {
         return formatInfo
     }
     
+    internal fun hasCompleteHeaderInfo(
+        inspected: AudioHeaderInspector.InspectedHeader?,
+        songBitrateBps: Int? = null
+    ): Boolean {
+        if (inspected == null) return false
+        if (inspected.codec == "Unknown" || inspected.sampleRateHz <= 0 || inspected.channelCount <= 0) {
+            return false
+        }
+        val hasBitDepthOrLossy = !inspected.isLossless || inspected.bitDepth > 0 || inspected.codec == "DSD"
+        val hasBitrate = inspected.bitrateKbps > 0 ||
+            (songBitrateBps ?: 0) > 0 ||
+            (inspected.isLossless && inspected.bitDepth > 0)
+        return hasBitDepthOrLossy && hasBitrate
+    }
+
     /**
      * Enhance bit depth calculation using Song metadata when AudioFormat doesn't provide it
      * For lossless audio, ALWAYS recalculate to ensure accuracy

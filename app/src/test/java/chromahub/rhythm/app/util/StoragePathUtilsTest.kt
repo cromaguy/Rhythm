@@ -178,4 +178,48 @@ class StoragePathUtilsTest {
         assertFalse(StoragePathUtils.isAudioFile(".nomedia"))
         assertFalse(StoragePathUtils.isAudioFile("video.mp4"))
     }
+
+    @Test
+    fun isLikelyRemovableMountName_identifiesUsbSdAndExcludesSystemMounts() {
+        assertTrue(StoragePathUtils.isLikelyRemovableMountName("udisk0"))
+        assertTrue(StoragePathUtils.isLikelyRemovableMountName("usb_storage"))
+        assertTrue(StoragePathUtils.isLikelyRemovableMountName("1234-5678"))
+        assertTrue(StoragePathUtils.isLikelyRemovableMountName("extsd"))
+
+        assertFalse(StoragePathUtils.isLikelyRemovableMountName("runtime"))
+        assertFalse(StoragePathUtils.isLikelyRemovableMountName("androidwritable"))
+        assertFalse(StoragePathUtils.isLikelyRemovableMountName("emulated"))
+        assertFalse(StoragePathUtils.isLikelyRemovableMountName("obb"))
+        assertFalse(StoragePathUtils.isLikelyRemovableMountName(".hidden"))
+    }
+
+    @Test
+    fun normalizeStorageRootCandidates_discoversUsbMntMountsAndDeduplicatesSymlinks() {
+        val candidates = StoragePathUtils.normalizeStorageRootCandidates(
+            primaryPath = "/storage/emulated/0",
+            externalFilesDirs = listOf(
+                "/storage/emulated/0/Android/data/chromahub.rhythm.app/files",
+                "/storage/9016-4EF8/Android/data/chromahub.rhythm.app/files"
+            ),
+            storageDirChildren = listOf("/storage/9016-4EF8", "/storage/sdcard1"),
+            mntMountPaths = listOf("/mnt/udisk1", "/mnt/media_rw/ABCD-1234"),
+            storageManagerVolumes = listOf(
+                StorageVolumeCandidate("Internal Storage", "/sdcard", isPrimary = true),
+                StorageVolumeCandidate("Samsung USB", "/mnt/media_rw/ABCD-1234", isPrimary = false, uuid = "ABCD-1234")
+            ),
+            canonicalPathResolver = { raw ->
+                if (raw == "/sdcard") "/storage/emulated/0" else raw
+            }
+        )
+
+        val paths = candidates.map { it.path }
+        assertTrue(paths.contains("/storage/emulated/0"))
+        assertTrue(paths.contains("/storage/9016-4EF8"))
+        assertTrue(paths.contains("/storage/sdcard1"))
+        assertTrue(paths.contains("/mnt/udisk1"))
+        assertTrue(paths.contains("/mnt/media_rw/ABCD-1234"))
+        assertFalse(paths.contains("/sdcard"))
+        assertEquals(1, candidates.count { it.path == "/mnt/media_rw/ABCD-1234" })
+        assertEquals("Samsung USB", candidates.first { it.path == "/mnt/media_rw/ABCD-1234" }.label)
+    }
 }

@@ -64,6 +64,8 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.yield
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -6572,9 +6574,10 @@ class MusicRepository(context: Context) {
             return@withContext
         }
 
-        Log.d(TAG, "Starting fast parallel audio metadata extraction for ${songsWithoutMetadata.size} songs")
+        Log.d(TAG, "Starting bounded parallel audio metadata extraction for ${songsWithoutMetadata.size} songs")
         val updatedSongs = mutableListOf<Song>()
         val batchSize = 25
+        val ioSemaphore = Semaphore(4)
         var processedCount = 0
 
         songsWithoutMetadata.chunked(batchSize).forEach { batch ->
@@ -6582,16 +6585,18 @@ class MusicRepository(context: Context) {
 
             val batchResults = batch.map { song ->
                 async(Dispatchers.IO) {
-                    try {
-                        val formatInfo = AudioFormatDetector.detectFormat(context, song.uri, song)
-                        song.copy(
-                            bitrate = if (formatInfo.bitrateKbps > 0) formatInfo.bitrateKbps * 1000 else -1,
-                            sampleRate = if (formatInfo.sampleRateHz > 0) formatInfo.sampleRateHz else -1,
-                            channels = if (formatInfo.channelCount > 0) formatInfo.channelCount else -1,
-                            codec = if (formatInfo.codec != "Unknown") formatInfo.codec else "-"
-                        )
-                    } catch (e: Exception) {
-                        song.copy(bitrate = -1, sampleRate = -1, channels = -1, codec = "-")
+                    ioSemaphore.withPermit {
+                        try {
+                            val formatInfo = AudioFormatDetector.detectFormat(context, song.uri, song)
+                            song.copy(
+                                bitrate = if (formatInfo.bitrateKbps > 0) formatInfo.bitrateKbps * 1000 else -1,
+                                sampleRate = if (formatInfo.sampleRateHz > 0) formatInfo.sampleRateHz else -1,
+                                channels = if (formatInfo.channelCount > 0) formatInfo.channelCount else -1,
+                                codec = if (formatInfo.codec != "Unknown") formatInfo.codec else "-"
+                            )
+                        } catch (e: Exception) {
+                            song.copy(bitrate = -1, sampleRate = -1, channels = -1, codec = "-")
+                        }
                     }
                 }
             }.awaitAll()

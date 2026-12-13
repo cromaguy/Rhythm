@@ -5,15 +5,26 @@
 
 package chromahub.rhythm.app.util
 
+import android.Manifest
 import android.content.Context
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
+import android.os.storage.StorageManager
 import android.provider.DocumentsContract
 import android.provider.MediaStore
 import android.util.Log
+import androidx.core.content.ContextCompat
 import java.io.File
 import java.util.Locale
+
+data class StorageVolumeCandidate(
+    val label: String,
+    val path: String,
+    val isPrimary: Boolean = false,
+    val uuid: String? = null
+)
 
 /**
  * Centralized utility for resolving SAF Document Tree URIs, normalizing storage paths,
@@ -161,14 +172,244 @@ object StoragePathUtils {
         return null
     }
 
+    private val SYSTEM_MNT_EXCLUDES = setOf(
+        "runtime", "pass_through", "installer", "androidwritable", "user",
+        "asec", "obb", "secure", "expand", "vendor", "product", "shell",
+        "sdcardfs", "media_rw"
+    )
+
+    private val UUID_VOLUME_REGEX = Regex("^[0-9a-fA-F]{4}-[0-9a-fA-F]{4}$|^[0-9a-fA-F-]{8,}$")
+
+    fun hasAudioStoragePermission(context: Context): Boolean {
+        val audioPermissionGranted = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            ContextCompat.checkSelfPermission(context, Manifest.permission.READ_MEDIA_AUDIO) == PackageManager.PERMISSION_GRANTED
+        } else {
+            ContextCompat.checkSelfPermission(context, Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
+        }
+        val allFilesGranted = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && Environment.isExternalStorageManager()
+        return audioPermissionGranted || allFilesGranted
+    }
+
+    internal fun isLikelyRemovableMountName(dirName: String): Boolean {
+        if (dirName.isBlank() || dirName.startsWith(".")) return false
+        val lower = dirName.lowercase(Locale.ROOT)
+        if (lower == "emulated" || lower == "self" || lower in SYSTEM_MNT_EXCLUDES) return false
+        return lower.startsWith("usb") ||
+            lower.startsWith("udisk") ||
+            lower.startsWith("sdcard") ||
+            lower.startsWith("extsd") ||
+            lower.startsWith("ext_sd") ||
+            lower.startsWith("mmc") ||
+            lower.startsWith("sata") ||
+            lower.startsWith("otg") ||
+            lower.startsWith("disk") ||
+            lower.startsWith("volume") ||
+            UUID_VOLUME_REGEX.matches(dirName)
+    }
+
+    internal fun normalizeStorageRootCandidates(
+        primaryPath: String?,
+        externalFilesDirs: List<String>,
+        storageDirChildren: List<String>,
+        mntMountPaths: List<String>,
+        storageManagerVolumes: List<StorageVolumeCandidate>,
+        canonicalPathResolver: (String) -> String = { path ->
+            try {
+                File(path).canonicalPath
+            } catch (_: Exception) {
+                path
+            }
+        }
+    ): List<StorageVolumeCandidate> {
+        val result = mutableListOf<StorageVolumeCandidate>()
+        val seenKeys = HashSet<String>()
+
+        fun addCandidate(candidate: StorageVolumeCandidate) {
+            val normalized = sanitizeAndNormalizePath(candidate.path)
+            if (normalized.isEmpty()) return
+            val canonical = sanitizeAndNormalizePath(canonicalPathResolver(normalized)).ifEmpty { normalized }
+            val key = canonical.lowercase(Locale.ROOT)
+            if (seenKeys.add(key)) {
+                result.add(candidate.copy(path = normalized))
+            }
+        }
+
+        val resolvedPrimary = primaryPath?.let { sanitizeAndNormalizePath(it) }?.takeIf { it.isNotEmpty() }
+        if (resolvedPrimary != null) {
+            addCandidate(StorageVolumeCandidate("Internal Storage", resolvedPrimary, isPrimary = true))
+        }
+
+        storageManagerVolumes.forEach { volume ->
+            val label = when {
+                volume.isPrimary -> "Internal Storage"
+                volume.label.isNotBlank() -> volume.label
+                else -> "Removable Storage (${volume.path.substringAfterLast('/')})"
+            }
+            addCandidate(volume.copy(label = label))
+        }
+
+        var sdIndex = 1
+        externalFilesDirs.forEachIndexed { index, dirPath ->
+            val androidIdx = dirPath.replace('\\', '/').indexOf("/Android/data", ignoreCase = true)
+            val rootPath = if (androidIdx > 0) dirPath.substring(0, androidIdx) else return@forEachIndexed
+            val isPrimary = index == 0 || (resolvedPrimary != null && sanitizeAndNormalizePath(rootPath).equals(resolvedPrimary, ignoreCase = true))
+            val label = if (isPrimary) {
+                "Internal Storage"
+            } else {
+                val n = sdIndex++
+                if (n == 1) "SD Card" else "SD Card $n"
+            }
+            addCandidate(StorageVolumeCandidate(label, rootPath, isPrimary = isPrimary))
+        }
+
+        storageDirChildren.forEach { childPath ->
+            val normalized = sanitizeAndNormalizePath(childPath)
+            val name = normalized.substringAfterLast('/')
+            if (name.isNotEmpty() && name != "emulated" && name != "self" && !name.startsWith(".")) {
+                addCandidate(StorageVolumeCandidate("Removable Storage ($name)", normalized))
+            }
+        }
+
+        mntMountPaths.forEach { mntPath ->
+            val normalized = sanitizeAndNormalizePath(mntPath)
+            val name = normalized.substringAfterLast('/')
+            if (name.isNotEmpty() && !name.startsWith(".")) {
+                addCandidate(StorageVolumeCandidate("USB Storage ($name)", normalized))
+            }
+        }
+
+        return result
+    }
+
+    fun discoverStorageRoots(context: Context): List<StorageVolumeCandidate> {
+        val primaryPath = try {
+            @Suppress("DEPRECATION")
+            Environment.getExternalStorageDirectory()?.takeIf { it.exists() && (it.canRead() || it.list() != null) }?.absolutePath
+        } catch (_: Exception) {
+            null
+        }
+
+        val storageManagerVolumes = mutableListOf<StorageVolumeCandidate>()
+        try {
+            val storageManager = context.getSystemService(Context.STORAGE_SERVICE) as? StorageManager
+            storageManager?.storageVolumes?.forEach { volume ->
+                val dir = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) volume.directory else null
+                val volumePath = when {
+                    dir != null && dir.exists() && (dir.canRead() || dir.list() != null) -> dir.absolutePath
+                    volume.isPrimary && primaryPath != null -> primaryPath
+                    !volume.uuid.isNullOrBlank() -> listOf(
+                        File("/storage/${volume.uuid}"),
+                        File("/mnt/media_rw/${volume.uuid}")
+                    ).firstOrNull { it.exists() && (it.canRead() || it.list() != null) }?.absolutePath
+                    else -> null
+                }
+                if (!volumePath.isNullOrBlank()) {
+                    val desc = try {
+                        volume.getDescription(context)?.trim().orEmpty()
+                    } catch (_: Exception) {
+                        ""
+                    }
+                    val label = when {
+                        volume.isPrimary -> "Internal Storage"
+                        desc.isNotBlank() -> desc
+                        else -> "Removable Storage (${File(volumePath).name})"
+                    }
+                    storageManagerVolumes.add(
+                        StorageVolumeCandidate(
+                            label = label,
+                            path = volumePath,
+                            isPrimary = volume.isPrimary,
+                            uuid = volume.uuid
+                        )
+                    )
+                }
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "Failed querying StorageManager volumes", e)
+        }
+
+        val externalFilesPaths = try {
+            context.getExternalFilesDirs(null).mapNotNull { dir ->
+                dir?.absolutePath
+            }
+        } catch (_: Exception) {
+            emptyList()
+        }
+
+        val storageChildren = mutableListOf<String>()
+        try {
+            val storageDir = File("/storage")
+            if (storageDir.exists() && storageDir.isDirectory) {
+                storageDir.listFiles()?.forEach { file ->
+                    if (file.isDirectory && file.name != "emulated" && file.name != "self" && !file.name.startsWith(".") &&
+                        (file.canRead() || file.list() != null)
+                    ) {
+                        storageChildren.add(file.absolutePath)
+                    }
+                }
+            }
+        } catch (_: Exception) {}
+
+        val mntMounts = mutableListOf<String>()
+        try {
+            val mntDir = File("/mnt")
+            if (mntDir.exists() && mntDir.isDirectory) {
+                mntDir.listFiles()?.forEach { entry ->
+                    if (!entry.isDirectory || entry.name.startsWith(".")) return@forEach
+                    val lower = entry.name.lowercase(Locale.ROOT)
+                    if (lower == "media_rw" || lower == "usb_storage" || lower.startsWith("udisk") || lower.startsWith("usbhost")) {
+                        val subMounts = entry.listFiles()?.filter {
+                            it.isDirectory && !it.name.startsWith(".") && (it.canRead() || it.list() != null)
+                        }.orEmpty()
+                        if (subMounts.isNotEmpty()) {
+                            subMounts.forEach { mntMounts.add(it.absolutePath) }
+                        } else if ((lower.startsWith("udisk") || lower.startsWith("usb")) && (entry.canRead() || entry.list() != null)) {
+                            mntMounts.add(entry.absolutePath)
+                        }
+                    } else if (isLikelyRemovableMountName(entry.name) && (entry.canRead() || entry.list() != null)) {
+                        mntMounts.add(entry.absolutePath)
+                    }
+                }
+            }
+        } catch (_: Exception) {}
+
+        val accessiblePrimary = if (primaryPath != null && File(primaryPath).let { it.exists() && (it.canRead() || it.list() != null) }) {
+            primaryPath
+        } else null
+
+        val accessibleExternalDirs = externalFilesPaths.filter { dirPath ->
+            val idx = dirPath.indexOf("/Android/data")
+            if (idx <= 0) false else {
+                val root = File(dirPath.substring(0, idx))
+                root.exists() && (root.canRead() || root.list() != null)
+            }
+        }
+
+        return normalizeStorageRootCandidates(
+            primaryPath = accessiblePrimary,
+            externalFilesDirs = accessibleExternalDirs,
+            storageDirChildren = storageChildren,
+            mntMountPaths = mntMounts,
+            storageManagerVolumes = storageManagerVolumes
+        )
+    }
+
     /**
      * Resolves the mount point of an external SD card or removable volume ID (e.g. 1234-5678 or disk ID).
      */
-    private fun resolveRemovableStoragePath(context: Context, volumeId: String): String {
-        val directPath = File("/storage/$volumeId")
-        if (directPath.exists()) {
-            return directPath.absolutePath
-        }
+    fun resolveRemovableStoragePath(context: Context, volumeId: String): String {
+        val candidates = listOf(
+            File("/storage/$volumeId"),
+            File("/mnt/media_rw/$volumeId"),
+            File("/mnt/$volumeId")
+        )
+        candidates.firstOrNull { it.exists() }?.let { return it.absolutePath }
+
+        discoverStorageRoots(context).firstOrNull { root ->
+            root.uuid.equals(volumeId, ignoreCase = true) ||
+                root.path.substringAfterLast('/').equals(volumeId, ignoreCase = true) ||
+                root.path.contains(volumeId, ignoreCase = true)
+        }?.let { return it.path }
 
         try {
             val externalDirs = context.getExternalFilesDirs(null)
@@ -364,19 +605,17 @@ object StoragePathUtils {
         }
 
         try {
-            val storageDir = File("/storage")
-            if (storageDir.exists() && storageDir.isDirectory) {
-                storageDir.listFiles()?.forEach { file ->
-                    if (file.isDirectory && file.name != "emulated" && file.name != "self" && !file.name.startsWith(".")) {
-                        val musicSub = File(file, "Music")
-                        if (musicSub.exists() && musicSub.isDirectory) {
-                            candidates.add(musicSub.absolutePath)
-                        } else {
-                            candidates.add(file.absolutePath)
-                        }
+            discoverStorageRoots(context)
+                .filter { !it.isPrimary }
+                .forEach { volume ->
+                    val rootDir = File(volume.path)
+                    val musicSub = File(rootDir, "Music")
+                    if (musicSub.exists() && musicSub.isDirectory) {
+                        candidates.add(musicSub.absolutePath)
+                    } else {
+                        candidates.add(rootDir.absolutePath)
                     }
                 }
-            }
         } catch (_: Exception) {}
 
         return candidates

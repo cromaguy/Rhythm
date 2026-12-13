@@ -109,4 +109,38 @@ class AudioHeaderInspectorTest {
         assertEquals(48_000, opusInfo?.sampleRateHz)
         assertEquals(2, opusInfo?.channelCount)
     }
+
+    @Test
+    fun hasCompleteHeaderInfo_shortCircuitsOnlyWhenRequiredFieldsPresent() {
+        val completeFlac = AudioHeaderInspector.InspectedHeader(
+            codec = "FLAC",
+            isLossless = true,
+            sampleRateHz = 96_000,
+            bitDepth = 24,
+            channelCount = 2,
+            bitrateKbps = 2800
+        )
+        assertTrue(AudioFormatDetector.hasCompleteHeaderInfo(completeFlac))
+
+        val incompleteOpusNoBitrate = AudioHeaderInspector.InspectedHeader(
+            codec = "Opus",
+            isLossless = false,
+            sampleRateHz = 48_000,
+            bitDepth = 16,
+            channelCount = 2,
+            bitrateKbps = 0
+        )
+        assertEquals(false, AudioFormatDetector.hasCompleteHeaderInfo(incompleteOpusNoBitrate))
+        assertTrue(AudioFormatDetector.hasCompleteHeaderInfo(incompleteOpusNoBitrate, songBitrateBps = 192_000))
+
+        val incompleteLosslessNoDepth = AudioHeaderInspector.InspectedHeader(
+            codec = "FLAC",
+            isLossless = true,
+            sampleRateHz = 44_100,
+            bitDepth = 0,
+            channelCount = 2,
+            bitrateKbps = 0
+        )
+        assertEquals(false, AudioFormatDetector.hasCompleteHeaderInfo(incompleteLosslessNoDepth))
+    }
 }

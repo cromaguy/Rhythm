@@ -156,4 +156,41 @@ class ExplorerWhitelistPruningTest {
         assertFalse("DCIM folder must be pruned", folderNames.contains("DCIM"))
         assertFalse("Music2 sibling folder must be pruned", folderNames.contains("Music2"))
     }
+
+    @Test
+    fun `getDirectoryContentsOptimized surfaces unindexed USB folders and audio files when songPathMap is empty`() {
+        val usbRoot = tempFolder.newFolder("usb_drive")
+        val albumFolder = File(usbRoot, "Lossless/Artist/Album").apply { mkdirs() }
+        val flacTrack = File(albumFolder, "01 - Track.flac").apply { writeText("fLaC") }
+        val rootTrack = File(usbRoot, "loose.mp3").apply { writeText("ID3") }
+        File(usbRoot, "Android/data/cache").apply { mkdirs() }
+        File(usbRoot, "Android/data/cache/ignored.mp3").apply { writeText("ID3") }
+
+        val rootItems = getDirectoryContentsOptimized(
+            directoryPath = usbRoot.absolutePath,
+            songPathMap = emptyMap(),
+            context = mockContext,
+            mediaScanMode = MediaScanMode.BLACKLIST,
+            fileUriBuilder = { TestUri("file", it.absolutePath) }
+        )
+
+        val folderItems = rootItems.filter { it.isDirectory }
+        assertTrue(folderItems.any { it.name == "Lossless" && it.itemCount >= 1 })
+        assertFalse(folderItems.any { it.name == "Android" })
+
+        val fileItems = rootItems.filter { !it.isDirectory }
+        assertEquals(1, fileItems.size)
+        assertEquals("loose", fileItems.first().name)
+        assertEquals(rootTrack.absolutePath, fileItems.first().song?.path)
+
+        val fallbackFolderSongs = findSongsInFolder(
+            folderPath = albumFolder.absolutePath,
+            songPathMap = emptyMap(),
+            songs = emptyList(),
+            context = mockContext,
+            fileUriBuilder = { TestUri("file", it.absolutePath) }
+        )
+        assertEquals(1, fallbackFolderSongs.size)
+        assertEquals(flacTrack.absolutePath, fallbackFolderSongs.first().path)
+    }
 }
