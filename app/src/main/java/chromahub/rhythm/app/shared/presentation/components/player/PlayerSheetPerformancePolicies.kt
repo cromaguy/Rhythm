@@ -13,7 +13,11 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.foundation.LocalOverscrollFactory
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asComposeRenderEffect
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.RenderEffect as ComposeRenderEffect
 import kotlin.math.roundToInt
 
@@ -98,6 +102,31 @@ object BlurEffectCache {
         val compose = native.asComposeRenderEffect()
         cache.put(quantized, compose)
         return compose
+    }
+}
+
+object BackdropBlurPolicy {
+    const val MAX_BACKDROP_ARTWORK_SIZE_PX = 96
+    const val MAX_BACKDROP_BLUR_DP = 32f
+
+    fun clampBlurRadiusDp(requestedDp: Float): Float {
+        return requestedDp.coerceIn(0f, MAX_BACKDROP_BLUR_DP)
+    }
+
+    fun resolveSampleSizePx(requestedPx: Int): Int {
+        return requestedPx.coerceIn(32, MAX_BACKDROP_ARTWORK_SIZE_PX)
+    }
+}
+
+fun Modifier.cachedBackdropBlur(radius: Dp): Modifier {
+    val clampedDp = BackdropBlurPolicy.clampBlurRadiusDp(radius.value)
+    if (clampedDp <= 0f) return this
+    return graphicsLayer {
+        val fx = BlurEffectCache.getBlur(clampedDp.dp.toPx())
+        if (fx != null) {
+            renderEffect = fx
+            clip = true
+        }
     }
 }
 

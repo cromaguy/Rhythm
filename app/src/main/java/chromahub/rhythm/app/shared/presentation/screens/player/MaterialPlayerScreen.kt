@@ -2516,7 +2516,6 @@ private fun MaterialPlayerArtworkOrLyricsStage(
     val resolvedDurationMs by musicViewModel.duration.collectAsState()
 
     val totalTimeMs = song?.duration?.takeIf { it > 0 } ?: resolvedDurationMs.takeIf { it > 0 } ?: 0L
-    val currentTimeMs by musicViewModel.currentPositionMs.collectAsState()
     val onTapLyricsView = if (tapLyricsToFullScreen) onOpenFullScreenLyrics else null
     val lyricsTextAlign = when (playerLyricsAlignment) {
         "START" -> TextAlign.Start
@@ -2592,7 +2591,7 @@ private fun MaterialPlayerArtworkOrLyricsStage(
                 lyrics = lyrics,
                 isLoadingLyrics = isLoadingLyrics,
                 onlineOnlyLyrics = onlineOnlyLyrics,
-                currentTimeMs = currentTimeMs,
+                currentTimeMs = musicViewModel.currentPositionSnapshot(),
                 isPlaying = isPlaying,
                 positionProvider = { musicViewModel.currentPositionSnapshot() },
                 onLyricsSeek = onLyricsSeek,
@@ -2884,41 +2883,32 @@ private fun MaterialPlayerArtworkOrLyricsStage(
 }
 
 @Composable
-private fun MaterialPlayerPlaybackControls(
-    song: Song?,
+private fun MaterialPlayerSeekAndTimeSection(
+    progress: () -> Float,
+    totalTimeMs: Long,
     isPlaying: Boolean,
     showLoaderInPlayPauseButton: Boolean,
-    progress: () -> Float,
+    canSeek: Boolean,
     showSecondaryLyricsChrome: Boolean,
-    materialMoveControlsUp: Boolean,
-    animatedSwipeOffsetProvider: () -> Float,
     localEntranceProvider: () -> Float,
     metrics: MaterialPlayerLayoutMetrics,
     appSettings: AppSettings,
     musicViewModel: chromahub.rhythm.app.viewmodel.MusicViewModel,
-    onPlayPause: () -> Unit,
-    onSeek: (Float) -> Unit,
-    actions: MaterialPlayerActions
+    onSeek: (Float) -> Unit
 ) {
+    if (totalTimeMs <= 0L) return
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
     val useHoursFormat by appSettings.useHoursInTimeFormat.collectAsState()
     val showRemainingTime by appSettings.showRemainingTime.collectAsState()
-    val playerShowSeekButtons by appSettings.playerShowSeekButtons.collectAsState()
-    val playerSeekIntervalSeconds by appSettings.playerSeekIntervalSeconds.collectAsState()
     val playerProgressStyle by appSettings.playerProgressStyle.collectAsState()
     val playerProgressThumbStyle by appSettings.playerProgressThumbStyle.collectAsState()
     val playerProgressThumbRotate by appSettings.playerProgressThumbRotate.collectAsState()
     val enhancedSeekingEnabled by appSettings.enhancedSeekingEnabled.collectAsState()
-    val resolvedDurationMs by musicViewModel.duration.collectAsState()
 
     var isScrubbing by remember { mutableStateOf(false) }
     var scrubProgress by remember { mutableFloatStateOf(0f) }
-
-    val totalTimeMs = song?.duration?.takeIf { it > 0 } ?: resolvedDurationMs.takeIf { it > 0 } ?: 0L
-    val progressValue = progress().coerceIn(0f, 1f)
     val currentTimeMs by musicViewModel.currentPositionMs.collectAsState()
-    val canSeek = totalTimeMs > 0
     val scrubTimeMs = (totalTimeMs * scrubProgress).toLong()
     val currentSeconds = currentTimeMs / 1000
     val totalSeconds = totalTimeMs / 1000
@@ -2938,6 +2928,213 @@ private fun MaterialPlayerPlaybackControls(
     }
     val scrubTimeFormatted = formatDuration(scrubTimeMs, useHoursFormat)
 
+    if (metrics.isTablet && showSecondaryLyricsChrome) {
+        Spacer(modifier = Modifier.height(24.dp))
+    }
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .graphicsLayer {
+                applyMaterialStagger(
+                    fraction = localEntranceProvider(),
+                    startOffset = 0.28f,
+                    span = 0.54f,
+                    travelPx = 32.dp.toPx(),
+                    minScale = 0.96f
+                )
+            }
+            .padding(
+                horizontal = when {
+                    metrics.isExtraSmallWidth -> 8.dp
+                    metrics.isCompactWidth -> 12.dp
+                    metrics.isTablet -> 20.dp
+                    else -> 16.dp
+                }
+            ),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Surface(
+            shape = RoundedCornerShape(12.dp),
+            color = if (isScrubbing && enhancedSeekingEnabled)
+                MaterialTheme.colorScheme.secondary.copy(alpha = 0.8f)
+            else
+                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f),
+            modifier = Modifier.padding(horizontal = 2.dp, vertical = 1.dp)
+        ) {
+            Text(
+                text = if (isScrubbing && enhancedSeekingEnabled) scrubTimeFormatted else currentTimeFormatted,
+                style = MaterialTheme.typography.labelSmall.copy(
+                    fontWeight = if (isScrubbing && enhancedSeekingEnabled) FontWeight.Bold else FontWeight.Medium,
+                    fontSize = if (metrics.isExtraSmallWidth) 10.sp else 12.sp
+                ),
+                color = if (isScrubbing && enhancedSeekingEnabled)
+                    MaterialTheme.colorScheme.onSecondary
+                else
+                    MaterialTheme.colorScheme.onPrimaryContainer,
+                modifier = Modifier.padding(
+                    horizontal = if (metrics.isExtraSmallWidth) 6.dp else 8.dp,
+                    vertical = if (metrics.isExtraSmallWidth) 2.dp else 4.dp
+                )
+            )
+        }
+
+        if (showLoaderInPlayPauseButton) {
+            M3LinearLoader(
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(horizontal = 8.dp)
+                    .height(8.dp),
+                trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.18f)
+            )
+        } else if (playerProgressStyle == "WAVY") {
+            WaveSlider(
+                valueProvider = { if (isScrubbing && enhancedSeekingEnabled) scrubProgress else progress() },
+                onValueChange = { newValue ->
+                    if (canSeek && enhancedSeekingEnabled) {
+                        isScrubbing = true
+                        scrubProgress = newValue
+                    } else if (canSeek) {
+                        onSeek(newValue)
+                    }
+                },
+                onValueChangeFinished = {
+                    if (canSeek && enhancedSeekingEnabled && isScrubbing) {
+                        onSeek(scrubProgress)
+                        isScrubbing = false
+                    }
+                },
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(horizontal = 8.dp),
+                enabled = canSeek,
+                isPlaying = isPlaying,
+                activeTrackColor = MaterialTheme.colorScheme.primary,
+                inactiveTrackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f)
+            )
+        } else {
+            val progressStyle = try {
+                ProgressStyle.valueOf(playerProgressStyle)
+            } catch (_: IllegalArgumentException) {
+                ProgressStyle.NORMAL
+            }
+            val thumbStyle = ThumbStyle.fromStorage(playerProgressThumbStyle)
+
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(horizontal = 8.dp)
+                    .height(56.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                StyledProgressBar(
+                    progress = if (isScrubbing && enhancedSeekingEnabled) scrubProgress else progress(),
+                    style = progressStyle,
+                    modifier = Modifier.fillMaxWidth(),
+                    progressColor = MaterialTheme.colorScheme.primary,
+                    trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f),
+                    height = when (progressStyle) {
+                        ProgressStyle.THIN -> 2.dp
+                        ProgressStyle.THICK -> 12.dp
+                        else -> 8.dp
+                    },
+                    isPlaying = isPlaying,
+                    showThumb = thumbStyle != ThumbStyle.NONE,
+                    thumbStyle = thumbStyle,
+                    thumbSize = 18.dp,
+                    rotateThumbWhenPlaying = playerProgressThumbRotate,
+                    waveAmplitudeWhenPlaying = 3.dp,
+                    waveLength = 60.dp,
+                    enabled = canSeek,
+                    onSeek = { newValue ->
+                        if (canSeek && enhancedSeekingEnabled) {
+                            isScrubbing = true
+                            scrubProgress = newValue
+                        } else if (canSeek) {
+                            onSeek(newValue)
+                        }
+                    },
+                    onSeekFinished = {
+                        HapticUtils.performHapticFeedback(context, haptic, HapticType.LIGHT)
+                        if (canSeek && enhancedSeekingEnabled && isScrubbing) {
+                            onSeek(scrubProgress)
+                            isScrubbing = false
+                        }
+                    }
+                )
+
+                if (isScrubbing && enhancedSeekingEnabled) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth(fraction = scrubProgress)
+                            .height(
+                                when (progressStyle) {
+                                    ProgressStyle.THIN -> 4.dp
+                                    ProgressStyle.THICK -> 14.dp
+                                    else -> 10.dp
+                                }
+                            )
+                            .background(
+                                MaterialTheme.colorScheme.secondary.copy(alpha = 0.5f),
+                                RoundedCornerShape(8.dp)
+                            )
+                            .align(Alignment.CenterStart)
+                    )
+                }
+            }
+        }
+
+        Surface(
+            onClick = { appSettings.setShowRemainingTime(!showRemainingTime) },
+            shape = RoundedCornerShape(12.dp),
+            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f),
+            modifier = Modifier.padding(horizontal = 2.dp, vertical = 1.dp)
+        ) {
+            Text(
+                text = totalTimeFormatted,
+                style = MaterialTheme.typography.labelSmall.copy(
+                    fontWeight = FontWeight.Medium,
+                    fontSize = if (metrics.isExtraSmallWidth) 10.sp else 12.sp
+                ),
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                modifier = Modifier.padding(
+                    horizontal = if (metrics.isExtraSmallWidth) 6.dp else 8.dp,
+                    vertical = if (metrics.isExtraSmallWidth) 2.dp else 4.dp
+                )
+            )
+        }
+    }
+
+    Spacer(modifier = Modifier.height(if (metrics.isTablet) 20.dp else if (metrics.isCompactHeight) 6.dp else 12.dp))
+    Spacer(modifier = Modifier.height(if (metrics.isTablet) 12.dp else if (metrics.isCompactHeight) 4.dp else 8.dp))
+}
+
+@Composable
+private fun MaterialPlayerPlaybackControls(
+    song: Song?,
+    isPlaying: Boolean,
+    showLoaderInPlayPauseButton: Boolean,
+    progress: () -> Float,
+    showSecondaryLyricsChrome: Boolean,
+    materialMoveControlsUp: Boolean,
+    animatedSwipeOffsetProvider: () -> Float,
+    localEntranceProvider: () -> Float,
+    metrics: MaterialPlayerLayoutMetrics,
+    appSettings: AppSettings,
+    musicViewModel: chromahub.rhythm.app.viewmodel.MusicViewModel,
+    onPlayPause: () -> Unit,
+    onSeek: (Float) -> Unit,
+    actions: MaterialPlayerActions
+) {
+    val context = LocalContext.current
+    val haptic = LocalHapticFeedback.current
+    val playerShowSeekButtons by appSettings.playerShowSeekButtons.collectAsState()
+    val playerSeekIntervalSeconds by appSettings.playerSeekIntervalSeconds.collectAsState()
+    val resolvedDurationMs by musicViewModel.duration.collectAsState()
+    val totalTimeMs = song?.duration?.takeIf { it > 0 } ?: resolvedDurationMs.takeIf { it > 0 } ?: 0L
+    val canSeek = totalTimeMs > 0
+
     AnimatedVisibility(
         visible = true,
         enter = fadeIn() + slideInVertically { it },
@@ -2952,188 +3149,19 @@ private fun MaterialPlayerPlaybackControls(
                     translationY = swipeProgress * 50f
                 }
         ) {
-            if (totalTimeMs > 0) {
-                if (metrics.isTablet && showSecondaryLyricsChrome) {
-                    Spacer(modifier = Modifier.height(24.dp))
-                }
-
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .graphicsLayer {
-                            applyMaterialStagger(
-                                fraction = localEntranceProvider(),
-                                startOffset = 0.28f,
-                                span = 0.54f,
-                                travelPx = 32.dp.toPx(),
-                                minScale = 0.96f
-                            )
-                        }
-                        .padding(
-                            horizontal = when {
-                                metrics.isExtraSmallWidth -> 8.dp
-                                metrics.isCompactWidth -> 12.dp
-                                metrics.isTablet -> 20.dp
-                                else -> 16.dp
-                            }
-                        ),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Surface(
-                        shape = RoundedCornerShape(12.dp),
-                        color = if (isScrubbing && enhancedSeekingEnabled)
-                            MaterialTheme.colorScheme.secondary.copy(alpha = 0.8f)
-                        else
-                            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f),
-                        modifier = Modifier.padding(horizontal = 2.dp, vertical = 1.dp)
-                    ) {
-                        Text(
-                            text = if (isScrubbing && enhancedSeekingEnabled) scrubTimeFormatted else currentTimeFormatted,
-                            style = MaterialTheme.typography.labelSmall.copy(
-                                fontWeight = if (isScrubbing && enhancedSeekingEnabled) FontWeight.Bold else FontWeight.Medium,
-                                fontSize = if (metrics.isExtraSmallWidth) 10.sp else 12.sp
-                            ),
-                            color = if (isScrubbing && enhancedSeekingEnabled)
-                                MaterialTheme.colorScheme.onSecondary
-                            else
-                                MaterialTheme.colorScheme.onPrimaryContainer,
-                            modifier = Modifier.padding(
-                                horizontal = if (metrics.isExtraSmallWidth) 6.dp else 8.dp,
-                                vertical = if (metrics.isExtraSmallWidth) 2.dp else 4.dp
-                            )
-                        )
-                    }
-
-                    if (showLoaderInPlayPauseButton) {
-                        M3LinearLoader(
-                            modifier = Modifier
-                                .weight(1f)
-                                .padding(horizontal = 8.dp)
-                                .height(8.dp),
-                            trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.18f)
-                        )
-                    } else if (playerProgressStyle == "WAVY") {
-                        WaveSlider(
-                            valueProvider = { if (isScrubbing && enhancedSeekingEnabled) scrubProgress else progress() },
-                            onValueChange = { newValue ->
-                                if (canSeek && enhancedSeekingEnabled) {
-                                    isScrubbing = true
-                                    scrubProgress = newValue
-                                } else if (canSeek) {
-                                    onSeek(newValue)
-                                }
-                            },
-                            onValueChangeFinished = {
-                                if (canSeek && enhancedSeekingEnabled && isScrubbing) {
-                                    onSeek(scrubProgress)
-                                    isScrubbing = false
-                                }
-                            },
-                            modifier = Modifier
-                                .weight(1f)
-                                .padding(horizontal = 8.dp),
-                            enabled = canSeek,
-                            isPlaying = isPlaying,
-                            activeTrackColor = MaterialTheme.colorScheme.primary,
-                            inactiveTrackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f)
-                        )
-                    } else {
-                        val progressStyle = try {
-                            ProgressStyle.valueOf(playerProgressStyle)
-                        } catch (_: IllegalArgumentException) {
-                            ProgressStyle.NORMAL
-                        }
-                        val thumbStyle = ThumbStyle.fromStorage(playerProgressThumbStyle)
-
-                        Box(
-                            modifier = Modifier
-                                .weight(1f)
-                                .padding(horizontal = 8.dp)
-                                .height(56.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            StyledProgressBar(
-                                progress = if (isScrubbing && enhancedSeekingEnabled) scrubProgress else progress(),
-                                style = progressStyle,
-                                modifier = Modifier.fillMaxWidth(),
-                                progressColor = MaterialTheme.colorScheme.primary,
-                                trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f),
-                                height = when (progressStyle) {
-                                    ProgressStyle.THIN -> 2.dp
-                                    ProgressStyle.THICK -> 12.dp
-                                    else -> 8.dp
-                                },
-                                isPlaying = isPlaying,
-                                showThumb = thumbStyle != ThumbStyle.NONE,
-                                thumbStyle = thumbStyle,
-                                thumbSize = 18.dp,
-                                rotateThumbWhenPlaying = playerProgressThumbRotate,
-                                waveAmplitudeWhenPlaying = 3.dp,
-                                waveLength = 60.dp,
-                                enabled = canSeek,
-                                onSeek = { newValue ->
-                                    if (canSeek && enhancedSeekingEnabled) {
-                                        isScrubbing = true
-                                        scrubProgress = newValue
-                                    } else if (canSeek) {
-                                        onSeek(newValue)
-                                    }
-                                },
-                                onSeekFinished = {
-                                    HapticUtils.performHapticFeedback(context, haptic, HapticType.LIGHT)
-                                    if (canSeek && enhancedSeekingEnabled && isScrubbing) {
-                                        onSeek(scrubProgress)
-                                        isScrubbing = false
-                                    }
-                                }
-                            )
-
-                            if (isScrubbing && enhancedSeekingEnabled) {
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth(fraction = scrubProgress)
-                                        .height(
-                                            when (progressStyle) {
-                                                ProgressStyle.THIN -> 4.dp
-                                                ProgressStyle.THICK -> 14.dp
-                                                else -> 10.dp
-                                            }
-                                        )
-                                        .background(
-                                            MaterialTheme.colorScheme.secondary.copy(alpha = 0.5f),
-                                            RoundedCornerShape(8.dp)
-                                        )
-                                        .align(Alignment.CenterStart)
-                                )
-                            }
-                        }
-                    }
-
-                    Surface(
-                        onClick = { appSettings.setShowRemainingTime(!showRemainingTime) },
-                        shape = RoundedCornerShape(12.dp),
-                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f),
-                        modifier = Modifier.padding(horizontal = 2.dp, vertical = 1.dp)
-                    ) {
-                        Text(
-                            text = totalTimeFormatted,
-                            style = MaterialTheme.typography.labelSmall.copy(
-                                fontWeight = FontWeight.Medium,
-                                fontSize = if (metrics.isExtraSmallWidth) 10.sp else 12.sp
-                            ),
-                            color = MaterialTheme.colorScheme.onPrimaryContainer,
-                            modifier = Modifier.padding(
-                                horizontal = if (metrics.isExtraSmallWidth) 6.dp else 8.dp,
-                                vertical = if (metrics.isExtraSmallWidth) 2.dp else 4.dp
-                            )
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(if (metrics.isTablet) 20.dp else if (metrics.isCompactHeight) 6.dp else 12.dp))
-                Spacer(modifier = Modifier.height(if (metrics.isTablet) 12.dp else if (metrics.isCompactHeight) 4.dp else 8.dp))
-            }
+            MaterialPlayerSeekAndTimeSection(
+                progress = progress,
+                totalTimeMs = totalTimeMs,
+                isPlaying = isPlaying,
+                showLoaderInPlayPauseButton = showLoaderInPlayPauseButton,
+                canSeek = canSeek,
+                showSecondaryLyricsChrome = showSecondaryLyricsChrome,
+                localEntranceProvider = localEntranceProvider,
+                metrics = metrics,
+                appSettings = appSettings,
+                musicViewModel = musicViewModel,
+                onSeek = onSeek
+            )
 
             Box(
                 modifier = Modifier.graphicsLayer {

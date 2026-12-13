@@ -248,30 +248,7 @@ fun PlayerScreen(
     Box(modifier = Modifier.fillMaxSize()) {
         if (playerThemeId != "MATERIAL") {
         val haptic = LocalHapticFeedback.current
-        val useHoursFormat by appSettings.useHoursInTimeFormat.collectAsState()
         val showRemainingTime by appSettings.showRemainingTime.collectAsState()
-        val progressValue = progress().coerceIn(0f, 1f)
-        val vmDurationMs by musicViewModel.duration.collectAsState()
-        val totalTimeMs = song?.duration?.takeIf { it > 0 } ?: vmDurationMs.takeIf { it > 0 } ?: 0L
-        val currentTimeMs by musicViewModel.currentPositionMs.collectAsState()
-        
-        val currentSeconds = currentTimeMs / 1000
-        val totalSeconds = totalTimeMs / 1000
-        val remainingSeconds = (totalSeconds - currentSeconds).coerceAtLeast(0L)
-        
-        val currentTimeStr = remember(currentSeconds, useHoursFormat) {
-            formatDuration(currentSeconds * 1000, useHoursFormat)
-        }
-        val totalTimeFormatted = remember(totalTimeMs, useHoursFormat) {
-            formatDuration(totalSeconds * 1000, useHoursFormat)
-        }
-        val totalTimeStr = if (showRemainingTime) {
-            remember(remainingSeconds, useHoursFormat) {
-                "-" + formatDuration(remainingSeconds * 1000, useHoursFormat)
-            }
-        } else {
-            totalTimeFormatted
-        }
 
         var showQueueSheet by remember { mutableStateOf(false) }
         var showSongInfoSheet by remember { mutableStateOf(false) }
@@ -338,7 +315,7 @@ fun PlayerScreen(
                 val request = SongShareRequest(
                     song = currentSong,
                     lyrics = lyrics,
-                    currentPositionMs = currentTimeMs
+                    currentPositionMs = musicViewModel.currentPositionSnapshot()
                 )
                 if (songShareHandler != null) {
                     songShareHandler(request)
@@ -403,9 +380,9 @@ fun PlayerScreen(
             song = song,
             isPlaying = isPlaying,
             isFavorite = isFavorite,
-            progress = { progressValue },
-            currentTimeStr = currentTimeStr,
-            totalTimeStr = totalTimeStr,
+            progress = progress,
+            currentTimeStr = "",
+            totalTimeStr = "",
             onTotalTimeClick = { appSettings.setShowRemainingTime(!showRemainingTime) },
             queuePosition = queuePosition,
             queueTotal = queueTotal,
@@ -824,9 +801,10 @@ fun PlayerScreen(
         }
 
         if (showBookmarksSheet) {
+            val currentPositionMs by musicViewModel.currentPositionMs.collectAsState()
             chromahub.rhythm.app.shared.presentation.components.bottomsheets.AudioBookmarksBottomSheet(
                 song = song,
-                currentPositionMs = currentTimeMs,
+                currentPositionMs = currentPositionMs,
                 musicViewModel = musicViewModel,
                 onSeekTo = { posMs -> onLyricsSeek?.invoke(posMs) ?: musicViewModel.seekTo(posMs) },
                 onDismiss = { showBookmarksSheet = false },
@@ -924,15 +902,10 @@ fun PlayerScreen(
         exit = slideOutVertically(targetOffsetY = { it }) + fadeOut(),
         modifier = Modifier.fillMaxSize()
     ) {
-        val progressValue = progress().coerceIn(0f, 1f)
-        val vmDurationMs by musicViewModel.duration.collectAsState()
-        val totalTimeMs = song?.duration?.takeIf { it > 0 } ?: vmDurationMs.takeIf { it > 0 } ?: 0L
-        val currentTimeMs by musicViewModel.currentPositionMs.collectAsState()
-
         FullScreenLyricsView(
             song = song,
             isPlaying = isPlaying,
-            currentTimeMs = currentTimeMs,
+            currentTimeMs = musicViewModel.currentPositionSnapshot(),
             positionProvider = { musicViewModel.currentPositionSnapshot() },
             lyrics = lyrics,
             isLoadingLyrics = isLoadingLyrics,

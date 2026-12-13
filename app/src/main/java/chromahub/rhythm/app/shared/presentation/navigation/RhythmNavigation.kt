@@ -394,8 +394,6 @@ private fun RhythmGuardWarningHost(
     val listeningTime by appSettings.listeningTime.collectAsState()
 
     val currentSong by musicViewModel.currentSong.collectAsState()
-    val currentProgress by musicViewModel.progress.collectAsState()
-    val currentDurationMs by musicViewModel.duration.collectAsState()
     val currentIsPlaying by musicViewModel.isPlaying.collectAsState()
     val currentPlaybackDevice by musicViewModel.currentDevice.collectAsState()
     val currentSystemVolume = rememberSystemMusicVolumeFraction(context)
@@ -556,28 +554,31 @@ private fun RhythmGuardWarningHost(
         }
     }
 
-    var cachedTodayDbDurationMs by remember { mutableLongStateOf(0L) }
-    LaunchedEffect(auraMode, dailyListeningStats, songsPlayed, listeningTime, currentSong?.id) {
+    LaunchedEffect(auraMode, dailyListeningStats, songsPlayed, listeningTime, currentSong?.id, currentIsPlaying) {
         if (auraMode == AppSettings.RHYTHM_GUARD_MODE_OFF) {
-            cachedTodayDbDurationMs = 0L
+            todayExposureMinutes = 0
             return@LaunchedEffect
         }
         val todaySummary = runCatching {
             playbackStatsRepository.loadSummary(StatsTimeRange.TODAY)
         }.getOrNull()
-        cachedTodayDbDurationMs = todaySummary?.totalDurationMs ?: 0L
-    }
-
-    val activeSessionDurationMs = if (currentIsPlaying && currentDurationMs > 0) {
-        (currentProgress * currentDurationMs).toLong()
-    } else {
-        0L
-    }
-    val wholeExposureMinutes = ((cachedTodayDbDurationMs + activeSessionDurationMs) / 60000L)
-        .toInt()
-        .coerceAtLeast(0)
-    LaunchedEffect(wholeExposureMinutes) {
-        todayExposureMinutes = wholeExposureMinutes
+        val dbDurationMs = todaySummary?.totalDurationMs ?: 0L
+        fun updateExposureMinutes() {
+            val durationMs = musicViewModel.duration.value
+            val activeSessionDurationMs = if (currentIsPlaying && durationMs > 0L) {
+                (musicViewModel.progress.value * durationMs).toLong()
+            } else {
+                0L
+            }
+            todayExposureMinutes = ((dbDurationMs + activeSessionDurationMs) / 60000L)
+                .toInt()
+                .coerceAtLeast(0)
+        }
+        updateExposureMinutes()
+        while (currentIsPlaying) {
+            delay(10_000L)
+            updateExposureMinutes()
+        }
     }
 
     LaunchedEffect(auraMode, manualWarningsEnabled, currentSong) {

@@ -505,7 +505,7 @@ fun LocalNavigation(
     val playlists by viewModel.playlists.collectAsState()
     val currentSong by viewModel.currentSong.collectAsState()
     val isPlaying by viewModel.isPlaying.collectAsState()
-    val progress by viewModel.progress.collectAsState()
+    val progressState = viewModel.progress.collectAsState()
     val isShuffleEnabled by viewModel.isShuffleEnabled.collectAsState()
     val repeatMode by viewModel.repeatMode.collectAsState()
     val isFavorite by viewModel.isFavorite.collectAsState()
@@ -800,7 +800,7 @@ fun LocalNavigation(
                     currentSong = currentSong,
                     currentRoute = currentRoute,
                     isPlaying = isPlaying,
-                    progress = { progress },
+                    progress = { progressState.value },
                     onPlayPause = onPlayPause,
                     onPlayerClick = onPlayerClick,
                     onSkipNext = onSkipNext,
@@ -908,7 +908,7 @@ fun LocalNavigation(
                 currentSong = currentSong,
                 currentRoute = currentRoute,
                 isPlaying = isPlaying,
-                progress = { progress },
+                progress = { progressState.value },
                 onPlayPause = onPlayPause,
                 onPlayerClick = onPlayerClick,
                 onSkipNext = onSkipNext,
@@ -1417,6 +1417,7 @@ private fun LocalNavigationContent(
                 val showPlayerSheet = currentSong != null && (showMiniPlayer || currentRoute == Screen.Player.route)
                 if (showPlayerSheet) {
                     val bottomBarHeightPx = with(LocalDensity.current) { MusicDimensions.bottomNavigationHeight.roundToPx() }
+                    val queueState by viewModel.currentQueue.collectAsState()
                     RhythmPlayerSheet(
                         isExpanded = currentRoute == Screen.Player.route,
                         onExpand = {
@@ -1445,8 +1446,8 @@ private fun LocalNavigationContent(
                         isPlaying = isPlaying,
                         progress = progress,
                         location = currentDevice,
-                        queuePosition = viewModel.currentQueue.collectAsState().value.currentIndex + 1,
-                        queueTotal = viewModel.currentQueue.collectAsState().value.songs.size,
+                        queuePosition = queueState.currentIndex + 1,
+                        queueTotal = queueState.songs.size,
                         onPlayPause = onPlayPause,
                         onSkipNext = onSkipNext,
                         onSkipPrevious = onSkipPrevious,

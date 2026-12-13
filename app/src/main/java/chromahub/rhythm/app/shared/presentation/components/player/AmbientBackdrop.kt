@@ -16,10 +16,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.State
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
@@ -58,10 +57,9 @@ fun AmbientBackdrop(
     val clampedIntensity = intensity.coerceIn(0f, 1f)
     val clampedBlurAlpha = blurAlpha.coerceIn(0f, 1f)
 
-    var phase = 0f
-    if (animateMotion && clampedBlurAlpha > 0.002f) {
+    val phaseState: State<Float>? = if (animateMotion && clampedBlurAlpha > 0.002f) {
         val infiniteTransition = rememberInfiniteTransition(label = "materialAmbientDrift")
-        val animatedPhase by infiniteTransition.animateFloat(
+        infiniteTransition.animateFloat(
             initialValue = 0f,
             targetValue = (2.0 * kotlin.math.PI).toFloat(),
             animationSpec = infiniteRepeatable(
@@ -70,29 +68,30 @@ fun AmbientBackdrop(
             ),
             label = "materialAmbientPhase"
         )
-        phase = animatedPhase
+    } else {
+        null
     }
 
     val isLightSurface = baseColor.luminance() >= 0.5f
 
     Box(modifier = modifier.background(baseColor)) {
         if (artworkUri != null && clampedBlurAlpha > 0.002f) {
-            val request = remember(artworkUri, context) {
+            val samplePx = BackdropBlurPolicy.resolveSampleSizePx(64)
+            val request = remember(artworkUri, context, samplePx) {
                 ImageRequest.Builder(context)
                     .data(artworkUri)
-                    .size(96, 96)
+                    .size(samplePx, samplePx)
                     .crossfade(400)
                     .build()
             }
-            val driftX = kotlin.math.cos(phase.toDouble()).toFloat()
-            val driftY = kotlin.math.sin(phase.toDouble()).toFloat()
             val blurStrength = if (isLightSurface) 0.45f else 1f
+            val blurRadiusDp = BackdropBlurPolicy.clampBlurRadiusDp(80f).dp
 
             Box(
                 modifier = Modifier
                     .fillMaxSize()
                     .graphicsLayer { alpha = clampedIntensity * clampedBlurAlpha * blurStrength }
-                    .blur(80.dp)
+                    .cachedBackdropBlur(blurRadiusDp)
             ) {
                 AsyncImage(
                     model = request,
@@ -101,6 +100,9 @@ fun AmbientBackdrop(
                     modifier = Modifier
                         .fillMaxSize()
                         .graphicsLayer {
+                            val phase = phaseState?.value ?: 0f
+                            val driftX = kotlin.math.cos(phase.toDouble()).toFloat()
+                            val driftY = kotlin.math.sin(phase.toDouble()).toFloat()
                             scaleX = 1.48f
                             scaleY = 1.48f
                             translationX = (-size.width * 0.14f) + (driftX * size.width * 0.08f)
@@ -115,6 +117,9 @@ fun AmbientBackdrop(
                     modifier = Modifier
                         .fillMaxSize()
                         .graphicsLayer {
+                            val phase = phaseState?.value ?: 0f
+                            val driftX = kotlin.math.cos(phase.toDouble()).toFloat()
+                            val driftY = kotlin.math.sin(phase.toDouble()).toFloat()
                             scaleX = -1.62f
                             scaleY = 1.62f
                             translationX = (size.width * 0.18f) - (driftX * size.width * 0.10f)

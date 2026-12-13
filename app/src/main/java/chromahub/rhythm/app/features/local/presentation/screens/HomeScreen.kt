@@ -787,22 +787,28 @@ private fun StreamingHomeBody(
     val playbackStatsRepository = remember(context) { PlaybackStatsRepository.getInstance(context) }
     var todayListeningMinutes by remember { mutableIntStateOf(0) }
 
-    val currentProgress by musicViewModel.progress.collectAsState()
-    val currentDurationMs by musicViewModel.duration.collectAsState()
     val currentIsPlaying by musicViewModel.isPlaying.collectAsState()
 
-    LaunchedEffect(dailyListeningStats, persistedSongsPlayed, listeningTimeMs, currentProgress, currentDurationMs, currentIsPlaying) {
+    LaunchedEffect(dailyListeningStats, persistedSongsPlayed, listeningTimeMs, currentIsPlaying) {
         val todaySummary = runCatching {
             playbackStatsRepository.loadSummary(StatsTimeRange.TODAY)
         }.getOrNull()
         val dbDurationMs = todaySummary?.totalDurationMs ?: 0L
-        val activeSessionDurationMs = if (currentIsPlaying && currentDurationMs > 0) {
-            (currentProgress * currentDurationMs).toLong()
-        } else {
-            0L
+        fun updateListeningMinutes() {
+            val durationMs = musicViewModel.duration.value
+            val activeSessionDurationMs = if (currentIsPlaying && durationMs > 0L) {
+                (musicViewModel.progress.value * durationMs).toLong()
+            } else {
+                0L
+            }
+            val totalMs = dbDurationMs + activeSessionDurationMs
+            todayListeningMinutes = (totalMs / 60000L).toInt().coerceAtLeast(0)
         }
-        val totalMs = dbDurationMs + activeSessionDurationMs
-        todayListeningMinutes = (totalMs / 60000L).toInt().coerceAtLeast(0)
+        updateListeningMinutes()
+        while (currentIsPlaying) {
+            delay(15_000L)
+            updateListeningMinutes()
+        }
     }
 
     val horizontalPadding = when (widthSizeClass) {
@@ -1477,22 +1483,28 @@ private fun ModernScrollableContent(
     val playbackStatsRepository = remember(context) { PlaybackStatsRepository.getInstance(context) }
     var todayListeningMinutes by remember { mutableIntStateOf(0) }
 
-    val currentProgress by musicViewModel.progress.collectAsState()
-    val currentDurationMs by musicViewModel.duration.collectAsState()
     val currentIsPlaying by musicViewModel.isPlaying.collectAsState()
 
-    LaunchedEffect(dailyListeningStats, persistedSongsPlayed, listeningTimeMs, currentProgress, currentDurationMs, currentIsPlaying) {
+    LaunchedEffect(dailyListeningStats, persistedSongsPlayed, listeningTimeMs, currentIsPlaying) {
         val todaySummary = runCatching {
             playbackStatsRepository.loadSummary(StatsTimeRange.TODAY)
         }.getOrNull()
         val dbDurationMs = todaySummary?.totalDurationMs ?: 0L
-        val activeSessionDurationMs = if (currentIsPlaying && currentDurationMs > 0) {
-            (currentProgress * currentDurationMs).toLong()
-        } else {
-            0L
+        fun updateListeningMinutes() {
+            val durationMs = musicViewModel.duration.value
+            val activeSessionDurationMs = if (currentIsPlaying && durationMs > 0L) {
+                (musicViewModel.progress.value * durationMs).toLong()
+            } else {
+                0L
+            }
+            val totalMs = dbDurationMs + activeSessionDurationMs
+            todayListeningMinutes = (totalMs / 60000L).toInt().coerceAtLeast(0)
         }
-        val totalMs = dbDurationMs + activeSessionDurationMs
-        todayListeningMinutes = (totalMs / 60000L).toInt().coerceAtLeast(0)
+        updateListeningMinutes()
+        while (currentIsPlaying) {
+            delay(15_000L)
+            updateListeningMinutes()
+        }
     }
 
     // Discover widget card content visibility settings

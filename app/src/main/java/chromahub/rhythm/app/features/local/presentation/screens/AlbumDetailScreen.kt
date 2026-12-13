@@ -60,7 +60,9 @@ import chromahub.rhythm.app.shared.data.model.Artist
 import chromahub.rhythm.app.shared.data.model.Song
 import chromahub.rhythm.app.shared.data.model.AppSettings
 import chromahub.rhythm.app.shared.data.model.findAlbumForRoute
+import chromahub.rhythm.app.shared.presentation.components.player.BackdropBlurPolicy
 import chromahub.rhythm.app.shared.presentation.components.player.PlayingEqIcon
+import chromahub.rhythm.app.shared.presentation.components.player.cachedBackdropBlur
 import chromahub.rhythm.app.shared.presentation.components.AudioQualityIcon
 import chromahub.rhythm.app.shared.presentation.components.common.M3PlaceholderType
 import chromahub.rhythm.app.shared.presentation.components.common.horizontalEdgeBlend
@@ -404,29 +406,28 @@ fun AlbumDetailScreen(
     val isLoading = isContentLoadingOverride ?: (album == null && allDisplaySongs.isEmpty())
 
     if (isLandscapeTablet) {
-        // Animated infinite transition for backdrop orbs (like full-screen lyrics view)
         val infiniteTransition = rememberInfiniteTransition(label = "tabletBackdrop")
-        val translationX1 by infiniteTransition.animateFloat(
+        val translationX1State = infiniteTransition.animateFloat(
             initialValue = -60f, targetValue = 60f,
             animationSpec = infiniteRepeatable(tween(7000, easing = LinearEasing), RepeatMode.Reverse),
             label = "tx1"
         )
-        val translationY1 by infiniteTransition.animateFloat(
+        val translationY1State = infiniteTransition.animateFloat(
             initialValue = -40f, targetValue = 40f,
             animationSpec = infiniteRepeatable(tween(9000, easing = LinearEasing), RepeatMode.Reverse),
             label = "ty1"
         )
-        val pulseScale1 by infiniteTransition.animateFloat(
+        val pulseScale1State = infiniteTransition.animateFloat(
             initialValue = 0.92f, targetValue = 1.08f,
             animationSpec = infiniteRepeatable(tween(5000, easing = LinearEasing), RepeatMode.Reverse),
             label = "ps1"
         )
-        val pulseScale2 by infiniteTransition.animateFloat(
+        val pulseScale2State = infiniteTransition.animateFloat(
             initialValue = 1.05f, targetValue = 0.95f,
             animationSpec = infiniteRepeatable(tween(6500, easing = LinearEasing), RepeatMode.Reverse),
             label = "ps2"
         )
-        val rotationAngle by infiniteTransition.animateFloat(
+        val rotationAngleState = infiniteTransition.animateFloat(
             initialValue = 0f, targetValue = 360f,
             animationSpec = infiniteRepeatable(tween(20000, easing = LinearEasing), RepeatMode.Restart),
             label = "rot"
@@ -434,41 +435,49 @@ fun AlbumDetailScreen(
 
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             Box(modifier = Modifier.fillMaxSize()) {
-                // Full-screen blurred backdrop (like FullScreenLyricsView)
                 if (albumScreenGradientBlur) {
+                    val samplePx = BackdropBlurPolicy.resolveSampleSizePx(96)
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
-                            .blur(56.dp)
                             .alpha(0.68f)
                     ) {
-                        // Blurred base album art
                         if (displayArtworkUri != null) {
                             AsyncImage(
-                                model = ImageRequest.Builder(context).apply(ImageUtils.buildImageRequest(displayArtworkUri, albumName, context.cacheDir, M3PlaceholderType.ALBUM)).build(),
-                                contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()
+                                model = remember(displayArtworkUri, albumName, samplePx) {
+                                    ImageRequest.Builder(context)
+                                        .apply(ImageUtils.buildImageRequest(displayArtworkUri, albumName, context.cacheDir, M3PlaceholderType.ALBUM))
+                                        .size(samplePx, samplePx)
+                                        .build()
+                                },
+                                contentDescription = null,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .cachedBackdropBlur(28.dp)
                             )
                         }
-                        // Animated canvas blurred along with backdrop
                         if (hasCanvas) {
                             CanvasArtworkPlayer(
                                 primaryUrl = canvasArtwork?.animated,
                                 fallbackUrl = canvasArtwork?.videoUrl,
                                 alwaysPlay = true,
-                                modifier = Modifier.fillMaxSize()
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .alpha(0.45f)
                             )
                         }
-                        // Moving gradient aura 1
                         Box(
                             modifier = Modifier
                                 .size(340.dp)
                                 .align(Alignment.TopStart)
                                 .graphicsLayer {
-                                    translationX = translationX1
-                                    translationY = translationY1
-                                    scaleX = pulseScale1
-                                    scaleY = pulseScale1
-                                    rotationZ = rotationAngle
+                                    val ps1 = pulseScale1State.value
+                                    translationX = translationX1State.value
+                                    translationY = translationY1State.value
+                                    scaleX = ps1
+                                    scaleY = ps1
+                                    rotationZ = rotationAngleState.value
                                 }
                                 .background(
                                     Brush.radialGradient(
@@ -479,17 +488,17 @@ fun AlbumDetailScreen(
                                     )
                                 )
                         )
-                        // Moving gradient aura 2
                         Box(
                             modifier = Modifier
                                 .size(420.dp)
                                 .align(Alignment.BottomEnd)
                                 .graphicsLayer {
-                                    translationX = -translationX1 * 0.8f
-                                    translationY = -translationY1 * 0.9f
-                                    scaleX = pulseScale2
-                                    scaleY = pulseScale2
-                                    rotationZ = -rotationAngle * 1.2f
+                                    val ps2 = pulseScale2State.value
+                                    translationX = -translationX1State.value * 0.8f
+                                    translationY = -translationY1State.value * 0.9f
+                                    scaleX = ps2
+                                    scaleY = ps2
+                                    rotationZ = -rotationAngleState.value * 1.2f
                                 }
                                 .background(
                                     Brush.radialGradient(

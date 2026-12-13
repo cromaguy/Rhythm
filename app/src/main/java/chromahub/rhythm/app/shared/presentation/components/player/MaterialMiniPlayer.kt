@@ -62,6 +62,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
@@ -70,6 +71,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import chromahub.rhythm.app.R
@@ -101,6 +103,68 @@ import kotlinx.coroutines.launch
  * - Autonomous song change spring pulse for hands-free track changes.
  * - Responsive phone and tablet layout adaptations.
  */
+@Composable
+private fun MiniPlayerStyledProgressBar(
+    progress: () -> Float,
+    style: ProgressStyle,
+    isPlaying: Boolean,
+    height: Dp,
+    waveAmplitudeWhenPlaying: Dp,
+    waveLength: Dp,
+    trackColor: Color,
+    modifier: Modifier = Modifier
+) {
+    val animatedProgress by animateFloatAsState(
+        targetValue = progress().coerceIn(0f, 1f),
+        animationSpec = spring(stiffness = Spring.StiffnessLow),
+        label = "miniPlayerProgress"
+    )
+    StyledProgressBar(
+        progress = animatedProgress,
+        style = style,
+        modifier = modifier,
+        progressColor = MaterialTheme.colorScheme.primary,
+        trackColor = trackColor,
+        isPlaying = isPlaying,
+        height = height,
+        waveAmplitudeWhenPlaying = waveAmplitudeWhenPlaying,
+        waveLength = waveLength
+    )
+}
+
+@Composable
+private fun MiniPlayerTimeChip(
+    progress: () -> Float,
+    song: Song?,
+    useHoursFormat: Boolean,
+    isCompactHeight: Boolean
+) {
+    val currentProgress = progress()
+    if (song == null || currentProgress <= 0f) return
+    Surface(
+        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f),
+        shape = RoundedCornerShape(8.dp)
+    ) {
+        Text(
+            text = "${
+                formatDuration(
+                    (currentProgress * song.duration).toLong(),
+                    useHoursFormat
+                )
+            }/${formatDuration(song.duration, useHoursFormat)}",
+            style = MaterialTheme.typography.labelSmall.copy(
+                fontWeight = FontWeight.Medium,
+                fontSize = if (isCompactHeight) 8.sp else 10.sp
+            ),
+            color = MaterialTheme.colorScheme.onPrimaryContainer,
+            modifier = Modifier.padding(
+                horizontal = if (isCompactHeight) 4.dp else 6.dp,
+                vertical = if (isCompactHeight) 1.dp else 2.dp
+            )
+        )
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun MaterialMiniPlayer(
@@ -138,11 +202,6 @@ fun MaterialMiniPlayer(
     val miniPlayerSwipeDismiss by appSettings.miniPlayerSwipeDismiss.collectAsState()
 
     val haptic = LocalHapticFeedback.current
-    val animatedProgress by animateFloatAsState(
-        targetValue = progress(),
-        animationSpec = spring(stiffness = Spring.StiffnessLow),
-        label = "progress"
-    )
 
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
@@ -543,18 +602,17 @@ fun MaterialMiniPlayer(
                             ProgressStyle.DOTS -> 16.dp
                             else -> 3.dp
                         }
-                        StyledProgressBar(
-                            progress = animatedProgress,
+                        MiniPlayerStyledProgressBar(
+                            progress = progress,
                             style = resolvedStyle,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 28.dp),
-                            progressColor = MaterialTheme.colorScheme.primary,
-                            trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f),
                             isPlaying = isPlaying,
                             height = barHeight,
                             waveAmplitudeWhenPlaying = 3.dp,
-                            waveLength = 32.dp
+                            waveLength = 32.dp,
+                            trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 28.dp)
                         )
                     }
 
@@ -656,12 +714,9 @@ fun MaterialMiniPlayer(
                                         } catch (e: Exception) {
                                             ProgressStyle.NORMAL
                                         }
-                                        StyledProgressBar(
-                                            progress = animatedProgress,
+                                        MiniPlayerStyledProgressBar(
+                                            progress = progress,
                                             style = resolvedTabletStyle,
-                                            modifier = Modifier.fillMaxWidth(),
-                                            progressColor = MaterialTheme.colorScheme.primary,
-                                            trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f),
                                             isPlaying = isPlaying,
                                             height = when (resolvedTabletStyle) {
                                                 ProgressStyle.WAVY -> 14.dp
@@ -672,7 +727,9 @@ fun MaterialMiniPlayer(
                                                 else -> 3.dp
                                             },
                                             waveAmplitudeWhenPlaying = 2.5.dp,
-                                            waveLength = 24.dp
+                                            waveLength = 24.dp,
+                                            trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f),
+                                            modifier = Modifier.fillMaxWidth()
                                         )
                                     }
                                 } else {
@@ -873,31 +930,13 @@ fun MaterialMiniPlayer(
                                         )
                                     }
 
-                                    if (miniPlayerShowTime && song != null && progress() > 0) {
-                                        Surface(
-                                            color = MaterialTheme.colorScheme.primaryContainer.copy(
-                                                alpha = 0.6f
-                                            ),
-                                            shape = RoundedCornerShape(8.dp)
-                                        ) {
-                                            Text(
-                                                text = "${
-                                                    formatDuration(
-                                                        (progress() * song.duration).toLong(),
-                                                        useHoursFormat
-                                                    )
-                                                }/${formatDuration(song.duration, useHoursFormat)}",
-                                                style = MaterialTheme.typography.labelSmall.copy(
-                                                    fontWeight = FontWeight.Medium,
-                                                    fontSize = if (isCompactHeight) 8.sp else 10.sp
-                                                ),
-                                                color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                                modifier = Modifier.padding(
-                                                    horizontal = if (isCompactHeight) 4.dp else 6.dp,
-                                                    vertical = if (isCompactHeight) 1.dp else 2.dp
-                                                )
-                                            )
-                                        }
+                                    if (miniPlayerShowTime) {
+                                        MiniPlayerTimeChip(
+                                            progress = progress,
+                                            song = song,
+                                            useHoursFormat = useHoursFormat,
+                                            isCompactHeight = isCompactHeight
+                                        )
                                     }
                                 }
                             }

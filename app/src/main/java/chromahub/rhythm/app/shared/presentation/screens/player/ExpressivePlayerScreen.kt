@@ -250,6 +250,207 @@ internal fun rememberArtworkValidation(uri: android.net.Uri?, context: android.c
     return isValidState.value
 }
 
+@Composable
+private fun ExpressivePlayerProgressSection(
+    progress: () -> Float,
+    totalTimeMs: Long,
+    fallbackCurrentTimeStr: String,
+    fallbackTotalTimeStr: String,
+    isPlaying: Boolean,
+    showBuffering: Boolean,
+    appSettings: AppSettings,
+    musicViewModel: MusicViewModel?,
+    playerProgressStyle: String,
+    playerProgressThumbStyle: String,
+    playerProgressThumbRotate: Boolean,
+    enhancedSeekingEnabled: Boolean,
+    playerShowSeekButtons: Boolean,
+    playerSeekIntervalSeconds: Int,
+    primaryColor: Color,
+    onSurfaceColor: Color,
+    onSurfaceVariantColor: Color,
+    needsDarkSurfaces: Boolean,
+    useAccentBackground: Boolean,
+    ambientControlContent: Color,
+    ambientControlContainer: Color,
+    accentFg: Color,
+    accentGlassStrong: Color,
+    onSeek: (Float) -> Unit,
+    onTotalTimeClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val context = LocalContext.current
+    val haptic = LocalHapticFeedback.current
+    var isScrubbing by remember { mutableStateOf(false) }
+    var scrubProgress by remember { mutableFloatStateOf(0f) }
+
+    val canSeek = totalTimeMs > 0L
+    val progressValue = progress().coerceIn(0f, 1f)
+    val useHoursFormat by appSettings.useHoursInTimeFormat.collectAsState()
+    val showRemainingTime by appSettings.showRemainingTime.collectAsState()
+    val currentTimeMs = musicViewModel?.currentPositionMs?.collectAsState()?.value
+        ?: (progressValue * totalTimeMs).toLong()
+
+    val resolvedCurrentTimeStr = if (musicViewModel != null || fallbackCurrentTimeStr.isEmpty()) {
+        val currentSeconds = (if (isScrubbing && enhancedSeekingEnabled) (scrubProgress * totalTimeMs).toLong() else currentTimeMs) / 1000L
+        formatDuration(currentSeconds * 1000L, useHoursFormat)
+    } else {
+        fallbackCurrentTimeStr
+    }
+    val resolvedTotalTimeStr = if (musicViewModel != null || fallbackTotalTimeStr.isEmpty()) {
+        val currentSeconds = currentTimeMs / 1000L
+        val totalSeconds = totalTimeMs / 1000L
+        if (showRemainingTime) {
+            "-" + formatDuration((totalSeconds - currentSeconds).coerceAtLeast(0L) * 1000L, useHoursFormat)
+        } else {
+            formatDuration(totalSeconds * 1000L, useHoursFormat)
+        }
+    } else {
+        fallbackTotalTimeStr
+    }
+
+    val progressStyle = try { ProgressStyle.valueOf(playerProgressStyle) } catch (_: IllegalArgumentException) { ProgressStyle.NORMAL }
+    val progressThumbStyle = ThumbStyle.fromStorage(playerProgressThumbStyle)
+    val progressTrackHeight = when (progressStyle) {
+        ProgressStyle.THIN -> 2.dp
+        ProgressStyle.THICK -> 12.dp
+        else -> 8.dp
+    }
+    val progressSlotHeight = styledProgressBarContainerHeight(
+        style = progressStyle,
+        height = progressTrackHeight,
+        showThumb = progressThumbStyle != ThumbStyle.NONE,
+        thumbStyle = progressThumbStyle,
+        thumbSize = 18.dp
+    )
+
+    Column(modifier = modifier, verticalArrangement = Arrangement.Center) {
+        if (showBuffering) {
+            Box(
+                modifier = Modifier.fillMaxWidth().height(progressSlotHeight),
+                contentAlignment = Alignment.Center
+            ) {
+                M3LinearLoader(
+                    modifier = Modifier.fillMaxWidth().height(progressTrackHeight),
+                    color = primaryColor,
+                    trackColor = onSurfaceColor.copy(alpha = 0.18f)
+                )
+            }
+        } else {
+            StyledProgressBar(
+                progress = if (isScrubbing && enhancedSeekingEnabled) scrubProgress else progressValue,
+                style = progressStyle,
+                modifier = Modifier.fillMaxWidth(),
+                progressColor = primaryColor,
+                trackColor = onSurfaceColor.copy(alpha = 0.2f),
+                height = progressTrackHeight,
+                isPlaying = isPlaying,
+                showThumb = progressThumbStyle != ThumbStyle.NONE,
+                thumbStyle = progressThumbStyle,
+                thumbSize = 18.dp,
+                rotateThumbWhenPlaying = playerProgressThumbRotate,
+                waveAmplitudeWhenPlaying = 3.dp,
+                waveLength = 60.dp,
+                enabled = canSeek,
+                onSeek = { if (canSeek && enhancedSeekingEnabled) { isScrubbing = true; scrubProgress = it } else if (canSeek) onSeek(it) },
+                onSeekFinished = { if (canSeek && enhancedSeekingEnabled && isScrubbing) { HapticUtils.performHapticFeedback(context, haptic, HapticType.LIGHT); onSeek(scrubProgress); isScrubbing = false } }
+            )
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(top = 4.dp, start = 4.dp, end = 4.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(resolvedCurrentTimeStr, style = MaterialTheme.typography.labelMedium, color = onSurfaceVariantColor)
+            if (playerShowSeekButtons) {
+                val intervalSec = SeekIntervalPolicy.sanitizeIntervalSeconds(playerSeekIntervalSeconds)
+                val quickSeekTint = when {
+                    needsDarkSurfaces -> ambientControlContent
+                    useAccentBackground -> accentFg
+                    else -> onSurfaceVariantColor
+                }
+                val quickSeekContainer = when {
+                    needsDarkSurfaces -> ambientControlContainer
+                    useAccentBackground -> accentGlassStrong
+                    else -> onSurfaceColor.copy(alpha = 0.08f)
+                }
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    listOf(false, true).forEach { isForward ->
+                        val symbolName = if (isForward) {
+                            SeekIntervalPolicy.forwardSymbolName(intervalSec)
+                        } else {
+                            SeekIntervalPolicy.replaySymbolName(intervalSec)
+                        }
+                        val contentDesc = stringResource(
+                            if (isForward) R.string.expressivecomponents_seek_forward
+                            else R.string.expressivecomponents_seek_back
+                        )
+                        Row(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(50))
+                                .background(quickSeekContainer)
+                                .alpha(if (canSeek) 1f else 0.5f)
+                                .clickable(enabled = canSeek) {
+                                    HapticUtils.performHapticFeedback(context, haptic, HapticType.LIGHT)
+                                    val targetFraction = if (isForward) {
+                                        SeekIntervalPolicy.computeSeekForwardFraction(
+                                            currentFraction = progress(),
+                                            totalDurationMs = totalTimeMs,
+                                            intervalSeconds = intervalSec
+                                        )
+                                    } else {
+                                        SeekIntervalPolicy.computeSeekBackFraction(
+                                            currentFraction = progress(),
+                                            totalDurationMs = totalTimeMs,
+                                            intervalSeconds = intervalSec
+                                        )
+                                    }
+                                    onSeek(targetFraction)
+                                }
+                                .padding(horizontal = 8.dp, vertical = 3.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(3.dp)
+                        ) {
+                            if (!isForward) {
+                                Icon(
+                                    imageVector = MaterialSymbolIcon(symbolName, defaultWeight = 500),
+                                    contentDescription = contentDesc,
+                                    tint = quickSeekTint,
+                                    modifier = Modifier.size(14.dp)
+                                )
+                            }
+                            Text(
+                                text = if (isForward) "+${intervalSec}s" else "-${intervalSec}s",
+                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+                                color = quickSeekTint
+                            )
+                            if (isForward) {
+                                Icon(
+                                    imageVector = MaterialSymbolIcon(symbolName, defaultWeight = 500),
+                                    contentDescription = contentDesc,
+                                    tint = quickSeekTint,
+                                    modifier = Modifier.size(14.dp)
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+            Text(
+                text = resolvedTotalTimeStr,
+                style = MaterialTheme.typography.labelMedium,
+                color = onSurfaceVariantColor,
+                modifier = Modifier
+                    .clickable { HapticUtils.performHapticFeedback(context, haptic, HapticType.LIGHT); onTotalTimeClick() }
+                    .padding(start = 12.dp, end = 4.dp, top = 8.dp, bottom = 8.dp)
+            )
+        }
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @SuppressLint("RestrictedApi")
 @Composable
@@ -458,13 +659,8 @@ fun ExpressivePlayerScreen(
     val onTapLyricsView: () -> Unit = {
         toggleLyricsControls()
     }
-    var isScrubbing by remember { mutableStateOf(false) }
-    var scrubProgress by remember { mutableFloatStateOf(0f) }
-    val progressValue = progress().coerceIn(0f, 1f)
     val resolvedDurationMs = musicViewModel?.duration?.collectAsState()?.value ?: 0L
     val totalTimeMs = song?.duration?.takeIf { it > 0 } ?: resolvedDurationMs.takeIf { it > 0 } ?: 0L
-    val currentTimeMs = musicViewModel?.currentPositionMs?.collectAsState()?.value
-        ?: (progressValue * totalTimeMs).toLong()
     val showBuffering = isMediaLoading || isSeeking
 
     LaunchedEffect(lyricsVisible, lyricsControlsVisible, lastLyricsInteractionTime, autoHideLyricsControls) {
@@ -1406,10 +1602,10 @@ fun ExpressivePlayerScreen(
                         lyrics = lyrics,
                         isLoadingLyrics = isLoadingLyrics,
                         onlineOnlyLyrics = onlineOnlyLyrics,
-                        currentTimeMs = currentTimeMs,
+                        currentTimeMs = musicViewModel?.currentPositionSnapshot() ?: 0L,
                         isPlaying = isPlaying,
                         positionProvider = {
-                            musicViewModel?.currentPositionSnapshot() ?: currentTimeMs
+                            musicViewModel?.currentPositionSnapshot() ?: 0L
                         },
                         onLyricsSeek = onLyricsSeek,
                         onTapLyricsView = onTapLyricsView,
@@ -1624,146 +1820,34 @@ fun ExpressivePlayerScreen(
                                             Icon(RhythmIcons.Player.SkipPrevious, stringResource(R.string.cd_previous_track), Modifier.size(controlButtonSize * 0.45f),
                                                 tint = skipButtonContentColor)
                                         }
-                                        val canSeek = totalTimeMs > 0L
-                                        val progressStyle = try { ProgressStyle.valueOf(playerProgressStyle) } catch (e: IllegalArgumentException) { ProgressStyle.NORMAL }
-                                        val progressThumbStyle = ThumbStyle.fromStorage(playerProgressThumbStyle)
-                                        val progressTrackHeight = when (progressStyle) {
-                                            ProgressStyle.THIN -> 2.dp
-                                            ProgressStyle.THICK -> 12.dp
-                                            else -> 8.dp
-                                        }
-                                        val progressSlotHeight = styledProgressBarContainerHeight(
-                                            style = progressStyle,
-                                            height = progressTrackHeight,
-                                            showThumb = progressThumbStyle != ThumbStyle.NONE,
-                                            thumbStyle = progressThumbStyle,
-                                            thumbSize = 18.dp
+                                        ExpressivePlayerProgressSection(
+                                            progress = progress,
+                                            totalTimeMs = totalTimeMs,
+                                            fallbackCurrentTimeStr = currentTimeStr,
+                                            fallbackTotalTimeStr = totalTimeStr,
+                                            isPlaying = isPlaying,
+                                            showBuffering = showBuffering,
+                                            appSettings = appSettings,
+                                            musicViewModel = musicViewModel,
+                                            playerProgressStyle = playerProgressStyle,
+                                            playerProgressThumbStyle = playerProgressThumbStyle,
+                                            playerProgressThumbRotate = playerProgressThumbRotate,
+                                            enhancedSeekingEnabled = enhancedSeekingEnabled,
+                                            playerShowSeekButtons = playerShowSeekButtons,
+                                            playerSeekIntervalSeconds = playerSeekIntervalSeconds,
+                                            primaryColor = primaryColor,
+                                            onSurfaceColor = onSurfaceColor,
+                                            onSurfaceVariantColor = onSurfaceVariantColor,
+                                            needsDarkSurfaces = needsDarkSurfaces,
+                                            useAccentBackground = useAccentBackground,
+                                            ambientControlContent = ambientControlContent,
+                                            ambientControlContainer = ambientControlContainer,
+                                            accentFg = accentFg,
+                                            accentGlassStrong = accentGlassStrong,
+                                            onSeek = onSeek,
+                                            onTotalTimeClick = onTotalTimeClick,
+                                            modifier = Modifier.weight(1f)
                                         )
-                                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
-                                            if (showBuffering) {
-                                                Box(
-                                                    modifier = Modifier.fillMaxWidth().height(progressSlotHeight),
-                                                    contentAlignment = Alignment.Center
-                                                ) {
-                                                    M3LinearLoader(
-                                                        modifier = Modifier.fillMaxWidth().height(progressTrackHeight),
-                                                        color = primaryColor,
-                                                        trackColor = onSurfaceColor.copy(alpha = 0.18f)
-                                                    )
-                                                }
-                                            } else {
-                                                StyledProgressBar(
-                                                    progress = if (isScrubbing && enhancedSeekingEnabled) scrubProgress else progressValue,
-                                                    style = progressStyle,
-                                                    modifier = Modifier.fillMaxWidth(),
-                                                    progressColor = primaryColor,
-                                                    trackColor = onSurfaceColor.copy(alpha = 0.2f),
-                                                    height = progressTrackHeight,
-                                                    isPlaying = isPlaying,
-                                                    showThumb = progressThumbStyle != ThumbStyle.NONE,
-                                                    thumbStyle = progressThumbStyle,
-                                                    thumbSize = 18.dp,
-                                                    rotateThumbWhenPlaying = playerProgressThumbRotate,
-                                                    waveAmplitudeWhenPlaying = 3.dp,
-                                                    waveLength = 60.dp,
-                                                    enabled = canSeek,
-                                                    onSeek = { if (canSeek && enhancedSeekingEnabled) { isScrubbing = true; scrubProgress = it } else if (canSeek) onSeek(it) },
-                                                    onSeekFinished = { if (canSeek && enhancedSeekingEnabled && isScrubbing) { HapticUtils.performHapticFeedback(context, haptic, HapticType.LIGHT); onSeek(scrubProgress); isScrubbing = false } }
-                                                )
-                                            }
-                                            Row(
-                                                modifier = Modifier.fillMaxWidth().padding(top = 4.dp, start = 4.dp, end = 4.dp),
-                                                horizontalArrangement = Arrangement.SpaceBetween,
-                                                verticalAlignment = Alignment.CenterVertically
-                                            ) {
-                                                Text(currentTimeStr, style = MaterialTheme.typography.labelMedium, color = onSurfaceVariantColor)
-                                                if (playerShowSeekButtons) {
-                                                    val intervalSec = SeekIntervalPolicy.sanitizeIntervalSeconds(playerSeekIntervalSeconds)
-                                                    val quickSeekTint = when {
-                                                        needsDarkSurfaces -> ambientControlContent
-                                                        useAccentBackground -> accentFg
-                                                        else -> onSurfaceVariantColor
-                                                    }
-                                                    val quickSeekContainer = when {
-                                                        needsDarkSurfaces -> ambientControlContainer
-                                                        useAccentBackground -> accentGlassStrong
-                                                        else -> onSurfaceColor.copy(alpha = 0.08f)
-                                                    }
-                                                    Row(
-                                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                                        verticalAlignment = Alignment.CenterVertically
-                                                    ) {
-                                                        listOf(false, true).forEach { isForward ->
-                                                            val symbolName = if (isForward) {
-                                                                SeekIntervalPolicy.forwardSymbolName(intervalSec)
-                                                            } else {
-                                                                SeekIntervalPolicy.replaySymbolName(intervalSec)
-                                                            }
-                                                            val contentDesc = stringResource(
-                                                                if (isForward) R.string.expressivecomponents_seek_forward
-                                                                else R.string.expressivecomponents_seek_back
-                                                            )
-                                                            Row(
-                                                                modifier = Modifier
-                                                                    .clip(RoundedCornerShape(50))
-                                                                    .background(quickSeekContainer)
-                                                                    .alpha(if (canSeek) 1f else 0.5f)
-                                                                    .clickable(enabled = canSeek) {
-                                                                        HapticUtils.performHapticFeedback(context, haptic, HapticType.LIGHT)
-                                                                        val targetFraction = if (isForward) {
-                                                                            SeekIntervalPolicy.computeSeekForwardFraction(
-                                                                                currentFraction = progress(),
-                                                                                totalDurationMs = totalTimeMs,
-                                                                                intervalSeconds = intervalSec
-                                                                            )
-                                                                        } else {
-                                                                            SeekIntervalPolicy.computeSeekBackFraction(
-                                                                                currentFraction = progress(),
-                                                                                totalDurationMs = totalTimeMs,
-                                                                                intervalSeconds = intervalSec
-                                                                            )
-                                                                        }
-                                                                        onSeek(targetFraction)
-                                                                    }
-                                                                    .padding(horizontal = 8.dp, vertical = 3.dp),
-                                                                verticalAlignment = Alignment.CenterVertically,
-                                                                horizontalArrangement = Arrangement.spacedBy(3.dp)
-                                                            ) {
-                                                                if (!isForward) {
-                                                                    Icon(
-                                                                        imageVector = MaterialSymbolIcon(symbolName, defaultWeight = 500),
-                                                                        contentDescription = contentDesc,
-                                                                        tint = quickSeekTint,
-                                                                        modifier = Modifier.size(14.dp)
-                                                                    )
-                                                                }
-                                                                Text(
-                                                                    text = if (isForward) "+${intervalSec}s" else "-${intervalSec}s",
-                                                                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
-                                                                    color = quickSeekTint
-                                                                )
-                                                                if (isForward) {
-                                                                    Icon(
-                                                                        imageVector = MaterialSymbolIcon(symbolName, defaultWeight = 500),
-                                                                        contentDescription = contentDesc,
-                                                                        tint = quickSeekTint,
-                                                                        modifier = Modifier.size(14.dp)
-                                                                    )
-                                                                }
-                                                            }
-                                                        }
-                                                    }
-                                                }
-                                                Text(
-                                                    text = totalTimeStr,
-                                                    style = MaterialTheme.typography.labelMedium,
-                                                    color = onSurfaceVariantColor,
-                                                    modifier = Modifier
-                                                        .clickable { HapticUtils.performHapticFeedback(context, haptic, HapticType.LIGHT); onTotalTimeClick() }
-                                                        .padding(start = 12.dp, end = 4.dp, top = 8.dp, bottom = 8.dp)
-                                                )
-                                            }
-                                        }
                                     }
                                 }
                             }

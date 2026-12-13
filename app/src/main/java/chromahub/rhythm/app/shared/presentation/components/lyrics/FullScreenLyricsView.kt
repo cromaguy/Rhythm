@@ -49,6 +49,7 @@ import chromahub.rhythm.app.shared.data.model.Song
 import chromahub.rhythm.app.shared.data.model.AppSettings
 import chromahub.rhythm.app.network.CanvasArtwork
 import chromahub.rhythm.app.shared.presentation.components.player.CanvasArtworkPlayer
+import chromahub.rhythm.app.shared.presentation.components.player.cachedBackdropBlur
 import chromahub.rhythm.app.shared.presentation.theme.dynamic.LocalRhythmDynamicTheme
 import chromahub.rhythm.app.shared.presentation.theme.dynamic.isReactiveTakeoverActive
 import chromahub.rhythm.app.shared.presentation.components.common.M3CircularLoader
@@ -170,10 +171,9 @@ fun FullScreenLyricsView(
     var manualSyncOffsetMs by remember { mutableLongStateOf(0L) }
     var showShareCardSheet by remember { mutableStateOf(false) }
 
-    // Infinite transition for organic background morphing
     val infiniteTransition = rememberInfiniteTransition(label = "BackgroundAura")
-    
-    val pulseScale1 by infiniteTransition.animateFloat(
+
+    val pulseScale1State = infiniteTransition.animateFloat(
         initialValue = 0.9f,
         targetValue = 1.15f,
         animationSpec = infiniteRepeatable(
@@ -183,7 +183,7 @@ fun FullScreenLyricsView(
         label = "Orb1Scale"
     )
 
-    val pulseScale2 by infiniteTransition.animateFloat(
+    val pulseScale2State = infiniteTransition.animateFloat(
         initialValue = 1.1f,
         targetValue = 0.85f,
         animationSpec = infiniteRepeatable(
@@ -193,7 +193,7 @@ fun FullScreenLyricsView(
         label = "Orb2Scale"
     )
 
-    val translationX1 by infiniteTransition.animateFloat(
+    val translationX1State = infiniteTransition.animateFloat(
         initialValue = -80f,
         targetValue = 80f,
         animationSpec = infiniteRepeatable(
@@ -203,7 +203,7 @@ fun FullScreenLyricsView(
         label = "Orb1X"
     )
 
-    val translationY1 by infiniteTransition.animateFloat(
+    val translationY1State = infiniteTransition.animateFloat(
         initialValue = -120f,
         targetValue = 120f,
         animationSpec = infiniteRepeatable(
@@ -213,8 +213,7 @@ fun FullScreenLyricsView(
         label = "Orb1Y"
     )
 
-    // Beautiful slow rotation for a premium rotating cosmic aura background
-    val rotationAngle by infiniteTransition.animateFloat(
+    val rotationAngleState = infiniteTransition.animateFloat(
         initialValue = 0f,
         targetValue = 360f,
         animationSpec = infiniteRepeatable(
@@ -279,51 +278,50 @@ fun FullScreenLyricsView(
                 }
             )
     ) {
-        // 1. DYNAMIC BACKGROUND: Blurred scaled album art with animated moving orbs (if enabled)
         if (showLyricsBackgroundArtwork) {
             Box(
                 modifier = Modifier.fillMaxSize()
             ) {
-                // Blurred base cover art + canvas player + moving gradient auras (drawn underneath)
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .blur(56.dp)
                         .alpha(0.68f)
                 ) {
-                    // Blurred base cover art
                     M3ImageUtils.M3MediaImage(
                         data = song?.artworkUri,
                         contentDescription = null,
-                        modifier = Modifier.fillMaxSize(),
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .cachedBackdropBlur(28.dp),
                         shape = RoundedCornerShape(0.dp),
                         type = M3PlaceholderType.TRACK,
                         name = song?.title,
                         expressiveShape = RoundedCornerShape(0.dp)
                     )
 
-                    // Animated canvas player (blurred along with backdrop)
                     if (canvasArtwork?.preferredAnimationUrl != null) {
                         CanvasArtworkPlayer(
                             primaryUrl = canvasArtwork.animated,
                             fallbackUrl = canvasArtwork.videoUrl,
                             isPlaying = isPlaying,
                             alwaysPlay = true,
-                            modifier = Modifier.fillMaxSize()
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .alpha(0.45f)
                         )
                     }
 
-                    // Dynamic Gradient Overlay 1 (Golden-accented Warm Aura)
                     Box(
                         modifier = Modifier
                             .size(340.dp)
                             .align(Alignment.TopStart)
                             .graphicsLayer {
-                                translationX = translationX1
-                                translationY = translationY1
-                                scaleX = pulseScale1
-                                scaleY = pulseScale1
-                                rotationZ = rotationAngle
+                                val ps1 = pulseScale1State.value
+                                translationX = translationX1State.value
+                                translationY = translationY1State.value
+                                scaleX = ps1
+                                scaleY = ps1
+                                rotationZ = rotationAngleState.value
                             }
                             .background(
                                 Brush.radialGradient(
@@ -335,17 +333,17 @@ fun FullScreenLyricsView(
                             )
                     )
 
-                    // Dynamic Gradient Overlay 2 (Cooler Toned Aurora Accent)
                     Box(
                         modifier = Modifier
                             .size(420.dp)
                             .align(Alignment.BottomEnd)
                             .graphicsLayer {
-                                translationX = -translationX1 * 0.8f
-                                translationY = -translationY1 * 0.9f
-                                scaleX = pulseScale2
-                                scaleY = pulseScale2
-                                rotationZ = -rotationAngle * 1.2f
+                                val ps2 = pulseScale2State.value
+                                translationX = -translationX1State.value * 0.8f
+                                translationY = -translationY1State.value * 0.9f
+                                scaleX = ps2
+                                scaleY = ps2
+                                rotationZ = -rotationAngleState.value * 1.2f
                             }
                             .background(
                                 Brush.radialGradient(

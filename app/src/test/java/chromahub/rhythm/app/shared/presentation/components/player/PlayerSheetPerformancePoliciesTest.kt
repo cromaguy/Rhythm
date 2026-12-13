@@ -64,4 +64,14 @@ class PlayerSheetPerformancePoliciesTest {
         assertEquals(0f, FullPlayerCompositionPolicy.staggeredFraction(0.1f, startOffset = 0.2f), 0.0001f)
         assertEquals(1f, FullPlayerCompositionPolicy.staggeredFraction(1f, startOffset = 0.5f), 0.0001f)
     }
+
+    @Test
+    fun backdropBlurPolicy_clampsExcessiveBlurRadiusAndArtworkSize() {
+        assertEquals(0f, BackdropBlurPolicy.clampBlurRadiusDp(-4f), 0.0001f)
+        assertEquals(28f, BackdropBlurPolicy.clampBlurRadiusDp(28f), 0.0001f)
+        assertEquals(BackdropBlurPolicy.MAX_BACKDROP_BLUR_DP, BackdropBlurPolicy.clampBlurRadiusDp(80f), 0.0001f)
+        assertEquals(32, BackdropBlurPolicy.resolveSampleSizePx(16))
+        assertEquals(64, BackdropBlurPolicy.resolveSampleSizePx(64))
+        assertEquals(BackdropBlurPolicy.MAX_BACKDROP_ARTWORK_SIZE_PX, BackdropBlurPolicy.resolveSampleSizePx(512))
+    }
 }
