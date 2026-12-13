@@ -2542,4 +2542,23 @@
     <string name="onboarding_path_guided_desc">仅设置尚未完成的部分。</string>
     <string name="onboarding_path_complete">完整设置</string>
     <string name="onboarding_path_complete_desc">设置所有项目及更多选项。</string>
+    <string name="settings_no_folders_yet">暂无文件夹</string>
+    <string name="settings_no_folders_yet_desc">您添加的文件夹将会出现在这里。</string>
+    <string name="onboarding_profile_title">让其为您量身定制</string>
+    <string name="onboarding_profile_desc">一些快速回答将决定接下来会有哪些可选的屏幕。</string>
+    <string name="onboarding_profile_output">您有多经常听音乐？</string>
+    <string name="onboarding_profile_output_desc">如果您使用耳机，我们建议您使用耳机调音文件。</string>
+    <string name="onboarding_profile_headphones">耳机</string>
+    <string name="onboarding_profile_speaker">说话者</string>
+    <string name="onboarding_profile_lyrics">您想要歌词吗？</string>
+    <string name="onboarding_profile_lyrics_desc">打开歌词仪表盘并请求歌词来源。</string>
+    <string name="onboarding_profile_widgets">添加主页面装饰？</string>
+    <string name="onboarding_profile_widgets_desc">在设置时显示装饰选项。</string>
+    <string name="onboarding_profile_backup">为您的设置保存备份？</string>
+    <string name="onboarding_profile_backup_desc">如果您重新安装，保护您的播放列表和设置。</string>
+    <string name="onboarding_profile_yes">是</string>
+    <string name="onboarding_profile_no">现在不要</string>
+    <string name="onboarding_player_style_desc">在打开音轨时选择您想要的布局。</string>
+    <string name="onboarding_miniplayer_style_desc">选择在导航栏上方显示的条目。</string>
+    <string name="onboarding_overview_source_local">本地文件</string>
 </resources>
