@@ -196,8 +196,13 @@ fun PlayerScreen(
     var showLyricsEditorDialog by remember { mutableStateOf(false) }
 
     val integrationsEnabled by appSettings.integrationsEnabled.collectAsState()
+    val liteModeState by appSettings.liteModeState.collectAsState()
     val appleCanvasEnabled by appSettings.appleCanvasEnabled.collectAsState()
-    val appleCanvasActive = appleCanvasEnabled && integrationsEnabled
+    val appleCanvasActive = chromahub.rhythm.app.core.domain.performance.LiteModePolicy.resolveAppleCanvasActive(
+        integrationsEnabled = integrationsEnabled,
+        appleCanvasEnabled = appleCanvasEnabled,
+        state = liteModeState
+    )
     val appleCanvasNetworkMode by appSettings.appleCanvasNetworkMode.collectAsState()
     var canvasArtwork by remember(song?.id) { mutableStateOf<CanvasArtwork?>(null) }
     var canvasLoading by remember(song?.id) { mutableStateOf(false) }

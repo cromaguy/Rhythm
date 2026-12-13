@@ -1981,6 +1981,8 @@
     <string name="performancesettingsscreen_disable_text_marquee">Disable Text Marquee</string>
     <string name="performancesettingsscreen_disable_lossless_artwork">Disable Lossless Artwork</string>
     <string name="performancesettingsscreen_disable_auto_fetch_artwork">Disable Auto-Fetch Artwork</string>
+    <string name="performancesettingsscreen_disable_visual_effects">Disable Visual Effects &amp; Shaders</string>
+    <string name="performancesettingsscreen_limit_background_network">Limit Background Network &amp; Preload</string>
     <string name="placeholdersettingsscreen_choose_a_setting_from">Choose a setting from the left panel</string>
     <string name="placeholdersettingsscreen_tap_on_any_setting">Tap a setting to view and change it here</string>
     <string name="playercustomizationsettingsscreen_player_theme">Player Theme</string>
@@ -2535,6 +2537,10 @@
     <string name="performancesettingsscreen_disable_text_marquee_desc">Pause scrolling song titles to save battery</string>
     <string name="performancesettingsscreen_disable_lossless_artwork_desc">Use standard artwork resolution to save memory</string>
     <string name="performancesettingsscreen_disable_auto_fetch_artwork_desc">Pause automatic cover downloads</string>
+    <string name="performancesettingsscreen_visual_effects_detail">Fluid shaders, video canvas, blur motion, and wave animations are paused.</string>
+    <string name="performancesettingsscreen_disable_visual_effects_desc">Pause fluid shaders, Canvas video loops, ambient motion, and wave animations</string>
+    <string name="performancesettingsscreen_background_network_detail">Track preloading, Canvas/Wikipedia lookups, and status bar lyrics are paused.</string>
+    <string name="performancesettingsscreen_limit_background_network_desc">Stop track preloading, Wikipedia/Canvas lookups, and status bar lyrics</string>
     <string name="player_ambient_backdrop">Ambient Background</string>
     <string name="player_ambient_intensity">Ambient Intensity</string>
     <string name="player_ambient_desc">Blurred album art behind the controls</string>

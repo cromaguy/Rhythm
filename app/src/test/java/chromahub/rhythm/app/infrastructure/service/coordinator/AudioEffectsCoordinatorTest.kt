@@ -64,6 +64,14 @@ class AudioEffectsCoordinatorTest {
                 equalizerEnabled = true
             )
         )
+        assertFalse(
+            AudioEffectsCoordinator.shouldAttachPlatformEqualizer(
+                audioRoutingMode = "default",
+                doublePrecisionPeqEnabled = false,
+                equalizerEnabled = true,
+                isOffloadEnforced = true
+            )
+        )
     }
 
     @Test

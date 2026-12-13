@@ -537,6 +537,7 @@ fun ExpressivePlayerScreen(
     val playerAmbientBackdropIntensity by appSettings.playerAmbientBackdropIntensity.collectAsState()
     val playerAmbientInfiniteZoom by appSettings.playerAmbientInfiniteZoom.collectAsState()
     val agslFluidBackdropEnabled by appSettings.uiPrefs.agslFluidBackdropEnabled.collectAsState()
+    val isHeavyVisualsAllowed by appSettings.isHeavyVisualsAllowed.collectAsState()
     val playerAccentBackgroundEnabled by appSettings.playerAccentBackgroundEnabled.collectAsState()
     val playerArtworkColorIgnoreTheme by appSettings.playerArtworkColorIgnoreTheme.collectAsState()
     val playerMergeControlsToBottom by appSettings.playerMergeControlsToBottom.collectAsState()
@@ -1256,6 +1257,7 @@ fun ExpressivePlayerScreen(
         }
         val useAgslFluid = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU &&
             agslFluidBackdropEnabled &&
+            isHeavyVisualsAllowed &&
             !isDoomTakeover
         val agslCoverBitmap = if (useAgslFluid && isBackdropEnabled && currentArtworkUri != null) {
             produceState<android.graphics.Bitmap?>(null, currentArtworkUri) {
@@ -1404,16 +1406,21 @@ fun ExpressivePlayerScreen(
         }
     }
 
-    val infiniteZoomTransition = rememberInfiniteTransition(label = "ambientInfiniteZoomTransition")
-    val ambientInfiniteScale by infiniteZoomTransition.animateFloat(
-        initialValue = 1.00f,
-        targetValue = 1.07f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 18000, easing = EaseInOutSine),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "ambientInfiniteScale"
-    )
+    val shouldAnimateInfiniteZoom = isBackdropEnabled && playerAmbientInfiniteZoom && isHeavyVisualsAllowed
+    val ambientInfiniteScale = if (shouldAnimateInfiniteZoom) {
+        val infiniteZoomTransition = rememberInfiniteTransition(label = "ambientInfiniteZoomTransition")
+        infiniteZoomTransition.animateFloat(
+            initialValue = 1.00f,
+            targetValue = 1.07f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(durationMillis = 18000, easing = EaseInOutSine),
+                repeatMode = RepeatMode.Reverse
+            ),
+            label = "ambientInfiniteScale"
+        ).value
+    } else {
+        1f
+    }
 
     Box(
         modifier = Modifier

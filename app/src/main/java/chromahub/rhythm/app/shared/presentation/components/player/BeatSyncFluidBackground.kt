@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableFloatStateOf
@@ -32,7 +33,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalInspectionMode
 import chromahub.rhythm.app.infrastructure.audio.haptics.MusicHapticsController
+import chromahub.rhythm.app.shared.data.model.AppSettings
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -124,8 +128,14 @@ fun BeatSyncFluidBackground(
     var morph by remember { mutableFloatStateOf(1f) }
     var phaseTime by remember { mutableDoubleStateOf(0.0) }
     var lastFrameNanos by remember { mutableLongStateOf(0L) }
+    val context = LocalContext.current
+    val isHeavyVisualsAllowed by if (LocalInspectionMode.current) {
+        remember { mutableStateOf(true) }
+    } else {
+        remember(context) { AppSettings.getInstance(context).isHeavyVisualsAllowed }.collectAsState()
+    }
     var smoothedEnergy by remember { mutableFloatStateOf(0f) }
-    val shouldMove = isPlaying && isVisible
+    val shouldMove = isPlaying && isVisible && isHeavyVisualsAllowed
     val motionFactorAnim = remember { Animatable(0f) }
 
     LaunchedEffect(shouldMove) {

@@ -93,7 +93,9 @@ fun SyncedLyricsView(
 
     val appSettings = remember(context) { AppSettings.getInstance(context) }
     val lyricBoldVal by appSettings.lyricBold.collectAsState()
-    val lyricNoAnimationVal by appSettings.lyricNoAnimation.collectAsState()
+    val rawLyricNoAnimationVal by appSettings.lyricNoAnimation.collectAsState()
+    val isHeavyVisualsAllowed by appSettings.isHeavyVisualsAllowed.collectAsState()
+    val lyricNoAnimationVal = rawLyricNoAnimationVal || !isHeavyVisualsAllowed
     val tapLyricsToSeek by appSettings.tapLyricsToSeek.collectAsState()
 
     val lyricsAlignment by appSettings.playerLyricsAlignment.collectAsState()

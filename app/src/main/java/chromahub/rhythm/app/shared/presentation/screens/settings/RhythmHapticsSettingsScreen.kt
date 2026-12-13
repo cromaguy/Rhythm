@@ -78,7 +78,10 @@ fun RhythmHapticsSettingsScreen(
     val muteOnExternal by playbackPrefs.musicHapticsMuteOnExternal.collectAsState()
     val useSystemGenerator by playbackPrefs.musicHapticsUseSystemGenerator.collectAsState()
     val audioRoutingMode by appSettings.audioRoutingMode.collectAsState()
+    val liteModeState by appSettings.liteModeState.collectAsState()
     val isBitPerfect = audioRoutingMode == "app"
+    val isLiteModeDisabled = liteModeState.disableHaptics
+    val isBlocked = isBitPerfect || isLiteModeDisabled
 
     val selectedMode = remember(modeName) {
         MusicHapticsMode.entries.firstOrNull { it.name == modeName } ?: MusicHapticsMode.BASS_AND_BEATS
@@ -96,7 +99,7 @@ fun RhythmHapticsSettingsScreen(
         headerContent = {
             Card(
                 colors = CardDefaults.cardColors(
-                    containerColor = if (enabled && !isBitPerfect) {
+                    containerColor = if (enabled && !isBlocked) {
                         MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f)
                     } else {
                         MaterialTheme.colorScheme.surfaceContainer
@@ -116,7 +119,7 @@ fun RhythmHapticsSettingsScreen(
                     Icon(
                         imageVector = MaterialSymbolIcon("vibration", filled = true),
                         contentDescription = null,
-                        tint = if (enabled && !isBitPerfect) {
+                        tint = if (enabled && !isBlocked) {
                             MaterialTheme.colorScheme.primary
                         } else {
                             MaterialTheme.colorScheme.onSurfaceVariant
@@ -128,6 +131,7 @@ fun RhythmHapticsSettingsScreen(
                         Text(
                             text = when {
                                 isBitPerfect -> "Disabled (Bit-Perfect)"
+                                isLiteModeDisabled -> "Disabled (Lite Mode)"
                                 else -> stringResource(if (enabled) R.string.status_active else R.string.status_disabled)
                             },
                             style = MaterialTheme.typography.titleLarge,
@@ -139,16 +143,22 @@ fun RhythmHapticsSettingsScreen(
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
+                        } else if (isLiteModeDisabled) {
+                            Text(
+                                text = stringResource(R.string.performancesettingsscreen_haptics_detail),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                         }
                     }
                     TunerAnimatedSwitch(
-                        checked = if (isBitPerfect) false else enabled,
+                        checked = if (isBlocked) false else enabled,
                         onCheckedChange = { checked ->
-                            if (!isBitPerfect) {
+                            if (!isBlocked) {
                                 playbackPrefs.setMusicHapticsEnabled(checked)
                             }
                         },
-                        enabled = !isBitPerfect
+                        enabled = !isBlocked
                     )
                 }
             }
@@ -163,7 +173,7 @@ fun RhythmHapticsSettingsScreen(
         ) {
             item(key = "rhythm_haptics_controls") {
                 AnimatedVisibility(
-                    visible = enabled && !isBitPerfect,
+                    visible = enabled && !isBlocked,
                     enter = expandVertically() + fadeIn(),
                     exit = shrinkVertically() + fadeOut()
                 ) {

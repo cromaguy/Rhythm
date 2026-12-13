@@ -44,7 +44,9 @@ import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.WavyProgressIndicatorDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -57,6 +59,9 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalInspectionMode
+import chromahub.rhythm.app.shared.data.model.AppSettings
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -411,6 +416,13 @@ fun StyledProgressBar(
     onSeek: ((Float) -> Unit)? = null,
     onSeekFinished: (() -> Unit)? = null
 ) {
+    val context = LocalContext.current
+    val isHeavyVisualsAllowed by if (LocalInspectionMode.current) {
+        remember { mutableStateOf(true) }
+    } else {
+        remember(context) { AppSettings.getInstance(context).isHeavyVisualsAllowed }.collectAsState()
+    }
+    val effectiveAnimated = animated && isHeavyVisualsAllowed
     val density = LocalDensity.current
 
     val latestOnSeek by rememberUpdatedState(onSeek)
@@ -515,7 +527,7 @@ fun StyledProgressBar(
                         onValueChangeFinished = { latestOnSeekFinished?.invoke() },
                         modifier = Modifier.fillMaxWidth(),
                         enabled = enabled && onSeek != null,
-                        isPlaying = isPlaying && animated,
+                        isPlaying = isPlaying && effectiveAnimated,
                         activeTrackColor = progressColor,
                         inactiveTrackColor = trackColor,
                         thumbColor = progressColor
@@ -527,7 +539,7 @@ fun StyledProgressBar(
                         progressColor = progressColor,
                         trackColor = trackColor,
                         height = height,
-                        isPlaying = isPlaying && animated,
+                        isPlaying = isPlaying && effectiveAnimated,
                         waveAmplitudeWhenPlaying = waveAmplitudeWhenPlaying,
                         waveLength = waveLength
                     )
@@ -1290,6 +1302,12 @@ fun CircularStyledProgressBar(
     cornerRadius: Dp = 50.dp, // 50.dp = circle, lower values = more rounded rect
     content: @Composable () -> Unit
 ) {
+    val context = LocalContext.current
+    val isHeavyVisualsAllowed by if (LocalInspectionMode.current) {
+        remember { mutableStateOf(true) }
+    } else {
+        remember(context) { AppSettings.getInstance(context).isHeavyVisualsAllowed }.collectAsState()
+    }
     Box(
         modifier = modifier,
         contentAlignment = Alignment.Center
@@ -1300,7 +1318,7 @@ fun CircularStyledProgressBar(
                 progressColor = progressColor,
                 trackColor = trackColor,
                 strokeWidth = strokeWidth,
-                isPlaying = isPlaying,
+                isPlaying = isPlaying && isHeavyVisualsAllowed,
                 cornerRadius = cornerRadius
             )
             ProgressStyle.SEGMENTED -> SegmentedCircularProgress(

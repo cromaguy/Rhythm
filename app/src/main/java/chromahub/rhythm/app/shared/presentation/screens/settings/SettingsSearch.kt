@@ -781,6 +781,26 @@ fun buildSettingsSearchIndex(context: Context): List<SearchableSettingItem> {
             parentScreen = context.getString(R.string.performancesettingsscreen_performance),
             settingKey = "batterySaverDisableAutoFetchArtwork"
         ))
+        add(SearchableSettingItem(
+            id = "battery_saver_disable_visual_effects",
+            title = context.getString(R.string.performancesettingsscreen_disable_visual_effects),
+            description = context.getString(R.string.performancesettingsscreen_disable_visual_effects_desc),
+            keywords = listOf("battery", "performance", "lite mode", "shaders", "agsl", "canvas", "blur", "animations", "wavy"),
+            icon = MaterialSymbolIcon("animation"),
+            route = SettingsRoutes.BATTERY_SAVER,
+            parentScreen = context.getString(R.string.performancesettingsscreen_performance),
+            settingKey = "batterySaverDisableVisualEffects"
+        ))
+        add(SearchableSettingItem(
+            id = "battery_saver_limit_background_network",
+            title = context.getString(R.string.performancesettingsscreen_limit_background_network),
+            description = context.getString(R.string.performancesettingsscreen_limit_background_network_desc),
+            keywords = listOf("battery", "performance", "lite mode", "preload", "network", "wikipedia", "canvas", "status bar lyrics"),
+            icon = MaterialSymbolIcon("wifi_off"),
+            route = SettingsRoutes.BATTERY_SAVER,
+            parentScreen = context.getString(R.string.performancesettingsscreen_performance),
+            settingKey = "batterySaverLimitBackgroundNetwork"
+        ))
 
         
         // Library & Media Section

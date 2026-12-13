@@ -342,6 +342,7 @@ fun MaterialPlayerScreen(
     val artistSeparatorEnabled by appSettings.artistSeparatorEnabled.collectAsState()
     val artistSeparatorDelimiters by appSettings.artistSeparatorDelimiters.collectAsState()
     val materialAmbientBackdropEnabled by appSettings.materialAmbientBackdropEnabled.collectAsState()
+    val isHeavyVisualsAllowed by appSettings.isHeavyVisualsAllowed.collectAsState()
     val playerAmbientBackdropIntensity by appSettings.playerAmbientBackdropIntensity.collectAsState()
     val playerArtworkColorIgnoreTheme by appSettings.playerArtworkColorIgnoreTheme.collectAsState()
     val themeIntensity by appSettings.themeIntensity.collectAsState()
@@ -788,7 +789,7 @@ fun MaterialPlayerScreen(
                     intensity = if (isDoomTakeover) 0.85f else playerAmbientBackdropIntensity,
                     baseColor = playerBackgroundColor,
                     blurAlpha = if (isDoomTakeover) 1f else backdropBlurAlphaAnim.value,
-                    animateMotion = runDynamicAmbientBlur,
+                    animateMotion = runDynamicAmbientBlur && isHeavyVisualsAllowed,
                     modifier = Modifier.fillMaxSize()
                 )
             } else {

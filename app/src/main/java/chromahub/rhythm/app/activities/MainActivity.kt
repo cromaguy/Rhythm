@@ -222,6 +222,7 @@ class MainActivity : AppCompatActivity() {
             val rhythmThemesBlendMode by appSettings.uiPrefs.rhythmThemesBlendMode.collectAsState()
             val rhythmThemesEffectsEnabled by appSettings.uiPrefs.rhythmThemesEffectsEnabled.collectAsState()
             val batterySaverEnabled by appSettings.batterySaverEnabled.collectAsState()
+            val isHeavyVisualsAllowed by appSettings.isHeavyVisualsAllowed.collectAsState()
             
             // Determine the theme based on settings
             val isDarkTheme = if (useSystemTheme) {
@@ -250,7 +251,7 @@ class MainActivity : AppCompatActivity() {
                 dynamicThemeMode = rhythmThemesMode,
                 dynamicThemeSelectedId = rhythmThemesSelectedId,
                 dynamicThemeBlendMode = rhythmThemesBlendMode,
-                dynamicThemeEffectsEnabled = rhythmThemesEffectsEnabled && !batterySaverEnabled
+                dynamicThemeEffectsEnabled = rhythmThemesEffectsEnabled && isHeavyVisualsAllowed
             ) {
                 Surface(
                     modifier = Modifier.fillMaxSize(),

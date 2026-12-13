@@ -1324,6 +1324,7 @@ fun SettingsTipsRow(
     val playerThemeId by appSettings.playerThemeId.collectAsState()
     val playerAmbientBackdropEnabled by appSettings.playerAmbientBackdropEnabled.collectAsState()
     val agslFluidBackdropEnabled by appSettings.uiPrefs.agslFluidBackdropEnabled.collectAsState()
+    val isHeavyVisualsAllowed by appSettings.isHeavyVisualsAllowed.collectAsState()
     val materialMoveControlsUp by appSettings.materialMoveControlsUp.collectAsState()
     val gesturePlayerSwipeDismiss by appSettings.gesturePlayerSwipeDismiss.collectAsState()
     val gesturePlayerSwipeUpQueue by appSettings.gesturePlayerSwipeUpQueue.collectAsState()
@@ -1376,6 +1377,7 @@ fun SettingsTipsRow(
         playerThemeId,
         playerAmbientBackdropEnabled,
         agslFluidBackdropEnabled,
+        isHeavyVisualsAllowed,
         materialMoveControlsUp,
         gesturePlayerSwipeDismiss,
         gesturePlayerSwipeUpQueue,
@@ -1459,7 +1461,7 @@ fun SettingsTipsRow(
 
             val playerSummary = if (playerThemeId != "MATERIAL") {
                 val styleLabel = if (playerAmbientBackdropEnabled) {
-                    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU && agslFluidBackdropEnabled) {
+                    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU && agslFluidBackdropEnabled && isHeavyVisualsAllowed) {
                         "Reactive ambient"
                     } else {
                         "Blur ambient"

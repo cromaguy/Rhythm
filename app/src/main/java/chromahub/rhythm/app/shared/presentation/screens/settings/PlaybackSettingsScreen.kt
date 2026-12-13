@@ -75,10 +75,7 @@ fun PlaybackSettingsScreen(
     val autoPlayOnLaunch by appSettings.autoPlayOnLaunch.collectAsState()
     val audioOffloadEnabled by appSettings.audioOffloadEnabled.collectAsState()
     val isAudioOffloadActive by appSettings.isAudioOffloadActive.collectAsState()
-    val batterySaverEnabled by appSettings.batterySaverEnabled.collectAsState()
-    val batterySaverMode by appSettings.batterySaverMode.collectAsState()
-    val batterySaverEnableOffload by appSettings.batterySaverEnableOffload.collectAsState()
-    val isOffloadEnforced = batterySaverEnabled && (batterySaverMode == "auto" || (batterySaverMode == "manual" && batterySaverEnableOffload))
+    val isOffloadEnforced by appSettings.isOffloadEnforced.collectAsState()
 
     val defaultPlaybackSpeed by appSettings.defaultPlaybackSpeed.collectAsState()
     val useDefaultPlaybackSpeed by appSettings.useDefaultPlaybackSpeed.collectAsState()

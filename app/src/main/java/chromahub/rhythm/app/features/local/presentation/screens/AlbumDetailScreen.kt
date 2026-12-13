@@ -53,6 +53,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import chromahub.rhythm.app.R
+import chromahub.rhythm.app.core.domain.performance.LiteModePolicy
 import chromahub.rhythm.app.shared.presentation.viewmodel.rememberMusicViewModel
 
 import chromahub.rhythm.app.shared.data.model.Album
@@ -327,10 +328,19 @@ fun AlbumDetailScreen(
     }
 
     val integrationsEnabled by appSettings.integrationsEnabled.collectAsState()
+    val liteModeState by appSettings.liteModeState.collectAsState()
     val wikipediaApiEnabled by appSettings.wikipediaApiEnabled.collectAsState()
-    val wikipediaApiActive = wikipediaApiEnabled && integrationsEnabled
+    val wikipediaApiActive = LiteModePolicy.resolveBackgroundNetworkFeatureActive(
+        integrationsEnabled = integrationsEnabled,
+        baseFeatureEnabled = wikipediaApiEnabled,
+        state = liteModeState
+    )
     val appleCanvasEnabled by appSettings.appleCanvasEnabled.collectAsState()
-    val appleCanvasActive = appleCanvasEnabled && integrationsEnabled
+    val appleCanvasActive = LiteModePolicy.resolveAppleCanvasActive(
+        integrationsEnabled = integrationsEnabled,
+        appleCanvasEnabled = appleCanvasEnabled,
+        state = liteModeState
+    )
     var description by remember(albumId) { mutableStateOf<String?>(null) }
     var isDescriptionLoading by remember(albumId) { mutableStateOf(false) }
 
@@ -405,37 +415,37 @@ fun AlbumDetailScreen(
     val backgroundColor = MaterialTheme.colorScheme.background
     val isLoading = isContentLoadingOverride ?: (album == null && allDisplaySongs.isEmpty())
 
+    val effectiveGradientBlur = LiteModePolicy.resolveVisualFeatureActive(albumScreenGradientBlur, liteModeState)
     if (isLandscapeTablet) {
-        val infiniteTransition = rememberInfiniteTransition(label = "tabletBackdrop")
-        val translationX1State = infiniteTransition.animateFloat(
-            initialValue = -60f, targetValue = 60f,
-            animationSpec = infiniteRepeatable(tween(7000, easing = LinearEasing), RepeatMode.Reverse),
-            label = "tx1"
-        )
-        val translationY1State = infiniteTransition.animateFloat(
-            initialValue = -40f, targetValue = 40f,
-            animationSpec = infiniteRepeatable(tween(9000, easing = LinearEasing), RepeatMode.Reverse),
-            label = "ty1"
-        )
-        val pulseScale1State = infiniteTransition.animateFloat(
-            initialValue = 0.92f, targetValue = 1.08f,
-            animationSpec = infiniteRepeatable(tween(5000, easing = LinearEasing), RepeatMode.Reverse),
-            label = "ps1"
-        )
-        val pulseScale2State = infiniteTransition.animateFloat(
-            initialValue = 1.05f, targetValue = 0.95f,
-            animationSpec = infiniteRepeatable(tween(6500, easing = LinearEasing), RepeatMode.Reverse),
-            label = "ps2"
-        )
-        val rotationAngleState = infiniteTransition.animateFloat(
-            initialValue = 0f, targetValue = 360f,
-            animationSpec = infiniteRepeatable(tween(20000, easing = LinearEasing), RepeatMode.Restart),
-            label = "rot"
-        )
-
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             Box(modifier = Modifier.fillMaxSize()) {
-                if (albumScreenGradientBlur) {
+                if (effectiveGradientBlur) {
+                    val infiniteTransition = rememberInfiniteTransition(label = "tabletBackdrop")
+                    val translationX1State = infiniteTransition.animateFloat(
+                        initialValue = -60f, targetValue = 60f,
+                        animationSpec = infiniteRepeatable(tween(7000, easing = LinearEasing), RepeatMode.Reverse),
+                        label = "tx1"
+                    )
+                    val translationY1State = infiniteTransition.animateFloat(
+                        initialValue = -40f, targetValue = 40f,
+                        animationSpec = infiniteRepeatable(tween(9000, easing = LinearEasing), RepeatMode.Reverse),
+                        label = "ty1"
+                    )
+                    val pulseScale1State = infiniteTransition.animateFloat(
+                        initialValue = 0.92f, targetValue = 1.08f,
+                        animationSpec = infiniteRepeatable(tween(5000, easing = LinearEasing), RepeatMode.Reverse),
+                        label = "ps1"
+                    )
+                    val pulseScale2State = infiniteTransition.animateFloat(
+                        initialValue = 1.05f, targetValue = 0.95f,
+                        animationSpec = infiniteRepeatable(tween(6500, easing = LinearEasing), RepeatMode.Reverse),
+                        label = "ps2"
+                    )
+                    val rotationAngleState = infiniteTransition.animateFloat(
+                        initialValue = 0f, targetValue = 360f,
+                        animationSpec = infiniteRepeatable(tween(20000, easing = LinearEasing), RepeatMode.Restart),
+                        label = "rot"
+                    )
                     val samplePx = BackdropBlurPolicy.resolveSampleSizePx(96)
                     Box(
                         modifier = Modifier

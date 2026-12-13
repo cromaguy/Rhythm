@@ -79,7 +79,9 @@ object SettingsInlineToggleRegistry {
         "batterySaverDisableHaptics",
         "batterySaverDisableLosslessArtwork",
         "batterySaverDisableMarquee",
+        "batterySaverDisableVisualEffects",
         "batterySaverEnableOffload",
+        "batterySaverLimitBackgroundNetwork",
         "bluetoothLyricsEnabled",
         "bottomNavIconOnly",
         "broadcastStatusEnabled",
@@ -198,7 +200,9 @@ object SettingsInlineToggleRegistry {
             "batterySaverDisableHaptics" -> InlineBooleanSettingBinding(key, appSettings.batterySaverDisableHaptics, appSettings::setBatterySaverDisableHaptics)
             "batterySaverDisableLosslessArtwork" -> InlineBooleanSettingBinding(key, appSettings.batterySaverDisableLosslessArtwork, appSettings::setBatterySaverDisableLosslessArtwork)
             "batterySaverDisableMarquee" -> InlineBooleanSettingBinding(key, appSettings.batterySaverDisableMarquee, appSettings::setBatterySaverDisableMarquee)
+            "batterySaverDisableVisualEffects" -> InlineBooleanSettingBinding(key, appSettings.batterySaverDisableVisualEffects, appSettings::setBatterySaverDisableVisualEffects)
             "batterySaverEnableOffload" -> InlineBooleanSettingBinding(key, appSettings.batterySaverEnableOffload, appSettings::setBatterySaverEnableOffload)
+            "batterySaverLimitBackgroundNetwork" -> InlineBooleanSettingBinding(key, appSettings.batterySaverLimitBackgroundNetwork, appSettings::setBatterySaverLimitBackgroundNetwork)
             "bluetoothLyricsEnabled" -> InlineBooleanSettingBinding(key, appSettings.bluetoothLyricsEnabled, appSettings::setBluetoothLyricsEnabled)
             "bottomNavIconOnly" -> InlineBooleanSettingBinding(key, appSettings.bottomNavIconOnly, appSettings::setBottomNavIconOnly)
             "broadcastStatusEnabled" -> InlineBooleanSettingBinding(key, appSettings.broadcastStatusEnabled, appSettings::setBroadcastStatusEnabled)

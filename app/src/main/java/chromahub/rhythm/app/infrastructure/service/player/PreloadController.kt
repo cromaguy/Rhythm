@@ -55,7 +55,7 @@ class PreloadController(
 
     fun initialize() {
         try {
-            val limit = appSettings.preloadLimit.value.coerceIn(0, PreloadWindowPolicy.MAX_PRELOAD_LIMIT)
+            val limit = appSettings.effectivePreloadLimit.value.coerceIn(0, PreloadWindowPolicy.MAX_PRELOAD_LIMIT)
             targetPreloadStatusControl.preloadLimit = limit
 
             val mediaSourceFactory = RhythmMediaDataSourceFactory.createMediaSourceFactory(context)
@@ -76,6 +76,18 @@ class PreloadController(
         val manager = preloadManager ?: return
         manager.setCurrentPlayingIndex(index)
         syncWindow(manager, index)
+        manager.invalidate()
+    }
+
+    fun updatePreloadLimit(limit: Int) {
+        val coerced = limit.coerceIn(0, PreloadWindowPolicy.MAX_PRELOAD_LIMIT)
+        if (targetPreloadStatusControl.preloadLimit == coerced) return
+        targetPreloadStatusControl.preloadLimit = coerced
+        val manager = preloadManager ?: return
+        val index = targetPreloadStatusControl.currentPlayingIndex
+        if (queueSnapshot.isNotEmpty()) {
+            syncWindow(manager, index)
+        }
         manager.invalidate()
     }
 

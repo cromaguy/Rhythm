@@ -27,6 +27,7 @@ import chromahub.rhythm.app.worker.RhythmPulseNotificationWorker
 import chromahub.rhythm.app.worker.UpdateNotificationWorker
 import chromahub.rhythm.app.BuildConfig
 import chromahub.rhythm.app.core.domain.library.LibraryTabPolicy
+import chromahub.rhythm.app.core.domain.performance.LiteModePolicy
 import java.io.File
 import java.util.Date // Import Date for timestamp
 import java.util.concurrent.TimeUnit
@@ -159,6 +160,8 @@ class AppSettings private constructor(context: Context) {
         private const val KEY_BATTERY_SAVER_DISABLE_MARQUEE = "battery_saver_disable_marquee"
         private const val KEY_BATTERY_SAVER_DISABLE_LOSSLESS_ARTWORK = "battery_saver_disable_lossless_artwork"
         private const val KEY_BATTERY_SAVER_DISABLE_AUTO_FETCH_ARTWORK = "battery_saver_disable_auto_fetch_artwork"
+        private const val KEY_BATTERY_SAVER_DISABLE_VISUAL_EFFECTS = "battery_saver_disable_visual_effects"
+        private const val KEY_BATTERY_SAVER_LIMIT_BACKGROUND_NETWORK = "battery_saver_limit_background_network"
         private const val KEY_GLOBAL_MARQUEE_ENABLED = "global_marquee_enabled"
         
         private const val KEY_PRELOAD_LIMIT = "preload_limit"
@@ -2176,78 +2179,99 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
     private val _batterySaverDisableAutoFetchArtwork = MutableStateFlow(prefs.getBoolean(KEY_BATTERY_SAVER_DISABLE_AUTO_FETCH_ARTWORK, true))
     val batterySaverDisableAutoFetchArtwork: StateFlow<Boolean> = _batterySaverDisableAutoFetchArtwork.asStateFlow()
 
+    private val _batterySaverDisableVisualEffects = MutableStateFlow(prefs.getBoolean(KEY_BATTERY_SAVER_DISABLE_VISUAL_EFFECTS, true))
+    val batterySaverDisableVisualEffects: StateFlow<Boolean> = _batterySaverDisableVisualEffects.asStateFlow()
+
+    private val _batterySaverLimitBackgroundNetwork = MutableStateFlow(prefs.getBoolean(KEY_BATTERY_SAVER_LIMIT_BACKGROUND_NETWORK, true))
+    val batterySaverLimitBackgroundNetwork: StateFlow<Boolean> = _batterySaverLimitBackgroundNetwork.asStateFlow()
+
     private val _globalMarqueeEnabled = MutableStateFlow(prefs.getBoolean(KEY_GLOBAL_MARQUEE_ENABLED, true))
     val globalMarqueeEnabled: StateFlow<Boolean> = _globalMarqueeEnabled.asStateFlow()
 
+    private val _liteModeState = MutableStateFlow(calculateLiteModeState())
+    val liteModeState: StateFlow<LiteModePolicy.EffectiveState> = _liteModeState.asStateFlow()
+
+    private val _isOffloadEnforced = MutableStateFlow(_liteModeState.value.enforceAudioOffload)
+    val isOffloadEnforced: StateFlow<Boolean> = _isOffloadEnforced.asStateFlow()
+
+    private val _isHeavyVisualsAllowed = MutableStateFlow(_liteModeState.value.allowsHeavyVisuals)
+    val isHeavyVisualsAllowed: StateFlow<Boolean> = _isHeavyVisualsAllowed.asStateFlow()
+
+    private val _isBackgroundMediaNetworkAllowed = MutableStateFlow(_liteModeState.value.allowsBackgroundMediaNetwork)
+    val isBackgroundMediaNetworkAllowed: StateFlow<Boolean> = _isBackgroundMediaNetworkAllowed.asStateFlow()
+
+    private val _effectivePreloadLimit = MutableStateFlow(
+        LiteModePolicy.resolveEffectivePreloadLimit(_preloadLimit.value, _liteModeState.value)
+    )
+    val effectivePreloadLimit: StateFlow<Int> = _effectivePreloadLimit.asStateFlow()
+
     // Derived settings
-    private val _isHapticEnabled = MutableStateFlow(calculateIsHapticEnabled())
+    private val _isHapticEnabled = MutableStateFlow(calculateIsHapticEnabled(_liteModeState.value))
     val isHapticEnabled: StateFlow<Boolean> = _isHapticEnabled.asStateFlow()
 
-    private val _isAudioOffloadActive = MutableStateFlow(calculateIsAudioOffloadActive())
+    private val _isAudioOffloadActive = MutableStateFlow(calculateIsAudioOffloadActive(_liteModeState.value))
     val isAudioOffloadActive: StateFlow<Boolean> = _isAudioOffloadActive.asStateFlow()
 
-    private val _isMarqueeActive = MutableStateFlow(calculateIsMarqueeActive())
+    private val _isMarqueeActive = MutableStateFlow(calculateIsMarqueeActive(_liteModeState.value))
     val isMarqueeActive: StateFlow<Boolean> = _isMarqueeActive.asStateFlow()
 
-    private val _isLosslessArtworkActive = MutableStateFlow(calculateIsLosslessArtworkActive())
+    private val _isLosslessArtworkActive = MutableStateFlow(calculateIsLosslessArtworkActive(_liteModeState.value))
     val isLosslessArtworkActive: StateFlow<Boolean> = _isLosslessArtworkActive.asStateFlow()
 
-    private val _isAutoFetchArtworkActive = MutableStateFlow(calculateIsAutoFetchArtworkActive())
+    private val _isAutoFetchArtworkActive = MutableStateFlow(calculateIsAutoFetchArtworkActive(_liteModeState.value))
     val isAutoFetchArtworkActive: StateFlow<Boolean> = _isAutoFetchArtworkActive.asStateFlow()
 
-    private fun calculateIsHapticEnabled(): Boolean {
-        val masterEnabled = _batterySaverEnabled.value
-        val mode = _batterySaverMode.value
-        val disableHapticsInManual = _batterySaverDisableHaptics.value
-        val baseHaptics = _hapticFeedbackEnabled.value
-        
-        return baseHaptics && !(masterEnabled && (mode == "auto" || disableHapticsInManual))
+    private fun calculateLiteModeState(): LiteModePolicy.EffectiveState {
+        return LiteModePolicy.resolveEffectiveState(
+            enabled = _batterySaverEnabled.value,
+            mode = _batterySaverMode.value,
+            manualOverrides = LiteModePolicy.ManualOverrides(
+                disableHaptics = _batterySaverDisableHaptics.value,
+                enforceAudioOffload = _batterySaverEnableOffload.value,
+                disableMarquee = _batterySaverDisableMarquee.value,
+                disableLosslessArtwork = _batterySaverDisableLosslessArtwork.value,
+                disableAutoFetchArtwork = _batterySaverDisableAutoFetchArtwork.value,
+                disableVisualEffects = _batterySaverDisableVisualEffects.value,
+                limitBackgroundNetwork = _batterySaverLimitBackgroundNetwork.value
+            )
+        )
     }
 
-    private fun calculateIsAudioOffloadActive(): Boolean {
-        val masterEnabled = _batterySaverEnabled.value
-        val mode = _batterySaverMode.value
-        val enableOffloadInManual = _batterySaverEnableOffload.value
-        val baseOffload = _audioOffloadEnabled.value
-        
-        return baseOffload || (masterEnabled && (mode == "auto" || enableOffloadInManual))
-    }
+    private fun calculateIsHapticEnabled(state: LiteModePolicy.EffectiveState = _liteModeState.value): Boolean =
+        LiteModePolicy.resolveUiHapticsEnabled(_hapticFeedbackEnabled.value, state)
 
-    private fun calculateIsMarqueeActive(): Boolean {
-        val masterEnabled = _batterySaverEnabled.value
-        val mode = _batterySaverMode.value
-        val disableMarqueeInManual = _batterySaverDisableMarquee.value
-        val baseMarquee = _globalMarqueeEnabled.value
-        
-        return baseMarquee && !(masterEnabled && (mode == "auto" || disableMarqueeInManual))
-    }
+    private fun calculateIsAudioOffloadActive(state: LiteModePolicy.EffectiveState = _liteModeState.value): Boolean =
+        LiteModePolicy.resolveAudioOffloadActive(
+            baseOffloadEnabled = _audioOffloadEnabled.value,
+            isBitPerfectRouting = false,
+            state = state
+        )
 
-    private fun calculateIsLosslessArtworkActive(): Boolean {
-        val masterEnabled = _batterySaverEnabled.value
-        val mode = _batterySaverMode.value
-        val disableLosslessInManual = _batterySaverDisableLosslessArtwork.value
-        val baseLossless = _losslessArtwork.value
-        
-        return baseLossless && !(masterEnabled && (mode == "auto" || disableLosslessInManual))
-    }
+    private fun calculateIsMarqueeActive(state: LiteModePolicy.EffectiveState = _liteModeState.value): Boolean =
+        LiteModePolicy.resolveMarqueeActive(_globalMarqueeEnabled.value, state)
 
-    private fun calculateIsAutoFetchArtworkActive(): Boolean {
-        val masterEnabled = _batterySaverEnabled.value
-        val mode = _batterySaverMode.value
-        val disableAutoFetchInManual = _batterySaverDisableAutoFetchArtwork.value
-        val baseAutoFetch = _autoFetchArtwork.value
-        
-        return _integrationsEnabled.value &&
-            baseAutoFetch &&
-            !(masterEnabled && (mode == "auto" || disableAutoFetchInManual))
-    }
+    private fun calculateIsLosslessArtworkActive(state: LiteModePolicy.EffectiveState = _liteModeState.value): Boolean =
+        LiteModePolicy.resolveLosslessArtworkActive(_losslessArtwork.value, state)
+
+    private fun calculateIsAutoFetchArtworkActive(state: LiteModePolicy.EffectiveState = _liteModeState.value): Boolean =
+        LiteModePolicy.resolveAutoFetchArtworkActive(
+            integrationsEnabled = _integrationsEnabled.value,
+            baseAutoFetchArtwork = _autoFetchArtwork.value,
+            state = state
+        )
 
     fun updateDerivedSettings() {
-        _isHapticEnabled.value = calculateIsHapticEnabled()
-        _isAudioOffloadActive.value = calculateIsAudioOffloadActive()
-        _isMarqueeActive.value = calculateIsMarqueeActive()
-        _isLosslessArtworkActive.value = calculateIsLosslessArtworkActive()
-        _isAutoFetchArtworkActive.value = calculateIsAutoFetchArtworkActive()
+        val resolvedLiteMode = calculateLiteModeState()
+        _liteModeState.value = resolvedLiteMode
+        _isOffloadEnforced.value = resolvedLiteMode.enforceAudioOffload
+        _isHeavyVisualsAllowed.value = resolvedLiteMode.allowsHeavyVisuals
+        _isBackgroundMediaNetworkAllowed.value = resolvedLiteMode.allowsBackgroundMediaNetwork
+        _effectivePreloadLimit.value = LiteModePolicy.resolveEffectivePreloadLimit(_preloadLimit.value, resolvedLiteMode)
+        _isHapticEnabled.value = calculateIsHapticEnabled(resolvedLiteMode)
+        _isAudioOffloadActive.value = calculateIsAudioOffloadActive(resolvedLiteMode)
+        _isMarqueeActive.value = calculateIsMarqueeActive(resolvedLiteMode)
+        _isLosslessArtworkActive.value = calculateIsLosslessArtworkActive(resolvedLiteMode)
+        _isAutoFetchArtworkActive.value = calculateIsAutoFetchArtworkActive(resolvedLiteMode)
     }
     
     // Blacklisted Songs
@@ -2473,6 +2497,18 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
         updateDerivedSettings()
     }
 
+    fun setBatterySaverDisableVisualEffects(disable: Boolean) {
+        prefs.edit { putBoolean(KEY_BATTERY_SAVER_DISABLE_VISUAL_EFFECTS, disable) }
+        _batterySaverDisableVisualEffects.value = disable
+        updateDerivedSettings()
+    }
+
+    fun setBatterySaverLimitBackgroundNetwork(limit: Boolean) {
+        prefs.edit { putBoolean(KEY_BATTERY_SAVER_LIMIT_BACKGROUND_NETWORK, limit) }
+        _batterySaverLimitBackgroundNetwork.value = limit
+        updateDerivedSettings()
+    }
+
     fun setGlobalMarqueeEnabled(enabled: Boolean) {
         prefs.edit { putBoolean(KEY_GLOBAL_MARQUEE_ENABLED, enabled) }
         _globalMarqueeEnabled.value = enabled
@@ -2482,6 +2518,7 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
     fun setPreloadLimit(limit: Int) {
         prefs.edit { putInt(KEY_PRELOAD_LIMIT, limit) }
         _preloadLimit.value = limit
+        updateDerivedSettings()
     }
 
 
@@ -5771,6 +5808,8 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
         _batterySaverDisableMarquee.value = prefs.getBoolean(KEY_BATTERY_SAVER_DISABLE_MARQUEE, true)
         _batterySaverDisableLosslessArtwork.value = prefs.getBoolean(KEY_BATTERY_SAVER_DISABLE_LOSSLESS_ARTWORK, true)
         _batterySaverDisableAutoFetchArtwork.value = prefs.getBoolean(KEY_BATTERY_SAVER_DISABLE_AUTO_FETCH_ARTWORK, true)
+        _batterySaverDisableVisualEffects.value = prefs.getBoolean(KEY_BATTERY_SAVER_DISABLE_VISUAL_EFFECTS, true)
+        _batterySaverLimitBackgroundNetwork.value = prefs.getBoolean(KEY_BATTERY_SAVER_LIMIT_BACKGROUND_NETWORK, true)
         _globalMarqueeEnabled.value = prefs.getBoolean(KEY_GLOBAL_MARQUEE_ENABLED, true)
         updateDerivedSettings()
         

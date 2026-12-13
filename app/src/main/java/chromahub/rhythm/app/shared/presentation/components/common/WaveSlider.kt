@@ -23,6 +23,7 @@ import androidx.compose.material3.ProgressIndicatorDefaults
 import androidx.compose.material3.WavyProgressIndicatorDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableLongStateOf
@@ -39,7 +40,10 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalInspectionMode
+import chromahub.rhythm.app.shared.data.model.AppSettings
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -134,6 +138,12 @@ fun WaveSlider(
     semanticsLabel: String? = null,
     semanticsProgressStep: Float = 0.01f
 ) {
+    val context = LocalContext.current
+    val isHeavyVisualsAllowed by if (LocalInspectionMode.current) {
+        remember { mutableStateOf(true) }
+    } else {
+        remember(context) { AppSettings.getInstance(context).isHeavyVisualsAllowed }.collectAsState()
+    }
     val density = LocalDensity.current
     val strokeWidthPx = with(density) { strokeWidth.toPx() }
     val thumbRadiusPx = with(density) { thumbRadius.toPx() }
@@ -168,7 +178,7 @@ fun WaveSlider(
         label = "ThumbInteractionAnim"
     )
     val animatedAmplitude by animateFloatAsState(
-        targetValue = if (enabled && isPlaying && !isInteracting) 1f else 0f,
+        targetValue = if (enabled && isPlaying && !isInteracting && isHeavyVisualsAllowed) 1f else 0f,
         animationSpec = ProgressIndicatorDefaults.ProgressAnimationSpec,
         label = "amplitude"
     )

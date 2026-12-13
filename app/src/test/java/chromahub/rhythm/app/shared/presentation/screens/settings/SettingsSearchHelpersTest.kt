@@ -109,6 +109,8 @@ class SettingsSearchHelpersTest {
         assertTrue("alac_decoder_enabled" in keys)
         assertTrue("surround_downmix_enabled" in keys)
         assertTrue("main_thread_stall_watchdog" in keys)
+        assertTrue("batterySaverDisableVisualEffects" in keys)
+        assertTrue("batterySaverLimitBackgroundNetwork" in keys)
         assertNull(SettingsInlineToggleRegistry.resolveStoreToggle("unknown", playbackPrefs, uiPrefs, presetsPrefs))
     }
 

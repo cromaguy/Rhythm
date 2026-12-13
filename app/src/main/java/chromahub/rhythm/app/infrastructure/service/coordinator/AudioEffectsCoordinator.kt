@@ -87,9 +87,10 @@ object AudioEffectsCoordinator {
     fun shouldAttachPlatformEqualizer(
         audioRoutingMode: String,
         doublePrecisionPeqEnabled: Boolean,
-        equalizerEnabled: Boolean
+        equalizerEnabled: Boolean,
+        isOffloadEnforced: Boolean = false
     ): Boolean {
-        return audioRoutingMode != "app" && !doublePrecisionPeqEnabled && equalizerEnabled
+        return audioRoutingMode != "app" && !isOffloadEnforced && !doublePrecisionPeqEnabled && equalizerEnabled
     }
 
     fun resolvePlatformEqualizerAction(

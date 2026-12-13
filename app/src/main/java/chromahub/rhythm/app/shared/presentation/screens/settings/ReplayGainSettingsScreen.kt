@@ -61,10 +61,7 @@ fun ReplayGainSettingsScreen(
     val replayGainPreamp by appSettings.replayGainPreamp.collectAsState()
     val replayGainPreampUntagged by appSettings.replayGainPreampUntagged.collectAsState()
     val isAudioOffloadActive by appSettings.isAudioOffloadActive.collectAsState()
-    val batterySaverEnabled by appSettings.batterySaverEnabled.collectAsState()
-    val batterySaverMode by appSettings.batterySaverMode.collectAsState()
-    val batterySaverEnableOffload by appSettings.batterySaverEnableOffload.collectAsState()
-    val isOffloadEnforced = batterySaverEnabled && (batterySaverMode == "auto" || (batterySaverMode == "manual" && batterySaverEnableOffload))
+    val isOffloadEnforced by appSettings.isOffloadEnforced.collectAsState()
 
     CollapsibleHeaderScreen(
         title = context.getString(R.string.replay_gain),

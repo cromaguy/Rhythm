@@ -210,7 +210,11 @@ fun LabsSettingsScreen(
     var restartDialogMessage by remember { mutableStateOf("") }
 
     val audioRoutingMode by appSettings.audioRoutingMode.collectAsState()
+    val liteModeState by appSettings.liteModeState.collectAsState()
     val isBitPerfect = audioRoutingMode == "app"
+    val dspBlocked = isBitPerfect || liteModeState.enforceAudioOffload
+    val hapticsBlocked = isBitPerfect || liteModeState.disableHaptics
+    val networkBlocked = liteModeState.limitBackgroundNetwork
     var showAudioRoutingDialog by remember { mutableStateOf(false) }
 
     val playbackPrefs = remember(appSettings) { appSettings.playbackPrefs }
@@ -294,23 +298,29 @@ fun LabsSettingsScreen(
                         SettingItem(
                             icon = MaterialSymbolIcon("speed", filled = true),
                             title = stringResource(R.string.exp_sample_rate_limit),
-                            description = when (sampleRateCapHz) {
-                                48_000 -> "48 kHz"
-                                96_000 -> "96 kHz"
-                                192_000 -> "192 kHz"
+                            description = when {
+                                isBitPerfect -> context.getString(R.string.audio_routing_bit_perfect_disabled_effect)
+                                liteModeState.enforceAudioOffload -> "Unavailable in Lite Mode"
+                                sampleRateCapHz == 48_000 -> "48 kHz"
+                                sampleRateCapHz == 96_000 -> "96 kHz"
+                                sampleRateCapHz == 192_000 -> "192 kHz"
                                 else -> stringResource(R.string.exp_sample_rate_native)
                             },
-                            onClick = { if (!isBitPerfect) showSampleRateSheet = true },
-                            enabled = !isBitPerfect,
+                            onClick = { if (!dspBlocked) showSampleRateSheet = true },
+                            enabled = !dspBlocked,
                             settingKey = "sample_rate_cap_hz"
                         ),
                         SettingItem(
                             icon = MaterialSymbolIcon("surround_sound", filled = true),
                             title = stringResource(R.string.exp_surround_downmix),
-                            description = stringResource(R.string.exp_surround_downmix_desc),
-                            toggleState = surroundDownmixEnabled && !isBitPerfect,
-                            onToggleChange = { playbackPrefs.setSurroundDownmixEnabled(it) },
-                            enabled = !isBitPerfect,
+                            description = when {
+                                isBitPerfect -> context.getString(R.string.audio_routing_bit_perfect_disabled_effect)
+                                liteModeState.enforceAudioOffload -> "Unavailable in Lite Mode"
+                                else -> stringResource(R.string.exp_surround_downmix_desc)
+                            },
+                            toggleState = surroundDownmixEnabled && !dspBlocked,
+                            onToggleChange = { if (!dspBlocked) playbackPrefs.setSurroundDownmixEnabled(it) },
+                            enabled = !dspBlocked,
                             settingKey = "surround_downmix_enabled"
                         ),
                         SettingItem(
@@ -338,7 +348,11 @@ fun LabsSettingsScreen(
                         SettingItem(
                             icon = MaterialSymbolIcon("developer_board", filled = true),
                             title = context.getString(R.string.settings_viper_title),
-                            description = context.getString(R.string.settings_viper_desc),
+                            description = when {
+                                isBitPerfect -> context.getString(R.string.audio_routing_bit_perfect_disabled_effect)
+                                liteModeState.enforceAudioOffload -> "Unavailable in Lite Mode"
+                                else -> context.getString(R.string.settings_viper_desc)
+                            },
                             onClick = { onNavigateTo(SettingsRoutes.VIPER) }
                         ),
                         SettingItem(
@@ -346,21 +360,27 @@ fun LabsSettingsScreen(
                             title = context.getString(R.string.settings_rhythm_haptics),
                             description = when {
                                 isBitPerfect -> context.getString(R.string.audio_routing_bit_perfect_disabled_effect)
+                                liteModeState.disableHaptics -> "Paused in Lite Mode"
                                 musicHapticsEnabled -> "${context.getString(R.string.status_active)} • ${(musicHapticsIntensity * 100).toInt()}%"
                                 else -> context.getString(R.string.settings_rhythm_haptics_desc)
                             },
-                            toggleState = musicHapticsEnabled && !isBitPerfect,
-                            onToggleChange = { playbackPrefs.setMusicHapticsEnabled(it) },
-                            onClick = { if (!isBitPerfect) onNavigateTo(SettingsRoutes.RHYTHM_HAPTICS) },
-                            enabled = !isBitPerfect,
+                            toggleState = musicHapticsEnabled && !hapticsBlocked,
+                            onToggleChange = { if (!hapticsBlocked) playbackPrefs.setMusicHapticsEnabled(it) },
+                            onClick = { if (!hapticsBlocked) onNavigateTo(SettingsRoutes.RHYTHM_HAPTICS) },
+                            enabled = !hapticsBlocked,
                             settingKey = "music_haptics_enabled"
                         ),
                         SettingItem(
                             icon = MaterialSymbolIcon("graphic_eq", filled = true),
                             title = stringResource(R.string.exp_smart_transitions),
-                            description = stringResource(R.string.exp_smart_transitions_desc),
-                            toggleState = autoMixBpmSync,
-                            onToggleChange = { playbackPrefs.setAutoMixBpmSyncEnabled(it) },
+                            description = when {
+                                isBitPerfect -> context.getString(R.string.audio_routing_bit_perfect_disabled_effect)
+                                liteModeState.enforceAudioOffload -> "Unavailable in Lite Mode"
+                                else -> stringResource(R.string.exp_smart_transitions_desc)
+                            },
+                            toggleState = autoMixBpmSync && !dspBlocked,
+                            onToggleChange = { if (!dspBlocked) playbackPrefs.setAutoMixBpmSyncEnabled(it) },
+                            enabled = !dspBlocked,
                             settingKey = "automix_bpm_sync_enabled"
                         )
                     )
@@ -408,9 +428,14 @@ fun LabsSettingsScreen(
                         SettingItem(
                             icon = MaterialSymbolIcon("subtitles"),
                             title = stringResource(R.string.exp_status_lyrics),
-                            description = stringResource(R.string.exp_status_lyrics_desc),
-                            toggleState = statusBarTickerEnabled,
-                            onToggleChange = { uiPrefs.setStatusBarTickerEnabled(it) },
+                            description = if (networkBlocked) {
+                                "Paused in Lite Mode"
+                            } else {
+                                stringResource(R.string.exp_status_lyrics_desc)
+                            },
+                            toggleState = statusBarTickerEnabled && !networkBlocked,
+                            onToggleChange = { if (!networkBlocked) uiPrefs.setStatusBarTickerEnabled(it) },
+                            enabled = !networkBlocked,
                             settingKey = "status_bar_ticker_enabled"
                         ),
                         SettingItem(

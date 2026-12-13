@@ -172,6 +172,7 @@ fun ApiManagementSettingsScreen(onBackClick: () -> Unit) {
 
     // API states
     val integrationsEnabled by appSettings.integrationsEnabled.collectAsState()
+    val liteModeState by appSettings.liteModeState.collectAsState()
     val deezerApiEnabled by appSettings.deezerApiEnabled.collectAsState()
     val lrclibApiEnabled by appSettings.lrclibApiEnabled.collectAsState()
     val betterLyricsApiEnabled by appSettings.betterLyricsApiEnabled.collectAsState()
@@ -334,13 +335,20 @@ fun ApiManagementSettingsScreen(onBackClick: () -> Unit) {
                             item = SettingItem(
                                 icon = null,
                                 title = context.getString(R.string.api_apple_motion_canvas),
-                                description = context.getString(
-                                    R.string.api_apple_motion_canvas_desc,
-                                    when (appleCanvasNetworkMode) {
-                                        chromahub.rhythm.app.shared.data.model.CanvasNetworkMode.WIFI_ONLY -> context.getString(R.string.api_apple_canvas_wifi)
-                                        chromahub.rhythm.app.shared.data.model.CanvasNetworkMode.BOTH -> context.getString(R.string.api_apple_canvas_both)
+                                description = buildString {
+                                    append(
+                                        context.getString(
+                                            R.string.api_apple_motion_canvas_desc,
+                                            when (appleCanvasNetworkMode) {
+                                                chromahub.rhythm.app.shared.data.model.CanvasNetworkMode.WIFI_ONLY -> context.getString(R.string.api_apple_canvas_wifi)
+                                                chromahub.rhythm.app.shared.data.model.CanvasNetworkMode.BOTH -> context.getString(R.string.api_apple_canvas_both)
+                                            }
+                                        )
+                                    )
+                                    if (!liteModeState.allowsHeavyVisuals || !liteModeState.allowsBackgroundMediaNetwork) {
+                                        append(" • Paused in Lite Mode")
                                     }
-                                ),
+                                },
                                 enabled = integrationsEnabled,
                                 toggleState = appleCanvasEnabled,
                                 onToggleChange = { enabled -> appSettings.setAppleCanvasEnabled(enabled) },
@@ -379,7 +387,11 @@ fun ApiManagementSettingsScreen(onBackClick: () -> Unit) {
                                 item = SettingItem(
                                     icon = null,
                                     title = stringResource(R.string.onboarding_integration_wikipedia),
-                                    description = stringResource(R.string.onboarding_integration_wikipedia_desc),
+                                    description = if (!liteModeState.allowsBackgroundMediaNetwork) {
+                                        "${stringResource(R.string.onboarding_integration_wikipedia_desc)} • Paused in Lite Mode"
+                                    } else {
+                                        stringResource(R.string.onboarding_integration_wikipedia_desc)
+                                    },
                                     enabled = integrationsEnabled,
                                     toggleState = wikipediaApiEnabled,
                                     onToggleChange = { enabled -> appSettings.setWikipediaApiEnabled(enabled) }

@@ -194,6 +194,7 @@ fun PlayerCustomizationSettingsScreen(onBackClick: () -> Unit) {
     val playerAmbientBackdropIntensity by appSettings.playerAmbientBackdropIntensity.collectAsState()
     val playerAmbientInfiniteZoom by appSettings.playerAmbientInfiniteZoom.collectAsState()
     val agslFluidBackdropEnabled by appSettings.uiPrefs.agslFluidBackdropEnabled.collectAsState()
+    val isHeavyVisualsAllowed by appSettings.isHeavyVisualsAllowed.collectAsState()
     val playerArtworkColorIgnoreTheme by appSettings.playerArtworkColorIgnoreTheme.collectAsState()
     val playerMergeControlsToBottom by appSettings.playerMergeControlsToBottom.collectAsState()
     val materialMoveControlsUp by appSettings.materialMoveControlsUp.collectAsState()
@@ -438,7 +439,7 @@ fun PlayerCustomizationSettingsScreen(onBackClick: () -> Unit) {
                                         }
                                     )
                                     Spacer(modifier = Modifier.height(12.dp))
-                                    val isReactiveCapable = playerAmbientBackdropEnabled && isAndroid13Plus
+                                    val isReactiveCapable = playerAmbientBackdropEnabled && isAndroid13Plus && isHeavyVisualsAllowed
                                     ExpressiveButtonGroup(
                                         items = listOf(
                                             context.getString(R.string.player_ambient_style_blur),
@@ -461,10 +462,14 @@ fun PlayerCustomizationSettingsScreen(onBackClick: () -> Unit) {
                             item = SettingItem(
                                 icon = MaterialSymbolIcon("zoom_out_map"),
                                 title = context.getString(R.string.player_ambient_motion_zoom),
-                                description = context.getString(R.string.player_ambient_motion_zoom_desc),
-                                toggleState = playerAmbientInfiniteZoom,
-                                onToggleChange = { appSettings.setPlayerAmbientInfiniteZoom(it) },
-                                enabled = playerAmbientBackdropEnabled
+                                description = if (!isHeavyVisualsAllowed) {
+                                    "Paused in Lite Mode"
+                                } else {
+                                    context.getString(R.string.player_ambient_motion_zoom_desc)
+                                },
+                                toggleState = playerAmbientInfiniteZoom && isHeavyVisualsAllowed,
+                                onToggleChange = { if (isHeavyVisualsAllowed) appSettings.setPlayerAmbientInfiniteZoom(it) },
+                                enabled = playerAmbientBackdropEnabled && isHeavyVisualsAllowed
                             )
                         ),
 

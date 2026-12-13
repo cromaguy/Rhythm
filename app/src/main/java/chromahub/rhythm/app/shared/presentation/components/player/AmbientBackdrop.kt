@@ -17,6 +17,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -25,9 +28,11 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
+import chromahub.rhythm.app.shared.data.model.AppSettings
 
 /**
  * Shared blur backdrop for the full-screen players' ambient background style.
@@ -54,10 +59,15 @@ fun AmbientBackdrop(
     animateMotion: Boolean = false
 ) {
     val context = LocalContext.current
+    val isHeavyVisualsAllowed by if (LocalInspectionMode.current) {
+        remember { mutableStateOf(true) }
+    } else {
+        remember(context) { AppSettings.getInstance(context).isHeavyVisualsAllowed }.collectAsState()
+    }
     val clampedIntensity = intensity.coerceIn(0f, 1f)
     val clampedBlurAlpha = blurAlpha.coerceIn(0f, 1f)
 
-    val phaseState: State<Float>? = if (animateMotion && clampedBlurAlpha > 0.002f) {
+    val phaseState: State<Float>? = if (animateMotion && isHeavyVisualsAllowed && clampedBlurAlpha > 0.002f) {
         val infiniteTransition = rememberInfiniteTransition(label = "materialAmbientDrift")
         infiniteTransition.animateFloat(
             initialValue = 0f,
