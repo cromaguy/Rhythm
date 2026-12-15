@@ -2429,4 +2429,8 @@
     <string name="settings_mono_audio">Mono-audio</string>
     <string name="settings_mono_audio_desc">Combineer stereokanalen voor luisteren met één oor</string>
     <string name="device_mono_audio_title">Mono-audio op dit apparaat</string>
+    <string name="widget_tip_stats_widget">Kies een tijdsframe en een beneden badge in de statestieken widget</string>
+    <string name="widget_tip_resize_settings">Huid de widget lang in om de groote te veranderen of om de intelingen aan te passen</string>
+    <string name="settings_system_notification_channels_desc">Open systeem meldingskanaal</string>
+    <string name="settings_notification_permission_title">Melding premisie nodig</string>
 </resources>
