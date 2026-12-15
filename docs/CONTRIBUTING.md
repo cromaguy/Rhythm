@@ -13,7 +13,7 @@ Thank you for your interest in contributing to Rhythm! We welcome contributions 
 7. **Push to your fork**
 8. **Create a Pull Request** with a clear description
 
-## 🌍 Translations
+## Translations
 
 Rhythm uses **[Weblate](https://hosted.weblate.org/engage/rhythm/)** for crowd-sourced translations. This is the **only** supported way to contribute translations.
 
@@ -22,7 +22,7 @@ Rhythm uses **[Weblate](https://hosted.weblate.org/engage/rhythm/)** for crowd-s
 2. Create a free Weblate account
 3. Select your language and start translating the **Strings** component
 
-> ⚠️ **Do not** open pull requests that modify `app/src/main/res/values-*/strings.xml` files directly. Weblate manages these files and syncs them back to the repository automatically via its own PRs. Manual edits will conflict with and be overwritten by Weblate.
+> **Do not** open pull requests that modify `app/src/main/res/values-*/strings.xml` files directly. Weblate manages these files and syncs them back to the repository automatically via its own PRs. Manual edits will conflict with and be overwritten by Weblate.
 
 [![Translation status](https://hosted.weblate.org/widget/rhythm/strings/svg-badge.svg)](https://hosted.weblate.org/engage/rhythm/)
 

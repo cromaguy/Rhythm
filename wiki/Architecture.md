@@ -1,24 +1,30 @@
 # Rhythm Architecture Guide
 
-Technical documentation of Rhythm's app structure, design patterns, and architectural decisions.
+Technical documentation of Rhythm's app structure, design patterns and architectural decisions (version 5.7.521.1434).
 
-## 🔄 Dual-Mode Architecture
+## Dual-Mode Architecture
 
-Rhythm employs a unique dual-mode architecture to support both local and streaming playback experiences while sharing core infrastructure.
+Rhythm uses a dual-mode architecture that supports both local and streaming playback experiences while sharing core infrastructure.
 
 ### Local Mode (`features/local`)
-Focuses on device-based media using the Android `MediaStore` API. It handles local file indexing, metadata extraction from files, and local playback state.
+Focuses on device-based media using the Android `MediaStore` API. It handles local file indexing, metadata extraction from files and local playback state, with `data`, `di`, `domain` and `presentation` layers.
 
 ### Streaming Mode (`features/streaming`)
-Provides a completely separate pipeline for streaming servers. It includes its own data repositories and presentation layer, allowing the app to function as a streaming client without interfering with the local library. In recent releases the streaming UI has been progressively merged into the shared local UI while keeping its dedicated repositories and ViewModels.
+Provides the Go Mode pipeline for streaming servers (Subsonic-compatible servers such as Subsonic and Navidrome, plus Jellyfin). It keeps its own data repositories, dependency injection and ViewModels, while its browsing and playback UI is merged into the shared local UI. Nearby server discovery uses local network multicast.
 
 ### Shared Core
 Both modes leverage the `shared` and `infrastructure` layers:
-- **Shared Data**: Common domain models (Song, Album, Artist) ensure consistency.
-- **Playback Service**: A unified `MediaPlaybackService` handles the actual audio output via ExoPlayer, regardless of whether the source is local or streaming.
-- **Audio Processors**: The audio pipeline (`RhythmAudioProcessor`) chains effects such as Replay Gain, Bass Boost, Virtualizer/Spatialization, and Mono downmix (`RhythmMonoAudioProcessor`) before output.
-- **Infrastructure**: Common utilities for networking, permissions, and background workers are used by both modes.
+- **Shared Data**: Common domain models (Song, Album, Artist) ensure consistency. The Unified Library (`UnifiedLibraryMerger`) merges local and server tracks into shared views backed by Room FTS4 (`songs_fts`) with a 50,000-song library cap.
+- **Playback Service**: A unified `MediaPlaybackService` extends `MediaLibraryService` and handles audio output through `RhythmPlayerEngine` regardless of whether the source is local or streaming.
+- **Infrastructure**: Common utilities for networking, permissions, widgets and background workers are shared by both modes.
 
+### Gradle Modules
+
+| Module | Purpose |
+| :--- | :--- |
+| `:app` | Android application (`chromahub.rhythm.app`) |
+| `:native-audio` | Android library (`chromahub.rhythm.nativeaudio`) with C++20 native audio code, Android NDK and CMake 3.22.1; ABIs `arm64-v8a`, `armeabi-v7a`, `x86_64` |
+| `:macrobenchmark` | Macrobenchmark tests and baseline profiles |
 
 ### State Observation
 
@@ -32,7 +38,7 @@ mediaController.addListener(object : Player.Listener {
     override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) { ... }
 })
 
-// In Compose, use collectAsState() on StateFlow from ViewModel
+// In Compose, collect StateFlow from the ViewModel
 @Composable
 fun PlayerScreen() {
     val playbackState by viewModel.playbackState.collectAsState()
@@ -42,71 +48,69 @@ fun PlayerScreen() {
 
 ---
 
-## 🌐 Network Layer
+## Audio Pipeline
 
-### API Integration
+### Engine and Service
+- **`MediaPlaybackService`** (`infrastructure/service/MediaPlaybackService.kt`): foreground service extending `MediaLibraryService`; owns the `MediaLibrarySession`, media notification, audio focus, queue and playback state.
+- **`RhythmPlayerEngine`** (`infrastructure/service/player/RhythmPlayerEngine.kt`): builds the Media3 ExoPlayer instance with a custom renderers factory enabling the FFmpeg decoder extension (`org.jellyfin.media3:media3-ffmpeg-decoder:1.9.0+1`), native DSD extraction and the audio processor chain.
+- **DSD support**: `infrastructure/audio/codec/DsdMedia3Extractor.kt` and `DsdPcmDecimator.kt` convert DSF and DSDIFF to Float32 PCM (up to DSD512).
+- **AutoMix**: `AutoMixCamelotClassifier`, `TransitionController`, `SmartTransitionPlanner`, `DeckEqAudioProcessor`, `TrackAnalyzer` and `TagBpmReader` in the player package analyze BPM and Camelot key data and plan tempo-aware transitions with vocal clash avoidance.
 
-```kotlin
-// LRCLib API for synchronized lyrics
-interface LRCLibApiService {
-    @GET("api/search")
-    suspend fun searchLyrics(
-        @Query("q") query: String
-    ): Response<List<LyricsData>>
-}
+### Effects and Processors
+The processor chain is assembled from `infrastructure/audio` and related packages:
 
-// Deezer API for artwork
-interface DeezerApiService {
-    @GET("search/track")
-    suspend fun searchTrack(
-        @Query("q") query: String
-    ): Response<DeezerSearchResponse>
-}
+| Component | Package | Role |
+| :--- | :--- | :--- |
+| `ReplayGainAudioProcessor` | `infrastructure/service/player` | Album/track loudness normalization with ReplayGain cache |
+| `RhythmBassBoostProcessor` | `infrastructure/audio` | Bass boost effect |
+| `RhythmSpatializationProcessor` | `infrastructure/audio` | Virtualizer / Spatial Audio |
+| `RhythmMonoAudioProcessor` | `infrastructure/audio` | Stereo-to-mono downmix |
+| `RhythmParametricEqAudioProcessor` | `infrastructure/audio/peq` | 64-bit double-precision parametric EQ executing `ParametricEqProcessor`; `PeqModel.MAX_FILTERS = 20`; `PeqFitter` fits targets; `AutoEqController` loads the 6,032 AutoEQ profiles |
+| `ViperAudioProcessor` | `infrastructure/audio/viper` | Rootless ViPER4Android DSP with 23 effects; configuration in `ViperAudioConfig`, persistence in `ViperSettingsRepository`, math helpers in `viper/dsp` (`BiquadFilter`, `FastConvolver`, `FftProcessor`, `WavIrParser`) |
+| `RhythmDoubleDspPipeline` | `infrastructure/audio/dsp` | Double-precision DSP routing |
+| `SampleRateCapAudioProcessor` | `infrastructure/audio/dsp` | Optional output sample-rate cap |
+| `SurroundDownmixAudioProcessor` | `infrastructure/audio/dsp` | Multichannel surround downmix |
+| `AdaptiveDynamicRangeCompression` | `infrastructure/service/player` | Adaptive dynamic range compression |
+| `BitPerfectUsbAudioOutputProvider` | `infrastructure/audio/usb` | Bit-perfect USB routing using Android 14+ `setPreferredMixerAttributes` with `MIXER_BEHAVIOR_BIT_PERFECT` |
+| `PostAmpAudioOutputProvider`, `PcmWideningAudioOutput` | `infrastructure/audio/usb` | Post-amp output handling and PCM widening |
+| `UsbDacDescriptorProber`, `UsbBitPerfectPolicy` | `infrastructure/audio/usb` | UAC1/UAC2 descriptor probing and bit-perfect routing decisions |
+| `SignalPathEvaluator` | `infrastructure/audio` | Evaluates the active signal path |
+| `RhythmAudioSinkCoordinator` | `infrastructure/audio/dsp` | Coordinates audio sink and output provider selection |
 
-// YouTube Music API for artwork
-interface YouTubeMusicApiService {
-    @GET("api/music/song")
-    suspend fun searchSong(
-        @Query("q") query: String
-    ): Response<YouTubeMusicResponse>
-}
-```
+While Bit-Perfect output is active, effects that would alter the bitstream are transiently bypassed.
 
----
-
-## 🧪 Testing Architecture
-
-### Unit Tests
-
-```kotlin
-class MusicViewModelTest {
-    @get:Rule
-    val rule = createAndroidComposeRule<MainActivity>()
-
-    @Test
-    fun `player displays current track title`() {
-        composeTestRule
-            .onNodeWithTag("track_title")
-            .assertIsDisplayed()
-    }
-}
-```
+### Haptics
+`infrastructure/audio/haptics` contains `MusicHapticsController`, `MusicHapticsAnalyzer`, `MusicHapticsConfig` and `MusicHapticsTapProcessor` for Music Haptics and Rhythm Haptics.
 
 ---
 
-## 🔐 Security & Privacy
+## Network Layer
 
-### Data Privacy
+Networking uses Retrofit 3.0.0, OkHttp 5.5.1 and Gson 2.15.0 with a manual `NetworkClient`:
+- **Lyrics providers**: LRCLib (line-by-line), Better Lyrics and Lyrically (word-by-word)
+- **Artwork and metadata**: Deezer, YouTube Music, Spotify metadata search (metadata/artwork only), Wikipedia artist bios
+- **Scrobbling** (`infrastructure/network/scrobble`): ListenBrainz, Libre.fm and Maloja through `MultiScrobblerManager`; scrobbles are queued in Room (`PendingScrobbleDao`, database v10) and dispatched by WorkManager
+- **Discord Rich Presence** (`infrastructure/network/presence`): real implementation in the `github` flavor; no-op controller with `isSupported = false` in the `fdroid` flavor
+- **Go Mode servers**: Subsonic-compatible APIs and Jellyfin clients with network boundary handling and circuit breakers
+- **Updates**: GitHub Releases update checking in the GitHub flavor
+- **External playback**: `ExternalPlaybackActivity` and `ExternalPlaybackBottomSheet` handle media opened from other apps
 
-- No analytics or tracking code
-- All data stored locally
-- No server communication except optional features
+---
+
+## Backup, Security and Privacy
+
+### Backup Architecture (`core/domain/backup`)
+- **`BackupArchive`**: `.rhythm` ZIP archive (`ARCHIVE_VERSION = 1`) containing `manifest.json`, `backup.json` and a SHA-256 payload digest
+- **`BackupCrypto`**: passphrase encryption with PBKDF2-HMAC-SHA256 (210,000 iterations) and AES-256-GCM
+- **`BackupRestoreSections`** (`AppSettings`): modular restore with `includeGeneralSettings`, `includeLibraryData` and `includeStatsAndRhythmGuard` (all `true` by default)
+- **`KeystoreSecretBox`**: Android Keystore-backed encryption for streaming server credentials
+- Raw JSON backups are also supported for file and clipboard restore
+- Playlist interchange formats are defined in `PlaylistImportExportUtils.PlaylistExportFormat`: JSON, M3U, M3U8, PLS, XSPF; `M3uSyncWorker` performs two-way SAF `.m3u8` sync
 
 ### Permissions
+Runtime permission requests use the AndroidX Activity Result API and Accompanist Permissions at the composable level.
 
 ```kotlin
-// Runtime permission requests are handled via Accompanist Permissions API
-// and AndroidX Activity Result API at the composable level
 @Composable
 fun RequestAudioPermission() {
     val permissionState = rememberPermissionState(
@@ -115,69 +119,49 @@ fun RequestAudioPermission() {
         else
             android.Manifest.permission.READ_EXTERNAL_STORAGE
     )
-    // LaunchedEffect to trigger request
+    // Launch request with LaunchedEffect
 }
 ```
+
+### Data Privacy
+- No analytics or tracking code
+- All library, playlist and statistics data stored locally
+- No server communication except for optional features the user enables
+- Android 17+ local network access is used only for LAN streaming server discovery and connections
 
 ---
 
-## ⚡ Performance Optimization
+## Widgets Architecture (`infrastructure/widget/glance`)
 
-### Lazy Loading
+| Widget | Class |
+| :--- | :--- |
+| Rhythm Music Widget | `RhythmMusicWidget` |
+| Lyrics Widget | `RhythmLyricsWidget` |
+| Cookie Widget | `RhythmCookieWidget` |
+| Stats Widget | `RhythmStatsWidget` |
 
-```kotlin
-@Composable
-fun SongList(songs: List<Song>) {
-    LazyColumn {
-        items(songs, key = { it.id }) { song ->
-            SongItem(song)
-        }
-    }
-}
-```
-
-### Image Caching
-
-```kotlin
-// Coil for efficient image loading
-AsyncImage(
-    model = ImageRequest.Builder(context)
-        .data(song.albumArtUri)
-        .crossfade(true)
-        .build(),
-    contentDescription = "Album Art"
-)
-```
-
-### Background Processing
-
-```kotlin
-// Media scanning happens via ContentResolver + MediaStore queries
-// in the MusicRepository layer, not in a dedicated worker
-suspend fun scanMedia(context: Context): List<PlayableItem> {
-    val projection = arrayOf(
-        MediaStore.Audio.Media._ID,
-        MediaStore.Audio.Media.TITLE,
-        MediaStore.Audio.Media.ARTIST,
-        MediaStore.Audio.Media.ALBUM,
-        MediaStore.Audio.Media.DATA
-    )
-    val cursor = context.contentResolver.query(
-        MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
-        projection, null, null, null
-    )
-    // Parse cursor into PlayableItem list
-}
-```
+Supporting components: `GlanceWidgetBackground`, `GlanceShapeBitmaps`, `GlanceWidgetUpdater`, `RhythmWidgetWorker` (WorkManager) and the Quick Settings tile `RhythmTileService` (`infrastructure/service/RhythmTileService.kt`). Widget settings live under Settings → Home & Widgets → Widget Settings.
 
 ---
 
-## 📊 Dependency Injection
+## Performance Optimization
 
-Currently using manual DI (manual constructor injection + service locator pattern in feature modules).
+- **Lazy Loading**: Lazy lists with stable keys for library screens
+- **Image Caching**: Coil image loading and an adaptive cache evictor
+- **Background Processing**: WorkManager for scans, widget refresh, backups and scrobble sync
+- **Buffer Pooling**: Audio buffer pooling in the playback path
+- **Debounced MediaStore Observer**: Library updates are debounced; quick scan is default with full scan on demand
+- **Compose Optimization**: `remember`, `derivedStateOf`, stable keys
+- **Memory and ANR Fixes**: Buffer pooling, ANR fixes, network circuit breakers and memory improvements landed across 5.6 and 5.7
+
+---
+
+## Dependency Injection
+
+Rhythm uses manual DI (constructor injection plus service locator patterns in feature modules).
 
 ```kotlin
-// MusicViewModel receives a MediaController from MediaPlaybackService
+// A ViewModel receives a MediaController from MediaPlaybackService
 // and interacts with it directly for playback control
 class MusicViewModel(application: Application) : AndroidViewModel(application) {
     private var mediaController: MediaController? = null
@@ -197,24 +181,28 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
 
 ---
 
-## 🔄 Build System
+## Build System
 
 ### Gradle Kotlin DSL
 
 ```kotlin
-// build.gradle.kts
+// app/build.gradle.kts
 android {
     namespace = "chromahub.rhythm.app"
-    compileSdk = 37
-    
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 2
+        }
+    }
+
     defaultConfig {
         applicationId = "chromahub.rhythm.app"
         minSdk = 26
         targetSdk = 37
-        versionCode = 544561196
-        versionName = "5.4.456.1196 Beta"
+        versionCode = 575211434
+        versionName = "5.7.521.1434"
     }
-    
+
     buildFeatures {
         compose = true
         buildConfig = true
@@ -225,19 +213,29 @@ android {
 ### Version Catalog
 
 ```toml
+# gradle/libs.versions.toml
 [versions]
-kotlin = "2.4.10"
-composeBom = "2026.06.01"
-media3 = "1.11.0"
+agp = "9.5.3"
+kotlin = "2.5.0"
+ksp = "2.3.6"
+composeBom = "2026.12.00"
+material3 = "1.5.0"
+media3 = "1.11.1"
+roomKtx = "2.8.5"
+glance = "1.2.0"
+workRuntimeKtx = "2.12.0"
 
 [libraries]
 androidx-ui = { group = "androidx.compose.ui", name = "ui" }
+androidx-material3-android = { group = "androidx.compose.material3", name = "material3-android", version.ref = "material3" }
 androidx-media3-exoplayer = { group = "androidx.media3", name = "media3-exoplayer", version.ref = "media3" }
 ```
 
+Gradle wrapper: 9.9.3. Java bytecode target: 17. `compileSdk` is API 37 (minor API level 2).
+
 ---
 
-## 🎯 Design Patterns
+## Design Patterns
 
 ### Repository Pattern
 - Abstraction over data sources
@@ -246,27 +244,28 @@ androidx-media3-exoplayer = { group = "androidx.media3", name = "media3-exoplaye
 
 ### Observer Pattern
 - StateFlow for reactive updates
-- LiveData alternative
-- Lifecycle-aware
+- Lifecycle-aware collection in Compose
 
 ### Factory Pattern
 - ViewModel creation
 - Widget instantiation
 
 ### Singleton Pattern
-- AppSettings
+- `AppSettings`
 - Repository instances
 
 ---
 
-## 📚 Further Reading
+## Further Reading
 
 - [Jetpack Compose Documentation](https://developer.android.com/jetpack/compose)
 - [Android Architecture Guide](https://developer.android.com/topic/architecture)
 - [Media3 Documentation](https://developer.android.com/guide/topics/media/media3)
 - [Kotlin Coroutines](https://kotlinlang.org/docs/coroutines-overview.html)
 - [Material Design 3](https://m3.material.io/)
+- [Technology Stack](https://github.com/cromaguy/Rhythm/wiki/Technology-Stack)
+- [API Documentation](https://github.com/cromaguy/Rhythm/wiki/API-Documentation)
 
 ---
 
-**Questions?** Check [Contributing Guide](https://github.com/cromaguy/Rhythm/wiki/Contributing) or ask in [Telegram](https://t.me/RhythmSupport) or [Discord](https://discord.gg/XjPyUYPQYc)!
+**Questions?** Check the [Contributing Guide](https://github.com/cromaguy/Rhythm/wiki/Contributing) or ask in [Telegram](https://t.me/RhythmSupport) or [Discord](https://discord.gg/XjPyUYPQYc)!

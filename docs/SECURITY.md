@@ -6,9 +6,17 @@ We take security seriously. This section outlines which versions of Rhythm are c
 
 | Version | Supported          |
 | ------- | ------------------ |
-| 5.4.x   | :white_check_mark: |
-| 5.3.x   | :white_check_mark: |
-| < 5.3   | :x:                |
+| 5.7.x   | Yes                |
+| 5.6.x   | Yes                |
+| < 5.6   | No                 |
+
+The current stable release is `5.7.521.1434` (December 9, 2026). Security fixes are shipped in the latest stable and nightly builds.
+
+### Security-Relevant Design
+
+- Backups written as `.rhythm` archives can be encrypted with a passphrase using PBKDF2-HMAC-SHA256 (210,000 iterations) and AES-256-GCM. Archives carry a SHA-256 payload digest in `manifest.json`.
+- Streaming server credentials are stored with Android Keystore-backed encryption (`KeystoreSecretBox`).
+- Rhythm declares no analytics, advertising, camera, microphone, location, contacts or photo-library permissions. See the [Permissions Guide](../wiki/Permissions.md) for the full manifest list.
 
 ## Reporting a Vulnerability
 
@@ -60,4 +68,4 @@ For security-related questions or concerns:
 - **Email**: [security@rhythmapp.dev](mailto:security@rhythmapp.dev)
 - **Telegram**: [Rhythm Support Group](https://t.me/RhythmSupport)
 
-Thank you for helping keep Rhythm and its users secure! 🛡️
+Thank you for helping keep Rhythm and its users secure!

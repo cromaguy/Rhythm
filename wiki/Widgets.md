@@ -1,304 +1,213 @@
 # Rhythm Home Screen Widgets
 
-Complete guide to setting up and customizing Rhythm's home screen widgets.
+Complete guide to setting up and customizing Rhythm's home screen widgets and Quick Settings tile.
 
 ---
 
-## 📱 Widget Types
+## Widget Types
 
-Rhythm offers three types of widgets to suit different needs:
+Rhythm offers **four Glance widgets** plus a **Quick Settings tile**:
 
-### Lyrics Widget
-- **Purpose**: Display current track lyrics on your home screen
-- **Real-time**: Synced with playback position
-- **Compact**: Minimal footprint with scrolling text
+### 1. Rhythm Music Widget
+- **Purpose**: See what's playing and control music from the home screen
+- **Features**: Album art, title, artist, play/pause and skip controls
+- **Tap**: Opens the app
 
-### Glance Widgets
-- **Technology**: Built with Jetpack Glance framework
-- **Design**: Material 3 with dynamic theming
-- **Variants**: Music, Cookie, Stats, and Lyrics widgets
-- **Layouts**: Adaptive responsive sizes
-- **Requirements**: Android 8.0+
-- **Features**: Real-time updates, customizable appearance
+### 2. Cookie Widget
+- **Purpose**: Expressive 12-sided cookie-shaped music widget
+- **Bottom corners**: Configurable actions: skip, shuffle, repeat, favorite, or hide them
+- **Sizes**: 2×2 and wider resized layouts
 
----
+### 3. Rhythm Stats Widget
+- **Purpose**: Listening statistics on the home screen
+- **Customization**: Choose the time range and bottom badge it shows
 
-## 🎨 Glance Widgets (Recommended)
+### 4. Lyrics Widget
+- **Purpose**: Display lyrics for the currently playing track
+- **Layouts**: 3×2 and 4×3 previews
+- **Updates**: Synced with playback
 
-### Available Layouts
+### Quick Settings Tile
+- **Service**: `RhythmTileService`
+- **Features**: Play/pause control and current track title in the Quick Settings shade
 
-#### 1. Extra Small (2x1)
-- **Size**: 110dp × 48dp (2×1 cells)
-- **Features**:
-  - Song title and artist (scrolling text)
-  - Play/pause button
-  - Compact horizontal layout
-- **Best for**: Quick glance at current track
-
-#### 2. Small (2x2)
-- **Size**: 120dp × 120dp (2×2 cells)
-- **Features**:
-  - Album artwork
-  - Song title and artist
-  - Play/pause and skip controls
-  - Compact square layout
-- **Best for**: Minimal home screen footprint
-
-#### 3. Medium (3x2)
-- **Size**: 250dp × 120dp (3×2 cells)
-- **Features**:
-  - Album artwork
-  - Song title, artist, album
-  - Full playback controls
-  - Horizontal layout
-- **Best for**: Standard widget size
-
-#### 4. Wide (4x2)
-- **Size**: 320dp × 120dp (4×2 cells)
-- **Features**:
-  - Large album artwork
-  - Complete metadata
-  - Full playback controls
-  - Extended horizontal layout
-- **Best for**: Wide home screens
-
-#### 5. Large (3x3)
-- **Size**: 250dp × 250dp (3×3 cells)
-- **Features**:
-  - Large album artwork
-  - Complete track information
-  - Full playback controls
-  - Vertical layout with maximum info
-- **Best for**: Dedicated music widget space
-
-#### 6. Extra Large (4x4)
-- **Size**: 320dp × 320dp (4×4 cells)
-- **Features**:
-  - Maximum album artwork display
-  - All metadata visible
-  - Large playback controls
-  - Premium visual experience
-- **Best for**: Music-focused home screen
+### Technology
+- Built with **Jetpack Glance**
+- Material 3 design with dynamic theming
+- Adaptive responsive layouts
+- Requirements: Android 8.0+ (API 26)
 
 ---
 
-## 🔧 Adding a Widget
+## Available Layouts
+
+Rhythm's widget previews cover:
+
+| Layout | Label |
+| :--- | :--- |
+| 1×1 | Compact |
+| 2×1 | Horizontal Strip |
+| 1×2 | Vertical |
+| 2×2 | Small |
+| 3×2 | Medium |
+| 4×2 | Large |
+| 3×3 | Extra Large |
+| 4×3 | Extra Large Plus |
+| 5×4 | Huge |
+
+Lyrics previews include 3×2 and 4×3; the Cookie widget includes 2×2 and wide resized variants. Resize a placed widget to the size that fits your home screen and the layout adapts.
+
+---
+
+## Adding a Widget
 
 ### Android 12+
-
-1. **Long-press** on your home screen
+1. **Long-press** on an empty area of the home screen
 2. Tap **Widgets**
-3. Scroll to find **Rhythm** widgets
-4. Choose between:
-   - **Music Widget** (Glance)
-   - **Cookie Widget**
-   - **Stats Widget**
-   - **Lyrics Widget**
-5. **Drag** to home screen
-6. **Resize** to desired size using corner handles
-7. Widget auto-updates to optimal layout
+3. Scroll to the **Rhythm** widgets
+4. Choose Music, Cookie, Stats or Lyrics
+5. **Drag** the widget to the home screen
+6. **Resize** using the corner handles
 
-### Android 8-11
+### Android 8 to 11
+1. **Long-press** on an empty home screen area
+2. Tap **Widgets**
+3. Find **Rhythm** in the widget list
+4. **Long-press and drag** the widget to the home screen
+5. **Resize** using the corner or edge handles
 
-1. **Long-press** on empty home screen area
-2. Tap **Widgets** in popup menu
-3. Find **Rhythm** in widget list
-4. **Long-press and drag** widget to home screen
-5. **Drop** in desired location
-6. **Resize** using corner/edge handles
+### Quick Settings Tile
+1. Open the Quick Settings panel
+2. Tap the edit (pencil) button
+3. Drag **Rhythm** from the available tiles into your active tiles
+4. Tap the tile to play or pause; it shows the current track when active
 
 ---
 
-## ⚙️ Widget Customization
+## Widget Customization
 
-### Glance Widget Settings
-
-Access widget settings: **Rhythm → Settings → Home & Widgets → Widget Settings**
+### General Widget Settings
+Open **Settings → Home & Widgets → Widget Settings** in Rhythm, or **long-press a placed widget** on the home screen to resize it or open its settings.
 
 #### Corner Radius
-- **Range**: 0-32dp
-- **Default**: 24dp
-- **Effect**: Rounded corners for modern look
-- **Note**: Glance widgets only
+- Applies to Glance widgets
+- Adjustable to match your home screen style
 
 #### Transparency
-- **Range**: 0-100%
-- **Default**: 85%
-- **Effect**: Widget background opacity
-- **Note**: Adapts to wallpaper
+- Controls widget background opacity
+- Adapts to your wallpaper
 
-#### Album Art Display
-- **Toggle**: Show/hide album artwork
-- **Default**: Enabled
-- **Effect**: Display current track artwork
+#### Album Art and Metadata
+- Show or hide album artwork
+- Show or hide song title, artist and album information
 
-#### Information Display
-- Show/hide song title
-- Show/hide artist name
-- Show/hide album name
-- Customizable metadata visibility
+### Widget-Specific Tips
+- **Music widget**: Tap the widget to open the app; the buttons control playback
+- **Cookie widget**: Pick what the cookie's bottom corners do: skip, shuffle, repeat, favorite, or hide them
+- **Stats widget**: Choose the time range and bottom badge shown
+- **Lyrics widget**: Displays synced lyrics for the current track
 
 ### Auto-Update Behavior
-
-Widgets update automatically when:
-- Track changes
+Widgets update when:
+- The track changes
 - Playback state changes (play/pause)
-- Metadata is edited
-- Artwork is updated
-
-**Update Method**: WorkManager background tasks
-**Frequency**: Real-time for playback events
-**Battery Impact**: Minimal, optimized scheduling
+- Metadata or artwork changes
+- Periodic WorkManager refresh runs
 
 ---
 
-## 🎯 Widget Controls
+## Widget Controls
 
 ### Available Actions
-
-#### Playback Controls
 - **Play/Pause**: Toggle playback
-- **Skip Next**: Jump to next track
-- **Skip Previous**: Return to previous track
-- **Tap Album Art**: Open Rhythm app
+- **Skip Next / Previous**: Change tracks
+- **Tap Widget**: Open Rhythm
+- **Cookie corners**: Skip, shuffle, repeat or favorite (configurable)
+- **Quick Settings tile**: Play/pause and current track
 
-#### Limitations
-- No seek bar (due to widget size constraints)
-- No volume control (use system controls)
-- No queue management (open app for full features)
-
----
-
-## 🔄 Widget Updates
-
-### Real-Time Updates
-
-Widgets update instantly for:
-- ✅ Track changes
-- ✅ Play/pause state
-- ✅ Album artwork changes
-- ✅ Metadata edits
-
-### Background Updates
-
-- **Technology**: WorkManager periodic tasks
-- **Frequency**: Event-driven
-- **Battery**: Optimized with job scheduling
-- **Restrictions**: Respects Android Doze mode
+### Limitations
+- No seek bar (widget size constraints)
+- No volume control (use system or in-app controls)
+- No queue management (open the app)
 
 ---
 
-## 🐛 Troubleshooting
+## Troubleshooting
 
 ### Widget Not Updating
-
 **Solutions:**
-1. **Disable Battery Optimization**:
-   - Settings → Apps → Rhythm → Battery
-   - Select "Unrestricted"
-
-2. **Grant Notification Permission**:
-   - Required for foreground service
-   - Settings → Apps → Rhythm → Permissions → Notifications
-
-3. **Remove and Re-add Widget**:
-   - Long-press widget → Remove
-   - Add widget again from widget menu
-
-4. **Update Rhythm**:
-   - Check for latest version
-   - Install updates from GitHub/F-Droid
+1. Set battery usage to **Unrestricted**: Settings → Apps → Rhythm → Battery
+2. Grant notification permission: Settings → Apps → Rhythm → Permissions → Notifications
+3. Remove and re-add the widget
+4. Open Rhythm once and start playback, then return home
+5. Update Rhythm to the latest version
 
 ### Widget Shows "Loading" or Blank
-
-**Causes:**
-- App not running in background
-- Permissions not granted
-- Widget cache corruption
+**Possible causes:**
+- The app was force-stopped
+- Permissions were revoked
+- Widget cache needs a refresh
 
 **Solutions:**
-1. Open Rhythm app once
-2. Play a song
-3. Minimize app (don't force close)
-4. Widget should populate
+1. Open Rhythm and play a song
+2. Return home without force-stopping the app
+3. Re-add the widget if it stays blank
 
 ### Widget Controls Not Working
-
-**Checks:**
-- Ensure Rhythm has required permissions
-- Verify app is not force-stopped
-- Check notification access is enabled
-- Restart device if issue persists
+- Ensure notification permission is granted
+- Verify the app is not force-stopped
+- Restart the device if the issue persists
 
 ### Widget Appears Stretched or Cropped
-
-**Launcher Compatibility:**
-- Some launchers have widget sizing issues
-- Try different widget layout size
-- Use stock launcher for best compatibility
+- Some launchers have widget sizing quirks
+- Try a different widget size or the stock launcher
 - Report launcher-specific issues on GitHub
 
 ---
 
-## 💡 Best Practices
+## Best Practices
 
-### Optimal Widget Sizes
-
-- **Phone Portrait**: 3×2 Medium or 4×2 Wide
-- **Phone Landscape**: 4×2 Wide or 5×2 Extended
-- **Tablet**: 4×4 Extra Large or 5×5 Maximum
+### Optimal Sizes
+- **Phone Portrait**: 3×2 Medium or 4×2 Large
+- **Phone Landscape**: 4×2 Large
+- **Tablet**: 3×3 Extra Large or 4×3 Extra Large Plus
 - **Foldable (Closed)**: 2×2 Small or 3×2 Medium
-- **Foldable (Open)**: 4×4 or 5×5
+- **Foldable (Open)**: 4×3 or 5×4
 
-### Battery Optimization
+### Battery
+- Widgets update on playback events and scheduled WorkManager refresh
+- No polling loop; updates happen only when needed
+- Keep battery optimization unrestricted if updates are delayed
 
-- Widgets are highly optimized
-- Updates only when necessary
-- No polling for changes
-- Event-driven architecture
-- Minimal battery impact (<1%)
-
-### Home Screen Design Tips
-
-1. **Placement**: Put widget where you frequently glance
-2. **Size**: Match widget to your usage (controls vs. artwork)
-3. **Theme**: Glance widgets auto-adapt to Material You colors
-4. **Wallpaper**: Choose wallpaper that complements widget transparency
-5. **Density**: Don't overcrowd home screen with multiple widgets
+### Home Screen Tips
+1. **Placement**: Put the widget where you glance most often
+2. **Size**: Match the widget to your usage (controls vs. artwork)
+3. **Theme**: Glance widgets adapt to Material You colors and Rhythm Themes
+4. **Wallpaper**: Adjust transparency to complement your wallpaper
+5. **Density**: Avoid overcrowding the home screen with multiple large widgets
 
 ---
 
-## 🔮 Upcoming Widget Features
+## Feature Summary
 
-### Planned
-- Custom widget themes
-- Multiple widget instances with different settings
-- Lock screen widgets (Android 13+)
-- Queue preview
-- Playback progress bar
-
----
-
-## 📊 Widget Features
-
-| Feature | Glance Widgets |
-|:--------|:---------------|
-| **Material 3 Design** | ✅ Yes |
-| **Dynamic Theming** | ✅ Full |
-| **Customizable Corners** | ✅ Yes |
-| **Transparency Control** | ✅ Yes |
+| Feature | Rhythm Widgets |
+| :--- | :--- |
+| **Framework** | Jetpack Glance |
 | **Widgets** | Music, Cookie, Stats, Lyrics |
-| **Sizes** | Adaptive responsive |
-| **Battery Efficiency** | ✅ Optimized |
-| **Update Speed** | ⚡ Instant |
+| **Quick Settings Tile** | Yes (`RhythmTileService`) |
+| **Material 3 Design** | Yes |
+| **Dynamic Theming** | Yes |
+| **Customizable Corners** | Yes |
+| **Transparency Control** | Yes |
+| **Album Art** | Yes |
+| **Sizes** | Adaptive responsive layouts |
 
 ---
 
-## 🔗 Related Documentation
+## Related Documentation
 
 - [Getting Started](https://github.com/cromaguy/Rhythm/wiki/Getting-Started)
 - [Features Overview](https://github.com/cromaguy/Rhythm/wiki/Features)
-- [Getting Started](https://github.com/cromaguy/Rhythm/wiki/Getting-Started)
 - [Troubleshooting](https://github.com/cromaguy/Rhythm/wiki/Troubleshooting)
 
 ---

@@ -1,193 +1,244 @@
 # Technology Stack
 
-This document details the technical architecture and libraries used in Rhythm Music Player.
+This document details the technical architecture and libraries used in Rhythm Music Player (version 5.7.521.1434).
 
-## 🏗️ Core Technologies
+## Core Technologies
 
-### UI & Design
+### UI and Design
 
 | Technology | Purpose |
-|:---|:---|
+| :--- | :--- |
 | **Jetpack Compose** | Modern declarative UI toolkit for Android |
-| **Material 3** | Material Design components and theming system |
-| **Material Symbols Variable Font** | Custom static font asset replacing deprecated material-icons-extended |
+| **Material 3 Expressive (1.5.0)** | Material Design components and theming system |
+| **Material Symbols Variable Font** | Custom icon font replacing deprecated material-icons-extended |
 | **AndroidX Palette** | Dynamic color extraction from images |
+| **Navigation Compose** | In-app navigation |
+| **AndroidX Lifecycle** | ViewModel and lifecycle-aware state handling |
 
-### Audio & Media
+### Audio and Media
 
 | Technology | Purpose |
-|:---|:---|
-| **Media3 ExoPlayer** | Professional-grade media playback engine |
-| **FFmpeg Decoder** | Extended codec support (EAC3-JOC, AC-3, AC-4, WMA) via the Jellyfin media3-ffmpeg-decoder extension |
-| **Audio Processors** | Replay Gain, Bass Boost, Virtualizer, and Mono downmix DSP chain |
+| :--- | :--- |
+| **Media3 ExoPlayer 1.11.1** | Media playback engine with gapless playback and Hi-Res mode |
+| **FFmpeg Decoder 1.9.0+1** | Jellyfin `media3-ffmpeg-decoder` extension for ALAC/AIFF, EAC3-JOC, AC-3, AC-4 and WMA decoding (bundled in all builds) |
+| **ViPER4Android (rootless)** | In-app DSP engine with 23 effects (`infrastructure/audio/viper`) |
+| **64-bit Parametric EQ** | Double-precision parametric EQ with up to 20 filters (`infrastructure/audio/peq`) |
+| **AutoEQ** | 6,032 headphone/speaker target profiles (MIT) |
+| **Bit-Perfect USB** | UAC1/UAC2 DAC detection and Android 14+ `MIXER_BEHAVIOR_BIT_PERFECT` routing via `setPreferredMixerAttributes` |
+| **native-audio module** | C++20 native audio library (`:native-audio`, NDK, CMake 3.22.1) |
+| **DSP Processors** | Replay Gain, Bass Boost, Spatial Audio, Mono downmix, Sample Rate Cap, Surround Downmix, Adaptive Dynamic Range Compression, AutoMix deck EQ |
+| **DSD** | Native DSF/DSDIFF extraction and decimation to Float32 PCM, up to DSD512 |
 | **MediaStore API** | Android media content provider |
-| **AudioFocus** | Audio focus management for calls/notifications |
+| **AudioFocus** | Audio focus management for calls and notifications |
+| **Music Haptics** | Haptic audio feedback on supported devices |
+
+### Data and Networking
+
+| Technology | Purpose |
+| :--- | :--- |
+| **Room 2.8.5 + SQLite** | Library database with FTS4 full-text search (`songs_fts`) |
+| **WorkManager 2.12.0** | Background scans, widget refresh, backups, scrobble sync, M3U8 sync |
+| **Retrofit 3.0.0** | REST API definitions |
+| **OkHttp 5.5.1** | HTTP client |
+| **Gson 2.15.0** | JSON parsing |
+| **Kotlin Coroutines 1.11.0 + Flow** | Async work and reactive state |
+| **JAudioTagger 3.0.1 + TagLib 1.0.6** | Audio tag reading and writing |
+| **AndroidX MediaRouter 1.9.0** | Output route observation |
+| **Guava 33.8.0-android** | Supporting utility library |
+| **LeakCanary (debug)** | Memory leak detection |
 
 ### Widgets
 
 | Technology | Purpose |
-|:---|:---|
-| **Glance** | Modern reactive widgets with Material 3 design |
-| **WorkManager** | Background widget updates |
+| :--- | :--- |
+| **Glance 1.2.0** | Reactive home screen widgets with Material 3 design |
+| **WorkManager** | Background widget refresh (`RhythmWidgetWorker`) |
+| **Quick Settings Tile** | `RhythmTileService` play/pause control |
 
 ### Programming Language
 
 | Technology | Purpose |
-|:---|:---|
-| **Kotlin** | 100% Kotlin codebase |
-| **Kotlin Coroutines** | Asynchronous programming |
-| **Kotlin Flow** | Reactive streams and state management |
+| :--- | :--- |
+| **Kotlin 2.5.0** | 100% Kotlin app codebase |
+| **KSP 2.3.6** | Room and annotation processing |
+| **C++20** | Native audio module (`:native-audio`) |
 
-## 🎨 Architecture
+## Architecture
 
 ### Design Pattern
 
 **MVVM (Model-View-ViewModel) + Clean Architecture**
 
 ```
-┌─────────────────────────────────────────────────┐
-│                    UI Layer                      │
-│  ┌──────────────────────────────────────────┐   │
-│  │   Composables (Screens & Components)     │   │
-│  └──────────────────────────────────────────┘   │
-│                      ↕                           │
-│  ┌──────────────────────────────────────────┐   │
-│  │         ViewModels (State)               │   │
-│  └──────────────────────────────────────────┘   │
-└─────────────────────────────────────────────────┘
-                      ↕
-┌─────────────────────────────────────────────────┐
-│                 Domain Layer                     │
-│  ┌──────────────────────────────────────────┐   │
-│  │      Use Cases (Business Logic)          │   │
-│  └──────────────────────────────────────────┘   │
-│  ┌──────────────────────────────────────────┐   │
-│  │     Repository Interfaces                │   │
-│  └──────────────────────────────────────────┘   │
-│  ┌──────────────────────────────────────────┐   │
-│  │      Models (Data Entities)              │   │
-│  └──────────────────────────────────────────┘   │
-└─────────────────────────────────────────────────┘
-                      ↕
-┌─────────────────────────────────────────────────┐
-│                  Data Layer                      │
-│  ┌──────────────────────────────────────────┐   │
-│  │    Repository Implementations            │   │
-│  └──────────────────────────────────────────┘   │
-│  ┌──────────────────────────────────────────┐   │
-│  │  Data Sources (Local & Remote)           │   │
-│  │  • MediaStore                            │   │
-│  │  • LRCLib API                            │   │
-│  │  • Deezer API                            │   │
-│  │  • Local Storage                         │   │
-│  └──────────────────────────────────────────┘   │
-└─────────────────────────────────────────────────┘
++--------------------------------------------------+
+|                    UI Layer                      |
+|  +--------------------------------------------+  |
+|  |   Composables (Screens and Components)     |  |
+|  +--------------------------------------------+  |
+|                     ^                            |
+|  +--------------------------------------------+  |
+|  |         ViewModels (StateFlow)             |  |
+|  +--------------------------------------------+  |
++--------------------------------------------------+
+                      ^
++--------------------------------------------------+
+|                 Domain Layer                     |
+|  +--------------------------------------------+  |
+|  |      Use Cases (Business Logic)            |  |
+|  +--------------------------------------------+  |
+|  |     Repository Interfaces                  |  |
+|  +--------------------------------------------+  |
+|  |      Models (Data Entities)                |  |
+|  +--------------------------------------------+  |
++--------------------------------------------------+
+                      ^
++--------------------------------------------------+
+|                  Data Layer                      |
+|  +--------------------------------------------+  |
+|  |    Repository Implementations              |  |
+|  +--------------------------------------------+  |
+|  |  Data Sources (Local and Remote)           |  |
+|  |  - MediaStore                              |  |
+|  |  - Room database (FTS4)                    |  |
+|  |  - Lyrics providers (LRCLib, Better        |  |
+|  |    Lyrics, Lyrically)                      |  |
+|  |  - Artwork providers (Deezer, YouTube      |  |
+|  |    Music, Spotify metadata search)         |  |
+|  |  - Wikipedia                               |  |
+|  |  - Go Mode servers (Subsonic, Navidrome,   |  |
+|  |    Jellyfin)                               |  |
+|  |  - Scrobblers (ListenBrainz, Libre.fm,     |  |
+|  |    Maloja)                                 |  |
+|  |  - Discord Rich Presence (GitHub flavor)   |  |
+|  +--------------------------------------------+  |
++--------------------------------------------------+
 ```
 
 ### Project Structure
 
 ```
 app/src/main/java/chromahub/rhythm/app/
-├── activities/                  # Main Android activities (e.g. MainActivity.kt)
-├── core/                        # Core Shared Business/Domain Logic
+├── activities/                  # Main Android activities (e.g. MainActivity.kt, ExternalPlaybackActivity.kt)
+├── core/                        # Core shared business/domain logic
 │   └── domain/
+│       ├── backup/              # BackupArchive, BackupCrypto, .rhythm archives
+│       ├── library/             # Library domain logic (Unified Library, duplicates)
 │       ├── model/               # Core domain entities (Song, Album, Artist, Playlist)
+│       ├── performance/         # Performance helpers
+│       ├── playback/            # Playback policies
+│       ├── playlist/            # Playlist domain logic
 │       ├── repository/          # Core repository interfaces
+│       ├── scan/                # Scanning policies
 │       └── usecase/             # Core business use cases
-├── features/                    # Feature Modules
+├── features/                    # Feature modules
 │   ├── local/                   # Local media playback feature (Clean Architecture)
-│   │   ├── data/                # Local repositories, room database, MediaStore integration
+│   │   ├── data/                # Local repositories, Room database, MediaStore integration
 │   │   ├── di/                  # Local dependency injection configs
 │   │   ├── domain/              # Local use cases and business logic
-│   │   └── presentation/        # Local screens, viewmodels, themes, and views
-│   └── streaming/               # Streaming server client feature (Clean Architecture)
+│   │   └── presentation/        # Local screens, ViewModels, themes, onboarding, settings
+│   └── streaming/               # Streaming server client feature (Go Mode)
 │       ├── data/                # Remote repositories and networking clients
 │       ├── di/                  # Streaming dependency injection configs
 │       ├── domain/              # Streaming use cases
-│       └── presentation/        # Streaming screens and viewmodels
-├── infrastructure/              # Base Infrastructure layer
-│   ├── audio/                   # ExoPlayer setup, controller, and FFmpeg configuration
-│   ├── network/                 # Retrofit, OkHttp, and REST API definitions
-│   ├── service/                 # MusicService.kt & background media session handlers
-│   ├── widget/                  # Glance app widget definitions
-│   └── worker/                  # WorkManager background sync/scan workers
-├── shared/                      # Shared Cross-Cutting Presentation/Domain/Data components
-│   ├── data/
+│       └── presentation/        # Streaming screens and ViewModels
+├── infrastructure/              # Base infrastructure layer
+│   ├── audio/                   # Audio processors and effects
+│   │   ├── codec/               # DSD extractor/decimator, AIFF extractor
+│   │   ├── dsp/                 # RhythmDoubleDspPipeline, SampleRateCap, SurroundDownmix
+│   │   ├── haptics/             # MusicHapticsController and analyzers
+│   │   ├── peq/                 # Parametric EQ, PeqFitter, AutoEqController
+│   │   ├── usb/                 # Bit-perfect USB output, DAC prober, policy
+│   │   └── viper/               # ViperAudioProcessor, ViperAudioConfig, DSP helpers
+│   ├── network/                 # Retrofit, OkHttp, REST API definitions
+│   │   ├── presence/            # Discord Rich Presence (flavor-specific platform)
+│   │   └── scrobble/            # ListenBrainz, Libre.fm, Maloja scrobblers
+│   ├── provider/                # Content providers
+│   ├── service/                 # MediaPlaybackService, RhythmTileService and player engine
+│   │   └── player/              # RhythmPlayerEngine, AutoMix, ReplayGain, DSD
+│   ├── widget/                  # Glance widgets (glance/ subpackage)
+│   └── worker/                  # WorkManager workers (widget, scrobble, M3U8 sync)
+├── shared/                      # Shared cross-cutting presentation/domain/data components
+│   ├── data/                    # AppSettings, models, lyrics preferences
 │   ├── domain/
-│   └── presentation/            # Shared UI elements, color themes, styling, and custom icons
-└── util/ & utils/               # General utility files and extension functions
+│   └── presentation/            # Shared UI, themes, Rhythm Themes, settings screens
+└── util/ & utils/               # General utilities and extension functions
+
+native-audio/                    # C++20 native audio module (chromahub.rhythm.nativeaudio)
+macrobenchmark/                  # Macrobenchmark and baseline profile module
 ```
 
-## 📦 Libraries & Dependencies
+## Libraries and Dependencies
 
-### AndroidX & Jetpack
+### AndroidX and Jetpack
 
 ```kotlin
 // Core
-androidx.core:core-ktx
-androidx.core:core-splashscreen
-androidx.lifecycle:lifecycle-runtime-ktx
-androidx.lifecycle:lifecycle-viewmodel-compose
-androidx.fragment:fragment-ktx
+androidx.core:core-ktx:1.19.1
+androidx.core:core-splashscreen:1.2.0
+androidx.lifecycle:lifecycle-runtime-ktx:2.11.1
+androidx.activity:activity-compose:1.13.0
+androidx.appcompat:appcompat:1.8.0
 
-// Compose
+// Compose (BOM 2026.12.00)
 androidx.compose.ui:ui
-androidx.compose.material3:material3
-androidx.compose.ui:ui-tooling
+androidx.compose.material3:material3-android:1.5.0
+androidx.compose.animation:animation
 
 // Navigation
-androidx.navigation:navigation-compose
+androidx.navigation:navigation-compose:2.10.2
 
 // Media
-androidx.media3:media3-exoplayer
-androidx.media3:media3-session
-androidx.media3:media3-ui
+androidx.media3:media3-exoplayer:1.11.1
+androidx.media3:media3-session:1.11.1
+androidx.media3:media3-ui:1.11.1
+androidx.mediarouter:mediarouter:1.9.0
+org.jellyfin.media3:media3-ffmpeg-decoder:1.9.0+1
 
 // Widgets
-androidx.glance:glance-appwidget
-androidx.work:work-runtime-ktx
+androidx.glance:glance-appwidget:1.2.0
+androidx.work:work-runtime-ktx:2.12.0
 
 // Room Database
-androidx.room:room-runtime
-androidx.room:room-ktx
+androidx.room:room-runtime:2.8.5
+androidx.room:room-ktx:2.8.5
 
 // Other
-androidx.palette:palette-ktx
+androidx.palette:palette-ktx:1.1.0
+com.google.accompanist:accompanist-permissions:0.37.3
+com.google.guava:guava:33.8.0-android
 ```
 
-### Networking
+### Networking and Serialization
 
 ```kotlin
-// HTTP Client
-com.squareup.retrofit2:retrofit
-com.squareup.retrofit2:converter-gson
-com.squareup.okhttp3:okhttp
-com.squareup.okhttp3:logging-interceptor
-
-// JSON
-com.google.code.gson:gson
+com.squareup.retrofit2:retrofit:3.0.0
+com.squareup.retrofit2:converter-gson:3.0.0
+com.squareup.okhttp3:okhttp:5.5.1
+com.squareup.okhttp3:logging-interceptor:5.5.1
+com.google.code.gson:gson:2.15.0
+org.json:json:20260814
 ```
 
 ### Image Loading
 
 ```kotlin
 // Coil for Compose
-io.coil-kt:coil-compose
+io.coil-kt:coil-compose:2.7.0
 ```
 
-### Utilities
+### Media Tags and Utilities
 
 ```kotlin
-// Permissions
-com.google.accompanist:accompanist-permissions
-
-// Coroutines
-org.jetbrains.kotlinx:kotlinx-coroutines-android
+net.jthink:jaudiotagger:3.0.1
+com.github.taglib:taglib:1.0.6
+org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0
+com.github.thelazydashboard:reorderables:3.1.0
+androidx.documentfile:documentfile:1.1.0
 ```
 
-## 🔄 State Management
+## State Management
 
-### StateFlow & Compose State
+### StateFlow and Compose State
 
 Rhythm uses Kotlin Flow and Compose state for reactive UI updates:
 
@@ -196,14 +247,14 @@ Rhythm uses Kotlin Flow and Compose state for reactive UI updates:
 class MusicViewModel(application: Application) : AndroidViewModel(application) {
     private var mediaController: MediaController? = null
 
-    val playbackState: StateFlow<@Player.State Int> = 
-        MutableStateFlow(Player.STATE_IDLE)
+    private val _playbackState = MutableStateFlow(Player.STATE_IDLE)
+    val playbackState: StateFlow<Int> = _playbackState.asStateFlow()
 
     fun connect(controller: MediaController) {
         mediaController = controller
         controller.addListener(object : Player.Listener {
             override fun onPlaybackStateChanged(state: Int) {
-                (playbackState as MutableStateFlow).value = state
+                _playbackState.value = state
             }
         })
     }
@@ -212,7 +263,7 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
 
 ### Repository Pattern
 
-Data access abstracted through repositories:
+Data access is abstracted through repositories:
 
 ```kotlin
 interface MusicRepository {
@@ -226,72 +277,90 @@ interface MusicRepository {
 }
 ```
 
-## 🎵 Audio Playback Architecture
+## Audio Playback Architecture
 
 ### ExoPlayer Integration
 
 ```
-┌─────────────────────────────────────┐
-│         MusicService                │
-│   (Foreground Service)              │
-│                                     │
-│  ┌──────────────────────────────┐  │
-│  │      ExoPlayer               │  │
-│  │  • Media3 ExoPlayer 1.11.0   │  │
-│  │  • FFmpeg decoder extension  │  │
-│  │  • Gapless playback          │  │
-│  │  • Audio focus handling      │  │
-│  └──────────────────────────────┘  │
-│                                     │
-│  ┌──────────────────────────────┐  │
-│  │   MediaSession               │  │
-│  │  • Playback state            │  │
-│  │  • Queue management          │  │
-│  │  • Media buttons             │  │
-│  └──────────────────────────────┘  │
-│                                     │
-│  ┌──────────────────────────────┐  │
-│  │   MediaNotification          │  │
-│  │  • Playback controls         │  │
-│  │  • Album art                 │  │
-│  │  • Metadata display          │  │
-│  └──────────────────────────────┘  │
-└─────────────────────────────────────┘
-            ↕
-┌─────────────────────────────────────┐
-│     UI (Player Composables)         │
-│  • Observe playback state           │
-│  • Send playback commands           │
-│  • Display metadata                 │
-└─────────────────────────────────────┘
++-------------------------------------------+
+|         MediaPlaybackService              |
+|   (Foreground MediaLibraryService)        |
+|                                           |
+|  +-------------------------------------+  |
+|  |      RhythmPlayerEngine             |  |
+|  |  - Media3 ExoPlayer 1.11.1          |  |
+|  |  - FFmpeg decoder extension 1.9.0+1 |  |
+|  |  - Native DSD extraction            |  |
+|  |  - Gapless playback                 |  |
+|  |  - Audio focus handling             |  |
+|  +-------------------------------------+  |
+|                                           |
+|  +-------------------------------------+  |
+|  |   MediaLibrarySession               |  |
+|  |  - Playback state                   |  |
+|  |  - Queue management                 |  |
+|  |  - Media buttons and external control|  |
+|  +-------------------------------------+  |
+|                                           |
+|  +-------------------------------------+  |
+|  |   Media Notification                |  |
+|  |  - Playback controls                |  |
+|  |  - Album art and metadata           |  |
+|  +-------------------------------------+  |
++-------------------------------------------+
+                     ^
++-------------------------------------------+
+|     UI (Player Composables)               |
+|  - Observe playback state                 |
+|  - Send playback commands                 |
+|  - Display metadata and lyrics            |
++-------------------------------------------+
 ```
 
-## 📱 Audio Processing Architecture
+## Audio Processing Architecture
 
 Rhythm chains audio effects through the `RhythmAudioProcessor` pipeline inside `RhythmPlayerEngine`:
 
 ```
-┌────────────────────────────────────────────┐
-│            RhythmPlayerEngine             │
-│   (infrastructure/service/player/)        │
-│                                            │
-│  ┌────────────────────────────────────┐   │
-│  │      RhythmAudioProcessor         │   │
-│  │  • Replay Gain (album/track)      │   │
-│  │  • Bass Boost                     │   │
-│  │  • Virtualizer / Spatialization   │   │
-│  │  • Mono downmix (RhythmMono       │   │
-│  │    AudioProcessor)                │   │
-│  └────────────────────────────────────┘   │
-│                                            │
-│  • Posture-aware player layouts (#529)     │
-│  • Device-specific audio routing           │
-└────────────────────────────────────────────┘
++--------------------------------------------------+
+|              RhythmPlayerEngine                  |
+|  (infrastructure/service/player/)                |
+|                                                  |
+|  +--------------------------------------------+  |
+|  |  Replay Gain (album/track)                 |  |
+|  +--------------------------------------------+  |
+|  |  ViPER4Android (ViperAudioProcessor)       |  |
+|  |   - 23 effects, DDC, Convolver, Clarity    |  |
+|  +--------------------------------------------+  |
+|  |  10-band graphic EQ / 20-filter 64-bit PEQ |  |
+|  |   - RhythmParametricEqAudioProcessor       |  |
+|  |   - AutoEQ profiles (6,032)                |  |
+|  +--------------------------------------------+  |
+|  |  Bass Boost, Spatial Audio, Mono downmix   |  |
+|  +--------------------------------------------+  |
+|  |  RhythmDoubleDspPipeline                   |  |
+|  |   - Sample Rate Cap, Surround Downmix      |  |
+|  |   - Adaptive Dynamic Range Compression     |  |
+|  +--------------------------------------------+  |
+|  |  AutoMix deck EQ (transitions)             |  |
+|  +--------------------------------------------+  |
+|  |  Output stage                              |  |
+|  |   - Default / Post-amp output provider     |  |
+|  |   - Bit-Perfect USB output provider        |  |
+|  |     (Android 14+ setPreferredMixerAttributes|  |
+|  |      + MIXER_BEHAVIOR_BIT_PERFECT)         |  |
+|  +--------------------------------------------+  |
++--------------------------------------------------+
 ```
 
-## 📱 Widget Architecture
+- **Bit-Perfect mode**: Effects that alter the bitstream are bypassed while Bit-Perfect output is active.
+- **DSD**: `DsdMedia3Extractor` and `DsdPcmDecimator` convert DSF/DSDIFF to Float32 PCM (up to DSD512).
+- **AutoMix**: BPM and Camelot key analysis (`AutoMixCamelotClassifier`, `SmartTransitionPlanner`, `TransitionController`) plans tempo-aware track transitions.
+- **native-audio**: C++20 module compiled with NDK and CMake 3.22.1 for ABIs `arm64-v8a`, `armeabi-v7a` and `x86_64`.
 
-### Glance Widgets (Modern)
+## Widget Architecture
+
+### Glance Widgets
 
 ```kotlin
 class RhythmMusicWidget : GlanceAppWidget() {
@@ -304,11 +373,8 @@ class RhythmMusicWidget : GlanceAppWidget() {
 
 @Composable
 fun RhythmMusicWidgetContent() {
-    // Observe playback data via GlanceState
-    // Material 3 widget UI
-    MaterialTheme {
-        // Widget content with play/pause, skip, track info, album art
-    }
+    // Observe playback data via Glance state
+    // Material 3 widget UI with play/pause, skip, track info, album art
 }
 ```
 
@@ -331,12 +397,14 @@ class RhythmWidgetWorker(
 }
 ```
 
-## 🔧 Build System
+Widget classes: `RhythmMusicWidget`, `RhythmLyricsWidget`, `RhythmCookieWidget`, `RhythmStatsWidget`, plus `RhythmTileService` for Quick Settings.
+
+## Build System
 
 ### Gradle Kotlin DSL
 
 ```kotlin
-// build.gradle.kts
+// app/build.gradle.kts
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -346,21 +414,25 @@ plugins {
 
 android {
     namespace = "chromahub.rhythm.app"
-    compileSdk = 37
-    
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 2
+        }
+    }
+
     defaultConfig {
         applicationId = "chromahub.rhythm.app"
         minSdk = 26
         targetSdk = 37
-        versionCode = 544561196
-        versionName = "5.4.456.1196 Beta"
+        versionCode = 575211434
+        versionName = "5.7.521.1434"
     }
-    
+
     buildFeatures {
         compose = true
         buildConfig = true
     }
-    
+
     kotlin {
         compilerOptions {
             jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
@@ -373,17 +445,26 @@ android {
 }
 ```
 
+Gradle wrapper: 9.9.3. Gradle JVM: JDK 21+.
+
 ### Version Catalog
 
 ```toml
 # gradle/libs.versions.toml
 [versions]
-agp = "9.3.1"
-kotlin = "2.4.10"
+agp = "9.5.3"
+kotlin = "2.5.0"
 ksp = "2.3.6"
-composeBom = "2026.06.01"
-material3 = "1.5.0-alpha25"
-media3 = "1.11.0"
+composeBom = "2026.12.00"
+material3 = "1.5.0"
+media3 = "1.11.1"
+roomKtx = "2.8.5"
+glance = "1.2.0"
+workRuntimeKtx = "2.12.0"
+coilCompose = "2.7.0"
+retrofit = "3.0.0"
+okhttp = "5.5.1"
+gson = "2.15.0"
 
 [libraries]
 androidx-ui = { group = "androidx.compose.ui", name = "ui" }
@@ -391,20 +472,32 @@ androidx-material3-android = { group = "androidx.compose.material3", name = "mat
 androidx-media3-exoplayer = { group = "androidx.media3", name = "media3-exoplayer", version.ref = "media3" }
 ```
 
-## 🧪 Testing
+### Modules
+
+- `:app`: application module
+- `:native-audio`: Android library, namespace `chromahub.rhythm.nativeaudio`, C++20, CMake 3.22.1
+- `:macrobenchmark`: benchmark tests
+
+### Flavors and Build Types
+
+- Flavors: `fdroid` (suffix `-fdroid`) and `github` (suffix `-gh`)
+- Build types: `release`, `debug` (`applicationIdSuffix ".debug"`, `versionNameSuffix "-debug"`), `benchmark`
+- ABI splits: `arm64-v8a`, `armeabi-v7a`, `x86_64`, `x86`, plus universal APK
+- Release: R8 minify + resource shrinking, lint `abortOnError = true`
+
+## Testing
 
 ### Unit Tests
 - ViewModel logic testing (JUnit 4)
-- Repository testing
+- Repository and utility testing
 - Use case testing
 
-### UI Tests
-- Compose UI testing (Compose Test)
-- Navigation testing
-- Integration testing
-- Macrobenchmark for baseline profiles
+### UI and Instrumented Tests
+- Compose UI testing (Espresso and Compose Test)
+- Navigation and integration testing
+- Macrobenchmark for baseline profiles (`:macrobenchmark`)
 
-### Build & Run Tests
+### Build and Run Tests
 ```bash
 # Unit tests
 ./gradlew test
@@ -413,29 +506,34 @@ androidx-media3-exoplayer = { group = "androidx.media3", name = "media3-exoplaye
 ./gradlew connectedAndroidTest
 ```
 
-## 🔐 Security & Privacy
+## Security and Privacy
 
-- **No Analytics**: Zero tracking code
-- **Local Storage**: All data stored on device
-- **Minimal Permissions**: Only essential permissions
-- **FOSS Compliance**: Fully open source
-- **Reproducible Builds**: Consistent APK generation
+- **No Analytics**: zero tracking or advertising code
+- **Local Storage**: library, playlists and stats stay on device
+- **Encrypted Backups**: `.rhythm` archives support passphrase encryption with PBKDF2-HMAC-SHA256 (210,000 iterations) and AES-256-GCM, with a SHA-256 manifest digest
+- **Keystore**: streaming server credentials protected with `KeystoreSecretBox`
+- **Minimal Permissions**: 19 declared permissions; no camera, microphone, location, contacts or photo-library permissions
+- **FOSS Compliance**: fully open source under GPL-3.0
+- **Reproducible Builds**: consistent APK generation when `CI=true` or `BUILD_REPRODUCIBLE=true`
 
-## 📊 Performance Optimizations
+## Performance Optimizations
 
-- **Lazy Loading**: Load music library on demand
-- **Image Caching**: Coil caches album art efficiently
-- **Background Processing**: WorkManager for non-urgent tasks
-- **Compose Optimization**: Remember, derivedStateOf, keys
-- **ExoPlayer Buffering**: Optimized buffer sizes
+- **Lazy Loading**: load library lists on demand with stable keys
+- **Image Caching**: Coil image loading with an adaptive cache evictor
+- **Background Processing**: WorkManager for scans, widget refresh, backups and sync
+- **Buffer Pooling**: audio buffer pooling in playback
+- **Debounced MediaStore Observer**: reduces scan churn
+- **Quick Scan + Full Scan on Demand**: faster routine scans
+- **Compose Optimization**: `remember`, `derivedStateOf`, stable keys
+- **Network Resilience**: network boundary handling and circuit breakers for Go Mode
 
-## 🔄 CI/CD
+## CI/CD
 
-- GitHub Actions for automated builds (android.yml, beta.yml, release.yml)
+- GitHub Actions workflows: `android.yml`, `nightly.yml`, `release.yml`, `weblate-sync.yml`
 - Automated testing on push
-- Release automation with signing
+- Release automation with signing and reproducible build support
 - Code quality checks and linting
-- Reproducible build support
+- Weblate translation sync
 
 ---
 

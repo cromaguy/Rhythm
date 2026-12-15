@@ -2,7 +2,7 @@
 
 This guide covers common issues and solutions for Rhythm Music Player.
 
-## 🔍 Quick Diagnostics
+## Quick Diagnostics
 
 Before diving into specific issues, try these general fixes:
 
@@ -14,7 +14,7 @@ Before diving into specific issues, try these general fixes:
 
 ---
 
-## 📁 Permission Issues
+## Permission Issues
 
 ### Music Library Not Loading
 
@@ -29,9 +29,9 @@ Before diving into specific issues, try these general fixes:
    - Enable "Files and media" or "Storage"
    - Restart Rhythm
 
-2. **Check folder access (Android 14+):**
-   - You may have granted partial access
-   - Re-grant full music folder access
+2. **Check audio media permission (Android 13+):**
+   - Rhythm requests audio-only media access (`READ_MEDIA_AUDIO`)
+   - Re-grant music and audio permission if it was denied
 
 3. **Verify music location:**
    - Ensure music is in standard locations (`/Music`, `/Download`)
@@ -39,8 +39,20 @@ Before diving into specific issues, try these general fixes:
 
 4. **Re-scan media:**
    - Rhythm → Settings → Library & Media → Media Scan
-   - Wait for scan to complete
-   - Rhythm performs a **full scan** to reliably pick up all changes
+   - Rhythm runs a **quick scan** by default
+   - Run a **full scan** on demand to pick up every change, and check that the folder or format is not filtered under Allowed Formats or blacklist/whitelist
+
+### Go Mode Cannot Find or Connect to a Server
+
+**Symptoms:**
+- Nearby server discovery finds nothing
+- Connection to a LAN Subsonic/Navidrome/Jellyfin server fails
+
+**Solutions:**
+1. **Local network permission (Android 17+):** Allow local network access when Rhythm prompts, or enable it in Settings → Apps → Rhythm → Permissions
+2. **Wi-Fi network:** Ensure the phone and server are on the same network and the router does not isolate clients
+3. **Server URL and credentials:** Re-check the address, port and account details in Go Mode setup
+4. **Enter the address manually:** If multicast discovery is blocked, enter the server URL by hand
 
 ### Notification Controls Not Working
 
@@ -64,7 +76,7 @@ Before diving into specific issues, try these general fixes:
 
 ---
 
-## 🎵 Playback Problems
+## Playback Problems
 
 ### Music Won't Play
 
@@ -108,9 +120,10 @@ Before diving into specific issues, try these general fixes:
    - Ensure sufficient free space (500MB+)
    - Clear cache if needed
 
-3. **Disable audio effects:**
-   - Turn off equalizer temporarily
-   - Disable bass boost/virtualizer
+3. **Disable audio effects temporarily:**
+   - Turn off the equalizer, Bass Boost and Spatial Audio
+   - Disable ViPER4Android or its heavier effects such as Convolver, Multiband Compressor and Dynamic System
+   - If Bit-Perfect output is enabled, note that effects are bypassed automatically while it is active
 
 4. **Try different audio buffer:**
    - Some devices need larger buffers
@@ -137,7 +150,7 @@ Before diving into specific issues, try these general fixes:
 
 ---
 
-## 📊 Metadata & Artwork Issues
+## Metadata & Artwork Issues
 
 ### Album Art Not Showing
 
@@ -152,7 +165,8 @@ Before diving into specific issues, try these general fixes:
 
 2. **Enable online artwork:**
    - Rhythm → Settings → Notifications & Services → API Management
-   - Enable "Fetch album artwork from Deezer"
+   - Enable the artwork/metadata providers you want (Deezer, YouTube Music, Spotify metadata search)
+   - Spotify and YouTube Music are used for metadata and artwork lookup only; Rhythm does not stream from them
 
 3. **Clear image cache:**
    - Settings → Apps → Rhythm → Storage → Clear cache
@@ -210,7 +224,7 @@ Before diving into specific issues, try these general fixes:
 
 ---
 
-## 🎤 Lyrics Issues
+## Lyrics Issues
 
 ### Lyrics Not Loading
 
@@ -221,19 +235,22 @@ Before diving into specific issues, try these general fixes:
 **Solutions:**
 1. **Enable lyrics sources:**
    - Rhythm → Settings → Audio & Effects → Lyrics
-   - Enable LRCLib and embedded lyrics
+   - Enable the online providers you want: LRCLib (line-by-line), Better Lyrics and Lyrically (word-by-word)
+   - Embedded and local sidecar lyrics (`.lrc`, `.ttml`) can also be enabled
 
-2. **Check internet connection:**
-   - LRCLib requires internet
-   - Verify connection is active
+2. **Check source priority:**
+   - Set the priority to API first, Embedded first or Local first depending on where your lyrics live
 
-3. **Try manual search:**
-   - Tap "Search lyrics" button
-   - Enter artist and title manually
+3. **Check internet connection:**
+   - Online providers require internet
+   - Verify the connection is active
 
 4. **Check embedded lyrics:**
-   - Use MP3Tag to verify lyrics are embedded
-   - Embed manually if needed
+   - Use MP3Tag to verify lyrics are embedded (LRC, TTML/ELRC, Vorbis comments or MP4 atoms)
+   - For local lyrics, place a matching `.lrc` or `.ttml` file next to the track
+
+5. **Auto Word Sync:**
+   - Word-by-word alignment from line timing is off by default. Enable Auto Word Sync in lyrics settings if line-synced lyrics should highlight word by word
 
 ### Lyrics Out of Sync
 
@@ -243,13 +260,14 @@ Before diving into specific issues, try these general fixes:
 
 **Solutions:**
 1. **Adjust sync offset:**
-   - Tap lyrics settings icon
-   - Use +/- buttons to adjust timing
-   - Save offset for this track
+   - Tap the lyrics in the player to open the immersive lyric view
+   - Use the Sync minus and plus buttons to nudge the timing in 0.5-second steps
+   - Use Reset Offset to return the timing to zero
+   - For finer adjustment, open the lyrics editor and use its offset controls
 
 2. **Try different source:**
-   - Switch between LRCLib and embedded
-   - Some sources have better timing
+   - Change the source priority or enable another provider
+   - Some sources have better timing; word-by-word providers (Better Lyrics, Lyrically) carry word timing while LRCLib is line-by-line
 
 3. **Edit .lrc file:**
    - Use LRC editor to fix timestamps
@@ -257,7 +275,7 @@ Before diving into specific issues, try these general fixes:
 
 ---
 
-## 🔄 Update & Installation Issues
+## Update & Installation Issues
 
 ### Update Won't Install
 
@@ -290,21 +308,22 @@ Before diving into specific issues, try these general fixes:
 - Update check fails
 
 **Solutions:**
-1. **Check update settings:**
-   - Rhythm → Settings → Updates & Info → Updates
-   - Enable automatic update checking
+1. **Check your distribution channel:**
+   - **Google Play open testing:** updates arrive through the Play Store
+   - **F-Droid and IzzyOnDroid:** updates arrive through the F-Droid app
+   - **GitHub flavor (GitHub Releases, Obtainium, IzzyOnDroid builds if github-based):** in-app updater checks GitHub Releases. Automatic update checks are off by default in the F-Droid flavor, so enable them under Settings → Updates & Info → Updates if you use that build
 
 2. **Verify internet access:**
-   - GitHub access required
+   - GitHub access is required for the in-app updater
    - Check firewall/VPN settings
 
 3. **Manual check:**
    - Settings → Updates & Info → About → Check for Updates
-   - Download manually if needed
+   - Download the new APK from GitHub Releases if needed
 
 ---
 
-## 📱 Widget Issues
+## Widget Issues
 
 ### Widget Not Updating
 
@@ -342,8 +361,9 @@ Before diving into specific issues, try these general fixes:
    - Drag to correct size
 
 2. **Try different layout:**
-   - Remove and re-add widget
-   - Choose appropriate size (2x1 to 5x5)
+   - Remove and re-add the widget
+   - Choose a size the widget supports (1x1, 2x1, 1x2 vertical, 2x2, 3x2, 4x2, 3x3, 4x3 or 5x4)
+   - Long-press the widget to resize or open its settings
 
 3. **Launcher compatibility:**
    - Some launchers have widget sizing issues
@@ -351,7 +371,7 @@ Before diving into specific issues, try these general fixes:
 
 ---
 
-## 🎧 Bluetooth & Audio Output
+## Bluetooth & Audio Output
 
 ### Auto-Play on Bluetooth Connect Not Working
 
@@ -393,18 +413,23 @@ Before diving into specific issues, try these general fixes:
    - Disconnect all Bluetooth devices
    - Reconnect desired device
 
-### USB DAC Support & Android Popups
+### USB DAC Support & Bit-Perfect Output
 
 **Symptoms:**
-- USB DAC is connected but no Android USB permission dialog (e.g., "Allow Rhythm to access [USB Device]?") appears.
+- USB DAC is connected but no Android USB permission dialog appears
+- Bit-Perfect option is missing or effects seem disabled
+- DSD or hi-res files are not playing at full quality
 
 **Explanation & Verification:**
-1. **Silent Native Routing:** Rhythm routes audio to USB DACs natively using standard Android OS audio routing and Android 14's native `setPreferredMixerAttributes` API (App mode). Since this relies on official system-level APIs instead of custom user-space USB drivers, **no USB permission popup is expected or required.** The DAC receives high-resolution playback silently.
-2. **Verify Playback:** You can verify the DAC is active by checking your DAC's hardware LED color/indicator or ensuring "DAC / USB Audio" settings are configured under **Experimental Features** in Settings.
+1. **USB DAC detection:** Rhythm's `UsbDacDescriptorProber` detects UAC1/UAC2 USB DACs connected to the device, and `UsbBitPerfectPolicy` decides whether bit-perfect routing is available. Open Settings → Advanced → Experimental Features → **Audio Output Routing** and select **Bit-Perfect (Direct DAC)** (or the system/default routing option) for the connected DAC.
+2. **Native routing, no popup:** Rhythm routes audio to USB DACs through Android's standard audio path and the Android 14+ `setPreferredMixerAttributes` API with `MIXER_BEHAVIOR_BIT_PERFECT`. Because this relies on official system APIs rather than a custom user-space USB driver, no USB permission popup is expected.
+3. **Effects are bypassed in Bit-Perfect:** While bit-perfect output is active, equalizer/ViPER effects that would alter the bitstream are temporarily bypassed. Switch to a normal routing mode if you want DSP effects on the USB output.
+4. **Verify playback:** Check your DAC's hardware sample-rate LED or indicator, and confirm the track format in Track Details.
+5. **DSD:** Rhythm's native DSD path converts DSF and DSDIFF to Float32 PCM up to DSD512; actual rate depends on the DAC and the Android device's USB audio support.
 
 ---
 
-## 💾 Backup & Restore
+## Backup & Restore
 
 ### Backup Fails
 
@@ -413,15 +438,17 @@ Before diving into specific issues, try these general fixes:
 - No backup file created
 
 **Solutions:**
-1. **Check storage permissions:**
-   - Ensure write access granted
-   - Verify destination folder exists
+1. **Check at least one section is selected:**
+   - In Backup & Restore, choose General settings, Library data or Stats & Rhythm Guard (all are on by default)
 
-2. **Sufficient storage:**
-   - Ensure adequate free space
-   - Backups can be several MB
+2. **Check storage access:**
+   - Verify the destination folder exists and is writable
+   - When saving a `.rhythm` archive or JSON backup through the system file picker, pick a folder you can write to
 
-3. **Try different location:**
+3. **Sufficient storage:**
+   - Ensure adequate free space; backups contain settings, playlists and optionally stats
+
+4. **Try a different location:**
    - Use internal storage instead of SD card
    - Some folders may have restrictions
 
@@ -434,28 +461,35 @@ Before diving into specific issues, try these general fixes:
 
 **Solutions:**
 1. **Verify backup file:**
-   - Ensure file isn't corrupted
+   - Ensure the `.rhythm` archive or JSON file is intact; `.rhythm` archives include `manifest.json` with a SHA-256 payload digest that Rhythm checks
    - Check file size is reasonable
 
-2. **Compatible version:**
-   - Restore from backup created by similar Rhythm version
-   - Major version differences may cause issues
+2. **Passphrase:**
+   - Encrypted `.rhythm` archives use PBKDF2-HMAC-SHA256 (210,000 iterations) key derivation with AES-256-GCM
+   - Enter the exact passphrase used when the backup was created
 
-3. **Manual restore:**
-   - Export playlists as M3U/PLS
-   - Import one by one
+3. **Sections selected:**
+   - Check that the sections you want (General settings, Library data, Stats & Rhythm Guard) were included in the backup
+
+4. **Restart after restore:**
+   - Rhythm asks you to restart the app to apply all restored changes
+
+5. **Manual fallback:**
+   - Export playlists as JSON, M3U, M3U8, PLS or XSPF files
+   - Import them one by one
 
 ---
 
-## 🔧 Advanced Troubleshooting
+## Advanced Troubleshooting
 
 ### Complete App Reset
 
 If nothing else works:
 
 1. **Backup important data:**
-   - Export all playlists
-   - Save settings screenshots
+   - Open Rhythm → Settings → Data & Storage → Backup & Restore
+   - Create an encrypted `.rhythm` backup or JSON backup with all sections enabled
+   - Optionally export all playlists as well
 
 2. **Clear app data:**
    - Settings → Apps → Rhythm → Storage
@@ -463,10 +497,10 @@ If nothing else works:
 
 3. **Reinstall app:**
    - Uninstall Rhythm completely
-   - Download fresh APK
-   - Install and set up again
+   - Download a fresh build from Google Play, GitHub Releases or F-Droid
+   - Install and set up again, then restore your backup
 
-⚠️ **Warning:** This erases all app data, playlists, and settings!
+**Warning:** This erases all app data, playlists, and settings!
 
 ### Logcat Debug (Advanced)
 
@@ -487,7 +521,7 @@ Share logs in [GitHub Issues](https://github.com/cromaguy/Rhythm/issues) for deb
 
 ---
 
-## 🆘 Still Need Help?
+## Still Need Help?
 
 ### Community Support
 - **[Telegram Group](https://t.me/RhythmSupport)**: Live community help

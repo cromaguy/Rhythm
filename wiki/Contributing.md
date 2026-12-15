@@ -4,7 +4,7 @@ Thank you for your interest in contributing to Rhythm Music Player! This guide w
 
 ---
 
-## 🤝 Ways to Contribute
+## Ways to Contribute
 
 ### 1. Report Bugs
 
@@ -21,7 +21,7 @@ Found a bug? Help us fix it!
 3. Fill in all required information:
    - Android version (e.g., Android 14)
    - Device model (e.g., Pixel 7)
-    - Rhythm version (e.g., v5.4.456.1196 Beta)
+   - Rhythm version (e.g., v5.7.521.1434) and install source (Google Play, GitHub, F-Droid)
    - Steps to reproduce
    - Expected vs actual behavior
    - Screenshots/logs if applicable
@@ -80,13 +80,14 @@ Ready to code? Here's how to start!
 
 ---
 
-## 🔧 Development Setup
+## Development Setup
 
 ### Prerequisites
 
-- **Android Studio**: Latest stable version (Ladybug or newer)
-- **JDK**: 21 or higher (required for Gradle 9.x)
-- **Kotlin**: 2.4.x (bundled with Android Studio)
+- **Android Studio**: Latest stable version
+- **JDK**: 21 or higher (required for Gradle 9.9.3 and AGP 9.5.3)
+- **Kotlin**: 2.5.0 (configured by the project; use the Kotlin plugin bundled with the IDE or the project's version)
+- **Android SDK**: compileSdk API 37 (minor API level 2), Build-Tools required by AGP 9.5.3, NDK and CMake 3.22.1 for `:native-audio`
 - **Git**: For version control
 - **Android Device/Emulator**: API 26+ for testing
 
@@ -112,7 +113,7 @@ cd Rhythm
 
 ---
 
-## 📝 Code Guidelines
+## Code Guidelines
 
 ### Kotlin Style
 
@@ -170,19 +171,28 @@ fun SongItem(
 app/src/main/java/chromahub/rhythm/app/
 ├── core/
 │   └── domain/           # Domain interfaces and models
+│       ├── backup/       # BackupArchive, BackupCrypto
+│       ├── library/      # Unified Library, duplicate detection
+│       ├── model/        # Song, Album, Artist, Playlist models
+│       ├── repository/   # Repository interfaces
+│       └── usecase/      # Business logic
 ├── features/
 │   ├── local/            # Local playback features
 │   │   ├── data/         # Data layer
+│   │   ├── di/           # Local DI modules
 │   │   ├── domain/       # Business logic
-│   │   └── presentation/ # UI components
-│   └── streaming/        # Streaming playback features
+│   │   └── presentation/ # UI components, onboarding, settings
+│   └── streaming/        # Streaming playback features (Go Mode)
 │       ├── data/         # Network and data layer
 │       ├── domain/       # Business logic
 │       ├── di/           # Streaming DI modules
 │       └── presentation/ # UI components (GoSettings, service setup, discovery)
 ├── shared/               # Shared utilities, themes, navigation, settings screens
-├── infrastructure/       # Audio processors, player engine, service, widgets, workers, network
+├── infrastructure/       # Audio processors (viper, peq, dsp, usb), player engine, service, widgets, workers, network
 └── util/ & utils/        # General utilities and extension functions
+
+native-audio/             # C++20 native audio module (:native-audio)
+macrobenchmark/           # Macrobenchmark and baseline profiles
 ```
 
 ### Comments
@@ -205,7 +215,7 @@ fun playSong(song: Song, startPosition: Long = 0L) {
 
 ---
 
-## 🧪 Testing
+## Testing
 
 ### Write Tests
 
@@ -235,7 +245,7 @@ fun `test playback state updates correctly`() {
 
 ---
 
-## 📤 Pull Request Process
+## Pull Request Process
 
 ### 1. Create Feature Branch
 
@@ -293,7 +303,7 @@ Once approved:
 
 ---
 
-## 🎨 UI/UX Contributions
+## UI/UX Contributions
 
 ### Design Principles
 
@@ -313,34 +323,31 @@ Once approved:
 
 ---
 
-## 🌍 Translation
+## Translation
 
-### Add New Language
+Rhythm uses **[Weblate](https://hosted.weblate.org/engage/rhythm/)** for crowd-sourced translations. This is the **only** supported way to contribute translations.
 
-1. Fork repository
-2. Create new language resource folder:
-   ```
-   app/src/main/res/values-{language_code}/
-   ```
-3. Copy `strings.xml` from `values/`
-4. Translate all strings
-5. Submit pull request
+**How to translate:**
 
-### Update Translation
+1. Visit [hosted.weblate.org/engage/rhythm/](https://hosted.weblate.org/engage/rhythm/)
+2. Create a free Weblate account
+3. Select your language (Rhythm currently ships 29 languages) and start translating the **Strings** component
+4. Changes sync back to the repository automatically through the Weblate sync workflow
 
-1. Check existing translation for missing/outdated strings
-2. Update `values-{language_code}/strings.xml`
-3. Submit pull request
+**Do not open pull requests that edit `app/src/main/res/values-*/strings.xml` directly.** Direct edits conflict with Weblate sync and are not accepted.
 
 **Translation Guidelines:**
-- Maintain original meaning
-- Use formal/informal tone appropriately
-- Keep placeholders intact (`%s`, `%d`, etc.)
-- Test UI to ensure text fits
+- Maintain the original meaning
+- Match the tone used by existing strings in your language
+- Keep placeholders intact (`%s`, `%d`, `%1$s`, etc.)
+- Keep formatting tags intact
+- Avoid adding emojis; the project uses plain text and Material Symbols icons
+
+**Adding a new language** is handled through Weblate; the project keeps 29 language resource folders plus `values-night` and `values-v31`, and new locales should be requested through the maintainers/Weblate rather than added by PR.
 
 ---
 
-## 📋 Commit Message Convention
+## Commit Message Convention
 
 Follow [Conventional Commits](https://www.conventionalcommits.org/):
 
@@ -375,7 +382,7 @@ refactor(viewmodel): simplify state management
 
 ---
 
-## 🔍 Code Review Checklist
+## Code Review Checklist
 
 Before submitting PR, verify:
 
@@ -392,7 +399,7 @@ Before submitting PR, verify:
 
 ---
 
-## 🤔 Questions?
+## Questions?
 
 **Get Help:**
 - [Telegram Community](https://t.me/RhythmSupport) - Live chat
@@ -408,7 +415,7 @@ Before submitting PR, verify:
 
 ---
 
-## 🏆 Recognition
+## Recognition
 
 Contributors are recognized in:
 - [README.md](https://github.com/cromaguy/Rhythm#contributors) Credits section
@@ -418,13 +425,13 @@ Contributors are recognized in:
 
 ---
 
-## 📄 License
+## License
 
 By contributing, you agree that your contributions will be licensed under the [GPL-3.0 License](https://github.com/cromaguy/Rhythm/blob/main/docs/LICENSE).
 
 ---
 
-**Thank you for contributing to Rhythm! 🎵**
+**Thank you for contributing to Rhythm!**
 
 Your contributions help make Rhythm better for everyone. Whether it's code, documentation, translations, or bug reports, every contribution matters!
 

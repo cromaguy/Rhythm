@@ -2,7 +2,7 @@
 
 ## Overview
 
-Rhythm uses Android build variants (product flavors) to create different builds for different distribution channels while maintaining a single codebase.
+Rhythm uses Android build variants (product flavors) to create different builds for different distribution channels while maintaining a single codebase. There are two flavors on the `distribution` dimension: `fdroid` and `github`.
 
 ## Quick Reference
 
@@ -40,9 +40,9 @@ ENABLE_WIKIPEDIA = true
 FLAVOR = "fdroid"
 ```
 
-**Default Settings:** All features enabled. APIs and auto-updates disabled by default (opt-in for F-Droid compliance).
+**Notes:** All feature flags are enabled. Updates and API features that require opt-in follow F-Droid defaults (automatic update checks are off by default in this flavor). Discord Rich Presence is not included in this flavor: `DiscordPresencePlatform` is a no-op controller with `isSupported = false`.
 
-**Philosophy:** FOSS users expect maximum functionality. F-Droid isn't bound by corporate app store policies, but opt-in defaults ensure compliance.
+**Philosophy:** FOSS users expect maximum functionality. F-Droid isn't bound by corporate app store policies, and opt-in defaults ensure compliance.
 
 ---
 
@@ -63,7 +63,7 @@ ENABLE_WIKIPEDIA = true
 FLAVOR = "github"
 ```
 
-**Default Settings:** All features enabled. APIs and auto-updates enabled by default (opt-out available).
+**Notes:** All feature flags are enabled and update checks/auto-updates default to on. This flavor additionally includes the real Discord Rich Presence implementation (`app/src/github/.../DiscordPresencePlatform.kt` with the AIDL bridge) and its Discord package `<queries>` entry in `app/src/github/AndroidManifest.xml`.
 
 **Use Case:** Users who download directly from GitHub releases get the full-featured experience.
 
@@ -104,13 +104,21 @@ if (BuildConfig.ENABLE_YOUTUBE_MUSIC) {
 Code checks both BuildConfig AND user settings:
 
 ```kotlin
-fun isYTMusicApiEnabled(): Boolean = 
+fun isYTMusicApiEnabled(): Boolean =
     BuildConfig.ENABLE_YOUTUBE_MUSIC && (appSettings?.ytMusicApiEnabled?.value ?: false)
 ```
 
+**Flag Meanings:**
+- `ENABLE_SPOTIFY_SEARCH` controls metadata/artwork search only. Rhythm does not stream from Spotify.
+- `ENABLE_YOUTUBE_MUSIC` controls YouTube Music artwork/metadata lookup only.
+- `ENABLE_LYRICALLY_API`, `ENABLE_LRCLIB` and `ENABLE_BETTERLYRICS` enable their respective lyric providers.
+- `ENABLE_DEEZER` enables Deezer artwork lookup.
+- `ENABLE_WIKIPEDIA` enables Wikipedia artist bios.
+
 **Default Settings by Variant:**
-- **F-Droid:** APIs and auto-updates disabled by default (opt-in for compliance)
-- **GitHub:** APIs and auto-updates enabled by default (opt-out available)
+- **F-Droid:** update checks and auto-updates disabled by default (opt-in for compliance)
+- **GitHub:** update checks and auto-updates enabled by default (opt-out available)
+- **Discord Rich Presence:** only available in the `github` flavor
 
 **This ensures:**
 - Build variants properly control feature availability
@@ -120,7 +128,7 @@ fun isYTMusicApiEnabled(): Boolean =
 
 ---
 
-## Variant-Specific Resources
+## Variant-Specific Sources
 
 ### Directory Structure
 
@@ -128,38 +136,18 @@ fun isYTMusicApiEnabled(): Boolean =
 app/src/
 ├── main/                      # Shared code and resources
 ├── fdroid/
-│   └── res/
-│       └── values/
-│           └── config.xml
+│   ├── java/.../infrastructure/network/presence/DiscordPresencePlatform.kt
+│   └── res/values/config.xml
 └── github/
-    └── res/
-        └── values/
-            └── config.xml
+    ├── AndroidManifest.xml    # Adds Discord <queries>
+    ├── java/.../infrastructure/network/presence/DiscordPresencePlatform.kt
+    ├── java/com/discord/socialsdk/rpc/  # AIDL bridge interfaces
+    └── res/values/config.xml
 ```
 
 ### Resource Flags
 
-Each variant has a `config.xml` with boolean resources:
-
-**fdroid/res/values/config.xml:**
-```xml
-<bool name="feature_youtube_music_available">true</bool>
-<bool name="feature_apple_music_available">true</bool>
-<bool name="feature_deezer_available">true</bool>
-<bool name="feature_lrclib_available">true</bool>
-<bool name="feature_spotify_search_available">true</bool>
-<string name="distribution_channel">F-Droid</string>
-```
-
-**github/res/values/config.xml:**
-```xml
-<bool name="feature_youtube_music_available">true</bool>
-<bool name="feature_apple_music_available">true</bool>
-<bool name="feature_deezer_available">true</bool>
-<bool name="feature_lrclib_available">true</bool>
-<bool name="feature_spotify_search_available">true</bool>
-<string name="distribution_channel">GitHub</string>
-```
+Each variant has a `res/values/config.xml` that currently holds only comments documenting that all feature flags are enabled for that distribution channel. Feature differences are implemented through the flavor source sets (Discord presence) and `BuildConfig.FLAVOR` checks (update defaults and onboarding update options).
 
 ---
 
@@ -168,13 +156,15 @@ Each variant has a `config.xml` with boolean resources:
 ### APK Naming Convention
 
 ```
-Rhythm-{versionName}-{flavorVariant}-{abi}.apk
+Rhythm-{versionName}-{flavorVariant}{-abi}.apk
 ```
 
-**Examples:**
+ABI splits produce `arm64-v8a`, `armeabi-v7a`, `x86_64`, `x86` APKs plus a universal APK.
+
+**Examples (current release):**
 ```
-Rhythm-5.4.456.1196 Beta-fdroidRelease-arm64-v8a.apk
-Rhythm-5.4.456.1196 Beta-githubRelease-armeabi-v7a.apk
+Rhythm-5.7.521.1434-fdroidRelease-arm64-v8a.apk
+Rhythm-5.7.521.1434-githubRelease-armeabi-v7a.apk
 ```
 
 ### Output Locations
@@ -187,8 +177,8 @@ app/build/outputs/apk/github/release/
 
 **App Bundles (AAB):**
 ```
-app/build/outputs/bundle/fdroidRelease/app-fdroid-release.aab
-app/build/outputs/bundle/githubRelease/app-github-release.aab
+app/build/outputs/bundle/fdroidRelease/
+app/build/outputs/bundle/githubRelease/
 ```
 
 ---
@@ -201,7 +191,7 @@ app/build/outputs/bundle/githubRelease/app-github-release.aab
 # Release builds
 ./gradlew assembleRelease
 
-# Debug builds  
+# Debug builds
 ./gradlew assembleDebug
 
 # Specific variant
@@ -262,18 +252,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v3
-      
+
       - name: Set up JDK 21
         uses: actions/setup-java@v3
         with:
           java-version: '21'
-          
+
       - name: Build F-Droid variant
         run: ./gradlew assembleFdroidRelease
-        
+
       - name: Build GitHub variant
         run: ./gradlew assembleGithubRelease
-        
+
       - name: Upload artifacts
         uses: actions/upload-artifact@v3
         with:
@@ -286,11 +276,12 @@ jobs:
 Add to `.fdroid.yml` or `metadata/*.yml`:
 
 ```yaml
-Builds:    - versionName: 5.4.456.1196 Beta
-    versionCode: 544561196
+Builds:
+  - versionName: 5.7.521.1434
+    versionCode: 575211434
     gradle:
       - fdroid
-    
+
     # F-Droid will automatically use the fdroid flavor
 ```
 
@@ -348,7 +339,7 @@ mkdir -p app/src/newvariant/res/values
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="distribution_channel">New Variant</string>
+    <!-- New variant configuration -->
 </resources>
 ```
 
@@ -369,10 +360,10 @@ mkdir -p app/src/newvariant/res/values
 
 ### 1. Version Consistency
 - All variants share the same `versionCode` and `versionName`
-- Only `versionNameSuffix` differs for logging
+- Only `versionNameSuffix` differs for logging and build output
 
 ### 2. Feature Parity
-- F-Droid and GitHub should always have identical features
+- F-Droid and GitHub share all BuildConfig feature flags; currently the only flavor-specific feature is Discord Rich Presence (GitHub only)
 
 ### 3. Testing
 - Test each variant separately before release
@@ -380,7 +371,7 @@ mkdir -p app/src/newvariant/res/values
 - Verify API calls are actually blocked
 
 ### 4. Documentation
-- Keep this README updated when adding/removing features
+- Keep this document updated when adding/removing features
 - Document any variant-specific behavior
 
 ---
@@ -388,7 +379,7 @@ mkdir -p app/src/newvariant/res/values
 ## FAQ
 
 **Q: Can I install multiple variants on the same device?**  
-A: No, they share the same `applicationId`. Use debug builds with different IDs for testing.
+A: Release builds of `fdroid` and `github` share the same `applicationId` (`chromahub.rhythm.app`), so they cannot be installed side by side. Debug builds use a `.debug` application ID suffix and can coexist with a release install of the same flavor.
 
 **Q: Which variant should I use for local development?**  
 A: Use `fdroid` or `github` debug builds for full feature access during development.
@@ -397,10 +388,10 @@ A: Use `fdroid` or `github` debug builds for full feature access during developm
 A: Check the version shown in Settings → Updates & Info → About or check the version suffix in logs.
 
 **Q: Can users switch between variants?**  
-A: No, they must uninstall and reinstall a different variant. Data won't transfer.
+A: Because both release flavors share the same application ID and signing configuration, switching requires uninstalling the installed flavor first. You can move settings and playlists across with a backup file.
 
 **Q: Why not use separate apps with different package names?**  
-A: Single package name simplifies distribution across different channels.
+A: A single package name simplifies distribution across different channels.
 
 ---
 
@@ -411,5 +402,5 @@ A: Single package name simplifies distribution across different channels.
 
 ---
 
-*Last Updated: August 10, 2026*  
+*Last Updated: December 15, 2026*  
 *Rhythm Music Player Build System Documentation*

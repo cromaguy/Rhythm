@@ -2,7 +2,7 @@
 
 Welcome to the official Rhythm Music Player documentation!
 
-## 📚 Quick Links
+## Quick Links
 
 - [Installation Guide](https://github.com/cromaguy/Rhythm/wiki/Installation-Guide) - How to download and install Rhythm
 - [Getting Started](https://github.com/cromaguy/Rhythm/wiki/Getting-Started) - First-time setup and basic usage
@@ -15,18 +15,19 @@ Welcome to the official Rhythm Music Player documentation!
 - [Contributing](https://github.com/cromaguy/Rhythm/wiki/Contributing) - How to contribute to the project
 - [FAQ](https://github.com/cromaguy/Rhythm/wiki/FAQ) - Frequently asked questions
 
-## 🎵 About Rhythm
+## About Rhythm
 
-Rhythm is a modern, open-source music player for Android with Material 3 design, featuring:
-- 🎨 Dynamic Material You theming with Material Symbols
-- 🎵 Professional audio engine (Media3 ExoPlayer) with Replay Gain, Crossfade & Mono Audio
-- 🎤 Synchronized lyrics with full-screen view and home screen widget
-- 📊 Rhythm Stats 2.0 — comprehensive listening analytics
-- 🎛️ 10-band equalizer with AutoEQ
-- 🌐 Go Mode — local + streaming via Subsonic/Navidrome/Jellyfin with nearby-server discovery
-- 📱 Tablet- and foldable-optimized UI (posture-aware player) and modern home screen widgets
+Rhythm is a modern, open-source music player for Android with Material 3 Expressive design, featuring:
+- Dynamic Material You theming, seasonal Rhythm Themes (Doom and Winter) and Material Symbols
+- Professional audio engine (Media3 ExoPlayer 1.11.1) with Replay Gain, Crossfade, AutoMix and Mono Audio
+- Rootless ViPER4Android DSP, a 64-bit parametric equalizer, 6,032 AutoEQ profiles and bit-perfect USB output
+- Synchronized lyrics from LRCLib, Better Lyrics, Lyrically, embedded tags and sidecars, with translations and a home screen widget
+- Rhythm Stats listening analytics and the shareable ReRhythm recap
+- Go Mode: local + streaming via Subsonic/Navidrome/Jellyfin with nearby-server discovery, Unified Library and offline downloads
+- Tablet- and foldable-optimized UI (posture-aware player), four Glance widgets and a Quick Settings tile
+- Modular encrypted backups and two-way M3U8 playlist sync
 
-## 🔗 External Resources
+## External Resources
 
 - [GitHub Repository](https://github.com/cromaguy/Rhythm)
 - [Official Website](https://rhythmweb.vercel.app/)
@@ -34,7 +35,7 @@ Rhythm is a modern, open-source music player for Android with Material 3 design,
 - [Discord Server](https://discord.gg/XjPyUYPQYc)
 - [Latest Release](https://github.com/cromaguy/Rhythm/releases/latest)
 
-## 📖 For Developers
+## For Developers
 
 - [Architecture Guide](https://github.com/cromaguy/Rhythm/wiki/Architecture) - App structure and design patterns
 - [Build Instructions](https://github.com/cromaguy/Rhythm/wiki/Build-Instructions) - How to build from source
@@ -42,4 +43,4 @@ Rhythm is a modern, open-source music player for Android with Material 3 design,
 
 ---
 
-**Made with ❤️ by Team ChromaHub**
+**Made by Team ChromaHub**

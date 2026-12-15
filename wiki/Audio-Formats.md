@@ -1,10 +1,10 @@
 # Audio Format Support
 
-Rhythm uses **Media3 ExoPlayer 1.11.0 + FFmpeg Decoder** (Jellyfin media3-ffmpeg-decoder) for professional-grade audio playback. This page details supported formats, technical limitations, and recommendations.
+Rhythm uses **Media3 ExoPlayer 1.11.1 + FFmpeg Decoder 1.9.0+1** (Jellyfin media3-ffmpeg-decoder) for professional-grade audio playback. This page details supported formats, technical limitations, and recommendations.
 
 ---
 
-## ✅ Built-in Formats (Platform Decoders)
+## Built-in Formats (Platform Decoders)
 
 These formats use Android's platform codecs and work on all supported devices:
 
@@ -26,7 +26,7 @@ These formats use Android's platform codecs and work on all supported devices:
 
 ---
 
-## 🎬 FFmpeg-Decoded Formats
+## FFmpeg-Decoded Formats
 
 These formats are decoded by the bundled FFmpeg extension (available in all builds):
 
@@ -44,7 +44,7 @@ These formats are decoded by the bundled FFmpeg extension (available in all buil
 
 ---
 
-## ⚠️ Device-Dependent Formats
+## Device-Dependent Formats
 
 These require hardware support and may not work on all devices:
 
@@ -53,7 +53,7 @@ These require hardware support and may not work on all devices:
 | **DTS** | `.dts`, `.m4a` | Requires compatible device/hardware decoder |
 | **DTS-HD MA** | `.dts`, `.m4a` | High-resolution multichannel DTS |
 | **DTS:X** | `.dts`, `.m4a` | Object-based DTS surround |
-| **DSD** | `.dsd`, `.dsf`, `.dff` | Super Audio CD; requires compatible DAC |
+| **DSD** | `.dsf`, `.dff` | Super Audio CD; Rhythm's native path converts DSF and DSDIFF to Float32 PCM, up to DSD512, with a compatible DAC |
 
 ### Checking Device Compatibility
 
@@ -64,7 +64,7 @@ To check if your device supports Dolby/DTS:
 
 ---
 
-## 📊 Audio Quality Detection
+## Audio Quality Detection
 
 Rhythm automatically detects and displays quality badges in the player, and provides **quality-based library filters** in the Songs tab:
 
@@ -116,7 +116,7 @@ The Songs tab in the Library screen provides dynamic filter chips that appear on
 
 ---
 
-## 🔧 Technical Limitations
+## Technical Limitations
 
 ### Container Format Ambiguity
 Some containers can hold multiple codecs:
@@ -129,16 +129,17 @@ Rhythm identifies the **actual codec** inside, not just the container.
 ### MP4 / Matroska Audio (.mp4/.mkv/.mka)
 Rhythm scans and plays audio streams embedded in MP4 and Matroska containers (including `.mka` audio-only files). During media scan, `video/mp4`, `video/x-matroska`, and `application/x-matroska` MIME types are indexed alongside regular audio files. Files extracted from these containers are identified by their **actual codec** (AAC, ALAC, AC-3, E-AC-3, DTS, etc.), not just the container extension.
 
-> ⚠️ **Note:** MP4/MKV containers may be excluded from the default library if the **Allowed Formats** setting (`Settings → Library & Media → Media Scan → Allowed Formats`) is configured to filter them out — toggle the `mp4`/`mkv` formats there to include or exclude them.
+> **Note:** MP4/MKV containers may be excluded from the default library if the**Allowed Formats** setting (`Settings → Library & Media → Media Scan → Allowed Formats`) is configured to filter them out — toggle the `mp4`/`mkv` formats there to include or exclude them.
 
 ### Hardware Dependencies
 - **Dolby/DTS**: Requires device-specific hardware decoders
-- **Sample Rate**: Limited by Android AudioTrack (typically 192kHz max)
-- **Bit Depth**: Most Android devices support 16-bit or 24-bit
-- **Channel Configuration**: Stereo universally supported, multi-channel varies
+- **Sample Rate**: Limited by the device output path; Hi-Res mode preserves native rates and an optional sample-rate cap is available
+- **Bit Depth**: Most Android devices support 16-bit or 24-bit; Hi-Res mode outputs 32-bit float
+- **Bit-Perfect USB**: On Android 14+, Rhythm can request direct bit-perfect routing to a detected UAC1/UAC2 USB DAC via `setPreferredMixerAttributes`; effects that alter bit-perfect output are bypassed while it is active
+- **Channel Configuration**: Stereo universally supported; multichannel output varies and can be downmixed by Rhythm's surround downmix processor
 
 ### ExoPlayer Capabilities
-- **ExoPlayer 1.11.0 + FFmpeg**: Adds EAC3-JOC, AC-3, AC-4, WMA decoding beyond ExoPlayer defaults
+- **ExoPlayer 1.11.1 + FFmpeg (Jellyfin media3-ffmpeg-decoder 1.9.0+1)**: Adds ALAC/AIFF (enabled by default), EAC3-JOC, AC-3, AC-4 and WMA decoding beyond ExoPlayer defaults. The FFmpeg decoder is bundled in all builds.
 - **Gapless Playback**: Supported for MP3, AAC, FLAC, Opus
 - **Seeking**: Accurate for most formats, approximate for some streaming codecs
 - **Metadata**: Depends on container format (ID3 for MP3, Vorbis comments for FLAC)
@@ -146,16 +147,16 @@ Rhythm scans and plays audio streams embedded in MP4 and Matroska containers (in
 
 ---
 
-## 💡 Format Recommendations
+## Format Recommendations
 
 ### For Maximum Compatibility
-✅ **Use these formats**:
+**Use these formats**:
 1. **FLAC** - Universal lossless support
 2. **MP3** - Universal lossy support (320kbps or V0 for quality)
 3. **AAC** - Modern lossy format (256kbps recommended)
 
 ### For Lossless Audio Libraries
-✅ **FLAC is the gold standard**:
+**FLAC is the gold standard**:
 - Widely supported across all platforms
 - Open-source and royalty-free
 - Excellent compression (50-60% of WAV size)
@@ -163,21 +164,21 @@ Rhythm scans and plays audio streams embedded in MP4 and Matroska containers (in
 - Supports embedded artwork and metadata
 
 ### For Hi-Res Audio
-✅ **FLAC 24-bit/96kHz or higher**:
+**FLAC 24-bit/96kHz or higher**:
 - Check your device's DAC capabilities first
 - Most modern smartphones support up to 192kHz
 - Diminishing returns beyond 96kHz for most listeners
 - Use high-quality headphones/speakers to appreciate the difference
 
 ### For Space Efficiency
-✅ **Modern lossy formats**:
+**Modern lossy formats**:
 - **Opus** @ 128-160kbps: Best quality-per-bitrate
 - **AAC** @ 256kbps: Excellent quality, wide compatibility
 - **MP3** @ 320kbps or V0: Still excellent for most listeners
 
 ---
 
-## 🛠️ Converting Unsupported Formats
+## Converting Unsupported Formats
 
 ### Recommended Conversion Tools
 
@@ -209,7 +210,7 @@ Rhythm scans and plays audio streams embedded in MP4 and Matroska containers (in
 - **[Online-Convert](https://www.online-convert.com/)**: Audio conversion
 - **[Zamzar](https://www.zamzar.com/)**: Various audio formats
 
-⚠️ **Privacy Warning**: Online converters upload your files. Use desktop tools for sensitive/personal audio.
+**Privacy Warning**: Online converters upload your files. Use desktop tools for sensitive/personal audio.
 
 ### Batch Conversion Scripts
 
@@ -232,7 +233,7 @@ done
 
 ---
 
-## 🎯 Troubleshooting Playback Issues
+## Troubleshooting Playback Issues
 
 ### File Won't Play
 1. **Check format**: Verify it's a supported format
@@ -258,7 +259,7 @@ done
 
 ---
 
-## 📚 Additional Resources
+## Additional Resources
 
 ### Format Information
 - [Wikipedia: Audio Coding Format](https://en.wikipedia.org/wiki/Audio_coding_format)

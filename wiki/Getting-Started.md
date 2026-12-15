@@ -1,217 +1,255 @@
 # Getting Started with Rhythm
 
-This guide will help you set up and start using Rhythm Music Player after installation.
+This guide helps you set up and start using Rhythm Music Player after installation.
 
-## 📋 First-Time Setup (Onboarding)
+## First-Time Setup (Onboarding)
 
-Rhythm features a dynamic onboarding process to personalize your music experience. Depending on your choice and playback mode, you will follow either a Quick Setup or a detailed Full Tour.
+Rhythm uses an adaptive onboarding tour. After the welcome screen and a few core steps, you choose how much setup you want:
 
-### The Onboarding Flow
-1. **Welcome Screen 👋**: Introduction to Rhythm's features.
-2. **App Mode Choice 📱**: Choose between **Local** (device files) or **Go Mode** (server-based streaming via Subsonic/Navidrome/Jellyfin).
-3. **Rhythm Guard 🛡️**: Set up hearing safety defaults based on your age.
-4. **Permission Setup 🔐**: Grant necessary storage and notification permissions.
-5. **Notification Preferences 🔔**: Configure how you receive alerts and playback controls.
-6. **Backup & Restore 💾**: Restore previous settings or configure auto-backups.
-7. **Audio & Playback Settings 🎵**: Configure haptics, landing screens, and playback behavior.
-8. **Theming & Appearance 🎨**: Select themes and enable Material You dynamic colors.
-9. **Gesture Controls 👆**: Learn and customize player and library swipes.
-10. **Library Organization 📚**: Configure tab visibility and folder browsing.
-11. **Media Scanning 🔍**: Set up blacklist/whitelist filters for your library.
-12. **Home Screen Widgets 📱**: Learn about available layouts and customization.
-13. **Integrations 🔗**: Connect artwork APIs (Deezer, YouTube Music).
-14. **Rhythm Stats 📊**: Explore listening insights and history.
-15. **Update Preferences ⬆️**: Configure update channels and polling.
-16. **Review Summary**: Final check of your configurations.
-17. **Setup Complete ✅**: Start your initial media scan and begin listening!
+| Path | What it covers |
+| :--- | :--- |
+| **Express** | Essentials only, then your music |
+| **Guided** | Only what is still unset |
+| **Complete** | Every topic and extra |
 
+### Core Steps
+1. **Welcome**: Introduction to Rhythm
+2. **App Mode Choice**: Choose **Local** (device files) or **Go Mode** (streaming server via Subsonic/Navidrome/Jellyfin)
+3. **Streaming Service Choice and Setup** (Go Mode only): Choose Jellyfin or Subsonic/Navidrome and enter server details
+4. **Permissions**: Grant audio/storage, notification and optional permissions
+5. **Rhythm Guard**: Set up hearing-safety defaults based on your age
+6. **Updater**: Configure update preferences
+7. **Tour Depth**: Pick Express, Guided or Complete
+
+### Personalization and Feature Steps
+- **Profile**: A single personalization screen covering audio output, lyrics, widgets and backup
+- **Audio & Playback**: Hi-Res mode, output routing, sample-rate cap and playback behavior
+- **Theming and Player Theme**: Material You colors, Rhythm Themes, player and mini-player themes
+- **Gestures**: Player and library gesture controls
+- **Media Scan**: Quick initial scan, with folder filters and allowed formats
+- **Widgets**: Add Rhythm's Music, Cookie, Stats or Lyrics widgets, or the Quick Settings tile
+- **Integrations**: API services (Deezer, YouTube Music, Spotify metadata search, Wikipedia), lyric providers, scrobbling (ListenBrainz, Libre.fm, Maloja) and Discord presence (GitHub flavor)
+- **Rhythm Stats**: Explore listening insights and set up ReRhythm
+- **Setup Finished**: Start your initial media scan and begin listening
+
+You can replay the tour at any time from **Settings → Updates & Info → About → Replay Setup Tour**.
 
 ---
 
-## 🎵 Basic Usage
+## Basic Usage
 
 ### Main Interface
 
-#### 🏠 Home Screen
-- **Recently Played**: Quick access to recent tracks
-- **Favorites**: Your liked songs
-- **Recommendations**: Suggested playlists
-- **Quick Actions**: Fast access to key features
+#### Home Screen
+- Your default landing tab (configurable in Library settings)
+- Recently played, favorites and quick actions
 
-#### ▶️ Player Screen
-- **Full-screen player** with album art
-- **Playback controls**: Play/pause, skip, shuffle, repeat
-- **Progress bar**: Seek to any position
-- **Queue access**: View and manage upcoming tracks
-- **Lyrics**: Synchronized word-by-word display
+#### Player Screen
+- Album art with the current queue
+- Playback controls: play/pause, skip, shuffle, repeat
+- Progress bar for seeking
+- Lyrics with synced line highlighting and word-by-word display when available
+- Queue, bookmarks, equalizer/ViPER shortcuts and sleep timer in the menu
 
-#### 📚 Library
+#### Library
 Browse by:
-- **Songs**: All tracks in your library
-- **Liked**: Your favorite (♥) tracks
+- **Songs**: All tracks in your library with quality filter chips
+- **Liked**: Favorite tracks
 - **Playlists**: Your custom playlists
 - **Albums**: Organized by album
-- **Artists**: View by artist
-- **Album Artists**: Grouped by album artist
+- **Artists** and **Album Artists**
 - **Dates**: Tracks by release date
-- **Explorer**: Folder-based browsing
+- **Folders / Explorer**: Folder-based browsing
+- **Go Library** (Go Mode): Tracks from connected servers
+- **Unified Library** (Go Mode): Local and server tracks merged
 
-#### 🔍 Search
-- Lightning-fast fuzzy search
-- Search across songs, albums, artists
-- Settings search functionality
-- Recent searches history
+#### Search
+- Fast full-text search across songs, albums, artists, playlists and more
+- Recent search history
+- Separate **Settings Search** from the top of the Settings screen
 
 ---
 
-## 🎮 Playback Controls
+## Playback Controls
 
 ### Basic Controls
-- **Play/Pause**: Tap center button or notification
+- **Play/Pause**: Tap the center button or use the notification
 - **Skip**: Next/previous track buttons
-- **Shuffle**: Random playback mode (multiple algorithms)
+- **Shuffle**: Random playback including infinite shuffle
 - **Repeat**: Off/One/All modes
-- **Volume**: Device buttons or in-app slider
+- **Volume**: Device buttons or in-app controls
 
 ### Advanced Controls
-- **Seek**: Drag progress bar or tap lyrics
-- **Queue Management**: Add next, reorder tracks
+- **Seek**: Drag the progress bar or tap a lyric line timestamp
+- **Queue Management**: Add next, reorder tracks, save queue as playlist
 - **Sleep Timer**: Auto-stop playback
-- **Audio Output**: Switch between speaker/Bluetooth
+- **Audio Output**: Switch between speaker, Bluetooth and USB routing
 - **Speed Control**: Playback speed adjustment
+- **Bookmarks**: Save and jump to positions in long tracks
+- **Persist Queue**: Restore queue and position after restart
 
 ---
 
-## 📋 Playlist Management
+## Playlist Management
 
 ### Creating Playlists
 1. Long-press any song
 2. Select "Add to playlist"
-3. Choose existing or create new
+3. Choose an existing playlist or create a new one
 4. Name your playlist
 
 ### Managing Playlists
 - **Reorder Songs**: Drag and drop tracks
-- **Sort Options**: By title, artist, date added
+- **Sort Options**: Sort using the available playlist sorting options
 - **Multi-Select**: Remove multiple tracks
 - **Grid View**: Visual playlist browsing
-- **Import/Export**: Share playlists with others
-
-### Smart Features
-- **Auto-add to Queue**: Automatically queue songs
-- **Default Playlists**: System-generated playlists
-- **Playlist from Folder**: Create from file system
+- **Import**: JSON, M3U and PLS files
+- **Export**: JSON, M3U, M3U8, PLS and XSPF files
+- **Two-Way M3U8 Sync**: Sync playlists with a `.m3u8` folder on shared storage
+- **Playlist from Folder**: Create a playlist from the file system
 
 ---
 
-## 🎨 Customization
+## Customization
 
 ### Themes
-- **Light Mode**: Bright, clean interface
-- **Dark Mode**: Easy on the eyes
-- **Material You**: Dynamic colors from wallpaper
-- **Custom Schemes**: Create your own color palette
+- **Light Mode**, **Dark Mode** and **System** mode
+- **Material You**: Dynamic colors from wallpaper (Android 12+)
+- **Rhythm Themes**: Seasonal Doom (December 10 to 22) and Winter (December 23 to January 5, sparkles December 31 to January 2) packs, automatic or manual from Settings → Theme → Display Mode
+- **Player and Mini-Player Themes** and custom color schemes
 
 ### Player Customization
-- **Progress Bar Style**: Choose your preferred design
-- **Gesture Controls**: Swipe to control playback
-- **Player Layout**: Customize button positions
-- **Font Selection**: System fonts or import custom
+- Progress bar style
+- Album artwork corner radius
+- Gesture controls
+- Player button layout and extra controls
+- Font selection (system or custom)
 
 ### Audio Settings
-- **10-Band Equalizer**: Professional audio tuning
-- **AutoEQ Presets**: Device-optimized profiles (6032+ devices)
-- **Import/Export EQ**: Share your settings
-- **Bass Boost & Virtualizer**: Enhanced audio effects
+- **10-Band Equalizer**: Professional tone tuning with presets and import
+- **64-Bit Parametric EQ**: Optional mode with up to 20 filters, param target tuner and ParametricEQ.txt import
+- **AutoEQ Presets**: 6,032 device-optimized profiles
+- **ViPER4Android**: Rootless DSP with Clarity, DDC, Convolver, Bass, Dynamic System and more (Settings → Audio & Effects → ViPER4Android)
+- **Bit-Perfect USB**: Direct DAC routing on Android 14+ with USB DAC detection (Settings → Advanced → Experimental Features → Audio Output Routing → Bit-Perfect (Direct DAC))
 - **Mono Audio**: Downmix stereo to mono for single-earpiece listening
+- **Replay Gain**, **Crossfade** and **AutoMix**
 
 ---
 
-## 📱 Home Screen Widgets
+## Home Screen Widgets
 
 ### Adding Widgets
-1. Long-press home screen
+1. Long-press the home screen
 2. Tap "Widgets"
-3. Find "Rhythm Music"
-4. Drag widget to home screen
-5. Resize as needed
+3. Find the Rhythm widgets
+4. Drag a widget to the home screen
+5. Resize as needed; long-press a widget to resize or open its settings
 
 ### Widget Types
-- **Glance Music Widget**: Modern Material 3 with adaptive responsive sizes
-- **Cookie Widget**: Expressive 12-sided cookie-shaped music widget
-- **Stats Widget**: Playback statistics on the home screen
-- **Lyrics Widget**: Display current song lyrics on home screen
+- **Rhythm Music Widget**: Material 3 Glance widget with adaptive responsive sizes
+- **Cookie Widget**: Expressive 12-sided cookie-shaped widget with configurable bottom corner actions
+- **Stats Widget**: Listening statistics with selectable time range and bottom badge
+- **Lyrics Widget**: Current song lyrics on the home screen
+
+### Quick Settings Tile
+Add **Rhythm** from the Quick Settings edit panel to get play/pause and current track info in the shade.
 
 ### Widget Features
-- Real-time playback updates
-- Play/pause, skip controls
+- Real-time playback updates and controls
 - Current track, artist, album art
-- Background auto-updates via WorkManager
+- Background refresh via WorkManager
+- Settings under Settings → Home & Widgets → Widget Settings
 
 ---
 
-## 🎤 Lyrics Features
+## Lyrics Features
 
 ### Viewing Lyrics
-- Tap lyrics icon in player
-- Synchronized word-by-word highlighting
+- Open lyrics from the player
+- Tap the lyrics in the player to open the immersive full-screen lyric view (with "Tap Lyrics for Immersive View" enabled, on by default)
+- Synced line-by-line highlighting, with word-by-word highlighting from providers or embedded word timing
+- Word highlight styles: Sweep, Active Word and Step
 - Auto-scroll with playback
-- Tap line to seek to that position
+- Tap a line to seek to that position
+- Optional Show Translation and Show Romanization
 
 ### Lyrics Sources
-1. **LRCLib** (Online community-driven)
-2. **Embedded** (From audio file metadata)
-3. **Manual Sync**: Adjust timing manually
-
-### Configuration
-- Set source priority in settings
-- Enable/disable auto-fetch
-- Customize lyrics appearance
-- Adjust sync offset
+1. **Online**: LRCLib, Better Lyrics and Lyrically
+2. **Embedded**: Vorbis comments, MP4 atoms, TTML/ELRC and LRC metadata
+3. **Local**: Sidecar `.lrc` and `.ttml` files
+- **Priority**: API first, Embedded first or Local first
+- **Auto Word Sync**: Off by default; when enabled, aligns each word from line timing when no word-by-word lyrics exist
+- **Manual Sync**: In the immersive lyric view, nudge the timing in 0.5-second steps and use Reset Offset to return to zero; the lyrics editor also has plus or minus 100 ms and 500 ms offset controls
 
 ---
 
-## 📊 Rhythm Stats
+## Rhythm Stats and ReRhythm
 
-Access comprehensive statistics:
-- **Total Listening Time**: Track your listening habits
-- **Most Played Songs**: Your favorites
-- **Artist Statistics**: Top artists
-- **Genre Distribution**: Music taste breakdown
-- **Playback Trends**: Daily/weekly/monthly graphs
+Access listening statistics and recaps:
+- **Total Listening Time** and play count
+- **Most Played Songs**, Albums and Artists
+- **Genre Distribution**
+- **Playback Trends**: Daily, weekly and monthly breakdowns
+- **ReRhythm**: A shareable recap with a playable mix and share card
+- **Duplicate Finder**: Find and clean up lower-quality duplicate tracks
 
 ---
 
-## ⚙️ Essential Settings
+## Essential Settings
 
 ### Audio Settings
-- **Gapless Playback**: Seamless track transitions
-- **Replay Gain**: Normalize loudness (album gain or track gain)
-- **Crossfade**: Smooth transitions between tracks (1–12 seconds)
-- **Audio Focus**: Handle calls and notifications
-- **Resume on Bluetooth**: Auto-play on device connect
-- **Independent Volume**: App-specific volume control
+- **Gapless Playback**
+- **Replay Gain**: Normalize loudness (album or track gain)
+- **Crossfade** and **AutoMix Tempo Transitions**
+- **Hi-Res Mode**, **Sample Rate Cap** and **Bit-Perfect USB** routing
+- **Audio Focus** handling
+- **Resume on Bluetooth**: Auto-play on device reconnect
+- **Rhythm Guard**: Hearing protection limits
 
 ### Library Settings
-- **Media Scan**: Rescan your library
-- **Blacklist/Whitelist**: Include/exclude folders
-- **A–Z Scroll Bar**: Enable/configure alphabetical fast-scrolling
-- **Cache Management**: Clear temporary files
-- **Metadata Editor**: Edit song information
+- **Media Scan**: Quick scan or full scan on demand
+- **Blacklist / Whitelist**: Include or exclude folders and songs
+- **Allowed Formats**: Filter which formats are indexed
+- **A–Z Scroll Bar**: Alphabetical fast-scrolling
+- **Default Landing Tab** and **per-tab grid sizes**
+- **Icon-only navigation**
+- **Cache Management** and **Duplicate Finder**
 
 ### Behavior Settings
-- **Auto-Resume**: Continue where you left off
-- **RAM Removal Controls**: Playback persistence
-- **Default Actions**: Set default behaviors
-- **Gesture Controls**: Configure swipe actions
+- **Auto-Resume** and **Persist Queue**
+- **Auto-play on Launch** (opt-in)
+- **Gesture Controls**
+- **Settings Search**
 
 ---
 
-## 🆘 Getting Help
+## Go Mode
+
+If you chose Go Mode or want to try it later:
+1. Open Settings → Advanced → Experimental Features → Go Mode
+2. Choose Subsonic/Navidrome or Jellyfin and enter your server details, or use nearby server discovery on your local network
+3. Grant local network access if Android 17+ asks for it
+4. Enable **Unified Library** to merge local and server tracks
+5. Download tracks, albums or playlists with Rhythm Go Downloads for offline listening
+
+---
+
+## Backup and Restore
+
+Open Settings → Data & Storage → Backup & Restore to:
+- Create an encrypted `.rhythm` archive or a JSON backup
+- Choose modular sections: General settings, Library data and Stats & Rhythm Guard
+- Restore from file or clipboard
+
+Create a backup before switching devices or clearing app data.
+
+---
+
+## Getting Help
 
 ### In-App Help
-- Settings → Updates & Info → About (Report a Bug, Discord, Telegram support)
-- Contextual help in settings
+- Settings → Updates & Info → About (Report a Bug, Discord, Telegram support, Replay Setup Tour)
+- Settings search for any option
 
 ### Community Support
 - [Telegram Community](https://t.me/RhythmSupport)
@@ -226,16 +264,16 @@ Access comprehensive statistics:
 
 ---
 
-## 🎯 Pro Tips
+## Pro Tips
 
-1. **Fast Library Access**: Swipe up from mini-player to open queue
-2. **Quick Actions**: Long-press songs for context menu
-3. **Batch Operations**: Multi-select in playlists
-4. **Keyboard Shortcuts**: Media keys support
-5. **Widget Shortcuts**: Add widgets for quick access
-6. **Backup Regularly**: Export playlists and settings
-7. **Custom Filters**: Use blacklist/whitelist effectively
-8. **AutoEQ Presets**: Find your device's optimized profile
+1. **Fast Queue Access**: Swipe up from the mini-player to open the queue
+2. **Quick Actions**: Long-press songs, albums and playlists for context menus
+3. **Batch Operations**: Multi-select in playlists and the library
+4. **Media Keys**: Hardware and media key controls are supported
+5. **Widget Shortcuts**: Add the Quick Settings tile for one-tap playback control
+6. **Backup Regularly**: Export encrypted backups of settings and playlists
+7. **Custom Filters**: Use Allowed Formats and blacklist/whitelist folder rules
+8. **AutoEQ and ViPER**: Match an AutoEQ profile to your headphones, then refine with ViPER or the parametric EQ
 
 ---
 
