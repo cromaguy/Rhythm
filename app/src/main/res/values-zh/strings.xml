@@ -27,13 +27,13 @@
     <string name="settings_notifications_updates_group">应用程序更新</string>
     <string name="settings_notifications_rhythm_guard_group">Rhythm Guard 安全</string>
     <string name="settings_notifications_rhythm_pulse_group">享受音乐小提示</string>
-    <string name="settings_update_notifications_merged_desc">获取新版本可安装提醒</string>
+    <string name="settings_update_notifications_merged_desc">有新版本时提醒我</string>
     <string name="settings_rhythm_guard_alert_notifications">听力安全警告</string>
-    <string name="settings_rhythm_guard_alert_notifications_desc">当音量或声音暴露超过安全线时显示警告</string>
+    <string name="settings_rhythm_guard_alert_notifications_desc">当音量超过安全线时显示警告</string>
     <string name="settings_rhythm_guard_timer_notifications">听歌休息助手</string>
-    <string name="settings_rhythm_guard_timer_notifications_desc">显示预定休息时间倒计时的通知</string>
+    <string name="settings_rhythm_guard_timer_notifications_desc">在计划休息期间显示倒计时</string>
     <string name="settings_rhythm_pulse_notifications">特别功能 &amp; 小贴士</string>
-    <string name="settings_rhythm_pulse_notifications_desc">定制化收听数据和播放功能</string>
+    <string name="settings_rhythm_pulse_notifications_desc">获取收听的亮点和有用的提示</string>
     <string name="settings_rhythm_pulse_interval">提示频率</string>
     <!-- Settings - Queue & Playback -->
     <!-- Settings - Queue -->
@@ -2409,7 +2409,7 @@
     <string name="settings_notifications_system_group">系统控制</string>
     <string name="settings_library_operations_notifications">音乐库操作 &amp; 备份</string>
     <string name="settings_system_notification_channels">系统通知设置</string>
-    <string name="settings_system_notification_channels_desc">配置系统通知、警告和行为</string>
+    <string name="settings_system_notification_channels_desc">打开系统通知</string>
     <string name="settings_notification_permission_title">需要通知权限</string>
     <string name="settings_notification_permission_desc">为媒体控制和后台任务启用通知。</string>
     <string name="settings_notification_permission_grant">启用通知</string>
@@ -2425,7 +2425,7 @@
     <string name="settings_show_remaining_time">显示剩余时间</string>
     <string name="settings_show_remaining_time_desc">在播放器页面显示剩余播放时长</string>
     <string name="settings_keep_shuffle_on_selection">选择歌曲时保持开启随机</string>
-    <string name="settings_library_operations_notifications_desc">为媒体索引和播放列表操作显示进度通知</string>
+    <string name="settings_library_operations_notifications_desc">媒体扫描和备份通知</string>
     <string name="settings_allowed_formats">允许的格式</string>
     <string name="settings_allowed_formats_open_desc">选择要扫描入库的音频文件类型，这项更改会在下次启动时启动完整重扫描。</string>
     <string name="settings_min_duration">最小音频时长</string>
@@ -2542,4 +2542,39 @@
     <string name="onboarding_path_guided_desc">仅设置尚未完成的部分。</string>
     <string name="onboarding_path_complete">完整设置</string>
     <string name="onboarding_path_complete_desc">设置所有项目及更多选项。</string>
+    <string name="settings_no_folders_yet">暂无文件夹</string>
+    <string name="settings_no_folders_yet_desc">您添加的文件夹将会出现在这里。</string>
+    <string name="onboarding_profile_title">让其为您量身定制</string>
+    <string name="onboarding_profile_desc">一些快速回答将决定接下来会有哪些可选的屏幕。</string>
+    <string name="onboarding_profile_output">您有多经常听音乐？</string>
+    <string name="onboarding_profile_output_desc">如果您使用耳机，我们建议您使用耳机调音文件。</string>
+    <string name="onboarding_profile_headphones">耳机</string>
+    <string name="onboarding_profile_speaker">说话者</string>
+    <string name="onboarding_profile_lyrics">您想要歌词吗？</string>
+    <string name="onboarding_profile_lyrics_desc">打开歌词仪表盘并请求歌词来源。</string>
+    <string name="onboarding_profile_widgets">添加主页面装饰？</string>
+    <string name="onboarding_profile_widgets_desc">在设置时显示装饰选项。</string>
+    <string name="onboarding_profile_backup">为您的设置保存备份？</string>
+    <string name="onboarding_profile_backup_desc">如果您重新安装，保护您的播放列表和设置。</string>
+    <string name="onboarding_profile_yes">是</string>
+    <string name="onboarding_profile_no">现在不要</string>
+    <string name="onboarding_player_style_desc">在打开音轨时选择您想要的布局。</string>
+    <string name="onboarding_miniplayer_style_desc">选择在导航栏上方显示的条目。</string>
+    <string name="onboarding_overview_source_local">本地文件</string>
+    <string name="updates_no_nightly_builds">当前没有新的每日构建</string>
+    <string name="onboarding_player_style_title">完整播放器</string>
+    <string name="onboarding_miniplayer_style_title">Mini 播放器</string>
+    <string name="onboarding_overview_source_title">回放源</string>
+    <string name="onboarding_overview_source_streaming">流媒体播放</string>
+    <string name="onboarding_overview_look_title">外观</string>
+    <string name="onboarding_overview_look_material">Material You 颜色</string>
+    <string name="onboarding_overview_look_album">专辑颜色</string>
+    <string name="onboarding_overview_look_custom">自定义颜色</string>
+    <string name="onboarding_overview_guard_title">听力保护</string>
+    <string name="onboarding_overview_guard_auto">自动限制</string>
+    <string name="onboarding_overview_guard_manual">手动限制</string>
+    <string name="onboarding_overview_guard_off">关闭</string>
+    <string name="onboarding_overview_backup_title">备份</string>
+    <string name="onboarding_overview_backup_on">自动</string>
+    <string name="onboarding_overview_backup_off">仅手动</string>
 </resources>
