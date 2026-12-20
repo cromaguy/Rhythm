@@ -1,12 +1,12 @@
 <resources>
-    <string name="app_name">Rhythm</string>
+    <string name="app_name">Waven</string>
 <string name="home">Home</string>
     <string name="library">Library</string>
     <string name="search">Search</string>
-<string name="media3_notification_channel_name">Rhythm Now Playing</string>
+<string name="media3_notification_channel_name">Waven Now Playing</string>
     <string name="media3_notification_channel_description">Foreground playback controls, seek actions, and album artwork</string>
     <string name="widget_description_glance">See what\'s playing and control your music from your home screen — play, pause, skip, and more.</string>
-    <string name="widget_name_glance">Rhythm Music</string>
+    <string name="widget_name_glance">Waven Music</string>
     <string name="unknown_artist">Unknown artist</string>
     <string name="play_pause">Play/Pause</string>
 <string name="settings_widget">Widget</string>
@@ -22,12 +22,12 @@
 <string name="settings_notifications">Notifications</string>
     <string name="settings_notifications_library_group">Library &amp; Sync</string>
     <string name="settings_notifications_updates_group">App Updates</string>
-    <string name="settings_notifications_rhythm_guard_group">Rhythm Guard Safety</string>
+    <string name="settings_notifications_rhythm_guard_group">Waven Guard Safety</string>
     <string name="settings_notifications_rhythm_pulse_group">Listening Highlights &amp; Tips</string>
     <string name="settings_notifications_system_group">System Controls</string>
     <string name="settings_library_operations_notifications">Library &amp; Backups</string>
     <string name="settings_library_operations_notifications_desc">Alerts for scans and backups</string>
-    <string name="settings_update_notifications_merged_desc">Alert when new Rhythm updates are ready</string>
+    <string name="settings_update_notifications_merged_desc">Alert when new Waven updates are ready</string>
     <string name="settings_rhythm_guard_alert_notifications">Hearing Safety Warnings</string>
     <string name="settings_rhythm_guard_alert_notifications_desc">Alert when listening exceeds safe limits</string>
     <string name="settings_rhythm_guard_timer_notifications">Listening Break Assistant</string>
@@ -147,7 +147,7 @@
 <string name="operation_exporting_playlists">Backing up your custom playlists…</string>
     <string name="operation_exporting_playlists_location">Backing up playlists to storage…</string>
     <string name="operation_importing_playlist">Importing playlist file…</string>
-    <string name="notification_operations_channel_name">Rhythm Library Sync</string>
+    <string name="notification_operations_channel_name">Waven Library Sync</string>
     <string name="notification_operations_channel_desc">Progress notifications for library scanning, indexing, and playlist backups</string>
     <string name="notification_media_scan_title">Library Scan &amp; Indexing</string>
     <string name="notification_media_scan_stage_songs">Scanning storage for audio files…</string>
@@ -177,19 +177,19 @@
         <item quantity="other">Successfully imported \"%1$s\" (%2$d tracks).</item>
     </plurals>
     <string name="notification_playlist_import_failed">Playlist import failed. Verify the file format.</string>
-    <string name="notification_updater_channel_name">Rhythm System Updates</string>
+    <string name="notification_updater_channel_name">Waven System Updates</string>
     <string name="notification_updater_channel_desc">Download progress and release alerts for app updates</string>
-    <string name="notification_updater_title">Rhythm Software Update</string>
+    <string name="notification_updater_title">Waven Software Update</string>
     <string name="notification_updater_downloading">Downloading update: %1$d%%</string>
     <string name="notification_updater_download_complete">Update ready to install. Tap to proceed.</string>
     <string name="notification_updater_available_title">New Update Available</string>
-    <string name="notification_updater_available_text">A new version of Rhythm is available.</string>
-    <string name="notification_sleep_timer_channel_name">Rhythm Sleep Assistant</string>
+    <string name="notification_updater_available_text">A new version of Waven is available.</string>
+    <string name="notification_sleep_timer_channel_name">Waven Sleep Assistant</string>
     <string name="notification_sleep_timer_channel_desc">Countdowns and status alerts for active sleep timers</string>
     <string name="notification_sleep_timer_title">Sleep Timer Active</string>
     <string name="notification_sleep_timer_pause_in">Pausing playback in %1$s</string>
     <string name="notification_sleep_timer_stop_in">Stopping playback in %1$s</string>
-<string name="notification_streaming_channel_name">Rhythm Cloud Services</string>
+<string name="notification_streaming_channel_name">Waven Cloud Services</string>
     <string name="notification_streaming_channel_desc">Connection status and sync progress for online music services</string>
 <string name="notification_streaming_auth_title">Cloud Service Connected</string>
     <string name="notification_streaming_auth_connected">%1$s connected. Library syncing in background.</string>
@@ -341,7 +341,7 @@
     <string name="settings_about_report_bug">Report Bug or Suggest Feature</string>
 
 <string name="status_disabled">Disabled</string>
-<string name="home_title">Rhythm</string>
+<string name="home_title">Waven</string>
     <string name="home_settings_cd">Settings</string>
     <string name="home_no_featured_albums">No Featured Albums</string>
     <string name="home_no_featured_albums_desc">Add some albums to your library to see featured content</string>
@@ -362,7 +362,7 @@
     <string name="home_recommended_subtitle">Based on your listening history</string>
     <string name="home_no_recommendations">No Recommendations</string>
     <string name="home_no_recommendations_desc">Listen to some music to get personalized recommendations</string>
-<string name="home_listening_stats">Your Rhythm Stats</string>
+<string name="home_listening_stats">Your Waven Stats</string>
 
 <string name="home_recently_played">Recently Played</string>
     <string name="home_recently_played_subtitle">Continue your musical journey</string>
@@ -411,7 +411,7 @@
     <string name="sort_date_created">Date Created</string>
     <string name="sort_song_count">Song Count</string>
 <string name="storage_permission_required">Storage Permission Required</string>
-    <string name="storage_permission_desc">To browse your music files and explore your device\'s storage, Rhythm needs permission to access your files and media.</string>
+    <string name="storage_permission_desc">To browse your music files and explore your device\'s storage, Waven needs permission to access your files and media.</string>
     <string name="storage_permission_audio_only">This allows access only to audio files and folders containing music.</string>
 <string name="player_loading_lyrics">Loading lyrics…</string>
     <string name="player_queue">Queue</string>
@@ -426,10 +426,10 @@
     <string name="search_recent_searches">Recent Searches</string>
     <string name="search_browse_by_genre">Browse by Genre</string>
 <string name="ui_dismiss">Dismiss</string>
-<string name="common_rhythm">Rhythm</string>
+<string name="common_rhythm">Waven</string>
     <string name="common_home">Home</string>
     <string name="common_library">Library</string>
-<string name="splash_tagline">Your Music, Your Rhythm</string>
+<string name="splash_tagline">Your Music, Your Way</string>
     <string name="splash_ready">Ready to groove!</string>
 
 <string name="nav_no_matching_songs">No matching songs found</string>
@@ -457,7 +457,7 @@
     <string name="updates_channel_nightly_desc">Receive bleeding-edge nightly builds compiled from the main branch.</string>
     <string name="updates_no_nightly_builds">No nightly builds are available right now</string>
     <string name="onboarding_welcome_to">Welcome to</string>
-    <string name="onboarding_welcome_subtitle">Your Music, Your Rhythm</string>
+    <string name="onboarding_welcome_subtitle">Your Music, Your Way</string>
     <string name="onboarding_get_started">Get Started</string>
     <string name="onboarding_android13_notice">Android 13+ Notice</string>
     <string name="onboarding_android13_desc">On newer Android versions, you\'ll see multiple permission requests. Please grant access to audio files and notifications for the best experience.</string>
@@ -481,15 +481,15 @@
     <string name="onboarding_library_how_works">How Library Organization Works</string>
     <string name="onboarding_library_1">Customize tab order in Library for quick access to your favorites</string>
     <string name="onboarding_library_2">Create and manage playlists directly from the Library screen</string>
-    <string name="onboarding_theme_title">Make Rhythm Yours</string>
-    <string name="onboarding_theme_desc">Pick where colours come from and how Rhythm looks.</string>
+    <string name="onboarding_theme_title">Make Waven Yours</string>
+    <string name="onboarding_theme_desc">Pick where colours come from and how Waven looks.</string>
     <string name="onboarding_more_tuner">More Customization in Settings</string>
     <string name="onboarding_tuner_1">Custom color schemes and album art color extraction</string>
     <string name="onboarding_tuner_2">Font customization and typography settings</string>
     <string name="onboarding_rhythm_guard_title">Protect Your Hearing</string>
     <string name="onboarding_rhythm_guard_desc">Set safe listening limits with age-aware defaults.</string>
-    <string name="onboarding_rhythm_guard_mode_title">Rhythm Guard Mode</string>
-    <string name="onboarding_rhythm_guard_age_hint">Age profile helps Rhythm Guard recommend safer listening limits.</string>
+    <string name="onboarding_rhythm_guard_mode_title">Waven Guard Mode</string>
+    <string name="onboarding_rhythm_guard_age_hint">Age profile helps Waven Guard recommend safer listening limits.</string>
     <string name="onboarding_rhythm_guard_tip_1">Automatic applies age-aware limits and volume warnings.</string>
     <string name="onboarding_rhythm_guard_tip_3">Manual lets you set the volume cap and daily limit yourself.</string>
     <string name="onboarding_step_progress">%1$d of %2$d</string>
@@ -567,7 +567,7 @@
     <string name="onboarding_media_scan_whitelist">Whitelist Mode: Show only songs from selected folders</string>
     
     <string name="onboarding_complete_title">You\'re All Set!</string>
-    <string name="onboarding_complete_desc">Rhythm is ready. Here is what to try first.</string>
+    <string name="onboarding_complete_desc">Waven is ready. Here is what to try first.</string>
     <string name="onboarding_settings_change">All settings can be changed anytime in Settings</string>
 <string name="onboarding_back">Back</string>
     <string name="onboarding_next">Next</string>
@@ -582,8 +582,8 @@
     <string name="onboarding_grant_permissions">Grant Permissions</string>
     <string name="onboarding_permissions_granted_desc">Access granted. You are ready to continue.</string>
     <string name="onboarding_redirect_settings_desc">Grant the permissions in Android settings to continue.</string>
-    <string name="onboarding_rationale_desc">Rhythm needs these permissions to play your music.</string>
-    <string name="onboarding_permissions_required_desc">Rhythm needs access to your music and notifications.</string>
+    <string name="onboarding_rationale_desc">Waven needs these permissions to play your music.</string>
+    <string name="onboarding_permissions_required_desc">Waven needs access to your music and notifications.</string>
     <string name="onboarding_permission_music_title">Music Library Access</string>
     <string name="onboarding_permission_music_desc">Read your local music files and display them in the app</string>
     <string name="onboarding_permission_bluetooth_title">Bluetooth Connectivity</string>
@@ -594,9 +594,9 @@
     <string name="onboarding_permission_tip_1">Music access is required. Notifications can be granted later.</string>
     <string name="onboarding_permission_tip_2">You can change any permission later in Android settings.</string>
 <string name="onboarding_default_screen_title">Default Landing Screen</string>
-    <string name="onboarding_default_screen_desc">Choose which screen opens when you launch Rhythm</string>
+    <string name="onboarding_default_screen_desc">Choose which screen opens when you launch Waven</string>
     <string name="onboarding_system_volume_title">System Volume Control</string>
-    <string name="onboarding_system_volume_desc">Allow your device\'s physical volume buttons to control Rhythm\'s playback volume.</string>
+    <string name="onboarding_system_volume_desc">Allow your device\'s physical volume buttons to control Waven\'s playback volume.</string>
     <string name="onboarding_auto_queue_title">Auto Add to Queue</string>
     <string name="onboarding_auto_queue_desc">Automatically create a contextual queue from the album/artist when playing a song.</string>
     <string name="onboarding_show_lyrics_title">Show Lyrics</string>
@@ -605,7 +605,7 @@
     <string name="onboarding_lyrics_source_desc">Choose which lyrics source to try first (with automatic fallback to others)</string>
 
     <string name="onboarding_player_theme_title">Playback &amp; Mini Player Themes</string>
-    <string name="onboarding_player_theme_desc">Pick the Rhythm or Expressive look for player and mini player.</string>
+    <string name="onboarding_player_theme_desc">Pick the Waven or Expressive look for player and mini player.</string>
 <string name="onboarding_update_check_failed">Update Check Failed</string>
     <string name="onboarding_ready_to_install">Ready to Install</string>
     <string name="onboarding_downloading_update">Downloading Update</string>
@@ -616,7 +616,7 @@
     <string name="onboarding_enable_updates_title">Enable Updates</string>
     <string name="onboarding_enable_updates_desc">Allow the app to check for and download updates</string>
     <string name="onboarding_periodic_check_title">Periodic Check</string>
-    <string name="onboarding_periodic_check_desc">Check for updates from Rhythm\'s GitHub repo automatically</string>
+    <string name="onboarding_periodic_check_desc">Check for updates from Waven\'s GitHub repo automatically</string>
     <string name="onboarding_update_notifications_title">Update Notifications</string>
     <string name="onboarding_update_notifications_desc">Get notified when new versions are available</string>
     <string name="onboarding_check_interval_desc">How often to check for updates</string>
@@ -664,7 +664,7 @@
     <string name="onboarding_integration_wikipedia_desc">Album metadata and artist descriptions</string>
     <string name="onboarding_integrations_info_title">Privacy Note</string>
     <string name="onboarding_integrations_info_desc">These features send limited data (song titles, artists) to external services. Your personal data and music files stay on your device. You can enable or disable these at any time in Settings.</string>
-<string name="onboarding_stats_title">Rhythm Stats</string>
+<string name="onboarding_stats_title">Waven Stats</string>
     <string name="onboarding_stats_desc">See your listening time, top songs and artists.</string>
     <string name="onboarding_stats_show_home">Show Stats on Home</string>
     <string name="onboarding_stats_show_home_desc">Display a listening stats widget on your home screen</string>
@@ -734,7 +734,7 @@
     <string name="lyrics_editor_short">Editor</string>
     <string name="lyrics_settings_short">Settings</string>
 <string name="song_info_title">Song Information</string>
-    <string name="rhythm_stats">Rhythm Stats</string>
+    <string name="rhythm_stats">Waven Stats</string>
     <string name="file_info">File Info</string>
 <string name="add_to_playlists">Add to Playlists</string>
     <string name="playlist_create_new">Create New Playlist</string>
@@ -746,7 +746,7 @@
     <string name="backup_all_settings_placeholder">All settings, playlists, themes, and library customization</string>
     <string name="backup_restore_tap_placeholder">Restore from files or clipboard with one tap</string>
     <string name="backup_local_storage_placeholder">Backups stored locally on your device for privacy</string>
-    <string name="external_services_desc">Toggle which integrations Rhythm uses for lyrics, artist images, and animated album art. Disable the ones you don\'t need to reduce data usage.</string>
+    <string name="external_services_desc">Toggle which integrations Waven uses for lyrics, artist images, and animated album art. Disable the ones you don\'t need to reduce data usage.</string>
     <string name="lyrics_source_priority_title">Lyrics Source Priority</string>
     <string name="queue_action_title">Adding a song</string>
     <string name="queue_action_choose">What should happen to the current queue?</string>
@@ -761,7 +761,7 @@
 <string name="updates_disabled_message">App updates have been disabled in settings</string>
     <string name="updates_auto_disabled">Automatic update checking is disabled. You can still check manually.</string>
     <string name="updates_up_to_date_message">You are up to date!</string>
-    <string name="updates_check_frequency">How often should Rhythm check for updates?</string>
+    <string name="updates_check_frequency">How often should Waven check for updates?</string>
     <string name="updates_experimental_coming">More experimental features coming soon in future updates</string>
     <string name="settings_interval_every_48_hours">Every 48 hours</string>
     <string name="settings_interval_every_72_hours">Every 72 hours</string>
@@ -910,7 +910,7 @@
     <string name="updates_enable_auto_check">Auto-check</string>
     <string name="updates_channel_title">Update Channel</string>
     <string name="updates_source_title">Update Source</string>
-    <string name="updates_source_desc">Choose which release family Rhythm should use for OTA updates.</string>
+    <string name="updates_source_desc">Choose which release family Waven should use for OTA updates.</string>
     <string name="updates_source_installed">Match Installed Build</string>
     <string name="updates_source_installed_label">Installed Build</string>
     <string name="updates_source_github_label">GitHub Builds</string>
@@ -945,7 +945,7 @@
     <string name="cd_no_song_playing">No song playing</string>
     <string name="cd_search">Search</string>
     <string name="cd_view_all">View all</string>
-    <string name="cd_rhythm_splash">Rhythm</string>
+    <string name="cd_rhythm_splash">Waven</string>
     <string name="cd_remove_from_playlist">Remove from playlist</string>
     <string name="cd_change_language">Change Language</string>
     <string name="cd_open_settings">Open</string>
@@ -994,18 +994,18 @@
     <string name="bottomsheet_irreversible">Irreversible Changes</string>
     <string name="bottomsheet_proceed">Proceed</string>
 
-<string name="service_app_updates">Rhythm Updater</string>
-    <string name="service_update_status">Rhythm Updater Status</string>
-    <string name="service_rhythm_pulse">Rhythm Tips</string>
-    <string name="service_rhythm_guard_alerts">Rhythm Guard Alerts</string>
-    <string name="service_rhythm_guard_timers">Rhythm Guard Timers</string>
-    <string name="service_rhythm_music">Rhythm Music</string>
+<string name="service_app_updates">Waven Updater</string>
+    <string name="service_update_status">Waven Updater Status</string>
+    <string name="service_rhythm_pulse">Waven Tips</string>
+    <string name="service_rhythm_guard_alerts">Waven Guard Alerts</string>
+    <string name="service_rhythm_guard_timers">Waven Guard Timers</string>
+    <string name="service_rhythm_music">Waven Music</string>
     <string name="service_update_status_desc">Status results for background update checks</string>
-    <string name="service_rhythm_pulse_desc">Friendly listening reminders and tips from Rhythm</string>
-    <string name="service_rhythm_guard_alerts_desc">Safety alerts from Rhythm Guard</string>
-    <string name="service_rhythm_guard_timers_desc">Rhythm Guard break and timeout reminders</string>
-    <string name="service_ready">Rhythm is ready.</string>
-    <string name="service_init_failed">Rhythm could not start. Please reopen the app.</string>
+    <string name="service_rhythm_pulse_desc">Friendly listening reminders and tips from Waven</string>
+    <string name="service_rhythm_guard_alerts_desc">Safety alerts from Waven Guard</string>
+    <string name="service_rhythm_guard_timers_desc">Waven Guard break and timeout reminders</string>
+    <string name="service_ready">Waven is ready.</string>
+    <string name="service_init_failed">Waven could not start. Please reopen the app.</string>
 <string name="crash_bug_report">Bug Report</string>
     <string name="crash_restart_app">Restart App</string>
 
@@ -1039,12 +1039,12 @@
     <string name="settings_artist_artwork_source_api_only_desc">Fetch artist artwork from Deezer only</string>
     <string name="settings_artist_artwork_source_disabled">Disabled</string>
     <string name="settings_artist_artwork_source_disabled_desc">Do not fetch or load images for artists</string>
-    <string name="settings_rhythm_stats">Rhythm Stats</string>
+    <string name="settings_rhythm_stats">Waven Stats</string>
     <string name="settings_rhythm_stats_desc">Listening time, top tracks and trends</string>
-    <string name="settings_rhythm_guard">Rhythm Guard</string>
-    <string name="settings_rhythm_guard_list_desc">Listening limits powered by Rhythm Stats</string>
+    <string name="settings_rhythm_guard">Waven Guard</string>
+    <string name="settings_rhythm_guard_list_desc">Listening limits powered by Waven Stats</string>
     <string name="settings_rhythm_guard_mode_title">Protection Mode</string>
-    <string name="settings_rhythm_guard_mode_desc">Choose how Rhythm Guard manages listening health</string>
+    <string name="settings_rhythm_guard_mode_desc">Choose how Waven Guard manages listening health</string>
     <string name="settings_rhythm_guard_mode_auto">Auto</string>
     <string name="settings_rhythm_guard_mode_manual">Manual</string>
     <string name="settings_rhythm_guard_age_label">Age Profile: %1$d</string>
@@ -1074,7 +1074,7 @@
     <string name="settings_rhythm_guard_warning_title">Listening Safety Warning</string>
     <string name="settings_rhythm_guard_warning_high_volume">Volume is above your %1$d%% warning threshold</string>
     <string name="settings_rhythm_guard_warning_daily_exposure">You reached %1$s today; suggested limit is %2$s</string>
-    <string name="settings_rhythm_guard_warning_dialog_title">Rhythm Guard Protection Alert</string>
+    <string name="settings_rhythm_guard_warning_dialog_title">Waven Guard Protection Alert</string>
     <string name="settings_rhythm_guard_warning_dialog_volume_message">System media volume is %1$d%% in real time, above your current protection limit of %2$d%%. Lower volume to reduce hearing risk.</string>
     <string name="settings_rhythm_guard_risk_level_label">Risk severity: %1$s</string>
     <string name="settings_rhythm_guard_risk_action_label">Recommended action: %1$s</string>
@@ -1097,8 +1097,8 @@
     <string name="settings_rhythm_guard_break_dialog_picker_extend_title">Choose break length</string>
     <string name="settings_rhythm_guard_break_dialog_picker_delay_title">Choose delay length</string>
     <string name="settings_rhythm_guard_first_break_dialog_title">About Listening Breaks</string>
-    <string name="settings_rhythm_guard_first_break_dialog_message">Rhythm Guard schedules listening breaks to protect your hearing when daily exposure limits are reached. A break pauses playback and locks controls to ensure your ears get proper rest.\n\nFor this first break, you can choose to turn off Rhythm Guard. However, during subsequent breaks, you will not be able to disable Rhythm Guard until the break time ends. You can always turn it off or adjust settings outside of active breaks.</string>
-    <string name="settings_rhythm_guard_first_break_dialog_turn_off">Turn Off Rhythm Guard</string>
+    <string name="settings_rhythm_guard_first_break_dialog_message">Waven Guard schedules listening breaks to protect your hearing when daily exposure limits are reached. A break pauses playback and locks controls to ensure your ears get proper rest.\n\nFor this first break, you can choose to turn off Waven Guard. However, during subsequent breaks, you will not be able to disable Waven Guard until the break time ends. You can always turn it off or adjust settings outside of active breaks.</string>
+    <string name="settings_rhythm_guard_first_break_dialog_turn_off">Turn Off Waven Guard</string>
     <string name="settings_rhythm_guard_first_break_dialog_start">Start Break</string>
     <string name="settings_rhythm_guard_locked_during_break">Locked during listening break</string>
 
@@ -1110,8 +1110,8 @@
     <string name="settings_rhythm_guard_start_countdown_value">Starts in %1$s</string>
     <string name="settings_rhythm_guard_snapshot_widget_above_limit">Above recommended limit</string>
     <string name="settings_rhythm_guard_snapshot_widget_within_limit">Within recommended limit</string>
-    <string name="settings_rhythm_guard_state_active">Rhythm Guard is Active</string>
-    <string name="settings_rhythm_guard_state_inactive">Rhythm Guard is Inactive</string>
+    <string name="settings_rhythm_guard_state_active">Waven Guard is Active</string>
+    <string name="settings_rhythm_guard_state_inactive">Waven Guard is Inactive</string>
     <string name="settings_rhythm_guard_state_timeout_active">Listening timeout in progress</string>
     <string name="settings_rhythm_guard_state_cooldown_active">Grace period active</string>
     <string name="settings_rhythm_guard_state_timeout_remaining">Break ends in %1$s</string>
@@ -1126,8 +1126,8 @@
     <string name="settings_rhythm_guard_hero_exposure_of">of %1$s</string>
     <string name="settings_rhythm_guard_hero_volume_limit">limit %1$s</string>
     <string name="settings_rhythm_guard_timeout_activity_title">Listening Timeout Active</string>
-    <string name="settings_rhythm_guard_timeout_activity_default_reason">Rhythm Guard paused playback for a listening break</string>
-    <string name="settings_rhythm_guard_timeout_activity_comic_desc">Rhythm Guard paused for a listening break</string>
+    <string name="settings_rhythm_guard_timeout_activity_default_reason">Waven Guard paused playback for a listening break</string>
+    <string name="settings_rhythm_guard_timeout_activity_comic_desc">Waven Guard paused for a listening break</string>
     <string name="settings_rhythm_guard_timeout_activity_extend">Extend break (+%1$d min)</string>
     <string name="settings_rhythm_guard_timeout_activity_exit">Close Timeout Screen</string>
     <string name="settings_rhythm_guard_timeout_activity_close_app">Close App</string>
@@ -1138,22 +1138,22 @@
     <string name="settings_rhythm_guard_alert_threshold_search_title">Exposure Alert Threshold</string>
     <string name="settings_rhythm_guard_alert_threshold_search_desc">Set the daily listening alert limit</string>
     <string name="settings_rhythm_guard_warning_timeout_search_title">Alert Cooldown</string>
-    <string name="settings_rhythm_guard_warning_timeout_search_desc">Cooldown between Rhythm Guard alerts</string>
+    <string name="settings_rhythm_guard_warning_timeout_search_desc">Cooldown between Waven Guard alerts</string>
     <string name="settings_rhythm_guard_post_timeout_cooldown_search_title">Post-Timeout Cooldown</string>
     <string name="settings_rhythm_guard_post_timeout_cooldown_search_desc">Cooldown before another timeout can trigger</string>
     <string name="settings_rhythm_guard_protection_presets_search_title">Protection Presets</string>
     <string name="settings_rhythm_guard_protection_presets_search_desc">Apply Gentle, Balanced, or Strict presets</string>
     <string name="settings_rhythm_guard_break_resume_search_title">Default Break Resume</string>
     <string name="settings_rhythm_guard_break_resume_search_desc">Set the default length of listening breaks</string>
-    <string name="settings_rhythm_guard_enable_search_title">Rhythm Guard Power</string>
-    <string name="settings_rhythm_guard_enable_search_desc">Enable or disable Rhythm Guard protections</string>
-    <string name="settings_rhythm_guard_notification_alert_title">Rhythm Guard Safety Alert</string>
-    <string name="settings_rhythm_guard_notification_timer_active_title">Rhythm Guard Timeout Active</string>
+    <string name="settings_rhythm_guard_enable_search_title">Waven Guard Power</string>
+    <string name="settings_rhythm_guard_enable_search_desc">Enable or disable Waven Guard protections</string>
+    <string name="settings_rhythm_guard_notification_alert_title">Waven Guard Safety Alert</string>
+    <string name="settings_rhythm_guard_notification_timer_active_title">Waven Guard Timeout Active</string>
     <string name="settings_rhythm_guard_notification_timer_active_text">Playback resumes in %1$s.</string>
-    <string name="settings_rhythm_guard_notification_timer_scheduled_title">Rhythm Guard Break Scheduled</string>
+    <string name="settings_rhythm_guard_notification_timer_scheduled_title">Waven Guard Break Scheduled</string>
     <string name="settings_rhythm_guard_notification_timer_scheduled_text">A listening break starts in %1$s.</string>
     <string name="settings_rhythm_guard_notification_tap_open">Tap to view timeout details.</string>
-<string name="stats_title">Rhythm Stats</string>
+<string name="stats_title">Waven Stats</string>
     <string name="stats_today">Today</string>
     <string name="stats_this_week">This Week</string>
     <string name="stats_this_month">This Month</string>
@@ -1166,7 +1166,7 @@
     <string name="home_top_artists_subtitle">Your favorite musicians</string>
 <string name="cd_reorder_home_sections">Reorder home sections</string>
     <string name="cd_remove">Remove</string>
-    <string name="cd_rhythm_logo">Rhythm Logo</string>
+    <string name="cd_rhythm_logo">Waven Logo</string>
     <string name="cd_telegram_support">Telegram Support</string>
 <string name="artists_title">Artists</string>
     <string name="artist_multi_parsing">Multi-Artist Parsing</string>
@@ -1372,7 +1372,7 @@
     <string name="settings_cache_info_3">Cached data rebuilds automatically as you browse</string>
     <string name="settings_cache_info_4">Auto-trim keeps cache within your size limit</string>
 <string name="updates_status_error">Error</string>
-    <string name="updates_rhythm_logo_cd">Rhythm Logo</string>
+    <string name="updates_rhythm_logo_cd">Waven Logo</string>
     <string name="updates_version_prefix">V %1$s</string>
     <string name="updates_released_prefix">Released: %1$s</string>
     <string name="updates_unknown_error">Unknown error occurred</string>
@@ -1389,7 +1389,7 @@
     <string name="settings_interval_every_12_hours">Every 12 hours</string>
     <string name="settings_interval_once_a_day">Once a day</string>
     <string name="settings_interval_once_a_week">Once a week</string>
-<string name="streaming_integration_title">Rhythm Go</string>
+<string name="streaming_integration_title">Waven Go</string>
     <string name="streaming_integration_services">Integration Services</string>
     <string name="streaming_integration_services_empty">No services connected yet</string>
     <string name="streaming_settings_title">Settings</string>
@@ -1397,7 +1397,7 @@
     <string name="streaming_settings_group_actions">Actions</string>
     <string name="streaming_settings_preferred_service">Preferred Service</string>
     <string name="streaming_settings_quality">Streaming Quality</string>
-    <string name="streaming_settings_service_sheet_desc">Choose which connected service Rhythm Go should prioritize by default.</string>
+    <string name="streaming_settings_service_sheet_desc">Choose which connected service Waven Go should prioritize by default.</string>
     <string name="streaming_settings_quality_sheet_desc">Select your preferred audio quality for streaming playback.</string>
     <string name="streaming_quality_low">Low</string>
     <string name="streaming_quality_normal">Normal</string>
@@ -1407,7 +1407,7 @@
     <string name="streaming_quality_normal_desc">Balanced quality and data usage (~160 kbps).</string>
     <string name="streaming_quality_high_desc">High quality audio (~320 kbps).</string>
     <string name="streaming_quality_lossless_desc">Best quality where supported (FLAC/ALAC).</string>
-    <string name="streaming_settings_group_wellbeing">Rhythm Insights</string>
+    <string name="streaming_settings_group_wellbeing">Waven Insights</string>
     <string name="streaming_open_full_settings">Open Full Settings</string>
     <string name="streaming_open_full_settings_desc">Open app-wide settings shared across modes</string>
     <string name="streaming_switch_to_local_mode">Switch to Local Mode</string>
@@ -1432,7 +1432,7 @@
     <string name="streaming_service_setup_password">Password</string>
     <string name="streaming_service_setup_password_hint">Enter your account password</string>
     <string name="streaming_service_setup_remember_password">Remember password on this device</string>
-    <string name="streaming_service_setup_remember_password_desc">Store credentials locally so Rhythm can reconnect automatically later.</string>
+    <string name="streaming_service_setup_remember_password_desc">Store credentials locally so Waven can reconnect automatically later.</string>
     <string name="streaming_service_setup_connecting">Connecting…</string>
     <string name="streaming_service_setup_disconnecting">Disconnecting…</string>
     <string name="streaming_service_setup_action_hint">Fill in the required fields to connect this service.</string>
@@ -1440,7 +1440,7 @@
     <string name="streaming_service_setup_disconnect">Disconnect</string>
     <string name="streaming_service_setup_connected_as">Connected as %1$s</string>
     <string name="streaming_service_setup_lan_hairpin_tip">Tip: If connecting to a domain name fails on local Wi-Fi but works on mobile data, your router may lack NAT loopback (Hairpin NAT). Try using your server\'s local IP address (e.g. 192.168.x.x) or configure local DNS.</string>
-    <string name="streaming_local_network_permission_required">Local network access is blocked. Allow Rhythm to find and connect to devices on local networks in Android permissions to reach your LAN server.</string>
+    <string name="streaming_local_network_permission_required">Local network access is blocked. Allow Waven to find and connect to devices on local networks in Android permissions to reach your LAN server.</string>
     <string name="streaming_local_network_permission_banner_title">Local network access required</string>
     <string name="streaming_grant_local_network_permission">Allow local network access</string>
     <string name="streaming_open_app_settings">Open app settings</string>
@@ -1604,7 +1604,7 @@
     <string name="settings_bluetooth_lyrics_enabled">Notification Lyrics</string>
     <string name="settings_bluetooth_lyrics_enabled_desc">Send live lyrics to connected Bluetooth displays</string>
     <string name="exp_go_mode">Go Mode</string>
-    <string name="exp_go_mode_desc">Switch to Rhythm Go streaming mode</string>
+    <string name="exp_go_mode_desc">Switch to Waven Go streaming mode</string>
 <string name="settings_home_section_order">Section Order</string>
     <string name="settings_home_section_order_desc">Reorder home sections</string>
     <string name="settings_home_greeting_search">Show Greeting</string>
@@ -1615,13 +1615,13 @@
     <string name="settings_home_discover_carousel_desc">Show discover carousel</string>
     <string name="settings_home_carousel_auto_scroll">Carousel Auto Scroll</string>
     <string name="settings_home_carousel_auto_scroll_desc">Auto-scroll carousel</string>
-<string name="settings_notifications_rhythm_guard_alerts">Rhythm Guard Safety Alerts</string>
+<string name="settings_notifications_rhythm_guard_alerts">Waven Guard Safety Alerts</string>
     <string name="settings_notifications_rhythm_guard_alerts_desc">Notify when listening risk warnings are triggered</string>
-    <string name="settings_notifications_rhythm_guard_timers">Rhythm Guard Break Timers</string>
+    <string name="settings_notifications_rhythm_guard_timers">Waven Guard Break Timers</string>
     <string name="settings_notifications_rhythm_guard_timers_desc">Show countdown alerts during scheduled breaks</string>
-    <string name="settings_notifications_rhythm_pulse">Rhythm Tips</string>
+    <string name="settings_notifications_rhythm_pulse">Waven Tips</string>
     <string name="settings_notifications_rhythm_pulse_desc">Friendly reminders and listening tips.</string>
-    <string name="settings_notifications_rhythm_pulse_interval">Rhythm Tips Interval</string>
+    <string name="settings_notifications_rhythm_pulse_interval">Waven Tips Interval</string>
     <string name="settings_notifications_rhythm_pulse_interval_desc">How often tips notifications are delivered</string>
 <string name="settings_expressive_shapes_enabled">Expressive Shapes</string>
     <string name="settings_expressive_shapes_enabled_search_desc">Custom UI shapes</string>
@@ -1702,7 +1702,7 @@
     <string name="settings_miniplayer_tablet_layout">Tablet Layout on Phone</string>
     <string name="settings_miniplayer_tablet_layout_desc">Use tablet-style miniplayer on phones</string>
 <string name="settings_scanning">Scanning</string>
-<string name="search_settings_hint">Search Rhythm Settings…</string>
+<string name="search_settings_hint">Search Waven Settings…</string>
     <string name="clear_search">Clear search</string>
     <string name="no_results_found">No results found</string>
     <string name="try_different_search">Try a different search term</string>
@@ -1738,7 +1738,7 @@
     <string name="theme_font_invalid">Invalid font file format</string>
     <string name="ui_apply">Apply</string>
 
-    <string name="crashactivity_uh_oh_looks_like">Uh oh! Looks like Rhythm hit a sour note!</string>
+    <string name="crashactivity_uh_oh_looks_like">Uh oh! Looks like Waven hit a sour note!</string>
     <string name="crashactivity_dont_fret_our_app">Don\'t fret! Our app just had a little \'oopsie\'. Please share the crash details below – it\'s like a secret message for our developers to fix things! Then, let\'s try that again, shall we?</string>
     <string name="crashactivity_secret_crash_scrolls">Secret Crash Scrolls</string>
     <string name="crashactivity_share">Share</string>
@@ -1830,7 +1830,7 @@
     <string name="onboardingscreen_tap_the_remove_action">Tap the remove action to update folder access</string>
     <string name="onboardingscreen_interaction">Interaction</string>
     <string name="onboardingscreen_choose_your_playback_mode">Choose Your Playback Mode</string>
-    <string name="onboardingscreen_rhythm_go">Rhythm GO</string>
+    <string name="onboardingscreen_rhythm_go">Waven GO</string>
     <string name="onboardingscreen_mode_local_desc">Play audio files stored on your device</string>
     <string name="onboardingscreen_mode_streaming_desc">Stream from Jellyfin or Subsonic servers</string>
     <string name="onboardingscreen_playback_mode_tips">Which mode fits you</string>
@@ -1868,7 +1868,7 @@
     <string name="rhythmwidgetpreview_str_12_vertical_widget">1×2 Vertical Widget</string>
     <string name="rhythmwidgetpreview_str_32_medium_widget">3×2 Medium Widget</string>
     <string name="rhythmmusicwidget_album_art_placeholder">Album Art Placeholder</string>
-    <string name="rhythmwidgetpreview_rhythm_glance_widget_previews">Rhythm Glance Widget Previews</string>
+    <string name="rhythmwidgetpreview_rhythm_glance_widget_previews">Waven Glance Widget Previews</string>
     <string name="rhythmwidgetpreview_str_11_compact_widget">1×1 Compact Widget</string>
     <string name="rhythmwidgetpreview_str_21_horizontal_strip">2×1 Horizontal Strip</string>
     <string name="rhythmwidgetpreview_str_22_small_widget">2×2 Small Widget</string>
@@ -1910,7 +1910,7 @@
     <string name="betaprogrampopup_early_access">Early Access</string>
     <string name="betaprogrampopup_shape_the_future">Shape the Future</string>
     <string name="betaprogrampopup_direct_feedback">Direct Feedback</string>
-    <string name="betaprogrampopup_youre_part_of_an">You\'re part of an exclusive group helping shape the future of Rhythm music player</string>
+    <string name="betaprogrampopup_youre_part_of_an">You\'re part of an exclusive group helping shape the future of Waven music player</string>
     <string name="betaprogrampopup_start_exploring">Start Exploring</string>
     <string name="switchmodedialog_switch_play">Switch &amp; Play</string>
     <string name="fullscreenlyricsview_cover_artwork">Cover Artwork</string>
@@ -1973,7 +1973,7 @@
     <string name="lyricssourcesettingsscreen_retry_using_fallbacks">Retry using fallbacks</string>
     <string name="lyricssourcesettingsscreen_embedded_lyrics_are_stored">Embedded lyrics live in your audio files</string>
     <string name="miniplayercustomizationsettingsscreen_miniplayer_theme">MiniPlayer Theme</string>
-    <string name="miniplayercustomizationsettingsscreen_choose_between_rhythm_default">Choose Rhythm Default or Expressive</string>
+    <string name="miniplayercustomizationsettingsscreen_choose_between_rhythm_default">Choose Waven Default or Expressive</string>
     <string name="miniplayercustomizationsettingsscreen_integrated_directly_into_the">Integrated into the MiniPlayer background</string>
     <string name="performancesettingsscreen_performance">Lite Mode</string>
     <string name="performancesettingsscreen_disable_haptics">Disable Haptics</string>
@@ -1990,7 +1990,7 @@
     <string name="rhythmguardsettingsscreen_none">None</string>
     <string name="rhythmguardsettingsscreen_general_settings">General Settings</string>
     <string name="rhythmguardsettingsscreen_library_data">Library Data</string>
-    <string name="rhythmguardsettingsscreen_stats_rhythm_guard">Stats &amp; Rhythm Guard</string>
+    <string name="rhythmguardsettingsscreen_stats_rhythm_guard">Stats &amp; Waven Guard</string>
     <string name="settingsscreen_audio_offload">Audio Offload</string>
     <string name="settingsscreen_audio_equalizer">Audio Equalizer</string>
     <string name="settingssearch_settings_suggestions">Settings Suggestions</string>
@@ -2048,7 +2048,7 @@
     <string name="widget_theme_translucent_dark_desc">Frosted glass background over your wallpaper</string>
     <string name="widget_theme_solid_purple">Solid Purple</string>
     <string name="widget_theme_solid_purple_signature">Solid Purple (Signature)</string>
-    <string name="widget_theme_solid_purple_desc">Deep purple background with signature Rhythm accents</string>
+    <string name="widget_theme_solid_purple_desc">Deep purple background with signature Waven accents</string>
     <string name="widget_theme_glance_suffix">%1$s (Glance widgets only)</string>
     <string name="unit_dp">%1$ddp</string>
 <string name="settings_suggestions">Settings Suggestions</string>
@@ -2076,7 +2076,7 @@
     <string name="font_inter_desc">Clean and modern sans-serif font, highly readable</string>
     <string name="font_jetbrains_desc">Monospace font perfect for technical content</string>
     <string name="font_quicksand_desc">Rounded font with a softer, friendlier appearance</string>
-<string name="color_scheme_default_title">Rhythm Default</string>
+<string name="color_scheme_default_title">Waven Default</string>
     <string name="color_scheme_default_desc">Material 3 baseline purple with rosy pink accents</string>
     <string name="color_scheme_warm_title">Warm Sunset</string>
     <string name="color_scheme_warm_desc">Cozy orange and red tones for a warm atmosphere</string>
@@ -2154,7 +2154,7 @@
     <string name="device_configuration_custom_preset">Custom Preset</string>
     <string name="device_configuration_custom">Custom</string>
     <string name="device_configuration_active_profile_label">Active Profile: %1$s</string>
-    <string name="device_configuration_share_subject">Rhythm EQ Profile: %1$s</string>
+    <string name="device_configuration_share_subject">Waven EQ Profile: %1$s</string>
     <string name="device_configuration_share_title">Share EQ Profile</string>
     <string name="device_configuration_edit_device">Edit Device</string>
     <string name="device_configuration_add_device">Add Device</string>
@@ -2198,9 +2198,9 @@
         <item quantity="one">Export %1$d playlist to:</item>
         <item quantity="other">Export %1$d playlists to:</item>
     </plurals>
-<string name="dialog_switch_to_go">Switch to Rhythm Go?</string>
+<string name="dialog_switch_to_go">Switch to Waven Go?</string>
     <string name="dialog_switch_to_local">Switch to Local?</string>
-    <string name="dialog_switch_to_go_desc">This item belongs to Rhythm Go. Switch to Streaming Mode now to stream and play it?</string>
+    <string name="dialog_switch_to_go_desc">This item belongs to Waven Go. Switch to Streaming Mode now to stream and play it?</string>
     <string name="dialog_switch_to_local_desc">This item belongs to your Local Library. Switch to Local Mode now to play your offline tracks?</string>
 
 <string name="eq_preset_flat">Flat</string>
@@ -2369,7 +2369,7 @@
     <string name="carousel_style_hero_desc">1 side peek album</string>
 
     <!-- Widget preview sample text (launcher picker previews only, not user-facing copy) -->
-    <string name="widget_preview_brand" translatable="false">Rhythm</string>
+    <string name="widget_preview_brand" translatable="false">Waven</string>
     <string name="widget_preview_title" translatable="false">Midnight Drive</string>
     <string name="widget_preview_subtitle" translatable="false">Neon Waves</string>
     <string name="widget_preview_lyric_active" translatable="false">Forever running through the night</string>
@@ -2377,7 +2377,7 @@
     <string name="widget_preview_stats_time" translatable="false">12h 30m</string>
     <string name="widget_preview_stats_label" translatable="false">listening</string>
     <string name="widget_preview_stats_streak" translatable="false">30</string>
-<string name="theme_rhythm">Rhythm</string>
+<string name="theme_rhythm">Waven</string>
     <string name="theme_expressive">Expressive</string>
     <string name="settings_managed_by_expressive_shapes">Managed by Expressive Shapes</string>
 <string name="shape_target_album_art">Album Artwork</string>
@@ -2428,7 +2428,7 @@
     <string name="backup_restore_section_collection">Collection</string>
     <string name="backup_restore_section_collection_desc">Playlists, favorites, hidden folders, and pins</string>
     <string name="backup_restore_section_insight">Insight</string>
-    <string name="backup_restore_section_insight_desc">Play counts, listening stats, genres, and Rhythm Guard</string>
+    <string name="backup_restore_section_insight_desc">Play counts, listening stats, genres, and Waven Guard</string>
     <string name="backup_restore_status_included">Included</string>
     <string name="backup_restore_status_excluded">Excluded</string>
     <plurals name="backup_restore_sections_enabled">
@@ -2550,7 +2550,7 @@
     <string name="player_background_style_desc">Choose how the expressive player background is drawn</string>
     <string name="player_material_background_style_desc">Choose clean surface or blurred album backdrop</string>
     <string name="player_background_style_default">Default</string>
-    <string name="player_background_style_ambient_rhythm_title">Rhythm Player Background</string>
+    <string name="player_background_style_ambient_rhythm_title">Waven Player Background</string>
     <string name="player_background_style_accent">Accent</string>
     <string name="player_background_style_ambient">Ambient</string>
     <string name="player_merge_controls">Merge Lyrics &amp; Favorite into Bottom Bar</string>
@@ -2672,7 +2672,7 @@
     <string name="settings_search_api_ytmusic_desc">Artist images and album artwork</string>
     <string name="widget_cookie_description">A cookie-shaped mini player showing your album art with play, previous, and next buttons.</string>
     <string name="widget_stats_description">See how many days in a row you\'ve listened to music — plus your best streak ever.</string>
-    <string name="widget_cookie_section_title">Rhythm Cookie Widget</string>
+    <string name="widget_cookie_section_title">Waven Cookie Widget</string>
     <string name="widget_cookie_bottom_left">Bottom Left Action</string>
     <string name="widget_cookie_bottom_right">Bottom Right Action</string>
     <string name="widget_cookie_action_skip">Skip Track</string>
@@ -2686,7 +2686,7 @@
     <string name="widget_cookie_action_favorite_desc">Toggles the current song favorite state</string>
     <string name="widget_cookie_action_none">None</string>
     <string name="widget_cookie_action_none_desc">Hides this corner button</string>
-    <string name="widget_stats_section_title">Rhythm Stats Widget</string>
+    <string name="widget_stats_section_title">Waven Stats Widget</string>
     <string name="widget_stats_time_range">Listening Time Range</string>
     <string name="widget_stats_range_all_time">All Time</string>
     <string name="widget_stats_range_all_time_desc">Total listening time since you started</string>
@@ -2709,15 +2709,15 @@
     <string name="add_to_playlist_named">Add to %1$s</string>
     <string name="released_on">Released: %1$s</string>
     <!-- Widget content descriptions -->
-    <string name="rhythmcookiewidget_rhythm_logo">Rhythm Logo</string>
+    <string name="rhythmcookiewidget_rhythm_logo">Waven Logo</string>
     <string name="rhythmlyricswidget_no_lyrics_available">No lyrics available</string>
-    <string name="rhythmlyricswidget_tagline">Your Music, Your Rhythm</string>
-    <string name="rhythmlyricswidget_open_to_play">Open Rhythm to play some music</string>
+    <string name="rhythmlyricswidget_tagline">Your Music, Your Way</string>
+    <string name="rhythmlyricswidget_open_to_play">Open Waven to play some music</string>
     <string name="rhythmstatswidget_listening">listening</string>
     <string name="rhythmwidgetpreview_lyrics_widget">Lyrics Widget</string>
     <string name="rhythmwidgetpreview_lyrics_3x2">Lyrics Widget — 3×2</string>
     <string name="rhythmwidgetpreview_lyrics_4x3">Lyrics Widget — 4×3</string>
-    <string name="rhythmwidgetpreview_cookie_widget">Rhythm Cookie Widget</string>
+    <string name="rhythmwidgetpreview_cookie_widget">Waven Cookie Widget</string>
     <string name="rhythmwidgetpreview_cookie_2x2">Cookie Widget — 2×2</string>
     <string name="rhythmwidgetpreview_cookie_resized_wide">Cookie Widget — resized wide</string>
     <!-- Player theme presets -->
@@ -2743,9 +2743,9 @@
     <string name="tile_playing_format">Playing: %1$s</string>
     <string name="tile_paused_format">Paused: %1$s</string>
     <!-- Settings & dialogs -->
-    <string name="backup_clip_label">Rhythm Backup</string>
-    <string name="crashlog_clip_label">Rhythm Crash Log</string>
-    <string name="rhythmguardsettingsscreen_status">Rhythm Guard Status</string>
+    <string name="backup_clip_label">Waven Backup</string>
+    <string name="crashlog_clip_label">Waven Crash Log</string>
+    <string name="rhythmguardsettingsscreen_status">Waven Guard Status</string>
     <string name="betaprogrampopup_early_access_desc">Try new features before official release</string>
     <string name="betaprogrampopup_shape_the_future_desc">Your feedback directly influences development</string>
     <string name="betaprogrampopup_direct_feedback_desc">Communicate directly with the development team</string>
@@ -2893,8 +2893,8 @@
     <string name="streaming_downloading">Downloading&#8230;</string>
     <string name="streaming_remove_download">Remove Download</string>
     <string name="streaming_downloaded">Downloaded</string>
-    <string name="rhythm_go_offline_toast">Rhythm Go is offline</string>
-    <string name="rhythm_go_online_toast">Rhythm Go is back online</string>
+    <string name="rhythm_go_offline_toast">Waven Go is offline</string>
+    <string name="rhythm_go_online_toast">Waven Go is back online</string>
     <string name="streaming_downloaded_albums">Downloaded Albums</string>
     <string name="streaming_offline_lossless">Lossless</string>
     <string name="streaming_offline_complete_lossless">Downloaded • Lossless</string>
@@ -2990,8 +2990,8 @@
     <string name="viper_engine_status_subtitle">ViPER4Android DSP Monitor</string>
     <string name="viper_engine_upstream">ViPER4Android on GitHub</string>
 
-    <!-- Rhythm Haptics -->
-    <string name="settings_rhythm_haptics">Rhythm Haptics</string>
+    <!-- Waven Haptics -->
+    <string name="settings_rhythm_haptics">Waven Haptics</string>
     <string name="settings_rhythm_haptics_desc">Vibrate in time with music</string>
     <string name="settings_rhythm_haptics_config">Configuration</string>
     <string name="settings_rhythm_haptics_mode">Haptic Style</string>
@@ -3033,17 +3033,17 @@
     <string name="extra_control_bookmarks_desc">Save &amp; jump to timestamps</string>
     <string name="share_lyrics_card_title">Share Lyrics Card</string>
     <string name="share_lyrics_card_selection">Select 1 to 4 lines (%1$d/4)</string>
-    <string name="stats_recap">ReRhythm</string>
+    <string name="stats_recap">Waven Recap</string>
     <string name="stats_recap_desc">Spin back through your year in sound</string>
     <string name="home_rerhythm_launch_tagline">Spin your year in sound</string>
-    <string name="recap_hub_title">ReRhythm</string>
+    <string name="recap_hub_title">Waven Recap</string>
     <string name="recap_hub_status_in_progress">Still spinning</string>
     <string name="recap_hub_status_complete">Full setlist</string>
     <plurals name="recap_hub_summary">
         <item quantity="one">%1$s min · %2$d active day</item>
         <item quantity="other">%1$s min · %2$d active days</item>
     </plurals>
-    <string name="recap_hub_play">Play ReRhythm</string>
+    <string name="recap_hub_play">Play Waven Recap</string>
     <string name="recap_hub_privacy">Mixed locally on your device. Zero clouds attached.</string>
     <string name="recap_step_intro">Warm-up</string>
     <string name="recap_step_minutes">Airtime</string>
@@ -3081,15 +3081,15 @@
     <string name="recap_habits_headline">How you kept\nthe beat</string>
     <string name="recap_habits_longest_label">Longest jam</string>
     <string name="recap_personality_badge">Sound persona</string>
-    <string name="recap_brand_short">ReRhythm %1$02d</string>
-    <string name="recap_brand_name">ReRhythm</string>
+    <string name="recap_brand_short">Waven Recap %1$02d</string>
+    <string name="recap_brand_name">Waven Recap</string>
     <string name="recap_summary_minutes">minutes</string>
     <string name="recap_summary_top_artists">Top headliners</string>
     <string name="recap_summary_top_songs">Top tracks</string>
     <string name="recap_summary_genre">Top vibe</string>
     <string name="recap_summary_personality">Persona</string>
     <string name="recap_summary_replay">Play again</string>
-    <string name="recap_summary_share">Share ReRhythm</string>
+    <string name="recap_summary_share">Share Waven Recap</string>
     <string name="recap_share_title">Share Card</string>
     <string name="recap_share_save">Save</string>
     <string name="recap_share_share">Share</string>
@@ -3467,7 +3467,7 @@
     <string name="settings_scan_library_now_desc">Rescan storage for songs, albums, and artists</string>
     <string name="library_manual_scan_started">Scanning music library…</string>
     <string name="settings_auto_play_on_launch">Auto-Play on App Launch</string>
-    <string name="settings_auto_play_on_launch_desc">Resume queue playback when Rhythm opens</string>
+    <string name="settings_auto_play_on_launch_desc">Resume queue playback when Waven opens</string>
     <string name="settings_infinite_shuffle">Infinite Shuffle</string>
     <string name="settings_infinite_shuffle_desc">Keep adding random songs when shuffle ends</string>
     <string name="settings_material_move_controls_up">Move Controls Up</string>
@@ -3484,8 +3484,8 @@
     <string name="action_skip">Skip</string>
     <string name="rhythm_theme_doom_title">Doom</string>
     <string name="rhythm_theme_winter_title">Winter</string>
-    <string name="exp_section_rhythm_themes">Rhythm Themes</string>
-    <string name="exp_rhythm_themes">Rhythm Themes</string>
+    <string name="exp_section_rhythm_themes">Waven Themes</string>
+    <string name="exp_rhythm_themes">Waven Themes</string>
     <string name="rhythm_themes_configuration">Theme Configuration</string>
     <string name="rhythm_themes_mode_title">Activation Mode</string>
     <string name="rhythm_themes_mode_desc">Activate automatically on scheduled dates or pin a pack manually</string>
@@ -3507,7 +3507,7 @@
     <string name="exp_rhythm_themes_effects">Theme Visual Effects</string>
     <string name="exp_rhythm_themes_effects_desc">Show ambient animations and reactive visual effects when active</string>
     <string name="exp_rhythm_themes_effects_battery_saver">Paused while Battery Saver is enabled</string>
-    <string name="search_index_rhythm_themes_title">Rhythm Themes</string>
+    <string name="search_index_rhythm_themes_title">Waven Themes</string>
     <string name="search_index_rhythm_themes_desc">Configure automatic or manual seasonal and event theme packs</string>
     <string name="search_index_rhythm_themes_blend_title">Theme Blend Style</string>
     <string name="search_index_rhythm_themes_blend_desc">Choose Full Palette or Tint Existing color blending</string>
