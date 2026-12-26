@@ -1,0 +1,55 @@
+{
+  "name": "rhythm-desktop",
+  "productName": "Rhythm",
+  "version": "1.0.1",
+  "description": "Rhythm music player for Windows: lossless playback and synced lyrics",
+  "author": "Rhythm Desktop contributors",
+  "license": "GPL-3.0-or-later",
+  "main": "src/main/main.js",
+  "scripts": {
+    "setup": "node scripts/setup.js",
+    "start": "electron .",
+    "test": "node --test test/*.test.js",
+    "e2e": "node test/e2e.js",
+    "dist": "electron-builder --win nsis"
+  },
+  "build": {
+    "appId": "app.rhythm.desktop",
+    "productName": "Rhythm",
+    "files": [
+      "src/**/*",
+      "package.json",
+      "LICENSE",
+      "NOTICE.md"
+    ],
+    "extraResources": [
+      {
+        "from": "vendor/mpv",
+        "to": "mpv"
+      }
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "Rhythm-Setup-${version}.exe"
+    },
+    "electronLanguages": [
+      "en-US"
+    ]
+  },
+  "dependencies": {
+    "@material/material-color-utilities": "^0.3.0",
+    "js-yaml": "^4.3.3",
+    "music-metadata": "^11.16.1"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "playwright-core": "^1.66.1"
+  }
+}
