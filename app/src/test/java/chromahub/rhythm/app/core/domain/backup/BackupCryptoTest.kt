@@ -50,6 +50,9 @@ class BackupCryptoTest {
         assertNotNull(safe)
         assertEquals(File(baseDir, "artist_daft_punk.jpg").canonicalPath, safe?.canonicalPath)
 
+        assertNotNull(BackupCrypto.sanitizeChildPath(baseDir, "...And Dots_1a2b.jpg"))
+
+        assertNull(BackupCrypto.sanitizeChildPath(baseDir, ".."))
         assertNull(BackupCrypto.sanitizeChildPath(baseDir, "../outside.jpg"))
         assertNull(BackupCrypto.sanitizeChildPath(baseDir, "../../etc/passwd"))
         assertNull(BackupCrypto.sanitizeChildPath(baseDir, "/absolute/path.jpg"))

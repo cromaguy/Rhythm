@@ -20,6 +20,7 @@ import android.media.audiofx.AudioEffect
 import android.net.Uri
 import android.provider.MediaStore
 import android.util.Log
+import chromahub.rhythm.app.core.domain.backup.BackupPayload
 import chromahub.rhythm.app.infrastructure.service.player.MissingLocalMediaClassifier
 import chromahub.rhythm.app.shared.data.model.AutoEQDatabase
 import chromahub.rhythm.app.shared.data.model.AutoEQProfile
@@ -143,6 +144,7 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
         val backupJson: String,
         val sections: AppSettings.BackupRestoreSections,
         val passphrase: String? = null,
+        val archiveUri: Uri? = null,
         val onResult: (Boolean) -> Unit
     )
 
@@ -2733,7 +2735,8 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
                     val success = repository.backupRestoreManager.restoreFromBackupPayload(
                         queued.backupJson,
                         queued.sections,
-                        queued.passphrase
+                        queued.passphrase,
+                        queued.archiveUri
                     )
                     if (success) {
                         reloadPlaylistsFromSettings()
@@ -3357,7 +3360,7 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
     suspend fun createBackupPayload(
         sections: AppSettings.BackupRestoreSections = AppSettings.BackupRestoreSections(),
         passphrase: String? = null
-    ): String {
+    ): BackupPayload {
         ensurePlaylistsSaved()
         return repository.backupRestoreManager.createBackupPayload(sections, passphrase)
     }
@@ -3380,16 +3383,18 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
 
     /**
      * Restores app data from a backup JSON string. If a media scan is active,
-     * the restore is queued until the scan finishes.
+     * the restore is queued until the scan finishes. [archiveUri] is the file the
+     * JSON was read from, which holds the backed-up images.
      */
     fun restoreFromBackup(
         backupJson: String,
         sections: AppSettings.BackupRestoreSections = AppSettings.BackupRestoreSections(),
-        passphrase: String? = null
+        passphrase: String? = null,
+        archiveUri: Uri? = null
     ) {
         if (_isLibraryRefreshing.value || _isMediaScanning.value) {
             Log.d(TAG, "Media scan is active. Queueing backup restore.")
-            pendingRestore = QueuedRestore(backupJson, sections, passphrase) { success ->
+            pendingRestore = QueuedRestore(backupJson, sections, passphrase, archiveUri) { success ->
                 if (success) {
                     _restoreResult.value = RestoreResult.Success(wasQueued = true)
                 } else {
@@ -3400,7 +3405,7 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
         } else {
             Log.d(TAG, "No active scan. Applying non-blocking atomic backup restore.")
             viewModelScope.launch(Dispatchers.IO) {
-                val success = repository.backupRestoreManager.restoreFromBackupPayload(backupJson, sections, passphrase)
+                val success = repository.backupRestoreManager.restoreFromBackupPayload(backupJson, sections, passphrase, archiveUri)
                 withContext(Dispatchers.Main) {
                     if (success) {
                         reloadPlaylistsFromSettings()

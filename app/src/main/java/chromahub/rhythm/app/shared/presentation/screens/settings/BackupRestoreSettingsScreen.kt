@@ -218,6 +218,7 @@ fun BackupRestoreSettingsScreen(onBackClick: () -> Unit) {
     var showBackupSelectionSheet by remember { mutableStateOf(false) }
     var showRestoreSelectionSheet by remember { mutableStateOf(false) }
     var pendingRestorePayload by remember { mutableStateOf<String?>(null) }
+    var pendingRestoreUri by remember { mutableStateOf<Uri?>(null) }
     var pendingBackupSections by remember { mutableStateOf(AppSettings.BackupRestoreSections()) }
     var backupSections by remember { mutableStateOf(AppSettings.BackupRestoreSections()) }
     var restoreSections by remember { mutableStateOf(AppSettings.BackupRestoreSections()) }
@@ -293,7 +294,7 @@ fun BackupRestoreSettingsScreen(onBackClick: () -> Unit) {
                         isCreatingBackup = true
                         HapticUtils.performHapticFeedback(context, haptics, HapticType.HEAVY)
 
-                        val backupJson = musicViewModel.createBackupPayload(
+                        val backup = musicViewModel.createBackupPayload(
                             sections = pendingBackupSections,
                             passphrase = pendingBackupPassphrase
                         )
@@ -303,7 +304,7 @@ fun BackupRestoreSettingsScreen(onBackClick: () -> Unit) {
                             val outputStream = context.contentResolver.openOutputStream(uri)
                                 ?: throw IllegalStateException("Unable to open backup destination")
                             outputStream.use { stream ->
-                                BackupArchive.writeArchive(backupJson, stream)
+                                BackupArchive.writeArchive(backup, stream)
                             }
                         }
 
@@ -317,7 +318,8 @@ fun BackupRestoreSettingsScreen(onBackClick: () -> Unit) {
                             requiresRestart = false
                         )
 
-                        BackupClipboard.copyIfSmall(context, backupJson)
+                        // Images only travel in the file, so the clipboard gets complete backups or nothing
+                        if (backup.images.isEmpty()) BackupClipboard.copyIfSmall(context, backup.json)
                     } catch (e: Exception) {
                         showError(context.getString(R.string.backup_failed_to_create, e.message))
                     } finally {
@@ -349,6 +351,7 @@ fun BackupRestoreSettingsScreen(onBackClick: () -> Unit) {
 
                         if (!backupJson.isNullOrEmpty()) {
                             pendingRestorePayload = backupJson
+                            pendingRestoreUri = uri
                             restoreSections = AppSettings.BackupRestoreSections()
                             showRestoreSelectionSheet = true
                         } else {
@@ -381,6 +384,7 @@ fun BackupRestoreSettingsScreen(onBackClick: () -> Unit) {
                     val backupJson = clip.getItemAt(0).coerceToText(context)?.toString()
                     if (!backupJson.isNullOrBlank()) {
                         pendingRestorePayload = backupJson
+                        pendingRestoreUri = null
                         restoreSections = AppSettings.BackupRestoreSections()
                         showRestoreSelectionSheet = true
                     } else {
@@ -404,7 +408,7 @@ fun BackupRestoreSettingsScreen(onBackClick: () -> Unit) {
     ) {
         isPreparingRestore = true
         HapticUtils.performHapticFeedback(context, haptics, HapticType.HEAVY)
-        musicViewModel.restoreFromBackup(backupJson, sections, passphrase)
+        musicViewModel.restoreFromBackup(backupJson, sections, passphrase, pendingRestoreUri)
     }
 
     val infiniteTransition = rememberInfiniteTransition(label = "backup_animations")
@@ -648,7 +652,6 @@ fun BackupRestoreSettingsScreen(onBackClick: () -> Unit) {
                             onToggleChange = {
                                 HapticUtils.performHapticFeedback(context, haptics, HapticType.LIGHT)
                                 appSettings.setAutoBackupEnabled(it)
-                                if (it) appSettings.triggerImmediateBackup()
                             }
                         )
                     )

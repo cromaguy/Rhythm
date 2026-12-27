@@ -6,6 +6,7 @@
 package chromahub.rhythm.app.core.domain.backup
 
 import android.content.Context
+import android.net.Uri
 import android.util.Log
 import androidx.core.content.edit
 import androidx.core.net.toUri
@@ -30,6 +31,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.util.Base64
 
 /**
  * Centralized, atomic v5 Backup and Restore Manager.
@@ -53,18 +55,6 @@ class BackupRestoreManager(
         private const val ROLLBACK_DIR = "backup_rollback"
         private const val ROLLBACK_FILE = "pre_restore_snapshot.json"
         private const val MAX_SPAN_BACKUP_ROWS = 5000
-
-        /** The payload is one in-memory JSON string, so an unbounded image folder runs out of heap. */
-        private const val MAX_ARTIST_IMAGE_BYTES = 16L * 1024 * 1024
-
-        /** Picks the most recently saved [files] whose combined size stays within [maxBytes]. */
-        internal fun newestWithinBudget(files: List<File>, maxBytes: Long): List<File> {
-            var remaining = maxBytes
-            return files.sortedByDescending { it.lastModified() }.filter { file ->
-                val size = file.length()
-                (size <= remaining).also { fits -> if (fits) remaining -= size }
-            }
-        }
     }
 
     private fun rollbackSnapshotFile(): File =
@@ -75,7 +65,7 @@ class BackupRestoreManager(
     suspend fun createBackupPayload(
         sections: BackupRestoreSections = BackupRestoreSections(),
         passphrase: String? = null
-    ): String = withContext(Dispatchers.IO) {
+    ): BackupPayload = withContext(Dispatchers.IO) {
         val backupData = mutableMapOf<String, Any?>()
         val preferencesTypes = mutableMapOf<String, String>()
 
@@ -101,6 +91,13 @@ class BackupRestoreManager(
             "stats_rhythm_guard" to effectiveSections.includeStatsAndRhythmGuard
         )
 
+        val images = if (effectiveSections.includeLibraryData) BackupImages.collect(context.filesDir) else emptyMap()
+        val imageKey = if (passphrase.isNullOrBlank() || images.isEmpty()) null else BackupCrypto.newImageKey()
+        if (images.isNotEmpty()) {
+            backupData["image_files"] = BackupImages.index(images)
+            imageKey?.let { backupData["image_key"] = Base64.getEncoder().encodeToString(it) }
+        }
+
         if (effectiveSections.includeLibraryData) {
             try {
                 val playlistEntities = database.playlistDao().getAllPlaylists()
@@ -120,11 +117,6 @@ class BackupRestoreManager(
                     )
                 }
                 backupData["playlists_data"] = GsonUtils.gson.toJson(playlistModels)
-                backupData["custom_artist_images"] = encodeImageDirectory(
-                    File(context.filesDir, "artist_images"),
-                    maxBytes = MAX_ARTIST_IMAGE_BYTES
-                )
-                backupData["custom_playlist_images"] = encodeImageDirectory(File(context.filesDir, "playlist_images"))
 
                 runOptionalBackupStep("back up audio bookmarks") {
                     val bookmarks = database.audioBookmarkDao().getAllBookmarks()
@@ -179,17 +171,19 @@ class BackupRestoreManager(
         }
 
         val json = GsonUtils.gson.toJson(backupData)
-        if (!passphrase.isNullOrBlank()) {
-            BackupCrypto.encryptPayload(json, passphrase)
-        } else {
-            json
-        }
+        BackupPayload(
+            json = if (!passphrase.isNullOrBlank()) BackupCrypto.encryptPayload(json, passphrase) else json,
+            images = images,
+            imageKey = imageKey
+        )
     }
 
+    /** [archiveUri] is the file [backupJson] was read from, which holds the images. */
     suspend fun restoreFromBackupPayload(
         backupJson: String,
         sections: BackupRestoreSections = BackupRestoreSections(),
-        passphrase: String? = null
+        passphrase: String? = null,
+        archiveUri: Uri? = null
     ): Boolean = withContext(Dispatchers.IO) {
         val decryptedJson = if (BackupCrypto.isEncryptedEnvelope(backupJson)) {
             if (passphrase.isNullOrBlank()) {
@@ -221,16 +215,15 @@ class BackupRestoreManager(
             val snapshot = createBackupPayload(BackupRestoreSections(), passphrase = null)
             val file = rollbackSnapshotFile()
             file.parentFile?.mkdirs()
-            file.writeText(snapshot)
+            file.outputStream().use { BackupArchive.writeArchive(snapshot, it) }
             true
         }.getOrDefault(false)
 
-        return@withContext applyPlainBackupJson(decryptedJson, sections).also { succeeded ->
+        return@withContext applyPlainBackupJson(decryptedJson, sections, archiveUri).also { succeeded ->
             if (!succeeded && snapshotTaken) {
                 Log.w(TAG, "Restore failed mid-flight; rolling back to pre-restore safety snapshot")
                 runOptionalBackupStep("roll back pre-restore safety snapshot") {
-                    val snapshot = rollbackSnapshotFile().readText()
-                    if (!applyPlainBackupJson(snapshot, BackupRestoreSections())) {
+                    if (!restoreLastSafetySnapshot()) {
                         Log.w(TAG, "Safety snapshot rollback did not complete cleanly")
                     }
                 }
@@ -241,13 +234,15 @@ class BackupRestoreManager(
     suspend fun restoreLastSafetySnapshot(): Boolean = withContext(Dispatchers.IO) {
         val file = rollbackSnapshotFile()
         if (!file.isFile || file.length() <= 0L) return@withContext false
-        val json = runCatching { file.readText() }.getOrNull() ?: return@withContext false
-        applyPlainBackupJson(json, BackupRestoreSections())
+        val json = runCatching { file.inputStream().use { BackupArchive.readPayload(it) } }.getOrNull()
+            ?: return@withContext false
+        applyPlainBackupJson(json, BackupRestoreSections(), Uri.fromFile(file))
     }
 
     private suspend fun applyPlainBackupJson(
         backupJson: String,
-        sections: BackupRestoreSections
+        sections: BackupRestoreSections,
+        archiveUri: Uri?
     ): Boolean {
         return try {
             val type = object : TypeToken<Map<String, Any?>>() {}.type
@@ -294,6 +289,8 @@ class BackupRestoreManager(
             }
 
             if (sections.includeLibraryData) {
+                restoreArchiveImages(backupData, archiveUri)
+                // Backups from before images had their own archive entries
                 restoreImageDirectory(
                     File(context.filesDir, "artist_images"),
                     backupData["custom_artist_images"] as? Map<*, *>
@@ -408,25 +405,17 @@ class BackupRestoreManager(
         else -> "Unknown"
     }
 
-    private fun encodeImageDirectory(dir: File, maxBytes: Long = Long.MAX_VALUE): Map<String, String> {
-        val result = mutableMapOf<String, String>()
-        if (!dir.exists() || !dir.isDirectory) return result
-        val images = dir.listFiles()
-            ?.filter { it.isFile && it.name.endsWith(".jpg", ignoreCase = true) }
-            .orEmpty()
-        val selected = newestWithinBudget(images, maxBytes)
-        if (selected.size < images.size) {
-            Log.w(TAG, "Backing up ${selected.size} of ${images.size} images in ${dir.name}: over the size limit")
+    private fun restoreArchiveImages(backupData: Map<String, Any?>, archiveUri: Uri?) {
+        val index = backupData["image_files"] as? Map<*, *> ?: return
+        if (archiveUri == null) {
+            Log.w(TAG, "Backup was not restored from its file, so its ${index.size} images are unavailable")
+            return
         }
-        selected.forEach { file ->
-            runCatching {
-                val bytes = file.readBytes()
-                result[file.name] = android.util.Base64.encodeToString(bytes, android.util.Base64.NO_WRAP)
-            }.onFailure { e ->
-                Log.e(TAG, "Error encoding image ${file.name}", e)
-            }
-        }
-        return result
+        val imageKey = (backupData["image_key"] as? String)?.let { Base64.getDecoder().decode(it) }
+        val restored = context.contentResolver.openInputStream(archiveUri)?.use {
+            BackupImages.restore(context.filesDir, index, it, imageKey)
+        } ?: throw IllegalStateException("Unable to reopen the backup file")
+        Log.d(TAG, "Restored $restored of ${index.size} images")
     }
 
     private fun restoreImageDirectory(dir: File, encodedMap: Map<*, *>?) {
