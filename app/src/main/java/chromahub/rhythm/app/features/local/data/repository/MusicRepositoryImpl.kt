@@ -5854,11 +5854,6 @@ class MusicRepository(context: Context) {
             }
         }
 
-        val downloadedFile = File(downloadedArtistImageDir, fileName)
-        if (downloadedFile.exists()) {
-            return Uri.fromFile(downloadedFile).buildUpon().appendQueryParameter("t", downloadedFile.lastModified().toString()).build()
-        }
-
         return null
     }
 
@@ -5969,17 +5964,13 @@ class MusicRepository(context: Context) {
         return null
     }
 
-    /** Kept apart from the user's own picks in `artist_images`, which are the ones that get backed up. */
-    private val downloadedArtistImageDir: File
-        get() = File(context.filesDir, "artist_images_downloaded")
-
     /**
-     * Saves a downloaded artist image to local storage
+     * Saves artist image to local storage
      */
     private fun saveLocalArtistImage(artistName: String, imageUrl: String) {
         try {
             val fileName = getArtistImageFileName(artistName)
-            val imageDir = downloadedArtistImageDir
+            val imageDir = File(context.filesDir, "artist_images")
             imageDir.mkdirs()
 
             val file = File(imageDir, fileName)
@@ -6011,7 +6002,6 @@ class MusicRepository(context: Context) {
                 if (file.exists()) {
                     file.delete()
                 }
-                File(downloadedArtistImageDir, fileName).delete()
                 val legacyFileName = getLegacyArtistImageFileName(artistName)
                 val legacyBaseName = legacyFileName.removeSuffix(".jpg")
                 if (!legacyBaseName.all { it == '_' }) {

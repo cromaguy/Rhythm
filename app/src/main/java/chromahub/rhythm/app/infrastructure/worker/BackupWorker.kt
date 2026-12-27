@@ -10,9 +10,12 @@ import android.os.Environment
 import android.util.Log
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
+import chromahub.rhythm.app.core.domain.backup.BackupArchive
 import chromahub.rhythm.app.shared.data.model.AppSettings
 import chromahub.rhythm.app.util.diagnostics.SessionMarker
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.text.SimpleDateFormat
@@ -33,6 +36,9 @@ class BackupWorker(
         private const val BACKUP_FOLDER = "RhythmBackups"
         private const val MAX_AUTO_BACKUPS = 4 // Keep last 4 weekly backups
         private const val MAX_BACKUP_AGE_DAYS = 30 // Delete backups older than 30 days
+
+        /** Two runs started in the same second share a file name and would corrupt each other's archive. */
+        private val writeLock = Mutex()
     }
     
     /**
@@ -62,7 +68,7 @@ class BackupWorker(
                 appSettings,
                 chromahub.rhythm.app.features.local.data.database.RhythmDatabase.getInstance(applicationContext)
             )
-            val backupJson = backupManager.createBackupPayload()
+            val backup = backupManager.createBackupPayload()
             
             // Get or create backup directory in public Documents folder
             val backupDir = getBackupDirectory()
@@ -73,10 +79,17 @@ class BackupWorker(
             
             // Create backup file with timestamp
             val timestamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(Date())
-            val backupFile = File(backupDir, "auto_backup_$timestamp.json")
+            val backupFile = File(backupDir, "auto_backup_$timestamp.rhythm")
             
             // Write backup to file
-            backupFile.writeText(backupJson)
+            writeLock.withLock {
+                try {
+                    backupFile.outputStream().use { BackupArchive.writeArchive(backup, it) }
+                } catch (e: Throwable) {
+                    backupFile.delete()
+                    throw e
+                }
+            }
             if (backupFile.length() <= 0L) {
                 throw IllegalStateException("Written auto-backup file is empty (0 bytes)")
             }
@@ -103,14 +116,16 @@ class BackupWorker(
         }
     }
     
+    /** Auto-backups were plain `.json` files before they were able to carry images. */
+    private fun isAutoBackup(file: File): Boolean =
+        file.name.startsWith("auto_backup_") && file.extension in setOf("rhythm", "json")
+
     /**
      * Remove old auto-backups based on count and age
      */
     private fun cleanupOldBackups(backupDir: File) {
         try {
-            val backupFiles = backupDir.listFiles { file ->
-                file.name.startsWith("auto_backup_") && file.name.endsWith(".json")
-            }?.sortedByDescending { it.lastModified() } ?: return
+            val backupFiles = backupDir.listFiles { file -> isAutoBackup(file) }?.sortedByDescending { it.lastModified() } ?: return
             
             val currentTime = System.currentTimeMillis()
             val maxAgeMillis = MAX_BACKUP_AGE_DAYS * 24 * 60 * 60 * 1000L
@@ -129,9 +144,7 @@ class BackupWorker(
             }
             
             // Also delete backups beyond the count limit (keep most recent ones)
-            val remainingFiles = backupDir.listFiles { file ->
-                file.name.startsWith("auto_backup_") && file.name.endsWith(".json")
-            }?.sortedByDescending { it.lastModified() } ?: return
+            val remainingFiles = backupDir.listFiles { file -> isAutoBackup(file) }?.sortedByDescending { it.lastModified() } ?: return
             
             if (remainingFiles.size > MAX_AUTO_BACKUPS) {
                 remainingFiles.drop(MAX_AUTO_BACKUPS).forEach { file ->

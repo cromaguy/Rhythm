@@ -11,6 +11,7 @@ import chromahub.rhythm.app.shared.presentation.components.icons.Icon
 import chromahub.rhythm.app.shared.presentation.components.dialogs.FdroidUpdateWarningDialog
 
 import android.Manifest
+import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import androidx.compose.animation.AnimatedContent
@@ -134,6 +135,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import chromahub.rhythm.app.core.domain.backup.BackupArchive
 import chromahub.rhythm.app.core.domain.backup.BackupClipboard
 import android.content.ClipboardManager
 import android.content.Context
@@ -234,7 +236,9 @@ import chromahub.rhythm.app.util.HapticType
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.isGranted
 import com.google.accompanist.permissions.rememberMultiplePermissionsState
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.alpha
@@ -2128,7 +2132,7 @@ fun EnhancedBackupRestoreContent(
         }
     }
 
-    fun handleRestorePayload(backupJson: String?) {
+    fun handleRestorePayload(backupJson: String?, archiveUri: Uri? = null) {
         if (backupJson.isNullOrEmpty()) {
             backupStatusIsError = true
             backupStatusMessage = context.getString(R.string.backup_unable_to_read)
@@ -2136,7 +2140,7 @@ fun EnhancedBackupRestoreContent(
             return
         }
 
-        musicViewModel.restoreFromBackup(backupJson)
+        musicViewModel.restoreFromBackup(backupJson, archiveUri = archiveUri)
     }
 
     val backupLocationLauncher = rememberLauncherForActivityResult(
@@ -2198,9 +2202,10 @@ fun EnhancedBackupRestoreContent(
                     try {
                         isRestoringFromFile = true
                         HapticUtils.performHapticFeedback(context, hapticFeedback, HapticType.HEAVY)
-                        val backupJson = context.contentResolver.openInputStream(uri)
-                            ?.use { chromahub.rhythm.app.core.domain.backup.BackupArchive.readPayload(it) }
-                        handleRestorePayload(backupJson)
+                        val backupJson = withContext(Dispatchers.IO) {
+                            context.contentResolver.openInputStream(uri)?.use { BackupArchive.readPayload(it) }
+                        }
+                        handleRestorePayload(backupJson, uri)
                     } catch (e: Exception) {
                         backupStatusIsError = true
                         backupStatusMessage = context.getString(R.string.backup_failed_to_restore_file, e.message ?: "")
