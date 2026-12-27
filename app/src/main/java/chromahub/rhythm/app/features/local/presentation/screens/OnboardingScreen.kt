@@ -134,7 +134,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import android.content.ClipData
+import chromahub.rhythm.app.core.domain.backup.BackupClipboard
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
@@ -2166,12 +2166,12 @@ fun EnhancedBackupRestoreContent(
                         appSettings.setLastBackupTimestamp(System.currentTimeMillis())
                         appSettings.setBackupLocation(uri.toString())
 
-                        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                        val clip = ClipData.newPlainText(context.getString(R.string.backup_clip_label), backupJson)
-                        clipboard.setPrimaryClip(clip)
+                        val copied = BackupClipboard.copyIfSmall(context, backupJson)
 
                         backupStatusIsError = false
-                        backupStatusMessage = context.getString(R.string.backup_copied_to_clipboard)
+                        backupStatusMessage = context.getString(
+                            if (copied) R.string.backup_copied_to_clipboard else R.string.settings_backup_created
+                        )
                         showRestartHint = false
                     } catch (e: Exception) {
                         backupStatusIsError = true

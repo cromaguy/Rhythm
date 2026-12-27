@@ -16,7 +16,6 @@ import chromahub.rhythm.app.shared.presentation.components.icons.MaterialSymbolI
 import chromahub.rhythm.app.shared.presentation.components.icons.Icon
 
 import android.app.Activity
-import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
@@ -94,6 +93,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import chromahub.rhythm.app.BuildConfig
 import chromahub.rhythm.app.core.domain.backup.BackupArchive
+import chromahub.rhythm.app.core.domain.backup.BackupClipboard
 import chromahub.rhythm.app.core.domain.backup.BackupCrypto
 import chromahub.rhythm.app.shared.data.model.AppSettings
 import chromahub.rhythm.app.shared.data.model.Playlist
@@ -131,7 +131,9 @@ import chromahub.rhythm.app.ui.theme.getFontPreviewStyle
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -297,10 +299,12 @@ fun BackupRestoreSettingsScreen(onBackClick: () -> Unit) {
                         )
                         pendingBackupPassphrase = null
 
-                        val outputStream = context.contentResolver.openOutputStream(uri)
-                            ?: throw IllegalStateException("Unable to open backup destination")
-                        outputStream.use { stream ->
-                            BackupArchive.writeArchive(backupJson, stream)
+                        withContext(Dispatchers.IO) {
+                            val outputStream = context.contentResolver.openOutputStream(uri)
+                                ?: throw IllegalStateException("Unable to open backup destination")
+                            outputStream.use { stream ->
+                                BackupArchive.writeArchive(backupJson, stream)
+                            }
                         }
 
                         appSettings.setLastBackupTimestamp(System.currentTimeMillis())
@@ -313,10 +317,7 @@ fun BackupRestoreSettingsScreen(onBackClick: () -> Unit) {
                             requiresRestart = false
                         )
 
-                        // Also copy to clipboard
-                        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                        val clip = ClipData.newPlainText(context.getString(R.string.backup_clip_label), backupJson)
-                        clipboard.setPrimaryClip(clip)
+                        BackupClipboard.copyIfSmall(context, backupJson)
                     } catch (e: Exception) {
                         showError(context.getString(R.string.backup_failed_to_create, e.message))
                     } finally {
@@ -342,8 +343,9 @@ fun BackupRestoreSettingsScreen(onBackClick: () -> Unit) {
                         isRestoringFromFile = true
                         HapticUtils.performHapticFeedback(context, haptics, HapticType.HEAVY)
 
-                        val inputStream = context.contentResolver.openInputStream(uri)
-                        val backupJson = inputStream?.use { BackupArchive.readPayload(it) }
+                        val backupJson = withContext(Dispatchers.IO) {
+                            context.contentResolver.openInputStream(uri)?.use { BackupArchive.readPayload(it) }
+                        }
 
                         if (!backupJson.isNullOrEmpty()) {
                             pendingRestorePayload = backupJson

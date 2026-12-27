@@ -53,6 +53,18 @@ class BackupRestoreManager(
         private const val ROLLBACK_DIR = "backup_rollback"
         private const val ROLLBACK_FILE = "pre_restore_snapshot.json"
         private const val MAX_SPAN_BACKUP_ROWS = 5000
+
+        /** The payload is one in-memory JSON string, so an unbounded image folder runs out of heap. */
+        private const val MAX_ARTIST_IMAGE_BYTES = 16L * 1024 * 1024
+
+        /** Picks the most recently saved [files] whose combined size stays within [maxBytes]. */
+        internal fun newestWithinBudget(files: List<File>, maxBytes: Long): List<File> {
+            var remaining = maxBytes
+            return files.sortedByDescending { it.lastModified() }.filter { file ->
+                val size = file.length()
+                (size <= remaining).also { fits -> if (fits) remaining -= size }
+            }
+        }
     }
 
     private fun rollbackSnapshotFile(): File =
@@ -108,7 +120,10 @@ class BackupRestoreManager(
                     )
                 }
                 backupData["playlists_data"] = GsonUtils.gson.toJson(playlistModels)
-                backupData["custom_artist_images"] = encodeImageDirectory(File(context.filesDir, "artist_images"))
+                backupData["custom_artist_images"] = encodeImageDirectory(
+                    File(context.filesDir, "artist_images"),
+                    maxBytes = MAX_ARTIST_IMAGE_BYTES
+                )
                 backupData["custom_playlist_images"] = encodeImageDirectory(File(context.filesDir, "playlist_images"))
 
                 runOptionalBackupStep("back up audio bookmarks") {
@@ -393,17 +408,22 @@ class BackupRestoreManager(
         else -> "Unknown"
     }
 
-    private fun encodeImageDirectory(dir: File): Map<String, String> {
+    private fun encodeImageDirectory(dir: File, maxBytes: Long = Long.MAX_VALUE): Map<String, String> {
         val result = mutableMapOf<String, String>()
         if (!dir.exists() || !dir.isDirectory) return result
-        dir.listFiles()?.forEach { file ->
-            if (file.isFile && file.name.endsWith(".jpg", ignoreCase = true)) {
-                runCatching {
-                    val bytes = file.readBytes()
-                    result[file.name] = android.util.Base64.encodeToString(bytes, android.util.Base64.NO_WRAP)
-                }.onFailure { e ->
-                    Log.e(TAG, "Error encoding image ${file.name}", e)
-                }
+        val images = dir.listFiles()
+            ?.filter { it.isFile && it.name.endsWith(".jpg", ignoreCase = true) }
+            .orEmpty()
+        val selected = newestWithinBudget(images, maxBytes)
+        if (selected.size < images.size) {
+            Log.w(TAG, "Backing up ${selected.size} of ${images.size} images in ${dir.name}: over the size limit")
+        }
+        selected.forEach { file ->
+            runCatching {
+                val bytes = file.readBytes()
+                result[file.name] = android.util.Base64.encodeToString(bytes, android.util.Base64.NO_WRAP)
+            }.onFailure { e ->
+                Log.e(TAG, "Error encoding image ${file.name}", e)
             }
         }
         return result
