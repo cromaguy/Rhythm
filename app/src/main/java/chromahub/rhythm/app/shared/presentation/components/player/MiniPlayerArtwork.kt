@@ -21,7 +21,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import chromahub.rhythm.app.shared.data.model.Song
 import chromahub.rhythm.app.shared.presentation.components.common.ExpressiveShapeTarget
-import chromahub.rhythm.app.shared.presentation.components.common.ShimmerBox
 import chromahub.rhythm.app.shared.presentation.components.common.rememberExpressiveShapeFor
 import chromahub.rhythm.app.shared.presentation.components.icons.Icon
 import chromahub.rhythm.app.shared.presentation.components.icons.RhythmIcons
@@ -59,7 +58,6 @@ fun MiniPlayerArtwork(
         ) { currentSong ->
             if (currentSong != null) {
                 Box(modifier = Modifier.fillMaxSize()) {
-                    ShimmerBox(modifier = Modifier.fillMaxSize())
                     M3ImageUtils.TrackImage(
                         imageUrl = currentSong.artworkUri,
                         trackName = currentSong.title,

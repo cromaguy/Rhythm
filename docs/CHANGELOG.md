@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - 
 
+### Fixed
+- **Battery use while the app is open**: the full player and the mini player's loading shimmer no longer keep redrawing the screen while hidden.
+
 ## [5.7.521.1434] - 2026-12-09
 
 ### What's New
