@@ -79,6 +79,7 @@ fun RhythmThemesSettingsScreen(
     val rhythmThemesSelectedId by uiPrefs.rhythmThemesSelectedId.collectAsState()
     val rhythmThemesBlendMode by uiPrefs.rhythmThemesBlendMode.collectAsState()
     val rhythmThemesEffectsEnabled by uiPrefs.rhythmThemesEffectsEnabled.collectAsState()
+    val rhythmThemesSoundsEnabled by uiPrefs.rhythmThemesSoundsEnabled.collectAsState()
     val batterySaverEnabled by appSettings.batterySaverEnabled.collectAsState()
 
     val today = remember { LocalDate.now() }
@@ -94,7 +95,8 @@ fun RhythmThemesSettingsScreen(
         )
     }
 
-    val canPreviewEffect = activePack != null && rhythmThemesEffectsEnabled && !batterySaverEnabled
+    val effectsActive = rhythmThemesEffectsEnabled && !batterySaverEnabled
+    val canPreviewEffect = activePack != null && effectsActive
 
     CollapsibleHeaderScreen(
         title = stringResource(R.string.exp_section_rhythm_themes),
@@ -321,6 +323,28 @@ fun RhythmThemesSettingsScreen(
                                 if (!batterySaverEnabled) {
                                     HapticUtils.performHapticFeedback(context, haptic, HapticType.LIGHT)
                                     uiPrefs.setRhythmThemesEffectsEnabled(!rhythmThemesEffectsEnabled)
+                                }
+                            }
+                        ),
+                        Material3SettingsItem(
+                            icon = MaterialSymbolIcon("volume_up"),
+                            title = { Text(stringResource(R.string.exp_rhythm_themes_sounds)) },
+                            description = { Text(stringResource(R.string.exp_rhythm_themes_sounds_desc)) },
+                            trailingContent = {
+                                TunerAnimatedSwitch(
+                                    checked = rhythmThemesSoundsEnabled && effectsActive,
+                                    onCheckedChange = { enabled ->
+                                        if (effectsActive) {
+                                            uiPrefs.setRhythmThemesSoundsEnabled(enabled)
+                                        }
+                                    },
+                                    enabled = effectsActive
+                                )
+                            },
+                            onClick = {
+                                if (effectsActive) {
+                                    HapticUtils.performHapticFeedback(context, haptic, HapticType.LIGHT)
+                                    uiPrefs.setRhythmThemesSoundsEnabled(!rhythmThemesSoundsEnabled)
                                 }
                             }
                         )

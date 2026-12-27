@@ -8,7 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
-- 
+- **Theme Sounds** switch in Rhythm Themes, to keep a theme's visual effects without its sound effects
 
 ## [5.7.521.1434] - 2026-12-09
 

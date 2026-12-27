@@ -293,6 +293,16 @@ fun buildSettingsSearchIndex(context: Context): List<SearchableSettingItem> {
             settingKey = "rhythm_themes_effects_enabled"
         ))
         add(SearchableSettingItem(
+            id = "rhythm_themes_sounds_enabled",
+            title = context.getString(R.string.search_index_rhythm_themes_sounds_title),
+            description = context.getString(R.string.search_index_rhythm_themes_sounds_desc),
+            keywords = listOf("rhythm themes", "sound effects", "sfx", "glitch", "doom", "mute"),
+            icon = MaterialSymbolIcon("volume_up"),
+            route = SettingsRoutes.RHYTHM_THEMES,
+            parentScreen = context.getString(R.string.exp_section_rhythm_themes),
+            settingKey = "rhythm_themes_sounds_enabled"
+        ))
+        add(SearchableSettingItem(
             id = "agsl_fluid_backdrop_enabled",
             title = context.getString(R.string.player_ambient_backdrop_style),
             description = context.getString(R.string.player_ambient_backdrop_style_desc),

@@ -139,6 +139,7 @@ class UiPreferencesStore(prefs: SharedPreferences) : PreferenceStoreBase(prefs) 
     private val _rhythmThemesSelectedId = StringPref("rhythm_themes_selected_id", "doom")
     private val _rhythmThemesBlendMode = StringPref("rhythm_themes_blend_mode", "FULL_PALETTE")
     private val _rhythmThemesEffectsEnabled = BooleanPref("rhythm_themes_effects_enabled", true)
+    private val _rhythmThemesSoundsEnabled = BooleanPref("rhythm_themes_sounds_enabled", true)
 
     val agslFluidBackdropEnabled = _agslFluidBackdropEnabled.state
     val karaokeCanvasEnabled = _karaokeCanvasEnabled.state
@@ -148,6 +149,7 @@ class UiPreferencesStore(prefs: SharedPreferences) : PreferenceStoreBase(prefs) 
     val rhythmThemesSelectedId = _rhythmThemesSelectedId.state
     val rhythmThemesBlendMode = _rhythmThemesBlendMode.state
     val rhythmThemesEffectsEnabled = _rhythmThemesEffectsEnabled.state
+    val rhythmThemesSoundsEnabled = _rhythmThemesSoundsEnabled.state
 
     fun setAgslFluidBackdropEnabled(enabled: Boolean) = _agslFluidBackdropEnabled.set(enabled)
     fun setKaraokeCanvasEnabled(enabled: Boolean) = _karaokeCanvasEnabled.set(enabled)
@@ -157,6 +159,7 @@ class UiPreferencesStore(prefs: SharedPreferences) : PreferenceStoreBase(prefs) 
     fun setRhythmThemesSelectedId(packId: String) = _rhythmThemesSelectedId.set(packId)
     fun setRhythmThemesBlendMode(blendMode: String) = _rhythmThemesBlendMode.set(blendMode)
     fun setRhythmThemesEffectsEnabled(enabled: Boolean) = _rhythmThemesEffectsEnabled.set(enabled)
+    fun setRhythmThemesSoundsEnabled(enabled: Boolean) = _rhythmThemesSoundsEnabled.set(enabled)
 
     fun reload() {
         _agslFluidBackdropEnabled.reload()
@@ -167,6 +170,7 @@ class UiPreferencesStore(prefs: SharedPreferences) : PreferenceStoreBase(prefs) 
         _rhythmThemesSelectedId.reload()
         _rhythmThemesBlendMode.reload()
         _rhythmThemesEffectsEnabled.reload()
+        _rhythmThemesSoundsEnabled.reload()
     }
 }
 

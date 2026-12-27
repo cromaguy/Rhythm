@@ -61,8 +61,11 @@ object RhythmThemeGlitchAudio {
 
     fun preload(@Suppress("UNUSED_PARAMETER") context: Context) = Unit
 
-    /** Starts the next sting and returns its audible length so callers can sync their animation. */
-    fun playNextTurn(context: Context, fullTakeover: Boolean): Long {
+    /**
+     * Starts the next sting and returns its audible length so callers can sync their animation.
+     * With [soundEnabled] false nothing plays, but the length is still returned.
+     */
+    fun playNextTurn(context: Context, fullTakeover: Boolean, soundEnabled: Boolean): Long {
         val appContext = context.applicationContext
         val clip: GlitchClip
         val previousPlayer: MediaPlayer?
@@ -76,6 +79,7 @@ object RhythmThemeGlitchAudio {
         }
 
         releaseQuietly(previousPlayer)
+        if (!soundEnabled) return minOf(clip.durationMs, MAX_SFX_MS)
 
         val player = MediaPlayer()
         runCatching {
