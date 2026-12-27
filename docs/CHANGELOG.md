@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - **Battery use while the app is open**: the full player and the mini player's loading shimmer no longer keep redrawing the screen while hidden.
+- **Large Library Backups**: Backups no longer run out of memory, freeze the app, or report a failure after the file was saved ([#766](https://github.com/cromaguy/Rhythm/issues/766)). Artist images the app downloads from now on are left out, since it can fetch them again.
 
 ## [5.7.521.1434] - 2026-12-09
 
