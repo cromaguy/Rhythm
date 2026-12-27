@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.snapshots.Snapshot
 import chromahub.rhythm.app.util.windowScreenWidthDp
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -287,6 +288,14 @@ fun RhythmPlayerSheet(
             }
         }
 
+        // While collapsed the full player stays composed but must not observe progress, or it recomposes every tick.
+        val expandedPlayerProgress = remember(progress, isExpanded) {
+            {
+                if (keepFullLayoutHeight) progress()
+                else Snapshot.withoutReadObservation { progress() }
+            }
+        }
+
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -389,7 +398,7 @@ fun RhythmPlayerSheet(
                             )
                             val layoutHeight = constraints.maxHeight.coerceIn(0, fullHeight)
                             layout(placeable.width, layoutHeight) {
-                                placeable.placeRelative(0, 0)
+                                if (keepFullLayoutHeight) placeable.placeRelative(0, 0)
                             }
                         }
                         .graphicsLayer {
@@ -401,7 +410,7 @@ fun RhythmPlayerSheet(
                             PlayerScreen(
                         song = song,
                         isPlaying = isPlaying,
-                        progress = progress,
+                        progress = expandedPlayerProgress,
                         location = location,
                         queuePosition = queuePosition,
                         queueTotal = queueTotal,

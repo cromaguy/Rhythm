@@ -81,7 +81,6 @@ import chromahub.rhythm.app.shared.presentation.components.common.AutoScrollingT
 import chromahub.rhythm.app.shared.presentation.components.common.ExpressiveShapeTarget
 import chromahub.rhythm.app.shared.presentation.components.common.ExpressiveShapes
 import chromahub.rhythm.app.shared.presentation.components.common.ProgressStyle
-import chromahub.rhythm.app.shared.presentation.components.common.ShimmerBox
 import chromahub.rhythm.app.shared.presentation.components.common.StyledProgressBar
 import chromahub.rhythm.app.shared.presentation.components.common.rememberExpressiveShapeFor
 import chromahub.rhythm.app.shared.presentation.components.icons.Icon
@@ -643,7 +642,6 @@ fun MaterialMiniPlayer(
                                     ) {
                                         Box {
                                             if (song != null) {
-                                                ShimmerBox(modifier = Modifier.fillMaxSize())
                                                 M3ImageUtils.TrackImage(
                                                     imageUrl = song.artworkUri,
                                                     trackName = song.title,
@@ -820,10 +818,6 @@ fun MaterialMiniPlayer(
                                 ) {
                                     Box {
                                         if (song != null) {
-                                            ShimmerBox(
-                                                modifier = Modifier.fillMaxSize()
-                                            )
-
                                             M3ImageUtils.TrackImage(
                                                 imageUrl = song.artworkUri,
                                                 trackName = song.title,
