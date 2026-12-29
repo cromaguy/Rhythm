@@ -2,11 +2,11 @@
 <resources>
     <string name="app_name">Rhythm</string>
     <!-- Common Labels -->
-    <string name="home">Casa</string>
+    <string name="home">Home</string>
     <string name="library">Biblioteca</string>
     <string name="search">Ricerca</string>
     <!-- Media3 notification configuration -->
-    <string name="media3_notification_channel_name">Rhythm Musica</string>
+    <string name="media3_notification_channel_name">Rhythm In Riproduzione</string>
     <string name="media3_notification_channel_description">Controlli di riproduzione multimediale</string>
     <!-- Widget strings -->
     <string name="widget_description_glance">Musica Rhythm: controlla la riproduzione con 9 layout reattivi, design Material 3 e aggiornamenti di stato in tempo reale</string>
@@ -2210,7 +2210,7 @@
     <string name="library_category_mono">Mono</string>
     <string name="library_category_stereo">Stereotipia</string>
     <string name="library_no_playlists_yet">Ancora nessuna playlist\nCrea la tua prima playlist utilizzando il pulsante +</string>
-    <string name="library_no_albums_yet">Nessun album ancora</string>
+    <string name="library_no_albums_yet">Ancora nessun album</string>
     <string name="library_no_artists_yet">Nessun artista ancora</string>
     <string name="library_action_add_to_playlist">Aggiungi alla playlist</string>
     <plurals name="library_selected_count_format">
@@ -2263,7 +2263,7 @@
     <string name="shape_option_flower">Fiore</string>
     <string name="shape_option_heart">Cuore</string>
     <string name="shape_option_bun">Panino</string>
-    <string name="shape_option_boom">Bum</string>
+    <string name="shape_option_boom">Boom</string>
     <string name="shape_option_soft_boom">Boom morbido</string>
     <string name="shape_option_burst">Scoppio</string>
     <string name="shape_option_soft_burst">Scoppio morbido</string>
@@ -2439,4 +2439,41 @@
         <item quantity="other">%1$d playlist</item>
     </plurals>
     <string name="duration_minutes_format">%1$d m</string>
+    <string name="settings_miniplayer_swipe_dismiss_desc">Scorri verso l\'altro per aprire; Scorri verso il basso per chiudere</string>
+    <string name="search_index_restore_desc">Annulla le modifiche effettuate dall\'ultimo ripristino del backup</string>
+    <string name="playback_quality_bit_depth">Profondità di Bit</string>
+    <string name="lyrics_remember_choice">Ricorda la mia scelta (Non chiedere più)</string>
+    <string name="settings_tap_artwork_lyrics_desc">Tocca una volta sulla copertina dell\'album per attivare i testi sincronizzati</string>
+    <string name="widget_tip_cookie_corners">Seleziona cosa fanno gli angoli inferiori del widget biscotto -- salta, casuale, ripeti, preferito, o nascondi</string>
+    <string name="settings_default_library_tab_auto">Automatico (Prima scheda visibile)</string>
+    <string name="player_artwork_color_ignore_theme_desc">Usa i colori della copertina dell\'album mantenendo la modalità Luminoso o Scuro</string>
+    <string name="player_artwork_color_ignore_theme">Colori della copertina adattivi</string>
+    <string name="search_index_hang_title">Rilevatore blocchi dell\'app</string>
+    <string name="eq_reorder">Riordina</string>
+    <string name="settings_unified_library">Libreria Unificata</string>
+    <string name="exp_rhythm_themes_blend_style">Stile di fusione del tema</string>
+    <string name="playback_quality_output_pipeline">Catena di Output</string>
+    <string name="stats_recap">ReRhythm</string>
+    <string name="exp_sign_in_failed">Accesso non riuscito</string>
+    <string name="replay_gain_disabled_battery">In pausa per risparmiare batteria</string>
+    <string name="settings_decoder_extensions_supported_ffmpeg">Decodificato tramite Estensione FFmpeg</string>
+    <string name="viper_label_bass_cutoff">Taglio dei Bassi</string>
+    <string name="streaming_download">Download</string>
+    <string name="recap_summary_minutes">minuti</string>
+    <string name="extrasheet_tempo_pitch">Tempo &amp; Intonazione</string>
+    <string name="onboarding_integration_betterlyrics">Testi Migliori</string>
+    <string name="external_player_show_lyrics">testi Sincronizzati</string>
+    <string name="onboarding_restore_queued_scan">Scansione dei file multimediali in corso. Il ripristino è stato messo in coda e verrà applicato automaticamente al termine della scansione.</string>
+    <string name="onboarding_scanning_for_provider_desc">Ricerca di server nelle vicinanze sulla rete Wi-Fi locale in corso…</string>
+    <string name="replay_gain_offload_warning">Spegni l\'offload audio se abilitato</string>
+    <string name="player_sync_speed_pitch">Sincronizzazione Velocita e Intonazione</string>
+    <string name="viper_profile_saved">Profilo salvato</string>
+    <string name="theme_intensity_medium_desc">Accenti più decisi con maggiore profondità dei contenitori</string>
+    <string name="settings_category_native_capabilities_title">Capacità del dispositivo</string>
+    <string name="eq_save_custom_preset_desc">salva le tue modifiche alla banda EQ come un preset riutilizzabile</string>
+    <string name="onboarding_connected_to_format">Connesso da %1$s come %2$s</string>
+    <string name="settings_unified_library_desc">Unisci librerie locali e in streaming</string>
+    <string name="action_like">Mi Piace</string>
+    <string name="decoder_codec_ac3_desc">Audio multicanale Standard 5.1</string>
+    <string name="viper_section_bass_tuning">Regolazione Bassi</string>
 </resources>
