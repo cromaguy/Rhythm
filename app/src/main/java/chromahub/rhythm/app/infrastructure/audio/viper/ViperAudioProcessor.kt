@@ -12,7 +12,9 @@ import androidx.media3.common.audio.AudioProcessor
 import androidx.media3.common.util.UnstableApi
 import chromahub.rhythm.app.infrastructure.audio.RhythmAudioProcessor
 import chromahub.rhythm.app.infrastructure.audio.viper.dsp.BiquadFilter
+import chromahub.rhythm.app.infrastructure.audio.viper.dsp.Crossover
 import chromahub.rhythm.app.infrastructure.audio.viper.dsp.FastConvolver
+import chromahub.rhythm.app.infrastructure.audio.viper.dsp.PeakLimiter
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -28,6 +30,13 @@ class ViperAudioProcessor : RhythmAudioProcessor() {
 
     companion object {
         private const val TAG = "ViperAudioProcessor"
+        private const val LUFS_START_POWER = 0.0398f // -14 dB
+        private const val TUNED_RATE = 44100f
+
+        /** A per-sample smoothing step tuned at 44.1 kHz, for the same timing at [sampleRate]. */
+        private fun stepAt(step: Float, sampleRate: Float): Float =
+            1.0f - (1.0f - step).pow(TUNED_RATE / sampleRate)
+
         private val _globalTelemetry = MutableStateFlow(ViperEngineTelemetry())
         val globalTelemetry: StateFlow<ViperEngineTelemetry> = _globalTelemetry.asStateFlow()
 
@@ -107,21 +116,11 @@ class ViperAudioProcessor : RhythmAudioProcessor() {
     // ViPER Clarity filters
     private val clarityFilter = BiquadFilter()
 
-    // Multiband Crossover Filters (4 crossover points = 5 bands)
-    private val mbLp1 = BiquadFilter()
-    private val mbHp1 = BiquadFilter()
-    private val mbLp2 = BiquadFilter()
-    private val mbHp2 = BiquadFilter()
-    private val mbLp3 = BiquadFilter()
-    private val mbHp3 = BiquadFilter()
-    private val mbLp4 = BiquadFilter()
-    private val mbHp4 = BiquadFilter()
+    // Multiband compressor and stereo imager band splits
+    private val mbCrossover = Crossover(5)
+    private val imagerCrossover = Crossover(3)
 
-    // Stereo Imager Crossover
-    private val imagerLowLp = BiquadFilter()
-    private val imagerLowHp = BiquadFilter()
-    private val imagerMidLp = BiquadFilter()
-    private val imagerHighHp = BiquadFilter()
+    private val masterLimiter = PeakLimiter()
 
     // Cure Crossfeed Low-Pass filter
     private val cureLpFilter = BiquadFilter()
@@ -140,34 +139,41 @@ class ViperAudioProcessor : RhythmAudioProcessor() {
     private val mbEnvelopes = FloatArray(5)
     private var dynEqEnvelope = 0.0f
     private var lufsGainSmoothed = 1.0f
-    private val hsDelayBufferL = FloatArray(128)
-    private val hsDelayBufferR = FloatArray(128)
+    private val hsDelayBufferL = FloatArray(512)
+    private val hsDelayBufferR = FloatArray(512)
     private var hsDelayIndex = 0
 
     // State memory for delays and envelopes
-    private var diffDelayBuffer = FloatArray(4096)
+    private var diffDelayBuffer = FloatArray(16384)
     private var diffDelayIndex = 0
 
     // AGC / LUFS running energy trackers
     private var agcRmsLevel = 0.1f
-    private var lufsIntegrated = -14.0f
+    private var lufsPower = LUFS_START_POWER
     private var fetEnvelope = 0.0f
     private var telemetryUpdateCounter = 0
 
-    // Reverb comb & allpass memory with prime delay lengths
-    private val REVERB_COMB_L_SIZES = intArrayOf(1116, 1277, 1422, 1617)
-    private val REVERB_COMB_R_SIZES = intArrayOf(1188, 1356, 1491, 1693)
-    private val reverbCombsL = Array(4) { FloatArray(REVERB_COMB_L_SIZES[it]) }
-    private val reverbCombsR = Array(4) { FloatArray(REVERB_COMB_R_SIZES[it]) }
-    private val reverbCombIndicesL = IntArray(4)
-    private val reverbCombIndicesR = IntArray(4)
+    /** Reverb delay lines, sized for the sample rate so that the room has the same size at every rate. */
+    private class ReverbLines(val sampleRate: Int) {
+        private fun lines(vararg frames: Int) =
+            Array(frames.size) { FloatArray((frames[it].toLong() * sampleRate / 44100L).toInt().coerceAtLeast(1)) }
 
-    private val REVERB_ALLPASS_L_SIZES = intArrayOf(556, 441)
-    private val REVERB_ALLPASS_R_SIZES = intArrayOf(568, 453)
-    private val reverbAllpassL = Array(2) { FloatArray(REVERB_ALLPASS_L_SIZES[it]) }
-    private val reverbAllpassR = Array(2) { FloatArray(REVERB_ALLPASS_R_SIZES[it]) }
-    private val reverbAllpassIndicesL = IntArray(2)
-    private val reverbAllpassIndicesR = IntArray(2)
+        val combsL = lines(1116, 1277, 1422, 1617)
+        val combsR = lines(1188, 1356, 1491, 1693)
+        val combIndicesL = IntArray(4)
+        val combIndicesR = IntArray(4)
+        val allpassL = lines(556, 441)
+        val allpassR = lines(568, 453)
+        val allpassIndicesL = IntArray(2)
+        val allpassIndicesR = IntArray(2)
+
+        fun clear() {
+            for (group in arrayOf(combsL, combsR, allpassL, allpassR)) for (line in group) line.fill(0f)
+        }
+    }
+
+    @Volatile
+    private var reverb = ReverbLines(44100)
 
     // Dynamic list of child processors registered to this parent
     private val childProcessors = java.util.concurrent.CopyOnWriteArrayList<ViperAudioProcessor>()
@@ -275,10 +281,6 @@ class ViperAudioProcessor : RhythmAudioProcessor() {
         bassMonoLp2.reset()
         bassMonoHp1.reset()
         bassMonoHp2.reset()
-        imagerLowLp.reset()
-        imagerLowHp.reset()
-        imagerMidLp.reset()
-        imagerHighHp.reset()
         psychoBassLp.reset()
         specExtHp.reset()
         tubeDcBlocker.reset()
@@ -286,7 +288,7 @@ class ViperAudioProcessor : RhythmAudioProcessor() {
         diffDelayBuffer.fill(0f)
         diffDelayIndex = 0
         agcRmsLevel = 0.1f
-        lufsIntegrated = -14.0f
+        lufsPower = LUFS_START_POWER
         lufsGainSmoothed = 1.0f
         dynEqEnvelope = 0.0f
         fetEnvelope = 0.0f
@@ -297,14 +299,14 @@ class ViperAudioProcessor : RhythmAudioProcessor() {
         hsDelayBufferL.fill(0f)
         hsDelayBufferR.fill(0f)
         hsDelayIndex = 0
-        for (comb in reverbCombsL) comb.fill(0f)
-        for (comb in reverbCombsR) comb.fill(0f)
-        reverbCombIndicesL.fill(0)
-        reverbCombIndicesR.fill(0)
-        for (ap in reverbAllpassL) ap.fill(0f)
-        for (ap in reverbAllpassR) ap.fill(0f)
-        reverbAllpassIndicesL.fill(0)
-        reverbAllpassIndicesR.fill(0)
+        reverb.clear()
+        mbCrossover.reset()
+        imagerCrossover.reset()
+        masterLimiter.reset()
+        cureLpFilter.reset()
+        diffSurroundLp.reset()
+        speakerSubsonicHp.reset()
+        speakerNotch.reset()
     }
 
     private fun reconfigureFilters() {
@@ -358,23 +360,16 @@ class ViperAudioProcessor : RhythmAudioProcessor() {
 
         // 9. Multiband Crossover Filters
         val mb = cfg.multibandCompressor
-        mbLp1.configure(BiquadFilter.Type.LOW_PASS, fs, mb.crossover1.toFloat(), 0.707f, 0.0f)
-        mbHp1.configure(BiquadFilter.Type.HIGH_PASS, fs, mb.crossover1.toFloat(), 0.707f, 0.0f)
-        mbLp2.configure(BiquadFilter.Type.LOW_PASS, fs, mb.crossover2.toFloat(), 0.707f, 0.0f)
-        mbHp2.configure(BiquadFilter.Type.HIGH_PASS, fs, mb.crossover2.toFloat(), 0.707f, 0.0f)
-        mbLp3.configure(BiquadFilter.Type.LOW_PASS, fs, mb.crossover3.toFloat(), 0.707f, 0.0f)
-        mbHp3.configure(BiquadFilter.Type.HIGH_PASS, fs, mb.crossover3.toFloat(), 0.707f, 0.0f)
-        mbLp4.configure(BiquadFilter.Type.LOW_PASS, fs, mb.crossover4.toFloat(), 0.707f, 0.0f)
-        mbHp4.configure(BiquadFilter.Type.HIGH_PASS, fs, mb.crossover4.toFloat(), 0.707f, 0.0f)
+        mbCrossover.configure(fs, mb.crossover1, mb.crossover2, mb.crossover3, mb.crossover4)
 
         // 10. Differential Surround Low-Pass
         diffSurroundLp.configure(BiquadFilter.Type.LOW_PASS, fs, cfg.diffSurround.lpCutoffHz.toFloat(), 0.707f, 0.0f)
 
         // 11. Stereo Imager 3-Band Crossover
-        imagerLowLp.configure(BiquadFilter.Type.LOW_PASS, fs, cfg.stereoImager.lowCrossoverHz.toFloat(), 0.707f, 0.0f)
-        imagerLowHp.configure(BiquadFilter.Type.HIGH_PASS, fs, cfg.stereoImager.lowCrossoverHz.toFloat(), 0.707f, 0.0f)
-        imagerMidLp.configure(BiquadFilter.Type.LOW_PASS, fs, cfg.stereoImager.highCrossoverHz.toFloat(), 0.707f, 0.0f)
-        imagerHighHp.configure(BiquadFilter.Type.HIGH_PASS, fs, cfg.stereoImager.highCrossoverHz.toFloat(), 0.707f, 0.0f)
+        imagerCrossover.configure(fs, cfg.stereoImager.lowCrossoverHz, cfg.stereoImager.highCrossoverHz)
+
+        masterLimiter.configure(fs)
+        if (reverb.sampleRate != fs) reverb = ReverbLines(fs)
 
         // 12. Cure Crossfeed Low-Pass filter
         cureLpFilter.configure(BiquadFilter.Type.LOW_PASS, fs, 700.0f, 0.707f, -3.0f)
@@ -391,15 +386,13 @@ class ViperAudioProcessor : RhythmAudioProcessor() {
         hsPinnaLpR.configure(BiquadFilter.Type.LOW_PASS, fs, 3600.0f, 0.707f, 0.0f)
 
         // 11. Convolver (preset FIR or FFT Overlap-Add custom WAV/IRS impulse)
-        val ctx = appContext ?: parentProcessor?.appContext
-        val irUri = cfg.convolver.irUri
-        val mix = cfg.convolver.mixPercent
-        if (ctx != null && !irUri.isNullOrBlank()) {
-            convolver.loadFromUri(ctx, irUri, cfg.convolver.kernelName, fs, mix)
-        } else {
-            convolver.setMix(mix)
-            convolver.loadPreset(cfg.convolver.kernelName, fs)
-        }
+        convolver.select(
+            context = appContext ?: parentProcessor?.appContext,
+            irUri = cfg.convolver.irUri,
+            preset = cfg.convolver.kernelName,
+            sampleRate = fs,
+            mix = cfg.convolver.mixPercent
+        )
     }
 
     private fun configureDdcFilters(fs: Int, ddc: ViperDdcConfig) {
@@ -492,7 +485,7 @@ class ViperAudioProcessor : RhythmAudioProcessor() {
             1 -> 0.0001f
             3 -> 0.001f
             else -> 0.0004f
-        }
+        }.let { stepAt(it, fs) }
 
         // FET Compressor state
         val fetEnabled = cfg.fetCompressor.enabled
@@ -550,7 +543,7 @@ class ViperAudioProcessor : RhythmAudioProcessor() {
 
         // Differential Surround
         val diffEnabled = cfg.diffSurround.enabled
-        val diffDelaySamples = ((cfg.diffSurround.delayMs * 0.001f * fs).toInt()).coerceIn(1, 4000)
+        val diffDelaySamples = ((cfg.diffSurround.delayMs * 0.001f * fs).toInt()).coerceIn(1, diffDelayBuffer.size - 1)
         val diffMix = cfg.diffSurround.wetDryMix
         val diffPhase = if (cfg.diffSurround.reversePhase) -1.0f else 1.0f
 
@@ -585,6 +578,19 @@ class ViperAudioProcessor : RhythmAudioProcessor() {
         val dynEqEnabled = cfg.dynamicEq.enabled
         val lufsEnabled = cfg.lufs.enabled
         val lufsTargetDb = cfg.lufs.targetLufs.coerceIn(-30.0f, -6.0f)
+        val lufsStep = stepAt(
+            when (cfg.lufs.speed) {
+                0 -> 0.0002f
+                2 -> 0.002f
+                else -> 0.0007f
+            },
+            fs
+        )
+        val lufsGainStep = stepAt(0.001f, fs)
+        val dynEqStep = stepAt(0.002f, fs)
+        val mbAttackStep = 1.0f - exp(-1.0f / (0.005f * fs))
+        val mbReleaseStep = 1.0f - exp(-1.0f / (0.150f * fs))
+        val room = reverb
         val lufsMaxGainLin = 10.0f.pow(cfg.lufs.maxGainDb.coerceIn(0f, 15f) / 20.0f)
         val mbEnabled = cfg.multibandCompressor.enabled
         val mbCfg = cfg.multibandCompressor
@@ -748,14 +754,13 @@ class ViperAudioProcessor : RhythmAudioProcessor() {
 
             // 16. Stereo Imager (3-Band Stereo Width via Phase-Preserving Crossover)
             if (imagerEnabled) {
-                val lowL = imagerLowLp.processLeft(left)
-                val lowR = imagerLowLp.processRight(right)
-                val restL = imagerLowHp.processLeft(left)
-                val restR = imagerLowHp.processRight(right)
-                val midL = imagerMidLp.processLeft(restL)
-                val midR = imagerMidLp.processRight(restR)
-                val highL = imagerHighHp.processLeft(restL)
-                val highR = imagerHighHp.processRight(restR)
+                imagerCrossover.process(left, right)
+                val lowL = imagerCrossover.left[0]
+                val lowR = imagerCrossover.right[0]
+                val midL = imagerCrossover.left[1]
+                val midR = imagerCrossover.right[1]
+                val highL = imagerCrossover.left[2]
+                val highR = imagerCrossover.right[2]
 
                 val lowMid = (lowL + lowR) * 0.5f
                 val lowSide = (lowL - lowR) * 0.5f * imLowW
@@ -781,33 +786,33 @@ class ViperAudioProcessor : RhythmAudioProcessor() {
                 var reverbSumL = 0.0f
                 var reverbSumR = 0.0f
                 for (c in 0 until 4) {
-                    val bufL = reverbCombsL[c]
-                    val bufR = reverbCombsR[c]
-                    val idxL = reverbCombIndicesL[c]
-                    val idxR = reverbCombIndicesR[c]
+                    val bufL = room.combsL[c]
+                    val bufR = room.combsR[c]
+                    val idxL = room.combIndicesL[c]
+                    val idxR = room.combIndicesR[c]
                     val outL = bufL[idxL]
                     val outR = bufR[idxR]
                     bufL[idxL] = left + outL * revRoom * (1.0f - revDamp)
                     bufR[idxR] = right + outR * revRoom * (1.0f - revDamp)
-                    reverbCombIndicesL[c] = (idxL + 1) % bufL.size
-                    reverbCombIndicesR[c] = (idxR + 1) % bufR.size
+                    room.combIndicesL[c] = (idxL + 1) % bufL.size
+                    room.combIndicesR[c] = (idxR + 1) % bufR.size
                     reverbSumL += outL
                     reverbSumR += outR
                 }
                 // Schroeder allpass diffusers
                 for (a in 0 until 2) {
-                    val bufL = reverbAllpassL[a]
-                    val bufR = reverbAllpassR[a]
-                    val idxL = reverbAllpassIndicesL[a]
-                    val idxR = reverbAllpassIndicesR[a]
+                    val bufL = room.allpassL[a]
+                    val bufR = room.allpassR[a]
+                    val idxL = room.allpassIndicesL[a]
+                    val idxR = room.allpassIndicesR[a]
                     val delayedL = bufL[idxL]
                     val delayedR = bufR[idxR]
                     bufL[idxL] = reverbSumL + delayedL * -0.5f
                     bufR[idxR] = reverbSumR + delayedR * -0.5f
                     reverbSumL = delayedL + bufL[idxL] * 0.5f
                     reverbSumR = delayedR + bufR[idxR] * 0.5f
-                    reverbAllpassIndicesL[a] = (idxL + 1) % bufL.size
-                    reverbAllpassIndicesR[a] = (idxR + 1) % bufR.size
+                    room.allpassIndicesL[a] = (idxL + 1) % bufL.size
+                    room.allpassIndicesR[a] = (idxR + 1) % bufR.size
                 }
                 left = left * revDry + reverbSumL * 0.125f * revWet
                 right = right * revDry + reverbSumR * 0.125f * revWet
@@ -822,7 +827,7 @@ class ViperAudioProcessor : RhythmAudioProcessor() {
             // Dynamic EQ (level-weighted 3-band tone contouring)
             if (dynEqEnabled) {
                 val lvl = max(abs(left), abs(right))
-                dynEqEnvelope += (lvl - dynEqEnvelope) * 0.002f
+                dynEqEnvelope += (lvl - dynEqEnvelope) * dynEqStep
                 val blend = (0.35f + dynEqEnvelope * 1.25f).coerceIn(0.25f, 1.0f)
                 var eqL = dynEqFilters[0].processLeft(left)
                 var eqR = dynEqFilters[0].processRight(right)
@@ -836,34 +841,16 @@ class ViperAudioProcessor : RhythmAudioProcessor() {
 
             // Multiband Compressor (5 crossover bands)
             if (mbEnabled) {
-                val b0L = mbLp1.processLeft(left)
-                val b0R = mbLp1.processRight(right)
-                // Invert each 2nd-order Butterworth HP stage so LP + HP sums all-pass without a 180-deg crossover notch
-                val r1L = -mbHp1.processLeft(left)
-                val r1R = -mbHp1.processRight(right)
-                val b1L = mbLp2.processLeft(r1L)
-                val b1R = mbLp2.processRight(r1R)
-                val r2L = -mbHp2.processLeft(r1L)
-                val r2R = -mbHp2.processRight(r1R)
-                val b2L = mbLp3.processLeft(r2L)
-                val b2R = mbLp3.processRight(r2R)
-                val r3L = -mbHp3.processLeft(r2L)
-                val r3R = -mbHp3.processRight(r2R)
-                val b3L = mbLp4.processLeft(r3L)
-                val b3R = mbLp4.processRight(r3R)
-                val b4L = -mbHp4.processLeft(r3L)
-                val b4R = -mbHp4.processRight(r3R)
-
-                val bandSamplesL = floatArrayOf(b0L, b1L, b2L, b3L, b4L)
-                val bandSamplesR = floatArrayOf(b0R, b1R, b2R, b3R, b4R)
+                mbCrossover.process(left, right)
                 var sumL = 0.0f
                 var sumR = 0.0f
                 for (b in 0 until 5) {
-                    var bl = bandSamplesL[b]
-                    var br = bandSamplesR[b]
+                    var bl = mbCrossover.left[b]
+                    var br = mbCrossover.right[b]
                     if (mbCfg.bandEnables.getOrElse(b) { true }) {
                         val bPeak = max(abs(bl), abs(br))
-                        mbEnvelopes[b] += (bPeak - mbEnvelopes[b]) * 0.008f
+                        val step = if (bPeak > mbEnvelopes[b]) mbAttackStep else mbReleaseStep
+                        mbEnvelopes[b] += (bPeak - mbEnvelopes[b]) * step
                         val thresh = mbThreshLinear[b]
                         val ratio = mbCfg.ratios.getOrElse(b) { 1.8f }.coerceAtLeast(1.0f)
                         val compGain = if (mbEnvelopes[b] > thresh && thresh > 1e-4f) {
@@ -894,16 +881,12 @@ class ViperAudioProcessor : RhythmAudioProcessor() {
             // LUFS Target Normalization
             if (lufsEnabled) {
                 val power = 0.5f * (left * left + right * right)
-                val instDb = if (power > 1e-9f) (10.0 * ln(power.toDouble()) / ln(10.0)).toFloat() else -60.0f
-                val lufsAlpha = when (cfg.lufs.speed) {
-                    0 -> 0.0002f
-                    2 -> 0.002f
-                    else -> 0.0007f
-                }
-                lufsIntegrated += (instDb - lufsIntegrated) * lufsAlpha
+                // Average the power, then take its level: averaging levels reads music several dB too quiet
+                lufsPower += (power - lufsPower) * lufsStep
+                val lufsIntegrated = 10.0f * log10(max(lufsPower, 1e-6f))
                 val targetGainLin = 10.0f.pow(((lufsTargetDb - lufsIntegrated).coerceIn(-12.0f, cfg.lufs.maxGainDb)) / 20.0f)
                     .coerceIn(0.45f, lufsMaxGainLin)
-                lufsGainSmoothed += (targetGainLin - lufsGainSmoothed) * 0.001f
+                lufsGainSmoothed += (targetGainLin - lufsGainSmoothed) * lufsGainStep
                 left *= lufsGainSmoothed
                 right *= lufsGainSmoothed
             }
@@ -912,20 +895,11 @@ class ViperAudioProcessor : RhythmAudioProcessor() {
             left = left * masterGainLinear * panL
             right = right * masterGainLinear * panR
 
-            // 21. Master Limiter (True ceiling soft-knee transparent limiter)
+            // 21. Master Limiter
             if (isLimiterEnabled) {
-                val knee = limiterThresholdLinear * 0.85f
-                val headroom = max(0.0001f, limiterThresholdLinear - knee)
-                val absL = abs(left)
-                val absR = abs(right)
-                if (absL > knee) {
-                    val excess = (absL - knee) / headroom
-                    left = (knee + tanh(excess) * headroom) * sign(left)
-                }
-                if (absR > knee) {
-                    val excess = (absR - knee) / headroom
-                    right = (knee + tanh(excess) * headroom) * sign(right)
-                }
+                val gain = masterLimiter.next(left, right, limiterThresholdLinear)
+                left *= gain
+                right *= gain
             }
 
             // Track peaks for telemetry
