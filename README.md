@@ -58,7 +58,7 @@ Rhythm is a modern, open-source music player built with **Material 3 Expressive*
 | :--- | :--- |
 | **Synced Lyrics:** LRCLib integration with word-by-word highlighting + full-screen view. | **100% FOSS:** Completely open-source with zero tracking. |
 | **Smart Library:** A–Z scroll bar, multi-select batch operations, Album Artists & Dates tabs. | **Offline Capable:** Designed to work flawlessly without the internet. |
-| **Rhythm Stats 2.0:** Comprehensive stats with Overview, Songs, Albums, Artists, History. | **Local First:** Your data and habits stay securely on your device. |
+| **Rhythm Stats 2.0:** Comprehensive stats with Overview, Songs, Albums, Artists, History. | **Local First:** Your data and habits stay securely on your device. Android's own backup may keep a copy in your Google account, if you have it on. |
 | **Go Mode (Streaming):** Local + server playback (Subsonic, Navidrome, Jellyfin) with nearby-server discovery. | |
 | **Rhythm Go Downloads:** Download streaming tracks for offline playback. | |
 | **Rhythm Guard:** Integrated hearing safety and volume protection. | |
