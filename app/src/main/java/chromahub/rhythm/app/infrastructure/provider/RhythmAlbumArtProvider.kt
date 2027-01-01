@@ -1,8 +1,8 @@
 /*
- * Copyright (C) 2026 Anjishnu Nandi <https://github.com/cromaguy>
+ * Copyright (C) 2026-2027 Anjishnu Nandi <https://github.com/cromaguy>
  * Copyright (C) 2026 The Gramophone authors
  *
- * SPDX-FileCopyrightText: 2026 Anjishnu Nandi <https://github.com/cromaguy>
+ * SPDX-FileCopyrightText: 2026-2027 Anjishnu Nandi <https://github.com/cromaguy>
  * SPDX-FileCopyrightText: 2026 The Gramophone authors <https://github.com/FoedusProgramme/Gramophone>
  * SPDX-License-Identifier: GPL-3.0-or-later
  */

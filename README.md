@@ -250,7 +250,7 @@ We welcome contributions! See our [CONTRIBUTING.md](https://github.com/cromaguy/
 ### Made by Team ChromaHub
 
 <sub>**License:** [GNU General Public License v3.0](docs/LICENSE)</sub><br>
-<sub>© 2026 Team ChromaHub. All rights reserved.</sub><br>
+<sub>© 2025-2027 Team ChromaHub. All rights reserved.</sub><br>
 <sub>If Rhythm improved your daily listening, don't forget to star the repository!</sub>
 
 </div>

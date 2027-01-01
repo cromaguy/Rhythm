@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2024-2026 Anjishnu Nandi <https://github.com/cromaguy>
+ * SPDX-FileCopyrightText: 2025-2027 Anjishnu Nandi <https://github.com/cromaguy>
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -3290,7 +3290,7 @@ object MediaUtils {
      * Modified for Rhythm by Anjishnu Nandi (cromaguy)
      *
      * SPDX-FileCopyrightText: 2025 nift4 <https://github.com/FoedusProgramme/Gramophone>
-     * SPDX-FileCopyrightText: 2025-2026 Anjishnu Nandi <https://github.com/cromaguy>
+     * SPDX-FileCopyrightText: 2025-2027 Anjishnu Nandi <https://github.com/cromaguy>
      * SPDX-License-Identifier: GPL-3.0-or-later
      */
     fun deleteCachedEmbeddedArtwork(cacheDir: File, songUri: Uri) {
