@@ -97,5 +97,50 @@ class MaterialPlayerControlsPolicyTest {
                 explicitDirection = -1
             )
         )
+        assertEquals(
+            1,
+            MaterialPlayerControlsPolicy.resolveQueueNavigationDirection(
+                currentPosition = 2,
+                previousPosition = 9,
+                queueTotal = 12,
+                isShuffleEnabled = true
+            )
+        )
+        assertEquals(
+            1,
+            MaterialPlayerControlsPolicy.resolveQueueNavigationDirection(
+                currentPosition = 1,
+                previousPosition = 5,
+                queueTotal = 12,
+                explicitDirection = 1,
+                isShuffleEnabled = true
+            )
+        )
+        assertEquals(
+            -1,
+            MaterialPlayerControlsPolicy.resolveQueueNavigationDirection(
+                currentPosition = 10,
+                previousPosition = 2,
+                queueTotal = 12,
+                explicitDirection = -1,
+                isShuffleEnabled = true
+            )
+        )
+        assertEquals(
+            1,
+            MaterialPlayerControlsPolicy.resolveQueueNavigationDirection(
+                currentPosition = 1,
+                previousPosition = 1,
+                queueTotal = 1
+            )
+        )
+        assertEquals(
+            1,
+            MaterialPlayerControlsPolicy.resolveQueueNavigationDirection(
+                currentPosition = 4,
+                previousPosition = 4,
+                queueTotal = 10
+            )
+        )
     }
 }

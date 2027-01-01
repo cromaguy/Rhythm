@@ -533,21 +533,30 @@ fun MaterialPlayerScreen(
     val prevQueuePosRef = remember { intArrayOf(queuePosition) }
     val prevTrackIdRef = remember { arrayOf<String?>(song?.id) }
     val pendingTrackDirectionRef = remember { intArrayOf(0) }
+    val pendingTrackDirectionAtMsRef = remember { longArrayOf(0L) }
     val queueDirection = remember(song?.id) {
         val prevId = prevTrackIdRef[0]
         val prevPos = prevQueuePosRef[0]
-        val pending = if (isShuffleEnabled) 0 else pendingTrackDirectionRef[0]
+        val nowMs = android.os.SystemClock.elapsedRealtime()
+        val rawPending = pendingTrackDirectionRef[0]
+        val pending = if (rawPending != 0 && (nowMs - pendingTrackDirectionAtMsRef[0]) <= 2500L) {
+            rawPending
+        } else {
+            0
+        }
         val resolved = if (song != null && prevId != null && song.id != prevId) {
             MaterialPlayerControlsPolicy.resolveQueueNavigationDirection(
                 currentPosition = queuePosition,
                 previousPosition = prevPos,
                 queueTotal = queueTotal,
-                explicitDirection = pending
+                explicitDirection = pending,
+                isShuffleEnabled = isShuffleEnabled
             )
         } else {
             1
         }
         pendingTrackDirectionRef[0] = 0
+        pendingTrackDirectionAtMsRef[0] = 0L
         prevTrackIdRef[0] = song?.id
         prevQueuePosRef[0] = queuePosition
         resolved
@@ -561,10 +570,12 @@ fun MaterialPlayerScreen(
     val actions = MaterialPlayerActions(
         triggerNextTrack = {
             pendingTrackDirectionRef[0] = 1
+            pendingTrackDirectionAtMsRef[0] = android.os.SystemClock.elapsedRealtime()
             onSkipNext()
         },
         triggerPreviousTrack = {
             pendingTrackDirectionRef[0] = -1
+            pendingTrackDirectionAtMsRef[0] = android.os.SystemClock.elapsedRealtime()
             onSkipPrevious()
         },
         openArtistForSong = { currentSong ->

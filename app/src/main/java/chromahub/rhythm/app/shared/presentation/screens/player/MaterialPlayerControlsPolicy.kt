@@ -115,16 +115,24 @@ object MaterialPlayerControlsPolicy {
 
     /**
      * Resolves horizontal slide direction (`1` for forward / slide-in from right, `-1` for backward)
-     * across normal skips and queue wrap-arounds.
+     * across normal skips, shuffle mode, and queue wrap-arounds.
+     *
+     * Explicit user direction (button tap or artwork swipe) always wins, including when shuffle is
+     * enabled. Unattributed transitions in shuffle mode always move forward (`1`) instead of using
+     * the unshuffled timeline index delta.
      */
     fun resolveQueueNavigationDirection(
         currentPosition: Int,
         previousPosition: Int,
         queueTotal: Int,
-        explicitDirection: Int = 0
+        explicitDirection: Int = 0,
+        isShuffleEnabled: Boolean = false
     ): Int {
         if (explicitDirection != 0) {
             return if (explicitDirection > 0) 1 else -1
+        }
+        if (isShuffleEnabled) {
+            return 1
         }
         if (queueTotal > 1 && currentPosition != previousPosition) {
             val fwd = ((currentPosition - previousPosition) % queueTotal + queueTotal) % queueTotal
