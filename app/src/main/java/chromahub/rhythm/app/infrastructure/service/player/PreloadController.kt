@@ -6,18 +6,25 @@
 package chromahub.rhythm.app.infrastructure.service.player
 
 import android.content.Context
-import android.net.Uri
 import android.util.Log
 import androidx.annotation.OptIn
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.datasource.DataSource
+import androidx.media3.datasource.cache.Cache
+import androidx.media3.datasource.cache.CacheDataSource
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.exoplayer.source.preload.DefaultPreloadManager
+import androidx.media3.exoplayer.source.preload.MediaSourceFactorySupplier
 import androidx.media3.exoplayer.source.preload.TargetPreloadStatusControl
 import chromahub.rhythm.app.shared.data.model.AppSettings
+import java.util.Locale
 
 internal object PreloadWindowPolicy {
     const val MAX_PRELOAD_LIMIT = 5
+    const val PRECACHE_DURATION_MS = 15_000L
     private const val WINDOW_LOOKBEHIND = 1
     private const val WINDOW_LOOKAHEAD_PADDING = 1
 
@@ -32,6 +39,21 @@ internal object PreloadWindowPolicy {
         val end = (currentPlayingIndex + cappedLimit + WINDOW_LOOKAHEAD_PADDING)
             .coerceAtMost(queueSize - 1)
         return start..end
+    }
+
+    fun isRemoteCacheableScheme(scheme: String?): Boolean {
+        return when (scheme?.lowercase(Locale.ROOT)) {
+            "http", "https", "streaming" -> true
+            else -> false
+        }
+    }
+
+    fun resolveStreamingCacheKey(scheme: String?, lastPathSegment: String?, existingCustomKey: String?): String? {
+        if (!existingCustomKey.isNullOrBlank()) return existingCustomKey
+        if (scheme?.equals("streaming", ignoreCase = true) == true && !lastPathSegment.isNullOrBlank()) {
+            return "streaming_$lastPathSegment"
+        }
+        return null
     }
 }
 
@@ -58,16 +80,19 @@ class PreloadController(
             val limit = appSettings.effectivePreloadLimit.value.coerceIn(0, PreloadWindowPolicy.MAX_PRELOAD_LIMIT)
             targetPreloadStatusControl.preloadLimit = limit
 
-            val mediaSourceFactory = RhythmMediaDataSourceFactory.createMediaSourceFactory(context)
+            val appContext = context.applicationContext
+            val cache = AudioCacheManager.getCache(appContext)
+            val upstreamFactory = RhythmMediaDataSourceFactory.createResolvingUpstreamDataSourceFactory(appContext)
+            val factorySupplier = RhythmMediaSourceFactorySupplier(appContext)
 
-            @Suppress("DEPRECATION")
-            val builder = DefaultPreloadManager.Builder(context, targetPreloadStatusControl as TargetPreloadStatusControl<Int, DefaultPreloadManager.PreloadStatus>)
-                .setMediaSourceFactory(mediaSourceFactory)
-
-            preloadManager = builder.build()
-            Log.d(TAG, "PreloadController: DefaultPreloadManager initialized with limit: $limit")
+            preloadManager = DefaultPreloadManager.Builder(appContext, targetPreloadStatusControl)
+                .setCache(cache)
+                .setDataSourceFactory(upstreamFactory)
+                .setMediaSourceFactorySupplier(factorySupplier)
+                .build()
+            Log.d(TAG, "PreloadController: DefaultPreloadManager initialized (cache-range mode, limit: $limit)")
         } catch (e: Exception) {
-            Log.e(TAG, "Failed to initialize DefaultPreloadManager, using fallback precaching", e)
+            Log.e(TAG, "Failed to initialize DefaultPreloadManager", e)
         }
     }
 
@@ -107,24 +132,25 @@ class PreloadController(
         )
         for (index in window) {
             val item = queueSnapshot[index]
-            manager.add(item, index)
-            registeredItems[index] = item
+            if (isRemoteCacheable(item)) {
+                val cacheItem = withConsistentCacheKey(item)
+                manager.add(cacheItem, index)
+                registeredItems[index] = cacheItem
+            }
         }
         manager.invalidate()
     }
 
     fun remove(mediaItem: MediaItem) {
-        preloadManager?.remove(mediaItem)
+        val manager = preloadManager
         val iterator = registeredItems.entries.iterator()
         while (iterator.hasNext()) {
-            if (iterator.next().value == mediaItem) {
+            val stored = iterator.next().value
+            if (stored == mediaItem || stored.mediaId == mediaItem.mediaId) {
+                manager?.remove(stored)
                 iterator.remove()
             }
         }
-    }
-
-    fun getPreloadedMediaSource(mediaItem: MediaItem): androidx.media3.exoplayer.source.MediaSource? {
-        return preloadManager?.getMediaSource(mediaItem)
     }
 
     fun clear() {
@@ -154,9 +180,60 @@ class PreloadController(
         for (idx in desiredWindow) {
             if (!registeredItems.containsKey(idx)) {
                 val item = queueSnapshot[idx]
-                manager.add(item, idx)
-                registeredItems[idx] = item
+                if (isRemoteCacheable(item)) {
+                    val cacheItem = withConsistentCacheKey(item)
+                    manager.add(cacheItem, idx)
+                    registeredItems[idx] = cacheItem
+                }
             }
+        }
+    }
+
+    private fun isRemoteCacheable(item: MediaItem): Boolean {
+        return PreloadWindowPolicy.isRemoteCacheableScheme(item.localConfiguration?.uri?.scheme)
+    }
+
+    private fun withConsistentCacheKey(item: MediaItem): MediaItem {
+        val local = item.localConfiguration ?: return item
+        val resolvedKey = PreloadWindowPolicy.resolveStreamingCacheKey(
+            scheme = local.uri.scheme,
+            lastPathSegment = local.uri.lastPathSegment,
+            existingCustomKey = local.customCacheKey
+        ) ?: return item
+        if (local.customCacheKey == resolvedKey) return item
+        return item.buildUpon()
+            .setUri(local.uri)
+            .setCustomCacheKey(resolvedKey)
+            .build()
+    }
+
+    private class RhythmMediaSourceFactorySupplier(
+        private val appContext: Context
+    ) : MediaSourceFactorySupplier {
+        private var cache: Cache? = null
+        private var dataSourceFactory: DataSource.Factory? = null
+
+        override fun setCache(cache: Cache?): MediaSourceFactorySupplier {
+            this.cache = cache
+            return this
+        }
+
+        override fun setDataSourceFactory(dataSourceFactory: DataSource.Factory?): MediaSourceFactorySupplier {
+            this.dataSourceFactory = dataSourceFactory
+            return this
+        }
+
+        override fun get(): MediaSource.Factory {
+            val upstream = dataSourceFactory
+                ?: RhythmMediaDataSourceFactory.createResolvingUpstreamDataSourceFactory(appContext)
+            val resolvedFactory = cache?.let { activeCache ->
+                CacheDataSource.Factory()
+                    .setCache(activeCache)
+                    .setUpstreamDataSourceFactory(upstream)
+                    .setCacheWriteDataSinkFactory(null)
+            } ?: upstream
+            return DefaultMediaSourceFactory(appContext, RhythmMediaDataSourceFactory.createExtractorsFactory())
+                .setDataSourceFactory(resolvedFactory)
         }
     }
 
@@ -165,19 +242,18 @@ class PreloadController(
         var preloadLimit: Int = 3
 
         override fun getTargetPreloadStatus(rankingData: Int): DefaultPreloadManager.PreloadStatus {
-            if (currentPlayingIndex == C.INDEX_UNSET) {
+            if (currentPlayingIndex == C.INDEX_UNSET || preloadLimit <= 0) {
                 return DefaultPreloadManager.PreloadStatus.PRELOAD_STATUS_NOT_PRELOADED
             }
-            
+
             val distance = rankingData - currentPlayingIndex
-            return when {
-                // Preload the next few songs
-                distance in 1..preloadLimit -> {
-                    // Stage: source prepared is excellent for warm caching and rapid starts
-                    DefaultPreloadManager.PreloadStatus.PRELOAD_STATUS_SOURCE_PREPARED
-                }
-                // Everything else: still return a valid status but at minimum level
-                else -> DefaultPreloadManager.PreloadStatus.PRELOAD_STATUS_NOT_PRELOADED
+            return if (distance in 1..preloadLimit) {
+                DefaultPreloadManager.PreloadStatus.specifiedRangeCached(
+                    0L,
+                    PreloadWindowPolicy.PRECACHE_DURATION_MS
+                )
+            } else {
+                DefaultPreloadManager.PreloadStatus.PRELOAD_STATUS_NOT_PRELOADED
             }
         }
     }

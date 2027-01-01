@@ -1144,8 +1144,7 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
             monoProcessor = rhythmMonoAudioProcessor,
             viperProcessor = rhythmViperProcessor,
             parametricEqProcessor = rhythmParametricEqProcessor,
-            hapticsController = musicHapticsController,
-            preloadController = if (::preloadController.isInitialized) preloadController else null
+            hapticsController = musicHapticsController
         )
         rhythmPlayerEngine.initialize()
         serviceScope.launch {

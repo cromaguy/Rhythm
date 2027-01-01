@@ -92,8 +92,7 @@ class RhythmPlayerEngine(
     private val monoProcessor: RhythmMonoAudioProcessor? = null,
     private val viperProcessor: chromahub.rhythm.app.infrastructure.audio.viper.ViperAudioProcessor? = null,
     private val parametricEqProcessor: RhythmParametricEqAudioProcessor? = null,
-    private val hapticsController: MusicHapticsController? = null,
-    private val preloadController: PreloadController? = null
+    private val hapticsController: MusicHapticsController? = null
 ) {
     private val appContext: Context = context.applicationContext ?: context
     companion object {
@@ -855,17 +854,7 @@ class RhythmPlayerEngine(
                     playerB.setShuffleOrder(RhythmShuffleOrder(shuffleIndices))
                 }
             } else {
-                val preloaded = preloadController?.getPreloadedMediaSource(mediaItem)
-                if (preloaded != null) {
-                    playerB.setMediaSource(preloaded, startPositionMs.coerceAtLeast(0L))
-                } else {
-                    playerB.setMediaItem(mediaItem)
-                    if (startPositionMs > 0) {
-                        playerB.seekTo(startPositionMs)
-                    } else {
-                        playerB.seekTo(0)
-                    }
-                }
+                playerB.setMediaItem(mediaItem, startPositionMs.coerceAtLeast(0L))
             }
 
             if (::playerA.isInitialized) {
@@ -1090,6 +1079,7 @@ class RhythmPlayerEngine(
         while (
             !outgoingDeckFinished &&
             readinessChecks < maxReadinessChecks &&
+            incomingPlayer.playerError == null &&
             (incomingPlayer.playbackState == Player.STATE_BUFFERING || !incomingPlayer.isPlaying) &&
             outgoingPlayer.playWhenReady
         ) {
@@ -1097,14 +1087,16 @@ class RhythmPlayerEngine(
             readinessChecks++
         }
 
+        val incomingFailed = incomingPlayer.playerError != null
         val userPausedDuringPriming = !outgoingPlayer.playWhenReady && !outgoingDeckFinished
         val incomingPrimed = incomingPlayer.playbackState == Player.STATE_READY &&
             incomingPlayer.playWhenReady
-        if (userPausedDuringPriming || (!incomingPrimed && !settings.isManualSkip)) {
-            Log.d(
+        if (incomingFailed || userPausedDuringPriming || (!incomingPrimed && !settings.isManualSkip)) {
+            Log.w(
                 TAG,
-                "Aborting transition before swap (userPaused=$userPausedDuringPriming, primed=$incomingPrimed, " +
-                    "state=${incomingPlayer.playbackState})"
+                "Aborting transition before swap (failed=$incomingFailed, userPaused=$userPausedDuringPriming, " +
+                    "primed=$incomingPrimed, state=${incomingPlayer.playbackState})",
+                incomingPlayer.playerError
             )
             incomingPlayer.playWhenReady = false
             incomingPlayer.pause()
