@@ -98,7 +98,7 @@ import chromahub.rhythm.app.shared.presentation.components.viper.formatDb
 import chromahub.rhythm.app.shared.presentation.components.viper.formatHz
 import chromahub.rhythm.app.shared.presentation.components.viper.formatPercent
 import chromahub.rhythm.app.ui.LocalMiniPlayerPadding
-import chromahub.rhythm.app.ui.theme.ActiveItemShape
+import chromahub.rhythm.app.ui.theme.rememberSettingsMasterCardShape
 import chromahub.rhythm.app.util.HapticType
 import chromahub.rhythm.app.util.HapticUtils
 import chromahub.rhythm.app.util.safeGetQuantityString
@@ -1380,7 +1380,7 @@ fun ViperSettingsScreen(
                         MaterialTheme.colorScheme.surfaceContainer
                     }
                 ),
-                shape = ActiveItemShape,
+                shape = rememberSettingsMasterCardShape(masterEnabled),
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 24.dp)

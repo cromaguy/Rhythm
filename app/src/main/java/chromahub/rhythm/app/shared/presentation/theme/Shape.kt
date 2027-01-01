@@ -5,9 +5,15 @@
 
 package chromahub.rhythm.app.ui.theme
 
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Shapes
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
 
 // Material Design 3 Expressive Shape System
@@ -31,6 +37,27 @@ val Shapes = Shapes(
 
 val ActiveItemCornerRadius = 1000.dp
 val ActiveItemShape = RoundedCornerShape(ActiveItemCornerRadius)
+
+val SettingsMasterCardShape = RoundedCornerShape(28.dp)
+val SettingsMasterCardActiveRadius = 36.dp
+val SettingsMasterCardInactiveRadius = 24.dp
+
+/**
+ * Animates single-row settings master toggle cards between a capped pill when active
+ * and a rounded card matching [Material3SettingsGroup] when inactive.
+ */
+@Composable
+fun rememberSettingsMasterCardShape(isActive: Boolean): Shape {
+    val cornerRadius by animateDpAsState(
+        targetValue = if (isActive) SettingsMasterCardActiveRadius else SettingsMasterCardInactiveRadius,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioNoBouncy,
+            stiffness = Spring.StiffnessMediumLow
+        ),
+        label = "settings_master_card_corner"
+    )
+    return RoundedCornerShape(cornerRadius)
+}
 
 // Expressive shape variants for M3 Expressive design
 object ExpressiveShapeTokens {

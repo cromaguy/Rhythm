@@ -60,7 +60,7 @@ import chromahub.rhythm.app.shared.presentation.theme.dynamic.RhythmThemeEffectT
 import chromahub.rhythm.app.shared.presentation.theme.dynamic.RhythmThemeRegistry
 import chromahub.rhythm.app.shared.presentation.theme.dynamic.RhythmThemeSelectionMode
 import chromahub.rhythm.app.ui.LocalMiniPlayerPadding
-import chromahub.rhythm.app.ui.theme.ActiveItemShape
+import chromahub.rhythm.app.ui.theme.rememberSettingsMasterCardShape
 import chromahub.rhythm.app.util.HapticType
 import chromahub.rhythm.app.util.HapticUtils
 import java.time.LocalDate
@@ -109,7 +109,7 @@ fun RhythmThemesSettingsScreen(
                         MaterialTheme.colorScheme.surfaceContainer
                     }
                 ),
-                shape = ActiveItemShape,
+                shape = rememberSettingsMasterCardShape(isEnabled),
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 24.dp)

@@ -54,7 +54,7 @@ import chromahub.rhythm.app.shared.presentation.components.icons.Icon
 import chromahub.rhythm.app.shared.presentation.components.icons.MaterialSymbolIcon
 import chromahub.rhythm.app.shared.presentation.components.icons.RhythmIcons
 import chromahub.rhythm.app.ui.LocalMiniPlayerPadding
-import chromahub.rhythm.app.ui.theme.ActiveItemShape
+import chromahub.rhythm.app.ui.theme.rememberSettingsMasterCardShape
 import chromahub.rhythm.app.util.HapticType
 import chromahub.rhythm.app.util.HapticUtils
 import java.util.Locale
@@ -90,7 +90,7 @@ fun CrossfadeSettingsScreen(
                         MaterialTheme.colorScheme.surfaceContainer
                     }
                 ),
-                shape = ActiveItemShape,
+                shape = rememberSettingsMasterCardShape(crossfade && !isOffloadEnforced && !isBitPerfect),
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 24.dp)
