@@ -63,14 +63,14 @@ fun DefaultPlaylistsSettingsScreen(
             Card(
                 colors = CardDefaults.cardColors(
                     containerColor = if (defaultPlaylistsEnabled)
-                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f)
+                        MaterialTheme.colorScheme.primaryContainer
                     else
                         MaterialTheme.colorScheme.surfaceContainer
                 ),
                 shape = rememberSettingsMasterCardShape(defaultPlaylistsEnabled),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 24.dp)
+                    .padding(horizontal = 20.dp)
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -108,11 +108,11 @@ fun DefaultPlaylistsSettingsScreen(
         }
     ) { modifier ->
         LazyColumn(
-            contentPadding = PaddingValues(bottom = 24.dp + LocalMiniPlayerPadding.current.calculateBottomPadding()),
+            contentPadding = PaddingValues(top = chromahub.rhythm.app.shared.presentation.components.common.LocalCollapsibleHeaderContentPadding.current, bottom = 24.dp + LocalMiniPlayerPadding.current.calculateBottomPadding() + LocalSettingsSearchBarBottomPadding.current),
             modifier = modifier
                 .fillMaxSize()
                 .background(MaterialTheme.colorScheme.background)
-                .padding(horizontal = 24.dp),
+                .padding(horizontal = 20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             item(key = "smart_playlists_content") {

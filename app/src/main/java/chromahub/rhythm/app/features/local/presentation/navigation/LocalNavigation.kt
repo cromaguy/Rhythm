@@ -5,6 +5,13 @@
 
 package chromahub.rhythm.app.features.local.presentation.navigation
 
+import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.SharedTransitionLayout
+import chromahub.rhythm.app.shared.presentation.motion.LocalRhythmMorphRadiiStore
+import chromahub.rhythm.app.shared.presentation.motion.LocalRhythmSharedTransitionScope
+import chromahub.rhythm.app.shared.presentation.motion.ProvideRhythmMorphScope
+import chromahub.rhythm.app.shared.presentation.motion.RhythmMorphRadiiStore
+import chromahub.rhythm.app.shared.presentation.motion.rhythmRecede
 import chromahub.rhythm.app.core.domain.library.LibraryTabPolicy
 import chromahub.rhythm.app.core.domain.library.UnifiedLibraryMerger
 import chromahub.rhythm.app.shared.presentation.components.icons.RhythmIcons
@@ -431,7 +438,7 @@ private fun AnimateIn(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit
 ) {
-    var visible by remember { mutableStateOf(false) }
+    var visible by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         visible = true
     }
@@ -591,9 +598,14 @@ fun LocalNavigation(
     val onToggleRepeat = { viewModel.toggleRepeatMode() }
     val onToggleFavorite = { viewModel.toggleFavorite() }
 
-    // Player click navigates to full player screen
+    var isPlayerExpanded by rememberSaveable { mutableStateOf(false) }
+    val openPlayer: () -> Unit = {
+        viewModel.refreshAudioDevices()
+        isPlayerExpanded = true
+    }
+
     val onPlayerClick = {
-        navController.navigate(Screen.Player.route)
+        openPlayer()
     }
 
     // Track current destination for hiding navigation bar on player screen
@@ -610,8 +622,11 @@ fun LocalNavigation(
             }
             hasObservedInitialRoute = true
             currentRoute = route
-            if (route != Screen.Player.route) {
+            if (route == Screen.Player.route) {
+                openPlayer()
+            } else {
                 lastNonPlayerRoute = route
+                if (isPlayerExpanded) isPlayerExpanded = false
             }
             val routeBase = route.substringBefore("?")
             // Update selectedTab based on current route
@@ -620,6 +635,10 @@ fun LocalNavigation(
                 routeBase == Screen.Library.route.substringBefore("?") -> selectedTab = 1
             }
         }
+    }
+
+    BackHandler(enabled = isPlayerExpanded) {
+        isPlayerExpanded = false
     }
 
     // Consume pending startup route from shared settings handoff and navigate if valid.
@@ -641,8 +660,12 @@ fun LocalNavigation(
                 pendingRoute == StreamingRoutes.GoSettings
 
             if (isValidLocalRoute) {
-                navController.navigate(pendingRoute) {
-                    launchSingleTop = true
+                if (pendingRoute == Screen.Player.route) {
+                    openPlayer()
+                } else {
+                    navController.navigate(pendingRoute) {
+                        launchSingleTop = true
+                    }
                 }
             }
         }
@@ -678,18 +701,21 @@ fun LocalNavigation(
     val showMiniPlayer =
         currentSong != null &&
             !isMiniPlayerDismissed &&
-            currentRoute != Screen.Player.route &&
+            !isPlayerExpanded &&
             currentRoute != Screen.Search.route &&
-            currentRoute != Screen.ReRhythm.route
-    val showNavBar = remember(currentRoute) {
-        currentRoute == Screen.Home.route ||
-            isLibraryRoute ||
-            currentRoute == Screen.Search.route ||
-            currentRoute == Screen.Settings.route ||
-            currentRoute == Screen.RhythmStats.route
+            currentRoute != Screen.ReRhythm.route &&
+            currentRoute != Screen.Settings.route
+    val showNavBar = remember(currentRoute, isPlayerExpanded) {
+        !isPlayerExpanded && (
+            currentRoute == Screen.Home.route ||
+                isLibraryRoute ||
+                currentRoute == Screen.Search.route ||
+                currentRoute == Screen.Settings.route ||
+                currentRoute == Screen.RhythmStats.route
+            )
     }
-    val showBottomNav = remember(currentRoute, floatingNavigationBar) {
-        if (floatingNavigationBar) {
+    val showBottomNav = remember(currentRoute, floatingNavigationBar, isPlayerExpanded) {
+        !isPlayerExpanded && if (floatingNavigationBar) {
             currentRoute == Screen.Home.route || isLibraryRoute
         } else {
             currentRoute == Screen.Home.route ||
@@ -705,7 +731,8 @@ fun LocalNavigation(
         currentSong != null &&
             !isMiniPlayerDismissed &&
             effectiveAnchorRoute != Screen.Search.route &&
-            effectiveAnchorRoute != Screen.ReRhythm.route
+            effectiveAnchorRoute != Screen.ReRhythm.route &&
+            effectiveAnchorRoute != Screen.Settings.route
     val effectiveShowBottomNav = remember(effectiveAnchorRoute, floatingNavigationBar) {
         if (floatingNavigationBar) {
             effectiveAnchorRoute == Screen.Home.route || effectiveIsLibraryRoute
@@ -799,6 +826,8 @@ fun LocalNavigation(
                     coroutineScope = coroutineScope,
                     currentSong = currentSong,
                     currentRoute = currentRoute,
+                    isPlayerExpanded = isPlayerExpanded,
+                    onPlayerExpandedChange = { isPlayerExpanded = it },
                     isPlaying = isPlaying,
                     progress = { progressState.value },
                     onPlayPause = onPlayPause,
@@ -907,6 +936,8 @@ fun LocalNavigation(
                 coroutineScope = coroutineScope,
                 currentSong = currentSong,
                 currentRoute = currentRoute,
+                isPlayerExpanded = isPlayerExpanded,
+                onPlayerExpandedChange = { isPlayerExpanded = it },
                 isPlaying = isPlaying,
                 progress = { progressState.value },
                 onPlayPause = onPlayPause,
@@ -983,6 +1014,7 @@ fun LocalNavigation(
     }
 }
 
+@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 private fun LocalNavigationContent(
     universalSearchQuery: String,
@@ -996,6 +1028,8 @@ private fun LocalNavigationContent(
     coroutineScope: kotlinx.coroutines.CoroutineScope,
     currentSong: chromahub.rhythm.app.shared.data.model.Song?,
     currentRoute: String,
+    isPlayerExpanded: Boolean,
+    onPlayerExpandedChange: (Boolean) -> Unit,
     isPlaying: Boolean,
     progress: () -> Float,
     onPlayPause: () -> Unit,
@@ -1048,6 +1082,11 @@ private fun LocalNavigationContent(
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
     val songShareHandler = LocalSongShareHandler.current
+
+    val openPlayer: () -> Unit = {
+        viewModel.refreshAudioDevices()
+        onPlayerExpandedChange(true)
+    }
 
     val appMode by appSettings.appMode.collectAsState()
     val isStreamingMode = appMode == "STREAMING"
@@ -1216,9 +1255,7 @@ private fun LocalNavigationContent(
             }
             val safeIndex = startIndex.coerceIn(0, mappedQueue.lastIndex)
             viewModel.playSongFromSearch(mappedQueue[safeIndex], mappedQueue)
-            navController.navigate(Screen.Player.route) {
-                launchSingleTop = true
-            }
+            openPlayer()
         }
         streamingMusicViewModel.setSeekHandlers(
             progressHandler = { progress -> viewModel.seekTo(progress) },
@@ -1414,30 +1451,17 @@ private fun LocalNavigationContent(
                 ) {
 
                 // Global RhythmPlayerSheet
-                val showPlayerSheet = currentSong != null && (showMiniPlayer || currentRoute == Screen.Player.route)
+                val showPlayerSheet = currentSong != null && (showMiniPlayer || isPlayerExpanded)
                 if (showPlayerSheet) {
                     val bottomBarHeightPx = with(LocalDensity.current) { MusicDimensions.bottomNavigationHeight.roundToPx() }
                     val queueState by viewModel.currentQueue.collectAsState()
                     RhythmPlayerSheet(
-                        isExpanded = currentRoute == Screen.Player.route,
+                        isExpanded = isPlayerExpanded,
                         onExpand = {
-                            viewModel.refreshAudioDevices()
-                            navController.navigate(Screen.Player.route) {
-                                launchSingleTop = true
-                            }
+                            openPlayer()
                         },
                         onCollapse = {
-                            try {
-                                val hasPlayerEntry = try {
-                                    navController.getBackStackEntry(Screen.Player.route)
-                                    true
-                                } catch (_: IllegalArgumentException) {
-                                    false
-                                }
-                                if (hasPlayerEntry) {
-                                    navController.popBackStack(Screen.Player.route, inclusive = true)
-                                }
-                            } catch (_: Exception) { }
+                            onPlayerExpandedChange(false)
                         },
                         onMiniPlayerDismiss = {
                             onMiniPlayerDismiss()
@@ -1968,11 +1992,17 @@ private fun LocalNavigationContent(
     ) { paddingValues ->
         Box(modifier = Modifier.fillMaxSize()) {
             // Main content
+            SharedTransitionLayout {
+            CompositionLocalProvider(
+                LocalRhythmSharedTransitionScope provides this,
+                LocalRhythmMorphRadiiStore provides remember { RhythmMorphRadiiStore() }
+            ) {
             NavHost(
                 navController = navController,
                 startDestination = startDestination,
                 modifier = Modifier
-                    .fillMaxSize(),
+                    .fillMaxSize()
+                    .rhythmRecede(MaterialTheme.colorScheme.background),
                 predictivePopEnterTransition = { swipeEdge ->
                     when {
                         targetState.destination.route == Screen.Player.route -> {
@@ -2094,6 +2124,7 @@ private fun LocalNavigationContent(
                         fadeOut(animationSpec = tween(200))
                     }
                 ) {
+                    ProvideRhythmMorphScope(this@composable) {
                     HomeScreen(
                             musicViewModel = viewModel,
                             songs = displaySongs,
@@ -2136,8 +2167,7 @@ private fun LocalNavigationContent(
                             },
                             onPlayPause = onPlayPause,
                             onPlayerClick = {
-                                navController.navigate(Screen.Player.route)
-                            },
+                                openPlayer()},
                             onViewAllSongs = {
                                 // Navigate to songs screen
                                 navController.navigate(Screen.Library.createRoute(LibraryTab.SONGS)) {
@@ -2264,6 +2294,7 @@ private fun LocalNavigationContent(
                                 streamingMusicViewModel.playQueue(queue, 0, true)
                             }
                         )
+                    }
                 }
 
                 composable(
@@ -2305,8 +2336,7 @@ private fun LocalNavigationContent(
                             onQueryChange = onUniversalSearchQueryChange,
                             onLocalSongClick = { song, searchContextSongs ->
                                 viewModel.playSongFromSearch(song, searchContextSongs)
-                                navController.navigate(Screen.Player.route)
-                            },
+                                openPlayer()},
                             onLocalAlbumClick = { album ->
                                 navController.navigate(Screen.AlbumDetail.createRoute(album.id, album.title))
                             },
@@ -2314,8 +2344,7 @@ private fun LocalNavigationContent(
                             onLocalPlaylistClick = { playlist -> navController.navigate(Screen.PlaylistDetail.createRoute(playlist.id)) },
                             onStreamingSongClick = { song ->
                                 streamingMusicViewModel.playSong(song)
-                                navController.navigate(Screen.Player.route)
-                            },
+                                openPlayer()},
                             onStreamingAlbumClick = { streamingAlbum ->
                                 navController.navigate(StreamingRoutes.album(streamingAlbum.id, streamingAlbum.title)) {
                                     launchSingleTop = true
@@ -2648,7 +2677,9 @@ private fun LocalNavigationContent(
                 }
 
                 composable(Screen.TunerRhythmGuard.route) {
-                    RhythmGuardSettingsScreen(onBackClick = navigateBackOrToSettings)
+                    ProvideRhythmMorphScope(this@composable) {
+                        RhythmGuardSettingsScreen(onBackClick = navigateBackOrToSettings)
+                    }
                 }
 
                 composable(Screen.TunerLyrics.route) {
@@ -2712,8 +2743,10 @@ private fun LocalNavigationContent(
                                 )
                     }
                 ) {
-                    SlideUpCornerWrapper {
-                        RhythmStatsScreen(navController = navController, viewModel = viewModel)
+                    ProvideRhythmMorphScope(this@composable) {
+                        SlideUpCornerWrapper {
+                            RhythmStatsScreen(navController = navController, viewModel = viewModel)
+                        }
                     }
                 }
 
@@ -2970,6 +3003,7 @@ private fun LocalNavigationContent(
                     var showSongInfoSheet by remember { mutableStateOf(false) }
                     var selectedSongForInfo by remember { mutableStateOf<chromahub.rhythm.app.shared.data.model.Song?>(null) }
 
+                    ProvideRhythmMorphScope(this@composable) {
                     AlbumDetailScreen(
                         albumId = albumId,
                         albumName = localAlbum.title,
@@ -3048,9 +3082,7 @@ private fun LocalNavigationContent(
                             }
                         },
                         onPlayerClick = {
-                            navController.navigate(Screen.Player.route) {
-                                launchSingleTop = true
-                            }
+                            openPlayer()
                         },
                         onPlayNext = { localSong ->
                             albumSongsById[localSong.id]?.let { streamingSong ->
@@ -3077,6 +3109,7 @@ private fun LocalNavigationContent(
                         isContentLoadingOverride = isAlbumLoading,
                         viewModel = viewModel
                     )
+                    }
 
                     if (showSongInfoSheet && selectedSongForInfo != null) {
                         val currentSelectedSong = selectedSongForInfo!!
@@ -3281,6 +3314,7 @@ private fun LocalNavigationContent(
                     var showSongInfoSheet by remember { mutableStateOf(false) }
                     var selectedSongForInfo by remember { mutableStateOf<chromahub.rhythm.app.shared.data.model.Song?>(null) }
 
+                    ProvideRhythmMorphScope(this@composable) {
                     ArtistDetailScreen(
                         viewModel = viewModel,
                         artistName = localArtist.name,
@@ -3346,9 +3380,7 @@ private fun LocalNavigationContent(
                             artistSongsById[localSong.id]?.let { onStreamingAddSongToPlaylist(it) }
                         },
                         onPlayerClick = {
-                            navController.navigate(Screen.Player.route) {
-                                launchSingleTop = true
-                            }
+                            openPlayer()
                         },
                         onPlayNext = { localSong ->
                             artistSongsById[localSong.id]?.let { streamingSong ->
@@ -3375,6 +3407,7 @@ private fun LocalNavigationContent(
                         albumsOverride = localArtistAlbums,
                         isContentLoadingOverride = isArtistLoading
                     )
+                    }
 
                     if (showSongInfoSheet && selectedSongForInfo != null) {
                         val currentSelectedSong = selectedSongForInfo!!
@@ -3481,6 +3514,7 @@ private fun LocalNavigationContent(
                     }
                     val scope = rememberCoroutineScope()
 
+                    ProvideRhythmMorphScope(this@composable) {
                     PlaylistDetailScreen(
                         musicViewModel = viewModel,
                         playlist = localPlaylist,
@@ -3505,9 +3539,7 @@ private fun LocalNavigationContent(
                         isPlaying = isPlaying,
                         onPlayPause = { viewModel.togglePlayPause() },
                         onPlayerClick = {
-                            navController.navigate(Screen.Player.route) {
-                                launchSingleTop = true
-                            }
+                            openPlayer()
                         },
                         onPlayAll = {
                             if (playlistTracks.isNotEmpty()) {
@@ -3682,6 +3714,7 @@ private fun LocalNavigationContent(
                             }
                         }
                     )
+                    }
                 }
 
                 composable(
@@ -3854,6 +3887,7 @@ private fun LocalNavigationContent(
                     val tabArg = it.arguments?.getString("tab") ?: "songs"
                     val initialTab = libraryTabFromId(tabArg)
 
+                    ProvideRhythmMorphScope(this@composable) {
                     LibraryScreen(
                         songs = displaySongs,
                         albums = displayAlbums,
@@ -3885,8 +3919,7 @@ private fun LocalNavigationContent(
                         },
                         onPlayPause = onPlayPause,
                         onPlayerClick = {
-                            navController.navigate(Screen.Player.route)
-                        },
+                            openPlayer()},
                         onPlaylistClick = { playlist ->
                             if (isStreamingMode || (unifiedLibraryEnabled && UnifiedLibraryMerger.isStreamingPlaylist(playlist, streamingPlaylistIds))) {
                                 navController.navigate(StreamingRoutes.playlist(playlist.id)) {
@@ -4106,6 +4139,7 @@ private fun LocalNavigationContent(
                             streamingMusicViewModel.collectRemoteFolderSongs(folderId).map { it.toLibrarySong() }
                         }
                     )
+                    }
                 }
 
                 composable(
@@ -4200,6 +4234,7 @@ private fun LocalNavigationContent(
                     }
 
                     if (playlist != null) {
+                    ProvideRhythmMorphScope(this@composable) {
                         PlaylistDetailScreen(
                             musicViewModel = viewModel,
                             playlist = playlist,
@@ -4207,8 +4242,7 @@ private fun LocalNavigationContent(
                             isPlaying = isPlaying,
                             onPlayPause = onPlayPause,
                             onPlayerClick = {
-                                navController.navigate(Screen.Player.route)
-                            },
+                                openPlayer()},
                             onPlayAll = {
                                 onPlayPlaylist(playlist)
                             },
@@ -4287,6 +4321,7 @@ private fun LocalNavigationContent(
                                 }
                             }
                         )
+                    }
                     }
                 }
 
@@ -4379,6 +4414,7 @@ private fun LocalNavigationContent(
                     var showSongInfoSheet by remember { mutableStateOf(false) }
                     var selectedSongForInfo by remember { mutableStateOf<chromahub.rhythm.app.shared.data.model.Song?>(null) }
                     
+                    ProvideRhythmMorphScope(this@composable) {
                     ArtistDetailScreen(
                         viewModel = viewModel,
                         artistName = artistName,
@@ -4417,8 +4453,7 @@ private fun LocalNavigationContent(
                             showAddToPlaylistSheet = true
                         },
                         onPlayerClick = {
-                            navController.navigate(Screen.Player.route)
-                        },
+                            openPlayer()},
                         onPlayNext = { song ->
                             viewModel.playNext(song)
                         },
@@ -4433,6 +4468,7 @@ private fun LocalNavigationContent(
                         currentSong = currentSong,
                         isPlaying = isPlaying
                     )
+                    }
                     
                     // Add to playlist bottom sheet
                     if (showAddToPlaylistSheet && selectedSongForPlaylist != null) {
@@ -4607,6 +4643,7 @@ private fun LocalNavigationContent(
                     var showSongInfoSheet by remember { mutableStateOf(false) }
                     var selectedSongForInfo by remember { mutableStateOf<chromahub.rhythm.app.shared.data.model.Song?>(null) }
 
+                    ProvideRhythmMorphScope(this@composable) {
                     AlbumDetailScreen(
                         albumId = albumId,
                         albumName = albumName,
@@ -4639,8 +4676,7 @@ private fun LocalNavigationContent(
                             showAddToPlaylistSheet = true
                         },
                         onPlayerClick = {
-                            navController.navigate(Screen.Player.route)
-                        },
+                            openPlayer()},
                         onPlayNext = { song ->
                             viewModel.playNext(song)
                         },
@@ -4718,6 +4754,7 @@ private fun LocalNavigationContent(
                         },
                         viewModel = viewModel
                     )
+                    }
 
                     // Bottom sheets & Dialogs helpers
                     if (showAddToPlaylistSheet && selectedSongForPlaylist != null) {
@@ -5004,6 +5041,8 @@ private fun LocalNavigationContent(
                         }
                     }
                 }
+            }
+            }
             }
         }
     }
@@ -5410,13 +5449,19 @@ fun androidx.compose.animation.AnimatedVisibilityScope.SlideUpCornerWrapper(
         label = "slideUpCornerRadius",
         transitionSpec = { androidx.compose.animation.core.spring(stiffness = androidx.compose.animation.core.Spring.StiffnessMedium) }
     ) { state ->
+        if (state == androidx.compose.animation.EnterExitState.Visible) 0.dp else 32.dp
+    }
+    val bottomCornerRadius by transition.animateDp(
+        label = "slideUpBottomCornerRadius",
+        transitionSpec = { androidx.compose.animation.core.spring(stiffness = androidx.compose.animation.core.Spring.StiffnessMedium) }
+    ) { state ->
         if (state == androidx.compose.animation.EnterExitState.Visible) 0.dp else 28.dp
     }
     
     androidx.compose.material3.Surface(
         modifier = modifier
             .fillMaxSize()
-            .clip(androidx.compose.foundation.shape.RoundedCornerShape(topStart = cornerRadius, topEnd = cornerRadius)),
+            .clip(androidx.compose.foundation.shape.RoundedCornerShape(topStart = cornerRadius, topEnd = cornerRadius, bottomStart = bottomCornerRadius, bottomEnd = bottomCornerRadius)),
         color = androidx.compose.ui.graphics.Color.Transparent
     ) {
         content()

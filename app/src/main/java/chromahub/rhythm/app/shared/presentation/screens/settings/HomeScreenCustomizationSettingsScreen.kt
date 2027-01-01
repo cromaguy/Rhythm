@@ -219,12 +219,12 @@ fun HomeScreenCustomizationSettingsScreen(onBackClick: () -> Unit) {
         }
 
         LazyColumn(
-            contentPadding = PaddingValues(bottom = 24.dp + LocalMiniPlayerPadding.current.calculateBottomPadding()),
+            contentPadding = PaddingValues(top = chromahub.rhythm.app.shared.presentation.components.common.LocalCollapsibleHeaderContentPadding.current, bottom = 24.dp + LocalMiniPlayerPadding.current.calculateBottomPadding() + LocalSettingsSearchBarBottomPadding.current),
             state = lazyListState,
             modifier = modifier
                 .fillMaxSize()
                 .background(MaterialTheme.colorScheme.background)
-                .padding(horizontal = 24.dp)
+                .padding(horizontal = 20.dp)
         ) {
             // ==================== HEADER CUSTOMIZATION ====================
             item(key = "header_customization_header", contentType = "section_header") {

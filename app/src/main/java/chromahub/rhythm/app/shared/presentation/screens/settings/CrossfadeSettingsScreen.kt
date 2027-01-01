@@ -85,7 +85,7 @@ fun CrossfadeSettingsScreen(
             Card(
                 colors = CardDefaults.cardColors(
                     containerColor = if (crossfade && !isOffloadEnforced && !isBitPerfect) {
-                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f)
+                        MaterialTheme.colorScheme.primaryContainer
                     } else {
                         MaterialTheme.colorScheme.surfaceContainer
                     }
@@ -93,7 +93,7 @@ fun CrossfadeSettingsScreen(
                 shape = rememberSettingsMasterCardShape(crossfade && !isOffloadEnforced && !isBitPerfect),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 24.dp)
+                    .padding(horizontal = 20.dp)
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -156,11 +156,11 @@ fun CrossfadeSettingsScreen(
         }
     ) { modifier ->
         LazyColumn(
-            contentPadding = PaddingValues(bottom = 24.dp + LocalMiniPlayerPadding.current.calculateBottomPadding()),
+            contentPadding = PaddingValues(top = chromahub.rhythm.app.shared.presentation.components.common.LocalCollapsibleHeaderContentPadding.current, bottom = 24.dp + LocalMiniPlayerPadding.current.calculateBottomPadding() + LocalSettingsSearchBarBottomPadding.current),
             modifier = modifier
                 .fillMaxSize()
                 .background(MaterialTheme.colorScheme.background)
-                .padding(horizontal = 24.dp)
+                .padding(horizontal = 20.dp)
         ) {
             item(key = "crossfade_controls") {
                 AnimatedVisibility(

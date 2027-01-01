@@ -6,6 +6,10 @@
 @file:OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class, ExperimentalMaterial3ExpressiveApi::class)
 
 package chromahub.rhythm.app.features.local.presentation.screens
+import chromahub.rhythm.app.shared.presentation.components.common.rhythmHeaderScrim
+import chromahub.rhythm.app.shared.presentation.motion.rememberRhythmSheetRecedeAnchor
+import chromahub.rhythm.app.shared.presentation.motion.rhythmMorphTarget
+import chromahub.rhythm.app.shared.presentation.motion.rhythmSheetRecede
 
 import chromahub.rhythm.app.shared.presentation.components.icons.RhythmIcons
 import chromahub.rhythm.app.ui.theme.ActiveItemShape
@@ -40,6 +44,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -57,6 +62,8 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import android.widget.Toast
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -73,6 +80,8 @@ import chromahub.rhythm.app.shared.presentation.components.player.PlayingEqIcon
 import chromahub.rhythm.app.shared.presentation.components.player.cachedBackdropBlur
 import chromahub.rhythm.app.shared.presentation.components.player.formatDuration
 import chromahub.rhythm.app.shared.presentation.components.AudioQualityIcon
+import chromahub.rhythm.app.shared.presentation.components.AudioQualityInline
+import chromahub.rhythm.app.shared.presentation.components.bottomsheets.SongOverflowBottomSheet
 import chromahub.rhythm.app.ui.LocalMiniPlayerPadding
 import chromahub.rhythm.app.features.local.presentation.viewmodel.MusicViewModel
 import chromahub.rhythm.app.shared.presentation.viewmodel.rememberMusicViewModel
@@ -85,7 +94,6 @@ import chromahub.rhythm.app.shared.presentation.components.common.M3PlaceholderT
 import chromahub.rhythm.app.shared.presentation.components.common.M3CircularLoader
 import chromahub.rhythm.app.shared.presentation.components.common.ExpressiveShapeTarget
 import chromahub.rhythm.app.shared.presentation.components.common.rememberExpressiveShapeFor
-import chromahub.rhythm.app.shared.presentation.components.common.RhythmSongMenuContent
 import chromahub.rhythm.app.shared.presentation.components.common.RhythmSortMenuContent
 import chromahub.rhythm.app.shared.presentation.components.common.RhythmSortMenuElevation
 import chromahub.rhythm.app.shared.presentation.components.common.RhythmSortMenuShape
@@ -93,6 +101,7 @@ import chromahub.rhythm.app.shared.presentation.components.common.RhythmSortOpti
 import chromahub.rhythm.app.shared.presentation.components.common.HeaderAction
 import chromahub.rhythm.app.shared.presentation.components.common.HeaderActionGroup
 import chromahub.rhythm.app.shared.presentation.components.common.RhythmDetailActionButton
+import chromahub.rhythm.app.shared.presentation.components.common.RhythmDetailIconButton
 import chromahub.rhythm.app.shared.presentation.components.common.RhythmButtonType
 import chromahub.rhythm.app.network.WikipediaProvider
 import chromahub.rhythm.app.util.HapticUtils
@@ -276,6 +285,8 @@ fun ArtistDetailScreen(
     var sortOrder by remember { mutableStateOf(ArtistSortOrder.DEFAULT) }
     var showSortMenu by remember { mutableStateOf(false) }
     var albumSortNewestFirst by remember { mutableStateOf(true) }
+    var showSongOptionsSheet by remember { mutableStateOf(false) }
+    var selectedSongForOptions by remember { mutableStateOf<Song?>(null) }
 
     val artistAlbums = remember(rawArtistAlbums, albumSortNewestFirst) {
         chromahub.rhythm.app.core.domain.library.AlbumSortPolicy.sortArtistDiscography(
@@ -335,6 +346,7 @@ fun ArtistDetailScreen(
     val artistArtworkSource by appSettings.artistArtworkSource.collectAsState()
     val displayArtworkUri = if (artistArtworkSource == ArtistArtworkSource.DISABLED) null else (currentArtworkUri ?: rawArtistSongs.firstNotNullOfOrNull { it.artworkUri })
     val backgroundColor = MaterialTheme.colorScheme.background
+    rememberRhythmSheetRecedeAnchor()
     val artistArtShape = rememberExpressiveShapeFor(
         target = ExpressiveShapeTarget.ARTIST_ART,
         fallbackShape = CircleShape
@@ -342,7 +354,7 @@ fun ArtistDetailScreen(
 
     val effectiveGradientBlur = LiteModePolicy.resolveVisualFeatureActive(albumScreenGradientBlur, liteModeState)
     if (isLandscapeTablet) {
-        Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+        Surface(modifier = Modifier.fillMaxSize().rhythmMorphTarget("artist_card_${artistName.lowercase()}"), color = MaterialTheme.colorScheme.background) {
             Box(modifier = Modifier.fillMaxSize()) {
                 if (effectiveGradientBlur) {
                     val infiniteTransition = rememberInfiniteTransition(label = "tabletArtistBackdrop")
@@ -451,7 +463,7 @@ fun ArtistDetailScreen(
                         )
                 )
 
-                Row(modifier = Modifier.fillMaxSize()) {
+                Row(modifier = Modifier.fillMaxSize().rhythmSheetRecede { true }) {
                     // Left Panel: Info & Artwork (40%)
                     Surface(modifier = Modifier.weight(0.4f).fillMaxHeight(), color = Color.Transparent) {
                         Box(modifier = Modifier.fillMaxSize()) {
@@ -556,21 +568,13 @@ fun ArtistDetailScreen(
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
                                 Spacer(modifier = Modifier.height(8.dp))
-                                // Clean details text (no raw chips below artist name)
-                                val songsCount = rawArtistSongs.size.takeIf { it > 0 } ?: artist?.numberOfTracks ?: 0
-                                val albumsCount = artistAlbums.size.takeIf { it > 0 } ?: artist?.numberOfAlbums ?: 0
-                                val detailsText = buildString {
-                                    append("$albumsCount albums • $songsCount tracks")
-                                    if (totalDuration > 0) {
-                                        append(" • ${formatDuration(totalDuration, useHoursFormat)}")
-                                    }
+                                artistSongs.firstOrNull()?.let { firstSong ->
+                                    AudioQualityInline(
+                                        song = firstSong,
+                                        iconSize = 18.dp,
+                                        topSpacing = 6.dp
+                                    )
                                 }
-                                Text(
-                                    text = detailsText,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.85f),
-                                    textAlign = TextAlign.Center
-                                )
 
                                 if (!isArtistContentLoading && artistSongs.isNotEmpty()) {
                                     Spacer(modifier = Modifier.height(20.dp))
@@ -620,9 +624,9 @@ fun ArtistDetailScreen(
                                 top = 24.dp,
                                 bottom = (LocalMiniPlayerPadding.current.calculateBottomPadding() + 24.dp).coerceAtLeast(100.dp),
                                 start = 16.dp,
-                                end = 24.dp
+                                end = 20.dp
                             ),
-                            verticalArrangement = Arrangement.spacedBy(2.dp)
+                            verticalArrangement = Arrangement.spacedBy(0.dp)
                         ) {
                             if (isArtistContentLoading) {
                                 item {
@@ -656,7 +660,8 @@ fun ArtistDetailScreen(
                                     Spacer(modifier = Modifier.height(24.dp))
                                     ArtistSongsSectionHeader(
                                         songsCount = artistSongs.size,
-                                        context = context
+                                        totalDuration = totalDuration,
+                                        useHoursFormat = useHoursFormat
                                     )
                                 }
 
@@ -671,32 +676,10 @@ fun ArtistDetailScreen(
                                                 onSongClickInContext(song, artistSongs)
                                                 onPlayerClick()
                                             },
-                                            onAddToQueue = {
-                                                HapticUtils.performHapticFeedback(context, haptics, HapticType.LIGHT)
-                                                onAddToQueue(song)
+                                            onMoreClick = {
+                                                selectedSongForOptions = song
+                                                showSongOptionsSheet = true
                                             },
-                                            onAddToPlaylist = {
-                                                HapticUtils.performHapticFeedback(context, haptics, HapticType.LIGHT)
-                                                onAddSongToPlaylist(song)
-                                            },
-                                            onPlayNext = {
-                                                HapticUtils.performHapticFeedback(context, haptics, HapticType.LIGHT)
-                                                onPlayNext(song)
-                                            },
-                                            onToggleFavorite = {
-                                                HapticUtils.performHapticFeedback(context, haptics, HapticType.LIGHT)
-                                                onToggleFavorite(song)
-                                            },
-                                            isFavorite = favoriteSongs.contains(song.id),
-                                            onShowSongInfo = {
-                                                HapticUtils.performHapticFeedback(context, haptics, HapticType.LIGHT)
-                                                onShowSongInfo(song)
-                                            },
-                                            showPlayNextAction = showPlayNextAction,
-                                            showAddToQueueAction = showAddToQueueAction,
-                                            showToggleFavoriteAction = showToggleFavoriteAction,
-                                            showAddToPlaylistAction = showAddToPlaylistAction,
-                                            showSongInfoAction = showSongInfoAction,
                                             currentSong = currentSong,
                                             isPlaying = isPlaying,
                                             useHoursFormat = useHoursFormat,
@@ -710,8 +693,7 @@ fun ArtistDetailScreen(
                                 item {
                                     Spacer(modifier = Modifier.height(24.dp))
                                     AboutArtistSection(
-                                        description = artistDescription!!,
-                                        modifier = Modifier.padding(horizontal = 24.dp)
+                                        description = artistDescription!!
                                     )
                                 }
                             }
@@ -728,8 +710,13 @@ fun ArtistDetailScreen(
             canScroll = { true }
         )
 
-        Box(modifier = Modifier.fillMaxSize()) {
+        Box(modifier = Modifier.fillMaxSize().rhythmMorphTarget("artist_card_${artistName.lowercase()}")) {
             val collapsedFraction = scrollBehavior.state.collapsedFraction
+            val headerBlendAlpha by animateFloatAsState(
+                targetValue = ((collapsedFraction - 0.65f) / 0.35f).coerceIn(0f, 1f),
+                animationSpec = tween(250),
+                label = "artistHeaderBlendAlpha"
+            )
             val expandedAlpha = ((0.65f - collapsedFraction) / 0.4f).coerceIn(0f, 1f)
 
             if (expandedAlpha > 0.01f && !isArtistContentLoading) {
@@ -797,6 +784,7 @@ fun ArtistDetailScreen(
                             .graphicsLayer {
                                 translationY = -collapsedFraction * 120f
                             }
+                            .rhythmSheetRecede { true }
                     ) {
                         Text(
                             text = artistName,
@@ -807,21 +795,13 @@ fun ArtistDetailScreen(
                             overflow = TextOverflow.Ellipsis
                         )
                         Spacer(modifier = Modifier.height(6.dp))
-                        val songsCount = rawArtistSongs.size.takeIf { it > 0 } ?: artist?.numberOfTracks ?: 0
-                        val albumsCount = artistAlbums.size.takeIf { it > 0 } ?: artist?.numberOfAlbums ?: 0
-                        val detailsText = buildString {
-                            append("$albumsCount albums • $songsCount tracks")
-                            if (totalDuration > 0) {
-                                append(" • ${formatDuration(totalDuration, useHoursFormat)}")
-                            }
+                        artistSongs.firstOrNull()?.let { firstSong ->
+                            AudioQualityInline(
+                                song = firstSong,
+                                iconSize = 18.dp,
+                                topSpacing = 4.dp
+                            )
                         }
-                        Text(
-                            text = detailsText,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.75f),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
                     }
                 }
             }
@@ -870,10 +850,21 @@ fun ArtistDetailScreen(
             Scaffold(
                 modifier = Modifier
                     .fillMaxSize()
+                    .rhythmSheetRecede { true }
                     .nestedScroll(scrollBehavior.nestedScrollConnection),
                 containerColor = Color.Transparent,
                 contentWindowInsets = WindowInsets(0, 0, 0, 0),
                 topBar = {
+                    Box(modifier = Modifier.fillMaxWidth()) {
+                    Box(
+                        modifier = Modifier
+                            .matchParentSize()
+                            .graphicsLayer { alpha = headerBlendAlpha }
+                            .rhythmHeaderScrim(
+                                backgroundColor = backgroundColor,
+                                hasInlineContent = true
+                            )
+                    )
                     Column {
                         Spacer(modifier = Modifier.height(10.dp))
                         LargeTopAppBar(
@@ -993,6 +984,7 @@ fun ArtistDetailScreen(
                             )
                         )
                     }
+                    }
                 }
             ) { paddingValues ->
                 val collapsedTopPadding = paddingValues.calculateTopPadding()
@@ -1006,7 +998,7 @@ fun ArtistDetailScreen(
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
                         contentPadding = PaddingValues(bottom = (LocalMiniPlayerPadding.current.calculateBottomPadding() + 24.dp).coerceAtLeast(100.dp)),
-                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                        verticalArrangement = Arrangement.spacedBy(0.dp)
                     ) {
                         if (!isArtistContentLoading) {
                             // Action Buttons (Play / Shuffle / Queue)
@@ -1042,7 +1034,7 @@ fun ArtistDetailScreen(
                                         onPlayPause = { viewModel.togglePlayPause() },
                                         modifier = Modifier
                                             .fillMaxWidth()
-                                            .padding(horizontal = 24.dp, vertical = 8.dp)
+                                            .padding(horizontal = 20.dp, vertical = 8.dp)
                                     )
                                 }
                             }
@@ -1068,7 +1060,8 @@ fun ArtistDetailScreen(
                                     Spacer(modifier = Modifier.height(20.dp))
                                     ArtistSongsSectionHeader(
                                         songsCount = artistSongs.size,
-                                        context = context
+                                        totalDuration = totalDuration,
+                                        useHoursFormat = useHoursFormat
                                     )
                                 }
 
@@ -1083,32 +1076,10 @@ fun ArtistDetailScreen(
                                                 onSongClickInContext(song, artistSongs)
                                                 onPlayerClick()
                                             },
-                                            onAddToQueue = {
-                                                HapticUtils.performHapticFeedback(context, haptics, HapticType.LIGHT)
-                                                onAddToQueue(song)
+                                            onMoreClick = {
+                                                selectedSongForOptions = song
+                                                showSongOptionsSheet = true
                                             },
-                                            onAddToPlaylist = {
-                                                HapticUtils.performHapticFeedback(context, haptics, HapticType.LIGHT)
-                                                onAddSongToPlaylist(song)
-                                            },
-                                            onPlayNext = {
-                                                HapticUtils.performHapticFeedback(context, haptics, HapticType.LIGHT)
-                                                onPlayNext(song)
-                                            },
-                                            onToggleFavorite = {
-                                                HapticUtils.performHapticFeedback(context, haptics, HapticType.LIGHT)
-                                                onToggleFavorite(song)
-                                            },
-                                            isFavorite = favoriteSongs.contains(song.id),
-                                            onShowSongInfo = {
-                                                HapticUtils.performHapticFeedback(context, haptics, HapticType.LIGHT)
-                                                onShowSongInfo(song)
-                                            },
-                                            showPlayNextAction = showPlayNextAction,
-                                            showAddToQueueAction = showAddToQueueAction,
-                                            showToggleFavoriteAction = showToggleFavoriteAction,
-                                            showAddToPlaylistAction = showAddToPlaylistAction,
-                                            showSongInfoAction = showSongInfoAction,
                                             currentSong = currentSong,
                                             isPlaying = isPlaying,
                                             useHoursFormat = useHoursFormat,
@@ -1123,38 +1094,50 @@ fun ArtistDetailScreen(
                             item {
                                 Spacer(modifier = Modifier.height(24.dp))
                                 AboutArtistSection(
-                                    description = artistDescription!!,
-                                    modifier = Modifier.padding(horizontal = 24.dp)
+                                    description = artistDescription!!
                                 )
                             }
                         }
                     }
 
-                    val headerBlendAlpha by animateFloatAsState(
-                        targetValue = ((collapsedFraction - 0.65f) / 0.35f).coerceIn(0f, 1f),
-                        animationSpec = tween(250),
-                        label = "artistHeaderBlendAlpha"
-                    )
-                    Box(
-                        modifier = Modifier
-                            .align(Alignment.TopCenter)
-                            .fillMaxWidth()
-                            .height(24.dp)
-                            .graphicsLayer { alpha = headerBlendAlpha }
-                            .background(
-                                Brush.verticalGradient(
-                                    colors = listOf(
-                                        backgroundColor,
-                                        backgroundColor.copy(alpha = 0.72f),
-                                        backgroundColor.copy(alpha = 0.32f),
-                                        Color.Transparent
-                                    )
-                                )
-                            )
-                    )
                 }
             }
         }
+    }
+
+    if (showSongOptionsSheet && selectedSongForOptions != null) {
+        val targetSong = selectedSongForOptions!!
+        SongOverflowBottomSheet(
+            song = targetSong,
+            onDismiss = { showSongOptionsSheet = false },
+            onPlay = {
+                onSongClickInContext(targetSong, artistSongs)
+                onPlayerClick()
+                showSongOptionsSheet = false
+            },
+            onPlayNext = if (showPlayNextAction) {
+                {
+                    onPlayNext(targetSong)
+                    Toast.makeText(context, context.getString(R.string.will_play_next, targetSong.title), Toast.LENGTH_SHORT).show()
+                }
+            } else null,
+            onAddToQueue = if (showAddToQueueAction) {
+                {
+                    onAddToQueue(targetSong)
+                    Toast.makeText(context, context.getString(R.string.added_to_queue, targetSong.title), Toast.LENGTH_SHORT).show()
+                }
+            } else null,
+            isFavorite = favoriteSongs.contains(targetSong.id),
+            onToggleFavorite = if (showToggleFavoriteAction) {
+                { onToggleFavorite(targetSong) }
+            } else null,
+            onAddToPlaylist = if (showAddToPlaylistAction) {
+                { onAddSongToPlaylist(targetSong) }
+            } else null,
+            onShowSongInfo = if (showSongInfoAction) {
+                { onShowSongInfo(targetSong) }
+            } else null
+        )
     }
 }
 
@@ -1166,7 +1149,7 @@ private fun AboutArtistSection(
     var expanded by remember { mutableStateOf(false) }
     val aboutLabel = stringResource(R.string.artistdetail_about_artist)
 
-    Column(modifier = modifier.fillMaxWidth()) {
+    Column(modifier = modifier.fillMaxWidth().padding(horizontal = 28.dp)) {
         Icon(
             icon = RhythmIcons.Info,
             contentDescription = aboutLabel,
@@ -1214,70 +1197,53 @@ private fun ArtistActionButtons(
 ) {
     val context = LocalContext.current
     
-    Column(
-        modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            // Play All Button - Connected Shape
-            RhythmDetailActionButton(
-                onClick = {
-                    HapticUtils.performHapticFeedback(context, haptics, HapticType.HEAVY)
-                    if (isArtistActive) {
-                        onPlayPause()
-                    } else {
-                        onPlayAll()
-                    }
-                },
-                isFirst = true,
-                isLast = false,
-                enabled = artistSongs.isNotEmpty(),
-                icon = if (isArtistPlaying) RhythmIcons.Pause else RhythmIcons.Play,
-                text = if (isArtistPlaying) stringResource(R.string.action_pause) else if (isArtistActive) stringResource(R.string.action_resume) else stringResource(R.string.action_play_all),
-                fontWeight = FontWeight.Bold,
-                contentPadding = PaddingValues(horizontal = 24.dp)
-            )
-            
-            // Shuffle Button - Connected Shape
-            RhythmDetailActionButton(
-                onClick = {
-                    HapticUtils.performHapticFeedback(context, haptics, HapticType.HEAVY)
-                    onShufflePlay()
-                },
-                type = if (isArtistActive && isShuffleActive) RhythmButtonType.Filled else RhythmButtonType.Tonal,
-                isFirst = false,
-                isLast = true,
-                enabled = artistSongs.isNotEmpty(),
-                icon = RhythmIcons.Shuffle,
-                text = stringResource(R.string.cd_shuffle),
-                fontWeight = FontWeight.SemiBold,
-                contentPadding = PaddingValues(horizontal = 24.dp)
-            )
-        }
+        RhythmDetailIconButton(
+            onClick = {
+                HapticUtils.performHapticFeedback(context, haptics, HapticType.HEAVY)
+                onShufflePlay()
+            },
+            icon = RhythmIcons.Shuffle,
+            contentDescription = stringResource(R.string.cd_shuffle),
+            type = if (isArtistActive && isShuffleActive) RhythmButtonType.Filled else RhythmButtonType.Tonal,
+            isFirst = true,
+            isLast = false,
+            enabled = artistSongs.isNotEmpty()
+        )
 
-        // Add to Queue Button
-        Row(
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            RhythmDetailActionButton(
-                onClick = {
-                    HapticUtils.performHapticFeedback(context, haptics, HapticType.HEAVY)
-                    onAddToQueueAll()
-                },
-                type = RhythmButtonType.Tonal,
-                height = 52.dp,
-                isFirst = true,
-                isLast = true,
-                enabled = artistSongs.isNotEmpty(),
-                icon = RhythmIcons.Queue,
-                text = stringResource(R.string.action_add_to_queue),
-                fontWeight = FontWeight.Medium,
-                contentPadding = PaddingValues(horizontal = 24.dp)
-            )
-        }
+        RhythmDetailActionButton(
+            onClick = {
+                HapticUtils.performHapticFeedback(context, haptics, HapticType.HEAVY)
+                if (isArtistActive) {
+                    onPlayPause()
+                } else {
+                    onPlayAll()
+                }
+            },
+            isFirst = false,
+            isLast = false,
+            enabled = artistSongs.isNotEmpty(),
+            icon = if (isArtistPlaying) RhythmIcons.Pause else RhythmIcons.Play,
+            text = if (isArtistPlaying) stringResource(R.string.action_pause) else if (isArtistActive) stringResource(R.string.action_resume) else stringResource(R.string.action_play_all),
+            fontWeight = FontWeight.Bold,
+            centerLabel = true
+        )
+
+        RhythmDetailIconButton(
+            onClick = {
+                HapticUtils.performHapticFeedback(context, haptics, HapticType.HEAVY)
+                onAddToQueueAll()
+            },
+            icon = RhythmIcons.Add,
+            contentDescription = stringResource(R.string.action_add_to_queue),
+            type = RhythmButtonType.Tonal,
+            isFirst = false,
+            isLast = true,
+            enabled = artistSongs.isNotEmpty()
+        )
     }
 }
 
@@ -1298,74 +1264,49 @@ private fun ArtistAlbumsSection(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 24.dp, vertical = 4.dp),
+                .padding(start = 28.dp, end = 28.dp, top = 18.dp, bottom = 8.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
                 text = context.getString(R.string.bottomsheet_albums),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary
             )
             Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 if (onToggleSort != null && artistAlbums.size > 1) {
-                    Surface(
-                        onClick = {
+                    Row(
+                        modifier = Modifier.clickable {
                             HapticUtils.performHapticFeedback(context, haptics, HapticType.LIGHT)
                             onToggleSort()
                         },
-                        shape = RoundedCornerShape(16.dp),
-                        color = MaterialTheme.colorScheme.surfaceContainerHigh
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                            horizontalArrangement = Arrangement.spacedBy(4.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = context.getString(
-                                    if (newestFirst) R.string.artist_albums_sort_newest
-                                    else R.string.artist_albums_sort_oldest
-                                ),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                fontWeight = FontWeight.Medium
-                            )
-                            Icon(
-                                imageVector = if (newestFirst) RhythmIcons.ArrowDownward else RhythmIcons.ArrowUpward,
-                                contentDescription = null,
-                                modifier = Modifier.size(14.dp),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                    }
-                }
-                Surface(
-                    shape = RoundedCornerShape(16.dp),
-                    color = MaterialTheme.colorScheme.secondaryContainer
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
+                        Text(
+                            text = context.getString(
+                                if (newestFirst) R.string.artist_albums_sort_newest
+                                else R.string.artist_albums_sort_oldest
+                            ),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                         Icon(
-                            imageVector = RhythmIcons.Album,
+                            imageVector = if (newestFirst) RhythmIcons.ArrowDownward else RhythmIcons.ArrowUpward,
                             contentDescription = null,
                             modifier = Modifier.size(14.dp),
-                            tint = MaterialTheme.colorScheme.onSecondaryContainer
-                        )
-                        Text(
-                            text = "${artistAlbums.size}",
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.onSecondaryContainer,
-                            fontWeight = FontWeight.Bold
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
+                Text(
+                    text = "${artistAlbums.size}",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         }
         
@@ -1378,7 +1319,7 @@ private fun ArtistAlbumsSection(
                 lazyListState = artistAlbumsListState,
                 fadeWidth = 20.dp
             ),
-            contentPadding = PaddingValues(horizontal = 24.dp),
+            contentPadding = PaddingValues(horizontal = 20.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             items(
@@ -1507,43 +1448,28 @@ private fun ArtistAlbumCard(
 @Composable
 private fun ArtistSongsSectionHeader(
     songsCount: Int,
-    context: android.content.Context
+    totalDuration: Long,
+    useHoursFormat: Boolean
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 24.dp, vertical = 4.dp),
+            .padding(start = 28.dp, end = 28.dp, top = 18.dp, bottom = 8.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
-            text = context.getString(R.string.bottomsheet_songs),
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold
+            text = pluralStringResource(R.plurals.playlist_song_count, songsCount, songsCount),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.primary
         )
 
-        Surface(
-            shape = RoundedCornerShape(16.dp),
-            color = MaterialTheme.colorScheme.secondaryContainer
-        ) {
-            Row(
-                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(
-                    imageVector = RhythmIcons.Music.Song,
-                    contentDescription = null,
-                    modifier = Modifier.size(14.dp),
-                    tint = MaterialTheme.colorScheme.onSecondaryContainer
-                )
-                Text(
-                    text = "$songsCount",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSecondaryContainer,
-                    fontWeight = FontWeight.Bold
-                )
-            }
+        if (totalDuration > 0) {
+            Text(
+                text = formatDuration(totalDuration, useHoursFormat),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
     }
 }
@@ -1553,17 +1479,7 @@ private fun ArtistSongsSectionHeader(
 private fun ArtistSongItem(
     song: Song,
     onClick: () -> Unit,
-    onAddToQueue: () -> Unit,
-    onAddToPlaylist: () -> Unit,
-    onPlayNext: () -> Unit,
-    onToggleFavorite: () -> Unit,
-    isFavorite: Boolean,
-    onShowSongInfo: () -> Unit,
-    showPlayNextAction: Boolean = true,
-    showAddToQueueAction: Boolean = true,
-    showToggleFavoriteAction: Boolean = true,
-    showAddToPlaylistAction: Boolean = true,
-    showSongInfoAction: Boolean = true,
+    onMoreClick: () -> Unit,
     currentSong: Song?,
     isPlaying: Boolean,
     useHoursFormat: Boolean,
@@ -1573,7 +1489,6 @@ private fun ArtistSongItem(
     itemShape: RoundedCornerShape? = null
 ) {
     val context = LocalContext.current
-    var showDropdown by remember { mutableStateOf(false) }
     
     val isCurrentSong = currentSong?.id == song.id
     
@@ -1586,13 +1501,6 @@ private fun ArtistSongItem(
         label = "containerColor"
     )
 
-    val hasOverflowActions =
-        showPlayNextAction ||
-            showAddToQueueAction ||
-            showToggleFavoriteAction ||
-            showAddToPlaylistAction ||
-            showSongInfoAction
-    
     Surface(
         onClick = onClick,
         color = containerColor,
@@ -1601,7 +1509,7 @@ private fun ArtistSongItem(
         shadowElevation = 0.dp,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 24.dp, vertical = 2.dp)
+            .padding(horizontal = 20.dp, vertical = 2.dp)
     ) {
         Row(
             modifier = Modifier
@@ -1661,121 +1569,62 @@ private fun ArtistSongItem(
                     color = if (isCurrentSong) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
                 )
                 Spacer(modifier = Modifier.height(2.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = song.album,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = if (isCurrentSong) MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.75f)
-                                else MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f, fill = false)
-                    )
-                    AudioQualityIcon(
-                        song = song,
-                        iconSize = 16.dp,
-                        padding = 0.dp,
-                        tint = if (isCurrentSong) MaterialTheme.colorScheme.onPrimary else null,
-                        modifier = Modifier.padding(start = 8.dp)
-                    )
-                }
-            }
-
-            if (song.duration > 0) {
                 Text(
-                    text = formatDuration(song.duration, useHoursFormat),
+                    text = song.album,
                     style = MaterialTheme.typography.bodySmall,
-                    color = if (isCurrentSong) MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.75f) else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
-                    modifier = Modifier.padding(end = 4.dp)
+                    color = if (isCurrentSong) MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.75f)
+                            else MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
 
-            if (hasOverflowActions) {
-                Box {
-                    FilledIconButton(
-                        onClick = {
-                            HapticUtils.performHapticFeedback(context, haptics, HapticType.HEAVY)
-                            showDropdown = true
-                        },
-                        modifier = Modifier
-                            .width(32.dp)
-                            .height(44.dp),
-                        shape = RoundedCornerShape(50),
-                        colors = IconButtonDefaults.filledIconButtonColors(
-                            containerColor = if (isCurrentSong)
-                                MaterialTheme.colorScheme.onPrimary
-                            else
-                                MaterialTheme.colorScheme.primaryContainer,
-                            contentColor = if (isCurrentSong)
-                                MaterialTheme.colorScheme.primary
-                            else
-                                MaterialTheme.colorScheme.onPrimaryContainer
-                        )
-                    ) {
-                        Icon(
-                            imageVector = RhythmIcons.More,
-                            contentDescription = stringResource(R.string.content_desc_more_options),
-                            modifier = Modifier.size(22.dp)
-                        )
-                    }
-                    
-                    DropdownMenu(
-                        expanded = showDropdown,
-                        onDismissRequest = {
-                            HapticUtils.performHapticFeedback(context, haptics, HapticType.HEAVY)
-                            showDropdown = false
-                        },
-                        modifier = Modifier
-                            .widthIn(min = 220.dp)
-                            .background(MaterialTheme.colorScheme.surface)
-                            .padding(4.dp),
-                        shape = RoundedCornerShape(20.dp)
-                    ) {
-                        RhythmSongMenuContent(
-                            song = song,
-                            onPlayNext = if (showPlayNextAction) {
-                                {
-                                    HapticUtils.performHapticFeedback(context, haptics, HapticType.HEAVY)
-                                    showDropdown = false
-                                    onPlayNext()
-                                }
-                            } else null,
-                            onAddToQueue = if (showAddToQueueAction) {
-                                {
-                                    HapticUtils.performHapticFeedback(context, haptics, HapticType.HEAVY)
-                                    showDropdown = false
-                                    onAddToQueue()
-                                }
-                            } else null,
-                            isFavorite = isFavorite,
-                            onToggleFavorite = if (showToggleFavoriteAction) {
-                                {
-                                    HapticUtils.performHapticFeedback(context, haptics, HapticType.HEAVY)
-                                    showDropdown = false
-                                    onToggleFavorite()
-                                }
-                            } else null,
-                            onAddToPlaylist = if (showAddToPlaylistAction) {
-                                {
-                                    HapticUtils.performHapticFeedback(context, haptics, HapticType.HEAVY)
-                                    showDropdown = false
-                                    onAddToPlaylist()
-                                }
-                            } else null,
-                            onShowSongInfo = if (showSongInfoAction) {
-                                {
-                                    HapticUtils.performHapticFeedback(context, haptics, HapticType.HEAVY)
-                                    showDropdown = false
-                                    onShowSongInfo()
-                                }
-                            } else null
-                        )
-                    }
+            Column(
+                modifier = Modifier.padding(end = 12.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                AudioQualityIcon(
+                    song = song,
+                    iconSize = 16.dp,
+                    padding = 0.dp,
+                    tint = if (isCurrentSong) MaterialTheme.colorScheme.onPrimary else null
+                )
+                if (song.duration > 0) {
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text(
+                        text = formatDuration(song.duration, useHoursFormat),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (isCurrentSong) MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.75f) else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                    )
                 }
+            }
+
+            FilledIconButton(
+                onClick = {
+                    HapticUtils.performHapticFeedback(context, haptics, HapticType.HEAVY)
+                    onMoreClick()
+                },
+                modifier = Modifier
+                    .width(32.dp)
+                    .height(44.dp),
+                shape = RoundedCornerShape(50),
+                colors = IconButtonDefaults.filledIconButtonColors(
+                    containerColor = if (isCurrentSong)
+                        MaterialTheme.colorScheme.onPrimary
+                    else
+                        MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = if (isCurrentSong)
+                        MaterialTheme.colorScheme.primary
+                    else
+                        MaterialTheme.colorScheme.onPrimaryContainer
+                )
+            ) {
+                Icon(
+                    imageVector = RhythmIcons.More,
+                    contentDescription = stringResource(R.string.content_desc_more_options),
+                    modifier = Modifier.size(22.dp)
+                )
             }
         }
     }
@@ -1798,7 +1647,7 @@ private fun groupedArtistItemShape(index: Int, totalCount: Int): RoundedCornerSh
 
 @Composable
 private fun AnimateIn(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
-    var visible by remember { mutableStateOf(false) }
+    var visible by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(Unit) { visible = true }
 
     val alpha by animateFloatAsState(targetValue = if (visible) 1f else 0f, animationSpec = tween(durationMillis = 300, delayMillis = 50), label = "alpha")

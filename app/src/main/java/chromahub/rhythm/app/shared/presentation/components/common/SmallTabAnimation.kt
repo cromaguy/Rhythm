@@ -34,6 +34,7 @@ import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.selected
@@ -59,6 +60,7 @@ fun SmallTabAnimation(
     onClick: () -> Unit,
     onLongClick: (() -> Unit)? = null,
     transformOrigin: TransformOrigin = TransformOrigin.Center,
+    contentPadding: Dp = 5.dp,
     content: @Composable () -> Unit
 ) {
     val context = LocalContext.current
@@ -111,7 +113,7 @@ fun SmallTabAnimation(
 
     Box(
         modifier = modifier
-            .padding(all = 5.dp)
+            .padding(all = contentPadding)
             .graphicsLayer {
                 scaleX = scale.value
                 translationX = offsetX.value

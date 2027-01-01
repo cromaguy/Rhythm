@@ -5,6 +5,7 @@
 
 package chromahub.rhythm.app.features.streaming.presentation.screens
 
+import chromahub.rhythm.app.shared.presentation.screens.settings.LocalSettingsSearchBarBottomPadding
 import chromahub.rhythm.app.shared.presentation.components.bottomsheets.AdaptiveSheetScrollContainer
 import chromahub.rhythm.app.ui.theme.ActiveItemShape
 import chromahub.rhythm.app.ui.theme.rememberSettingsMasterCardShape
@@ -68,6 +69,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import chromahub.rhythm.app.R
 import chromahub.rhythm.app.ui.LocalMiniPlayerPadding
@@ -112,6 +114,7 @@ fun GoSettingsScreen(
     val isLoading by viewModel.isLoading.collectAsState()
     val selectedSession = sessions[selectedService]
     val selectedServiceConnected = selectedSession?.isConnected == true
+    val selectedServiceIconRes = StreamingServiceOptions.defaults.firstOrNull { it.id == selectedService }?.iconRes
     
     // Reload sessions when appMode changes to show current streaming state
     LaunchedEffect(appMode) {
@@ -139,14 +142,14 @@ fun GoSettingsScreen(
             Card(
                 colors = CardDefaults.cardColors(
                     containerColor = if (appMode == "STREAMING")
-                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f)
+                        MaterialTheme.colorScheme.primaryContainer
                     else
                         MaterialTheme.colorScheme.surfaceContainer
                 ),
                 shape = rememberSettingsMasterCardShape(appMode == "STREAMING"),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 24.dp)
+                    .padding(horizontal = 20.dp)
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -154,12 +157,21 @@ fun GoSettingsScreen(
                         .fillMaxWidth()
                         .padding(horizontal = 20.dp, vertical = 12.dp)
                 ) {
-                    Icon(
-                        imageVector = MaterialSymbolIcon("cloud_queue"),
-                        contentDescription = null,
-                        tint = if (appMode == "STREAMING") MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(35.dp)
-                    )
+                    if (selectedServiceIconRes != null) {
+                        Icon(
+                            painter = painterResource(id = selectedServiceIconRes),
+                            contentDescription = null,
+                            tint = if (appMode == "STREAMING") MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(35.dp)
+                        )
+                    } else {
+                        Icon(
+                            imageVector = MaterialSymbolIcon("cloud_queue"),
+                            contentDescription = null,
+                            tint = if (appMode == "STREAMING") MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(35.dp)
+                        )
+                    }
                     Spacer(modifier = Modifier.width(16.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
@@ -187,7 +199,7 @@ fun GoSettingsScreen(
                     alpha = contentAlpha
                     translationY = contentOffset
                 },
-            contentPadding = PaddingValues(bottom = 24.dp + LocalMiniPlayerPadding.current.calculateBottomPadding()),
+            contentPadding = PaddingValues(top = chromahub.rhythm.app.shared.presentation.components.common.LocalCollapsibleHeaderContentPadding.current, bottom = 24.dp + LocalMiniPlayerPadding.current.calculateBottomPadding() + LocalSettingsSearchBarBottomPadding.current),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             item {
@@ -520,16 +532,27 @@ private fun ServiceSelectionBottomSheet(
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Icon(
-                                imageVector = MaterialSymbolIcon("cloud_queue"),
-                                contentDescription = null,
-                                tint = if (isSelected) {
-                                    MaterialTheme.colorScheme.onPrimaryContainer
-                                } else {
-                                    MaterialTheme.colorScheme.onSurfaceVariant
-                                },
-                                modifier = Modifier.size(if (isSelected) 30.dp else 26.dp)
-                            )
+                            val providerTint = if (isSelected) {
+                                MaterialTheme.colorScheme.onPrimaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            }
+                            val providerSize = if (isSelected) 30.dp else 26.dp
+                            if (option.iconRes != null) {
+                                Icon(
+                                    painter = painterResource(id = option.iconRes),
+                                    contentDescription = null,
+                                    tint = providerTint,
+                                    modifier = Modifier.size(providerSize)
+                                )
+                            } else {
+                                Icon(
+                                    imageVector = MaterialSymbolIcon("cloud_queue"),
+                                    contentDescription = null,
+                                    tint = providerTint,
+                                    modifier = Modifier.size(providerSize)
+                                )
+                            }
 
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(

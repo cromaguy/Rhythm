@@ -193,7 +193,7 @@ fun AddToPlaylistScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp)
-                    .padding(top = 8.dp, bottom = 4.dp),
+                    .padding(top = chromahub.rhythm.app.shared.presentation.components.common.LocalCollapsibleHeaderContentPadding.current + 8.dp, bottom = 4.dp),
                 shape = RoundedCornerShape(24.dp),
                 leadingIcon = {
                     Icon(

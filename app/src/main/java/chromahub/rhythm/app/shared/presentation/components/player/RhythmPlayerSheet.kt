@@ -25,6 +25,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
 import kotlinx.coroutines.launch
 import androidx.compose.ui.zIndex
 import androidx.compose.ui.platform.LocalContext
@@ -37,6 +39,7 @@ import chromahub.rhythm.app.features.local.presentation.navigation.Screen
 import chromahub.rhythm.app.features.local.presentation.screens.LibraryTab
 import chromahub.rhythm.app.features.local.presentation.viewmodel.MusicViewModel
 import chromahub.rhythm.app.shared.data.model.*
+import chromahub.rhythm.app.shared.presentation.motion.LocalRhythmRecede
 import chromahub.rhythm.app.shared.presentation.screens.player.PlayerScreen
 import kotlin.math.roundToInt
 
@@ -184,6 +187,16 @@ fun RhythmPlayerSheet(
             }
         }
 
+        val recedeState = LocalRhythmRecede.current
+        LaunchedEffect(expansionFractionProvider) {
+            snapshotFlow { expansionFractionProvider() }.collect { fraction ->
+                recedeState.playerProgress = fraction
+            }
+        }
+        DisposableEffect(Unit) {
+            onDispose { recedeState.playerProgress = 0f }
+        }
+
         val maxCornerRadius = 32.dp
         val sheetShape = remember(maxCornerRadius, expansionFractionProvider) {
             object : androidx.compose.ui.graphics.Shape {
@@ -296,10 +309,13 @@ fun RhythmPlayerSheet(
             }
         }
 
+        val morphState = remember { PlayerMorphState() }
+        CompositionLocalProvider(LocalPlayerMorphState provides morphState) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
                 .offset { IntOffset(0, offsetAnim.value.roundToInt()) }
+                .onGloballyPositioned { morphState.containerOrigin = it.positionInWindow() }
         ) {
             // Keep child layout height constant while opening/closing so sheet animations clip in GPU graphicsLayer.
             val baseHeightModifier = Modifier
@@ -481,6 +497,16 @@ fun RhythmPlayerSheet(
                     }
                 }
             }
+
+            PlayerArtworkMorphOverlay(
+                state = morphState,
+                song = song,
+                expansionFraction = expansionFractionProvider,
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .zIndex(2f)
+            )
+        }
         }
     }
 }

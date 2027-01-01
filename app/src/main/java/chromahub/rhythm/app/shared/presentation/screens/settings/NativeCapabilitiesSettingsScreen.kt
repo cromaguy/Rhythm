@@ -338,13 +338,13 @@ fun NativeCapabilitiesSettingsScreen(
     ) { modifier ->
         LazyColumn(
             contentPadding = PaddingValues(
-                top = 8.dp,
-                bottom = 24.dp + LocalMiniPlayerPadding.current.calculateBottomPadding()
+                top = chromahub.rhythm.app.shared.presentation.components.common.LocalCollapsibleHeaderContentPadding.current + 8.dp,
+                bottom = 24.dp + LocalMiniPlayerPadding.current.calculateBottomPadding() + LocalSettingsSearchBarBottomPadding.current
             ),
             modifier = modifier
                 .fillMaxSize()
                 .background(MaterialTheme.colorScheme.background)
-                .padding(horizontal = 24.dp),
+                .padding(horizontal = 20.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             item(key = "header_soc") {
@@ -402,7 +402,7 @@ private fun NativeSectionHeader(title: String) {
         style = MaterialTheme.typography.labelLarge,
         fontWeight = FontWeight.Bold,
         color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(start = 2.dp, top = 16.dp, bottom = 4.dp)
+        modifier = Modifier.padding(start = 8.dp, end = 8.dp, top = 16.dp, bottom = 4.dp)
     )
 }
 

@@ -3450,6 +3450,8 @@
     <string name="settings_default_library_tab_auto_desc">Follow your configured tab order</string>
     <string name="settings_show_library_filter_chips">Show Quality Filter Chips</string>
     <string name="settings_show_library_filter_chips_desc">Show format and duration filter chips</string>
+    <string name="settings_show_scrollbar">Show Scrollbar</string>
+    <string name="settings_show_scrollbar_desc">Show a draggable scrollbar on scrollable screens</string>
     <string name="settings_bottom_nav_icon_only">Icon-Only Navigation Bar</string>
     <string name="settings_bottom_nav_icon_only_desc">Hide labels in the bottom navigation bar</string>
     <string name="settings_floating_nav_search_left">Search Button on Left</string>

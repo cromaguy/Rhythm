@@ -81,6 +81,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import androidx.compose.ui.res.stringResource
 import chromahub.rhythm.app.util.windowScreenWidthDp
+import chromahub.rhythm.app.shared.presentation.motion.rhythmMorphTarget
 import chromahub.rhythm.app.util.windowScreenHeightDp
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class, ExperimentalFoundationApi::class)
@@ -111,6 +112,7 @@ fun RhythmStatsScreen(
     }
 
     CollapsibleHeaderScreen(
+        modifier = Modifier.rhythmMorphTarget("home_stats_widget"),
         title = context.getString(R.string.stats_title),
         showBackButton = true,
         onBackClick = {
@@ -131,25 +133,18 @@ fun RhythmStatsScreen(
             )
         }
     ) { modifier ->
-        Column(
-            modifier = modifier
-                .fillMaxSize()
-                .padding(top = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(24.dp)
-        ) {
-            HorizontalPager(
-                state = pagerState,
-                modifier = Modifier.fillMaxSize()
-            ) { page ->
-                StatsPageContent(
-                    range = ranges[page],
-                    songs = songs,
-                    artists = artists,
-                    viewModel = viewModel,
-                    useHoursFormat = useHoursFormat,
-                    onOpenReRhythm = { navController.navigate(Screen.ReRhythm.route) }
-                )
-            }
+        HorizontalPager(
+            state = pagerState,
+            modifier = modifier.fillMaxSize()
+        ) { page ->
+            StatsPageContent(
+                range = ranges[page],
+                songs = songs,
+                artists = artists,
+                viewModel = viewModel,
+                useHoursFormat = useHoursFormat,
+                onOpenReRhythm = { navController.navigate(Screen.ReRhythm.route) }
+            )
         }
     }
 }
@@ -245,13 +240,19 @@ private fun StatsPageContent(
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(top = 100.dp),
+                        .padding(top = chromahub.rhythm.app.shared.presentation.components.common.LocalCollapsibleHeaderContentPadding.current + 100.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     M3CircularLoader(modifier = Modifier.size(48.dp), strokeWidth = 4f)
                 }
             } else if (statsSummary == null || statsSummary!!.totalPlayCount == 0) {
-                EmptyStatsView()
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = chromahub.rhythm.app.shared.presentation.components.common.LocalCollapsibleHeaderContentPadding.current)
+                ) {
+                    EmptyStatsView()
+                }
             } else {
                 val stats = statsSummary!!
                 val isTablet = windowScreenWidthDp() >= 600
@@ -260,7 +261,11 @@ private fun StatsPageContent(
                         modifier = Modifier
                             .fillMaxSize()
                             .verticalScroll(pageScrollState)
-                            .padding(horizontal = 24.dp, vertical = 8.dp),
+                            .padding(horizontal = 24.dp)
+                            .padding(
+                                top = chromahub.rhythm.app.shared.presentation.components.common.LocalCollapsibleHeaderContentPadding.current + 8.dp,
+                                bottom = 32.dp + LocalMiniPlayerPadding.current.calculateBottomPadding()
+                            ),
                         horizontalArrangement = Arrangement.spacedBy(28.dp)
                     ) {
                         Column(
@@ -302,7 +307,11 @@ private fun StatsPageContent(
                         modifier = Modifier
                             .fillMaxSize()
                             .verticalScroll(pageScrollState)
-                            .padding(horizontal = 20.dp),
+                            .padding(horizontal = 20.dp)
+                            .padding(
+                                top = chromahub.rhythm.app.shared.presentation.components.common.LocalCollapsibleHeaderContentPadding.current + 8.dp,
+                                bottom = 32.dp + LocalMiniPlayerPadding.current.calculateBottomPadding()
+                            ),
                         verticalArrangement = Arrangement.spacedBy(24.dp)
                     ) {
                         ListeningOverviewCard(
@@ -328,8 +337,6 @@ private fun StatsPageContent(
                             onOpenReRhythm = onOpenReRhythm,
                             onOpenDuplicates = { showDuplicatesSheet = true }
                         )
-
-                        Spacer(modifier = Modifier.height(32.dp + LocalMiniPlayerPadding.current.calculateBottomPadding()))
                     }
                 }
             }
@@ -404,7 +411,7 @@ private fun RhythmTimeRangeTabs(
         state = tabRowState,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp)
+            .padding(horizontal = 20.dp)
             .horizontalEdgeBlend(lazyListState = tabRowState, fadeWidth = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         contentPadding = PaddingValues(horizontal = 4.dp)

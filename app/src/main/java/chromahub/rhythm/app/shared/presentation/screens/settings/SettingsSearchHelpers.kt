@@ -5,12 +5,20 @@
 
 package chromahub.rhythm.app.shared.presentation.screens.settings
 
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import chromahub.rhythm.app.shared.data.model.AppSettings
 import chromahub.rhythm.app.shared.data.model.settings.PlaybackPreferencesStore
 import chromahub.rhythm.app.shared.data.model.settings.PresetsPreferencesStore
 import chromahub.rhythm.app.shared.data.model.settings.UiPreferencesStore
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.asStateFlow
 
 /**
@@ -48,6 +56,48 @@ object SettingHighlightController {
         return !targetTitle.isNullOrBlank() &&
             !itemTitle.isNullOrBlank() &&
             targetTitle.equals(itemTitle, ignoreCase = true)
+    }
+}
+
+/**
+ * Scrolls a settings [LazyListState] to the group containing the setting requested by
+ * Settings Search. The matching item then refines its position via bringIntoView.
+ */
+@Composable
+fun HighlightedSettingScrollEffect(
+    listState: LazyListState,
+    groups: List<SettingGroup>,
+    extraLeadingItems: Int = 0
+) {
+    val activeKey by SettingHighlightController.highlightedKey.collectAsState()
+    val activeTitle by SettingHighlightController.highlightedTitle.collectAsState()
+    val currentGroups by rememberUpdatedState(groups)
+
+    LaunchedEffect(activeKey, activeTitle) {
+        if (activeKey.isNullOrBlank() && activeTitle.isNullOrBlank()) return@LaunchedEffect
+        val targetIndex = currentGroups.indexOfFirst { group ->
+            group.items.any { item ->
+                SettingHighlightController.matches(
+                    targetKey = activeKey,
+                    targetTitle = activeTitle,
+                    itemKey = item.settingKey,
+                    itemTitle = item.title
+                )
+            }
+        }
+        if (targetIndex >= 0) {
+            delay(240L)
+            val total = listState.layoutInfo.totalItemsCount
+            if (total > 0) {
+                val index = (targetIndex + extraLeadingItems).coerceIn(0, total - 1)
+                try {
+                    listState.animateScrollToItem(index)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                }
+            }
+        }
     }
 }
 
@@ -137,7 +187,7 @@ object SettingsInlineToggleRegistry {
         "showKeyboardOnSearchOpen",
         "showLibraryBottomBarAlways",
         "showLibraryFilterChips",
-        "showLyrics",
+        "showScrollbar",
         "showLyricsBackgroundArtwork",
         "showLyricsRomanization",
         "showLyricsTranslation",
@@ -259,7 +309,7 @@ object SettingsInlineToggleRegistry {
             "showKeyboardOnSearchOpen" -> InlineBooleanSettingBinding(key, appSettings.showKeyboardOnSearchOpen, appSettings::setShowKeyboardOnSearchOpen)
             "showLibraryBottomBarAlways" -> InlineBooleanSettingBinding(key, appSettings.showLibraryBottomBarAlways, appSettings::setShowLibraryBottomBarAlways)
             "showLibraryFilterChips" -> InlineBooleanSettingBinding(key, appSettings.showLibraryFilterChips, appSettings::setShowLibraryFilterChips)
-            "showLyrics" -> InlineBooleanSettingBinding(key, appSettings.showLyrics, appSettings::setShowLyrics)
+            "showScrollbar" -> InlineBooleanSettingBinding(key, appSettings.showScrollbar, appSettings::setShowScrollbar)
             "showLyricsBackgroundArtwork" -> InlineBooleanSettingBinding(key, appSettings.showLyricsBackgroundArtwork, appSettings::setShowLyricsBackgroundArtwork)
             "showLyricsRomanization" -> InlineBooleanSettingBinding(key, appSettings.showLyricsRomanization, appSettings::setShowLyricsRomanization)
             "showLyricsTranslation" -> InlineBooleanSettingBinding(key, appSettings.showLyricsTranslation, appSettings::setShowLyricsTranslation)

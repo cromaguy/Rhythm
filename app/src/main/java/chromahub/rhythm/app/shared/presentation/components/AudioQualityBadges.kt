@@ -25,6 +25,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -245,7 +246,6 @@ fun AudioQualityIcon(
                         painter = painterResource(id = res),
                         contentDescription = quality.qualityLabel,
                         modifier = Modifier
-                            .clip(CircleShape)
                             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
                             .padding(padding)
                             .size(iconSize),
@@ -270,6 +270,73 @@ fun AudioQualityIcon(
 }
 
 @Composable
+fun AudioQualityInline(
+    song: Song,
+    modifier: Modifier = Modifier,
+    iconSize: Dp = 16.dp,
+    tint: Color? = null,
+    textColor: Color? = null,
+    topSpacing: Dp = 0.dp
+) {
+    val context = LocalContext.current
+    var audioQuality by remember(song.id) { mutableStateOf<AudioQualityDetector.AudioQuality?>(null) }
+
+    LaunchedEffect(song.id) {
+        withContext(Dispatchers.IO) {
+            try {
+                val formatInfo = AudioFormatDetector.detectFormat(context, song.uri, song)
+                val songBitrate = song.bitrate ?: 0
+                val songSampleRate = song.sampleRate ?: 0
+                val songChannels = song.channels ?: 0
+
+                audioQuality = AudioQualityDetector.detectQuality(
+                    codec = formatInfo.codec,
+                    sampleRateHz = if (songSampleRate > 0) songSampleRate else formatInfo.sampleRateHz,
+                    bitrateKbps = if (songBitrate > 0) songBitrate / 1000 else formatInfo.bitrateKbps,
+                    bitDepth = formatInfo.bitDepth,
+                    channelCount = if (songChannels > 0) songChannels else formatInfo.channelCount
+                )
+            } catch (e: Exception) {
+                Log.e("AudioQualityInline", "Failed to detect audio quality", e)
+            }
+        }
+    }
+
+    audioQuality?.let { quality ->
+        if (quality.qualityType != AudioQualityDetector.QualityType.UNKNOWN) {
+            val iconRes = qualityBadgeIconRes(quality)
+            val label = qualityBadgeText(quality)
+            if (iconRes != null && label.isNotBlank()) {
+                Column(modifier = modifier) {
+                    if (topSpacing > 0.dp) {
+                        Spacer(modifier = Modifier.height(topSpacing))
+                    }
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Icon(
+                            painter = painterResource(id = iconRes),
+                            contentDescription = label,
+                            modifier = Modifier.size(iconSize),
+                            tint = tint ?: MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f)
+                        )
+                        Text(
+                            text = label,
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = textColor ?: MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
 private fun rememberAutoHideQualityVisible(
     songId: String,
     hasQuality: Boolean,
@@ -286,6 +353,70 @@ private fun rememberAutoHideQualityVisible(
         }
     }
     return visible
+}
+
+@Composable
+internal fun qualityBadgeText(quality: AudioQualityDetector.AudioQuality): String {
+    return when (quality.qualityType) {
+        AudioQualityDetector.QualityType.DSD_HIGH_RES -> quality.qualityLabel
+        AudioQualityDetector.QualityType.HI_RES_STUDIO_MASTER -> stringResource(R.string.audioquality_studio_master)
+        AudioQualityDetector.QualityType.DOLBY_ATMOS -> "DOLBY ATMOS"
+        AudioQualityDetector.QualityType.DOLBY_LOSSLESS -> "DOLBY TRUEHD"
+        AudioQualityDetector.QualityType.DOLBY_LOSSY_SURROUND -> when {
+            quality.qualityLabel.contains("Plus", ignoreCase = true) -> "DOLBY DIGITAL+"
+            quality.qualityLabel.contains("AC-4", ignoreCase = true) -> "DOLBY AC-4"
+            else -> "DOLBY D"
+        }
+        AudioQualityDetector.QualityType.MPEG_H_3D -> "MPEG-H 3D"
+        AudioQualityDetector.QualityType.DTS_SURROUND -> when {
+            quality.qualityLabel.contains("X", ignoreCase = true) -> "DTS:X"
+            quality.isLossless -> "DTS-HD MA"
+            else -> "DTS"
+        }
+        AudioQualityDetector.QualityType.LOSSLESS_SURROUND -> quality.qualityLabel.uppercase()
+        AudioQualityDetector.QualityType.HI_RES_LOSSLESS -> stringResource(R.string.audioquality_hi_res_lossless)
+        AudioQualityDetector.QualityType.CD_QUALITY_LOSSLESS -> stringResource(R.string.audioquality_lossless)
+        AudioQualityDetector.QualityType.LOSSY_COMPRESSED ->
+            if (quality.qualityDescription.contains("320")) "320 KBPS"
+            else quality.qualityLabel.ifBlank { "SQ" }
+        AudioQualityDetector.QualityType.UNKNOWN -> ""
+    }
+}
+
+internal fun qualityBadgeIconRes(quality: AudioQualityDetector.AudioQuality): Int? {
+    return when (quality.qualityType) {
+        AudioQualityDetector.QualityType.DSD_HIGH_RES,
+        AudioQualityDetector.QualityType.HI_RES_STUDIO_MASTER,
+        AudioQualityDetector.QualityType.HI_RES_LOSSLESS -> R.drawable.ic_high_res
+        AudioQualityDetector.QualityType.DOLBY_ATMOS,
+        AudioQualityDetector.QualityType.DOLBY_LOSSLESS,
+        AudioQualityDetector.QualityType.DOLBY_LOSSY_SURROUND -> R.drawable.ic_dolby
+        AudioQualityDetector.QualityType.DTS_SURROUND -> R.drawable.ic_dts
+        AudioQualityDetector.QualityType.MPEG_H_3D,
+        AudioQualityDetector.QualityType.LOSSLESS_SURROUND -> R.drawable.ic_surround_sound
+        AudioQualityDetector.QualityType.CD_QUALITY_LOSSLESS -> R.drawable.ic_hd
+        AudioQualityDetector.QualityType.LOSSY_COMPRESSED ->
+            if (quality.qualityDescription.contains("320")) R.drawable.ic_hq else R.drawable.ic_sq
+        AudioQualityDetector.QualityType.UNKNOWN -> null
+    }
+}
+
+private fun qualityBadgeLevel(quality: AudioQualityDetector.AudioQuality): QualityLevel {
+    return when (quality.qualityType) {
+        AudioQualityDetector.QualityType.DSD_HIGH_RES,
+        AudioQualityDetector.QualityType.HI_RES_STUDIO_MASTER,
+        AudioQualityDetector.QualityType.DOLBY_ATMOS,
+        AudioQualityDetector.QualityType.DOLBY_LOSSLESS,
+        AudioQualityDetector.QualityType.MPEG_H_3D,
+        AudioQualityDetector.QualityType.LOSSLESS_SURROUND -> QualityLevel.EXCELLENT
+        AudioQualityDetector.QualityType.DTS_SURROUND ->
+            if (quality.isLossless) QualityLevel.EXCELLENT else QualityLevel.STANDARD
+        AudioQualityDetector.QualityType.DOLBY_LOSSY_SURROUND,
+        AudioQualityDetector.QualityType.LOSSY_COMPRESSED,
+        AudioQualityDetector.QualityType.UNKNOWN -> QualityLevel.STANDARD
+        AudioQualityDetector.QualityType.HI_RES_LOSSLESS,
+        AudioQualityDetector.QualityType.CD_QUALITY_LOSSLESS -> QualityLevel.GOOD
+    }
 }
 
 @Composable
@@ -393,127 +524,15 @@ fun AudioQualityBadges(
                         horizontalArrangement = Arrangement.Center,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                when (quality.qualityType) {
-                    AudioQualityDetector.QualityType.DSD_HIGH_RES -> {
-                        QualityBadge(
-                            text = quality.qualityLabel,
-                            icon = R.drawable.ic_high_res,
-                            qualityLevel = QualityLevel.EXCELLENT,
-                            onClick = onClick
-                        )
-                    }
-
-                    AudioQualityDetector.QualityType.HI_RES_STUDIO_MASTER -> {
-                        QualityBadge(
-                            text = stringResource(R.string.audioquality_studio_master),
-                            icon = R.drawable.ic_high_res,
-                            qualityLevel = QualityLevel.EXCELLENT,
-                            onClick = onClick
-                        )
-                    }
-
-                    AudioQualityDetector.QualityType.DOLBY_ATMOS -> {
-                        QualityBadge(
-                            text = "DOLBY ATMOS",
-                            icon = R.drawable.ic_dolby,
-                            qualityLevel = QualityLevel.EXCELLENT,
-                            onClick = onClick
-                        )
-                    }
-
-                    AudioQualityDetector.QualityType.DOLBY_LOSSLESS -> {
-                        QualityBadge(
-                            text = "DOLBY TRUEHD",
-                            icon = R.drawable.ic_dolby,
-                            qualityLevel = QualityLevel.EXCELLENT,
-                            onClick = onClick
-                        )
-                    }
-
-                    AudioQualityDetector.QualityType.DOLBY_LOSSY_SURROUND -> {
-                        val badgeText = when {
-                            quality.qualityLabel.contains("Plus", ignoreCase = true) -> "DOLBY DIGITAL+"
-                            quality.qualityLabel.contains("AC-4", ignoreCase = true) -> "DOLBY AC-4"
-                            else -> "DOLBY D"
-                        }
-                        QualityBadge(
-                            text = badgeText,
-                            icon = R.drawable.ic_dolby,
-                            qualityLevel = QualityLevel.STANDARD,
-                            onClick = onClick
-                        )
-                    }
-
-                    AudioQualityDetector.QualityType.MPEG_H_3D -> {
-                        QualityBadge(
-                            text = "MPEG-H 3D",
-                            icon = R.drawable.ic_surround_sound,
-                            qualityLevel = QualityLevel.EXCELLENT,
-                            onClick = onClick
-                        )
-                    }
-
-                    AudioQualityDetector.QualityType.DTS_SURROUND -> {
-                        val badgeText = when {
-                            quality.qualityLabel.contains("X", ignoreCase = true) -> "DTS:X"
-                            quality.isLossless -> "DTS-HD MA"
-                            else -> "DTS"
-                        }
-                        QualityBadge(
-                            text = badgeText,
-                            icon = R.drawable.ic_dts,
-                            qualityLevel = if (quality.isLossless) QualityLevel.EXCELLENT else QualityLevel.STANDARD,
-                            onClick = onClick
-                        )
-                    }
-
-                    AudioQualityDetector.QualityType.LOSSLESS_SURROUND -> {
-                        QualityBadge(
-                            text = quality.qualityLabel.uppercase(),
-                            icon = R.drawable.ic_surround_sound,
-                            qualityLevel = QualityLevel.EXCELLENT,
-                            onClick = onClick
-                        )
-                    }
-
-                    AudioQualityDetector.QualityType.HI_RES_LOSSLESS -> {
-                        QualityBadge(
-                            text = stringResource(R.string.audioquality_hi_res_lossless),
-                            icon = R.drawable.ic_high_res,
-                            qualityLevel = QualityLevel.GOOD,
-                            onClick = onClick
-                        )
-                    }
-
-                    AudioQualityDetector.QualityType.CD_QUALITY_LOSSLESS -> {
-                        QualityBadge(
-                            text = stringResource(R.string.audioquality_lossless),
-                            icon = R.drawable.ic_hd,
-                            qualityLevel = QualityLevel.GOOD,
-                            onClick = onClick
-                        )
-                    }
-
-                    AudioQualityDetector.QualityType.LOSSY_COMPRESSED -> {
-                        if (quality.qualityDescription.contains("320")) {
-                            QualityBadge(
-                                text = "320 KBPS",
-                                icon = R.drawable.ic_hq,
-                                qualityLevel = QualityLevel.STANDARD,
-                                onClick = onClick
-                            )
-                        } else {
-                            QualityBadge(
-                                text = quality.qualityLabel.ifBlank { "SQ" },
-                                icon = R.drawable.ic_sq,
-                                qualityLevel = QualityLevel.STANDARD,
-                                onClick = onClick
-                            )
-                        }
-                    }
-
-                    AudioQualityDetector.QualityType.UNKNOWN -> {}
-                    }
+                val badgeIconRes = qualityBadgeIconRes(quality)
+                if (badgeIconRes != null) {
+                    QualityBadge(
+                        text = qualityBadgeText(quality),
+                        icon = badgeIconRes,
+                        qualityLevel = qualityBadgeLevel(quality),
+                        onClick = onClick
+                    )
+                }
                 }
                 }
             }

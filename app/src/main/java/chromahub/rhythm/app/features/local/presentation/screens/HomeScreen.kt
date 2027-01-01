@@ -10,6 +10,7 @@ package chromahub.rhythm.app.features.local.presentation.screens
 import chromahub.rhythm.app.shared.presentation.components.icons.RhythmIcons
 import chromahub.rhythm.app.shared.presentation.components.icons.MaterialSymbolIcon
 import chromahub.rhythm.app.shared.presentation.components.icons.Icon
+import chromahub.rhythm.app.shared.presentation.motion.rhythmMorphTarget
 import chromahub.rhythm.app.ui.LocalMiniPlayerPadding
 import chromahub.rhythm.app.features.streaming.presentation.components.StreamingServiceStateCard
 import chromahub.rhythm.app.features.streaming.data.repository.StreamingServiceSession
@@ -949,7 +950,9 @@ private fun StreamingHomeBody(
             PullToRefreshDefaults.LoadingIndicator(
                 state = pullToRefreshState,
                 isRefreshing = isRefreshing,
-                modifier = Modifier.align(Alignment.TopCenter)
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(top = chromahub.rhythm.app.shared.presentation.components.common.LocalCollapsibleHeaderContentPadding.current)
             )
         }
     ) {
@@ -996,7 +999,8 @@ private fun StreamingHomeBody(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .verticalScroll(scrollState),
+                .verticalScroll(scrollState)
+                .padding(top = chromahub.rhythm.app.shared.presentation.components.common.LocalCollapsibleHeaderContentPadding.current),
             verticalArrangement = Arrangement.spacedBy(sectionSpacing)
         ) {
         if (showDiscoverCarousel && effectiveAlbums.isNotEmpty()) {
@@ -1185,7 +1189,8 @@ private fun StreamingHomeBody(
                                 todayListeningMinutes = todayListeningMinutes,
                                 isGuardTimeoutActive = isRhythmGuardTimeoutActive,
                                 guardTimeoutRemainingMs = rhythmGuardTimeoutRemainingMs,
-                                onCardClick = onNavigateToRhythmGuard
+                                onCardClick = onNavigateToRhythmGuard,
+                                modifier = Modifier.rhythmMorphTarget("home_rhythm_guard_widget", sourceShape = RoundedCornerShape(32.dp))
                             )
                         }
                     }
@@ -1269,6 +1274,10 @@ private fun StreamingHomeWelcomeContent(
         modifier = modifier
             .fillMaxSize()
             .padding(horizontal = 20.dp),
+        contentPadding = PaddingValues(
+            top = chromahub.rhythm.app.shared.presentation.components.common.LocalCollapsibleHeaderContentPadding.current,
+            bottom = 24.dp + LocalMiniPlayerPadding.current.calculateBottomPadding()
+        ),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         item {
@@ -1344,15 +1353,12 @@ private fun StreamingHomeWelcomeContent(
 
                     Material3SettingsItem(
                         leadingContent = {
-                            val providerIconRes = when (service.id) {
-                                StreamingServiceId.SUBSONIC -> R.drawable.ic_subsonic
-                                StreamingServiceId.JELLYFIN -> R.drawable.ic_jellyfin
-                                else -> null
-                            }
+                            val providerIconRes = service.iconRes
                             if (providerIconRes != null) {
-                                Image(
+                                Icon(
                                     painter = painterResource(id = providerIconRes),
                                     contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.size(32.dp)
                                 )
                             }
@@ -1622,7 +1628,9 @@ private fun ModernScrollableContent(
                 PullToRefreshDefaults.LoadingIndicator(
                     state = pullToRefreshState,
                     isRefreshing = isRefreshing,
-                    modifier = Modifier.align(Alignment.TopCenter)
+                    modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .padding(top = chromahub.rhythm.app.shared.presentation.components.common.LocalCollapsibleHeaderContentPadding.current)
                 )
             }
         ) {
@@ -1630,7 +1638,7 @@ private fun ModernScrollableContent(
             state = lazyListState,
             modifier = Modifier.fillMaxSize(),
             verticalArrangement = Arrangement.spacedBy(sectionSpacing),
-            contentPadding = PaddingValues(bottom = 24.dp + LocalMiniPlayerPadding.current.calculateBottomPadding())
+            contentPadding = PaddingValues(top = chromahub.rhythm.app.shared.presentation.components.common.LocalCollapsibleHeaderContentPadding.current, bottom = 24.dp + LocalMiniPlayerPadding.current.calculateBottomPadding())
         ) {
         @Composable
         fun RenderLocalSection(sectionId: String) {
@@ -1856,7 +1864,8 @@ private fun ModernScrollableContent(
                                 todayListeningMinutes = todayListeningMinutes,
                                 isGuardTimeoutActive = isRhythmGuardTimeoutActive,
                                 guardTimeoutRemainingMs = rhythmGuardTimeoutRemainingMs,
-                                onCardClick = onNavigateToRhythmGuard
+                                onCardClick = onNavigateToRhythmGuard,
+                                modifier = Modifier.rhythmMorphTarget("home_rhythm_guard_widget", sourceShape = RoundedCornerShape(32.dp))
                             )
                         }
                     }
@@ -2203,7 +2212,7 @@ private fun ModernSectionTitle(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 4.dp),
+            .padding(horizontal = 8.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -2758,8 +2767,14 @@ private fun ModernArtistCard(
         else -> 120.dp
     }
 
+    val artistArtShape = rememberExpressiveShapeFor(
+        ExpressiveShapeTarget.ARTIST_ART,
+        fallbackShape = MaterialTheme.shapes.large
+    )
+
     val columnModifier = Modifier
         .width(cardSize)
+        .rhythmMorphTarget("artist_card_${artist.name.lowercase()}", sourceShape = artistArtShape)
         .clickable {
             HapticUtils.performHapticFeedback(context, haptic, HapticType.LIGHT)
             onClick()
@@ -2773,7 +2788,8 @@ private fun ModernArtistCard(
             M3ImageUtils.ArtistImage(
                 imageUrl = artist.artworkUri,
                 artistName = artist.name,
-                modifier = Modifier.fillMaxSize()
+                modifier = Modifier.fillMaxSize(),
+                shape = artistArtShape
             )
 
             ExpressiveFilledIconButton(
@@ -2851,7 +2867,8 @@ private fun ModernAlbumCard(
         },
         modifier = Modifier
             .width(cardWidth)
-            .height(cardHeight),
+            .height(cardHeight)
+            .rhythmMorphTarget("album_card_${album.id}", sourceShape = ExpressiveShapes.SquircleLarge),
         shape = ExpressiveShapes.SquircleLarge,
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
@@ -2910,7 +2927,7 @@ private fun ModernAlbumCard(
                             contentDescription = context.getString(R.string.cd_play_album),
                             modifier = Modifier.size(
                                 when (widthSizeClass) {
-                                    WindowWidthSizeClass.Compact -> 20.dp
+                                    WindowWidthSizeClass.Compact -> 16.dp
                                     WindowWidthSizeClass.Medium -> 24.dp
                                     WindowWidthSizeClass.Expanded -> 26.dp
                                     else -> 20.dp
@@ -3033,7 +3050,10 @@ private fun ModernListeningStatsSection(
         }
 
         Surface(
-            modifier = Modifier.fillMaxWidth().clickable { onClick() },
+            modifier = Modifier
+                .fillMaxWidth()
+                .rhythmMorphTarget("home_stats_widget", sourceShape = RoundedCornerShape(32.dp))
+                .clickable { onClick() },
             shape = RoundedCornerShape(32.dp),
             color = MaterialTheme.colorScheme.primaryContainer
         ) {

@@ -524,10 +524,11 @@ class RhythmMusicWidget : GlanceAppWidget() {
                         maxLines = 1
                     )
                     
-                    if (data.showArtist && data.artistName.isNotEmpty()) {
+                    val subText = widgetSubText(data)
+                    if (subText.isNotEmpty()) {
                         Spacer(GlanceModifier.height((2 * scale).dp))
                         Text(
-                            text = data.artistName,
+                            text = subText,
                             style = TextStyle(
                                 fontSize = (14 * scale).sp,
                                 color = subtextColor
@@ -630,9 +631,10 @@ class RhythmMusicWidget : GlanceAppWidget() {
                         style = TextStyle(fontSize = (15 * scale).sp, fontWeight = FontWeight.Bold, color = textColor),
                         maxLines = 1
                     )
-                    if (data.showArtist && data.artistName.isNotEmpty()) {
+                    val subText = widgetSubText(data)
+                    if (subText.isNotEmpty()) {
                         Text(
-                            text = data.artistName,
+                            text = subText,
                             style = TextStyle(fontSize = (13 * scale).sp, color = subtextColor),
                             maxLines = 1
                         )
@@ -684,9 +686,10 @@ class RhythmMusicWidget : GlanceAppWidget() {
                         style = TextStyle(fontSize = (15 * scale).sp, fontWeight = FontWeight.Bold, color = textColor),
                         maxLines = 1
                     )
-                    if (data.showArtist && data.artistName.isNotEmpty()) {
+                    val subText = widgetSubText(data)
+                    if (subText.isNotEmpty()) {
                         Text(
-                            text = data.artistName,
+                            text = subText,
                             style = TextStyle(fontSize = (13 * scale).sp, color = subtextColor),
                             maxLines = 1
                         )
@@ -803,10 +806,11 @@ class RhythmMusicWidget : GlanceAppWidget() {
                             ),
                             maxLines = 2
                         )
-                        Spacer(GlanceModifier.height((6 * scale).dp))
-                        if (data.showArtist && data.artistName.isNotEmpty()) {
+                        val subText = widgetSubText(data)
+                        if (subText.isNotEmpty()) {
+                            Spacer(GlanceModifier.height((6 * scale).dp))
                             Text(
-                                text = data.artistName,
+                                text = subText,
                                 style = TextStyle(
                                     fontSize = (14 * scale).sp, 
                                     color = subtextColor
@@ -843,6 +847,14 @@ class RhythmMusicWidget : GlanceAppWidget() {
                         modifier = GlanceModifier.defaultWeight().fillMaxHeight(),
                         iconSize = (26 * scale).dp,
                         cornerRadius = 26.dp
+                    )
+                }
+
+                if (data.showFavoriteButton && LocalSize.current.height >= 170.dp) {
+                    Spacer(GlanceModifier.height((10 * scale).dp))
+                    FavoriteWideButton(
+                        isFavorite = data.isFavorite,
+                        cardCornerRadius = data.cornerRadius
                     )
                 }
             }
@@ -1092,7 +1104,11 @@ class RhythmMusicWidget : GlanceAppWidget() {
                 if (size.height >= 260.dp && data.upNextQueue.isNotEmpty()) {
                     Spacer(GlanceModifier.height((10 * scale).dp))
                     Column(
-                        modifier = GlanceModifier.fillMaxWidth().padding(horizontal = 4.dp)
+                        modifier = GlanceModifier
+                            .fillMaxWidth()
+                            .cornerRadius(18.dp)
+                            .background(getChipColor(data.widgetTheme))
+                            .padding(horizontal = 12.dp, vertical = 8.dp)
                     ) {
                         Text(
                             text = "Up Next",
@@ -1303,6 +1319,23 @@ class RhythmMusicWidget : GlanceAppWidget() {
         }
     }
     
+    @Composable
+    private fun getChipColor(theme: Int): ColorProvider {
+        return when (theme) {
+            1, 2 -> ColorProvider(Color(0x1FFFFFFF))
+            3 -> ColorProvider(Color(0x26FFFFFF))
+            else -> GlanceTheme.colors.surfaceVariant
+        }
+    }
+
+    private fun widgetSubText(data: WidgetData): String = buildString {
+        if (data.showArtist && data.artistName.isNotEmpty()) append(data.artistName)
+        if (data.showAlbum && data.albumName.isNotEmpty()) {
+            if (isNotEmpty()) append(" \u2022 ")
+            append(data.albumName)
+        }
+    }
+
     @Composable
     private fun getBgColor(theme: Int): ColorProvider {
         return when (theme) {

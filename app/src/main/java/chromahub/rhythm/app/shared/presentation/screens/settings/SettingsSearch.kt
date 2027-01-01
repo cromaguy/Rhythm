@@ -17,13 +17,13 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -31,7 +31,10 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -54,9 +57,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -70,6 +75,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -82,10 +88,22 @@ import chromahub.rhythm.app.util.HapticType
 import chromahub.rhythm.app.util.safeGetQuantityString
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.text.style.TextAlign
 import chromahub.rhythm.app.shared.presentation.components.common.ExpressiveCookieEmptyState
 import chromahub.rhythm.app.shared.presentation.components.common.rememberExpressiveShape
+
+/**
+ * Extra bottom content padding reserved for the floating settings search bar
+ * on settings screens.
+ */
+val LocalSettingsSearchBarBottomPadding = compositionLocalOf { 0.dp }
 
 /**
  * Represents a searchable setting item with its metadata for search indexing
@@ -607,16 +625,6 @@ fun buildSettingsSearchIndex(context: Context): List<SearchableSettingItem> {
             settingKey = "autoPlayOnLaunch"
         ))
         add(SearchableSettingItem(
-            id = "show_lyrics",
-            title = context.getString(R.string.settings_show_lyrics),
-            description = context.getString(R.string.settings_show_lyrics_desc),
-            keywords = listOf("lyrics", "show", "display", "text", "song words"),
-            icon = MaterialSymbolIcon("lyrics"),
-            route = SettingsRoutes.PLAYER_CUSTOMIZATION,
-            parentScreen = context.getString(R.string.settings_player_customization),
-            settingKey = "showLyrics"
-        ))
-        add(SearchableSettingItem(
             id = "lyrics_source",
             title = context.getString(R.string.lyrics_source_priority),
             description = context.getString(R.string.playback_lyrics_priority_desc),
@@ -1104,6 +1112,16 @@ fun buildSettingsSearchIndex(context: Context): List<SearchableSettingItem> {
             route = SettingsRoutes.LIBRARY_SETTINGS,
             parentScreen = context.getString(R.string.settings_library_settings),
             settingKey = "showLibraryFilterChips"
+        ))
+        add(SearchableSettingItem(
+            id = "show_scrollbar",
+            title = context.getString(R.string.settings_show_scrollbar),
+            description = context.getString(R.string.settings_show_scrollbar_desc),
+            keywords = listOf("scrollbar", "scroll bar", "scroll indicator", "fast scroll", "hide scrollbar"),
+            icon = MaterialSymbolIcon("unfold_more"),
+            route = SettingsRoutes.LIBRARY_SETTINGS,
+            parentScreen = context.getString(R.string.settings_library_settings),
+            settingKey = "showScrollbar"
         ))
         add(SearchableSettingItem(
             id = "bottom_nav_icon_only",
@@ -1883,15 +1901,6 @@ fun buildSettingsSearchIndex(context: Context): List<SearchableSettingItem> {
             route = SettingsRoutes.PLAYER_CUSTOMIZATION,
             parentScreen = context.getString(R.string.settings_player_customization),
             settingKey = "materialAmbientBackdropEnabled"
-        ))
-        add(SearchableSettingItem(
-            id = "player_show_lyrics",
-            title = context.getString(R.string.settings_show_lyrics_player),
-            description = context.getString(R.string.settings_show_lyrics_player_desc),
-            keywords = listOf("lyrics", "synced lyrics", "karaoke", "text", "song words"),
-            icon = MaterialSymbolIcon("lyrics", filled = true),
-            route = SettingsRoutes.LYRICS,
-            parentScreen = context.getString(R.string.settings_lyrics_source)
         ))
         add(SearchableSettingItem(
             id = "lyrics_show_translation",
@@ -3115,6 +3124,8 @@ fun SettingsSearchBar(
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
     val textFieldState = rememberTextFieldState(query)
+    val currentQuery by rememberUpdatedState(query)
+    val currentOnQueryChange by rememberUpdatedState(onQueryChange)
 
     LaunchedEffect(query) {
         if (textFieldState.text.toString() != query) {
@@ -3125,8 +3136,8 @@ fun SettingsSearchBar(
     LaunchedEffect(textFieldState) {
         snapshotFlow { textFieldState.text.toString() }
             .collect { newText ->
-                if (newText != query) {
-                    onQueryChange(newText)
+                if (newText != currentQuery) {
+                    currentOnQueryChange(newText)
                 }
             }
     }
@@ -3207,6 +3218,74 @@ fun SettingsSearchBar(
 }
 
 /**
+ * Bottom floating settings search bar with a bottom gradient blend and
+ * navigation-bar / bottom-chrome aware padding.
+ */
+@Composable
+fun SettingsFloatingSearchBar(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    horizontalPadding: Dp = 28.dp,
+    focusRequester: FocusRequester = remember { FocusRequester() },
+    onFocusChanged: (Boolean) -> Unit = {}
+) {
+    val bottomChrome = LocalMiniPlayerPadding.current.calculateBottomPadding()
+    val systemNav = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    val imeBottom = WindowInsets.ime.asPaddingValues().calculateBottomPadding()
+    val imeVisible = imeBottom > 0.dp
+    val focusManager = LocalFocusManager.current
+    var barFocused by remember { mutableStateOf(false) }
+    var keyboardShownWhileFocused by remember { mutableStateOf(false) }
+
+    LaunchedEffect(imeVisible) {
+        if (imeVisible) {
+            if (barFocused) keyboardShownWhileFocused = true
+        } else if (keyboardShownWhileFocused) {
+            // Keyboard dismissed by the system/back: drop focus so the bar
+            // doesn't keep a cursor or reopen the keyboard.
+            keyboardShownWhileFocused = false
+            focusManager.clearFocus()
+        }
+    }
+    val bottomReserved = if (imeVisible) 0.dp else maxOf(bottomChrome, systemNav)
+    Box(
+        modifier = modifier.fillMaxWidth().imePadding()
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(104.dp + bottomReserved)
+                .align(Alignment.BottomCenter)
+                .background(
+                    Brush.verticalGradient(
+                        colorStops = arrayOf(
+                            0f to Color.Transparent,
+                            0.32f to MaterialTheme.colorScheme.background.copy(alpha = 0.55f),
+                            0.68f to MaterialTheme.colorScheme.background.copy(alpha = 0.9f),
+                            1f to MaterialTheme.colorScheme.background.copy(alpha = 1f)
+                        )
+                    )
+                )
+        )
+        SettingsSearchBar(
+            query = query,
+            onQueryChange = onQueryChange,
+            focusRequester = focusRequester,
+            onFocusChanged = { focused ->
+                barFocused = focused
+                if (!focused) keyboardShownWhileFocused = false
+                onFocusChanged(focused)
+            },
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(horizontal = horizontalPadding)
+                .padding(bottom = bottomReserved + 12.dp)
+        )
+    }
+}
+
+/**
  * Search results list composable
  */
 @Composable
@@ -3214,7 +3293,8 @@ fun SettingsSearchResults(
     results: List<SearchableSettingItem>,
     onResultClick: (SearchableSettingItem) -> Unit,
     modifier: Modifier = Modifier,
-    query: String = ""
+    query: String = "",
+    contentPadding: PaddingValues? = null
 ) {
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
@@ -3231,10 +3311,15 @@ fun SettingsSearchResults(
         searchListState.scrollToItem(0)
     }
 
+    val resolvedContentPadding = contentPadding ?: PaddingValues(
+        top = chromahub.rhythm.app.shared.presentation.components.common.LocalCollapsibleHeaderContentPadding.current,
+        bottom = 24.dp + LocalMiniPlayerPadding.current.calculateBottomPadding() + 88.dp
+    )
+
     LazyColumn(
         state = searchListState,
-        contentPadding = PaddingValues(bottom = 24.dp + LocalMiniPlayerPadding.current.calculateBottomPadding()),
-        modifier = modifier.fillMaxSize()
+        contentPadding = resolvedContentPadding,
+        modifier = modifier
     ) {
         if (results.isEmpty()) {
             item {
@@ -3341,4 +3426,56 @@ fun SettingsSearchResults(
     }
 }
 
+/**
+ * Animated full-screen results layer shown over the active settings screen.
+ * Only the search bar moves with the keyboard/insets; this layer stays put.
+ */
+@Composable
+fun SettingsSearchResultsOverlay(
+    visible: Boolean,
+    results: List<SearchableSettingItem>,
+    query: String,
+    onResultClick: (SearchableSettingItem) -> Unit,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+    horizontalPadding: Dp = 28.dp
+) {
+    // Retain the last active query/results so the exit fade never shows the
+    // empty state after the query has been cleared.
+    val cache = remember { SearchResultsDisplayCache() }
+    val active = visible && query.isNotBlank()
+    if (active) {
+        cache.query = query
+        cache.results = results
+    }
+    val displayQuery = if (active) query else cache.query
+    val displayResults = if (active) results else cache.results
 
+    AnimatedVisibility(
+        visible = visible,
+        enter = fadeIn(tween(200)),
+        exit = fadeOut(tween(150)),
+        modifier = modifier.fillMaxSize()
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.surface)
+        ) {
+            SettingsSearchResults(
+                results = displayResults,
+                query = displayQuery,
+                onResultClick = onResultClick,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .statusBarsPadding()
+                    .padding(horizontal = horizontalPadding)
+            )
+        }
+    }
+}
+
+private class SearchResultsDisplayCache {
+    var query: String = ""
+    var results: List<SearchableSettingItem> = emptyList()
+}

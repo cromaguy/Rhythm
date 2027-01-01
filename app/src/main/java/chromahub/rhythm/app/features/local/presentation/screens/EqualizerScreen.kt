@@ -766,14 +766,14 @@ fun EqualizerScreen(
             Card(
                 colors = CardDefaults.cardColors(
                     containerColor = if (isEqualizerEnabled)
-                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f)
+                        MaterialTheme.colorScheme.primaryContainer
                     else
                         MaterialTheme.colorScheme.surfaceContainer
                 ),
                 shape = rememberSettingsMasterCardShape(isEqualizerEnabled && !isOffloadEnforced && !isBitPerfectActive),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = if (isTablet) 28.dp else 24.dp)
+                    .padding(horizontal = if (isTablet) 28.dp else 20.dp)
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -1397,7 +1397,7 @@ fun EqualizerScreen(
             contentPadding = PaddingValues(
                 start = if (isTablet) 28.dp else 20.dp,
                 end = if (isTablet) 28.dp else 20.dp,
-                top = 16.dp,
+                top = chromahub.rhythm.app.shared.presentation.components.common.LocalCollapsibleHeaderContentPadding.current + 16.dp,
                 bottom = (LocalMiniPlayerPadding.current.calculateBottomPadding() + 24.dp).coerceAtLeast(120.dp)
             ),
             verticalArrangement = Arrangement.spacedBy(24.dp)

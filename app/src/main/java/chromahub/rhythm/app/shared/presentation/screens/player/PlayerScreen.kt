@@ -393,11 +393,7 @@ fun PlayerScreen(
             onPickLyricsFile = onPickLyricsFile,
             onNavigateToLyricsSettings = {
                 try {
-                    navController.navigate(Screen.TunerLyrics.route) {
-                        popUpTo(Screen.Player.route) {
-                            inclusive = true
-                        }
-                    }
+                    navController.navigate(Screen.TunerLyrics.route)
                 } catch (e: Exception) {
                     android.util.Log.e("PlayerScreen", "Failed to navigate to lyrics settings", e)
                 }
@@ -415,15 +411,6 @@ fun PlayerScreen(
             onSongInfoClick = { showSongInfoSheet = true },
             onShowAlbumBottomSheet = {
                 song?.let { currentSong ->
-                    val playerInStack = try {
-                        navController.getBackStackEntry(Screen.Player.route)
-                        true
-                    } catch (_: IllegalArgumentException) {
-                        false
-                    }
-                    if (playerInStack) {
-                        navController.popBackStack(Screen.Player.route, inclusive = true)
-                    }
                     val album = resolveAlbumForSong(currentSong)
                     if (album != null) {
                         if (isStreamingMode) {
@@ -450,15 +437,6 @@ fun PlayerScreen(
 
                     if (artistNames.size <= 1) {
                         val artist = currentSongArtistForSheet ?: artists.firstOrNull { it.name.trim().equals(currentSong.artist.trim(), ignoreCase = true) } ?: Artist(id = currentSong.artist.trim(), name = currentSong.artist.trim())
-                        val playerInStack = try {
-                            navController.getBackStackEntry(Screen.Player.route)
-                            true
-                        } catch (_: IllegalArgumentException) {
-                            false
-                        }
-                        if (playerInStack) {
-                            navController.popBackStack(Screen.Player.route, inclusive = true)
-                        }
                         navController.navigate(Screen.ArtistDetail.createRoute(artist.name))
                     } else {
                         val resolvedCandidates = artistNames.map { name ->
@@ -480,11 +458,7 @@ fun PlayerScreen(
             onPlaybackPitch = { showPlaybackPitchDialog = true },
             onEqualizer = {
                 try {
-                    navController.navigate(Screen.Equalizer.route) {
-                        popUpTo(Screen.Player.route) {
-                            inclusive = true
-                        }
-                    }
+                    navController.navigate(Screen.Equalizer.route)
                 } catch (e: Exception) {
                     android.util.Log.e("PlayerScreen", "Failed to navigate to equalizer", e)
                 }
@@ -534,11 +508,7 @@ fun PlayerScreen(
                 onNavigateToSettings = {
                     showDeviceOutputSheet = false
                     try {
-                        navController.navigate(Screen.TunerPlayback.route) {
-                            popUpTo(Screen.Player.route) {
-                                inclusive = true
-                            }
-                        }
+                        navController.navigate(Screen.TunerPlayback.route)
                     } catch (e: Exception) {
                         android.util.Log.e("PlayerScreen", "Failed to navigate to playback settings", e)
                     }
@@ -547,11 +517,7 @@ fun PlayerScreen(
                 onNavigateToEqualizer = {
                     showDeviceOutputSheet = false
                     try {
-                        navController.navigate(Screen.Equalizer.route) {
-                            popUpTo(Screen.Player.route) {
-                                inclusive = true
-                            }
-                        }
+                        navController.navigate(Screen.Equalizer.route)
                     } catch (e: Exception) {
                         android.util.Log.e("PlayerScreen", "Failed to navigate to equalizer", e)
                     }
@@ -668,11 +634,7 @@ fun PlayerScreen(
                 onPlaybackPitch = { showPlaybackPitchDialog = true },
                 onEqualizer = {
                     try {
-                        navController.navigate(Screen.Equalizer.route) {
-                            popUpTo(Screen.Player.route) {
-                                inclusive = true
-                            }
-                        }
+                        navController.navigate(Screen.Equalizer.route)
                     } catch (e: Exception) {
                         android.util.Log.e("PlayerScreen", "Failed to navigate to equalizer", e)
                     }
@@ -708,15 +670,6 @@ fun PlayerScreen(
 
                         if (artistNames.size <= 1) {
                             val artist = currentSongArtistForSheet ?: artists.firstOrNull { it.name.trim().equals(currentSong.artist.trim(), ignoreCase = true) } ?: Artist(id = currentSong.artist.trim(), name = currentSong.artist.trim())
-                            val playerInStack = try {
-                                navController.getBackStackEntry(Screen.Player.route)
-                                true
-                            } catch (_: IllegalArgumentException) {
-                                false
-                            }
-                            if (playerInStack) {
-                                navController.popBackStack(Screen.Player.route, inclusive = true)
-                            }
                             navController.navigate(Screen.ArtistDetail.createRoute(artist.name))
                         } else {
                             candidateArtists = artistNames.map { name ->
@@ -813,15 +766,6 @@ fun PlayerScreen(
                 onDismiss = { showArtistChooserSheet = false },
                 onArtistSelected = { artist ->
                     showArtistChooserSheet = false
-                    val playerInStack = try {
-                        navController.getBackStackEntry(Screen.Player.route)
-                        true
-                    } catch (_: IllegalArgumentException) {
-                        false
-                    }
-                    if (playerInStack) {
-                        navController.popBackStack(Screen.Player.route, inclusive = true)
-                    }
                     navController.navigate(Screen.ArtistDetail.createRoute(artist.name))
                 },
                 haptic = haptic

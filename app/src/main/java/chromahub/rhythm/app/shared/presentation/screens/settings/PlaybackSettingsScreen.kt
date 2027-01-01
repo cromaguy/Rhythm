@@ -21,6 +21,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -200,7 +201,8 @@ fun PlaybackSettingsScreen(
                             else -> context.getString(R.string.settings_crossfade_desc)
                         },
                         onClick = { if (!isBitPerfect) onNavigateTo(SettingsRoutes.CROSSFADE) },
-                        enabled = !isBitPerfect
+                        enabled = !isBitPerfect,
+                        morphKey = "playback|crossfade"
                     ),
                     SettingItem(
                         icon = MaterialSymbolIcon("spatial_audio_off", filled = true),
@@ -225,7 +227,8 @@ fun PlaybackSettingsScreen(
                             else -> context.getString(R.string.replay_gain_desc)
                         },
                         onClick = { if (!isBitPerfect) onNavigateTo(SettingsRoutes.REPLAY_GAIN) },
-                        enabled = !isBitPerfect
+                        enabled = !isBitPerfect,
+                        morphKey = "playback|replay_gain"
                     )
                 )
             ),
@@ -248,13 +251,15 @@ fun PlaybackSettingsScreen(
                         icon = MaterialSymbolIcon("tune", filled = true),
                         title = context.getString(R.string.settings_category_audio_engine_title),
                         description = context.getString(R.string.settings_category_audio_engine_desc),
-                        onClick = { onNavigateTo(SettingsRoutes.AUDIO_ENGINE) }
+                        onClick = { onNavigateTo(SettingsRoutes.AUDIO_ENGINE) },
+                        morphKey = "playback|audio_engine"
                     ),
                     SettingItem(
                         icon = MaterialSymbolIcon("perm_device_information", filled = true),
                         title = context.getString(R.string.settings_category_device_capabilities_title),
                         description = context.getString(R.string.settings_category_device_capabilities_desc),
-                        onClick = { onNavigateTo(SettingsRoutes.DEVICE_CAPABILITIES) }
+                        onClick = { onNavigateTo(SettingsRoutes.DEVICE_CAPABILITIES) },
+                        morphKey = "playback|device_capabilities"
                     )
                 )
             ),
@@ -279,12 +284,16 @@ fun PlaybackSettingsScreen(
             )
         )
 
+        val playbackListState = rememberLazyListState()
+        HighlightedSettingScrollEffect(listState = playbackListState, groups = settingGroups)
+
         LazyColumn(
-            contentPadding = PaddingValues(bottom = 24.dp + LocalMiniPlayerPadding.current.calculateBottomPadding()),
+            contentPadding = PaddingValues(top = chromahub.rhythm.app.shared.presentation.components.common.LocalCollapsibleHeaderContentPadding.current, bottom = 24.dp + LocalMiniPlayerPadding.current.calculateBottomPadding() + LocalSettingsSearchBarBottomPadding.current),
+            state = playbackListState,
             modifier = modifier
                 .fillMaxSize()
                 .background(MaterialTheme.colorScheme.background)
-                .padding(horizontal = 24.dp)
+                .padding(horizontal = 20.dp)
         ) {
             items(
                 items = settingGroups,
@@ -298,6 +307,7 @@ fun PlaybackSettingsScreen(
                         icon = item.icon,
                         settingKey = item.settingKey,
                         settingTitle = item.title,
+                        morphKey = item.morphKey,
                         title = { Text(item.title) },
                         description = item.description?.let { desc -> { Text(desc) } },
                         trailingContent = when {

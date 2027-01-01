@@ -6,6 +6,10 @@
 package chromahub.rhythm.app.features.local.presentation.screens
 
 import chromahub.rhythm.app.shared.presentation.components.icons.RhythmIcons
+import chromahub.rhythm.app.shared.presentation.components.common.rhythmHeaderScrim
+import chromahub.rhythm.app.shared.presentation.motion.rememberRhythmSheetRecedeAnchor
+import chromahub.rhythm.app.shared.presentation.motion.rhythmMorphTarget
+import chromahub.rhythm.app.shared.presentation.motion.rhythmSheetRecede
 import chromahub.rhythm.app.ui.theme.ActiveItemShape
 import chromahub.rhythm.app.shared.presentation.components.icons.Icon
 import androidx.activity.compose.BackHandler
@@ -26,6 +30,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -43,6 +48,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -65,6 +71,7 @@ import chromahub.rhythm.app.shared.presentation.components.player.BackdropBlurPo
 import chromahub.rhythm.app.shared.presentation.components.player.PlayingEqIcon
 import chromahub.rhythm.app.shared.presentation.components.player.cachedBackdropBlur
 import chromahub.rhythm.app.shared.presentation.components.AudioQualityIcon
+import chromahub.rhythm.app.shared.presentation.components.AudioQualityInline
 import chromahub.rhythm.app.shared.presentation.components.common.M3PlaceholderType
 import chromahub.rhythm.app.shared.presentation.components.common.horizontalEdgeBlend
 import chromahub.rhythm.app.shared.presentation.components.common.M3CircularLoader
@@ -92,6 +99,7 @@ import chromahub.rhythm.app.shared.presentation.components.common.HeaderAction
 import chromahub.rhythm.app.shared.presentation.components.common.HeaderActionGroup
 import chromahub.rhythm.app.shared.presentation.components.common.DownloadAllActionButton
 import chromahub.rhythm.app.shared.presentation.components.common.RhythmDetailActionButton
+import chromahub.rhythm.app.shared.presentation.components.common.RhythmDetailIconButton
 import chromahub.rhythm.app.shared.presentation.components.common.RhythmButtonType
 import chromahub.rhythm.app.util.ArtistSeparator
 import kotlinx.coroutines.Dispatchers
@@ -413,11 +421,12 @@ fun AlbumDetailScreen(
     val displayArtworkUri = album?.artworkUri ?: allDisplaySongs.firstNotNullOfOrNull { it.artworkUri }
     val hasCanvas = appleCanvasActive && canvasArtwork != null
     val backgroundColor = MaterialTheme.colorScheme.background
+    rememberRhythmSheetRecedeAnchor()
     val isLoading = isContentLoadingOverride ?: (album == null && allDisplaySongs.isEmpty())
 
     val effectiveGradientBlur = LiteModePolicy.resolveVisualFeatureActive(albumScreenGradientBlur, liteModeState)
     if (isLandscapeTablet) {
-        Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+        Surface(modifier = Modifier.fillMaxSize().rhythmMorphTarget("album_card_${album?.id ?: albumId}"), color = MaterialTheme.colorScheme.background) {
             Box(modifier = Modifier.fillMaxSize()) {
                 if (effectiveGradientBlur) {
                     val infiniteTransition = rememberInfiniteTransition(label = "tabletBackdrop")
@@ -536,7 +545,7 @@ fun AlbumDetailScreen(
                         )
                 )
 
-                Row(modifier = Modifier.fillMaxSize()) {
+                Row(modifier = Modifier.fillMaxSize().rhythmSheetRecede { true }) {
                     Surface(modifier = Modifier.weight(0.4f).fillMaxHeight(), color = Color.Transparent) {
                         Column(
                             modifier = Modifier.fillMaxSize().padding(32.dp),
@@ -599,101 +608,90 @@ fun AlbumDetailScreen(
                                     if (song != null) handleArtistTap(song)
                                 }
                             )
-                            Spacer(modifier = Modifier.height(8.dp))
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.Center,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(
-                                    text = "${allDisplaySongs.size} tracks • ${formatDuration(allDisplaySongs.sumOf { it.duration }, useHoursFormat)}",
-                                    style = MaterialTheme.typography.bodyLarge,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    textAlign = TextAlign.Center
+                            allDisplaySongs.firstOrNull()?.let { firstSong ->
+                                AudioQualityInline(
+                                    song = firstSong,
+                                    iconSize = 18.dp,
+                                    topSpacing = 8.dp
                                 )
-                                allDisplaySongs.firstOrNull()?.let { firstSong ->
-                                    AudioQualityIcon(
-                                        song = firstSong,
-                                        iconSize = 20.dp,
-                                        padding = 0.dp,
-                                        modifier = Modifier.padding(start = 8.dp)
-                                    )
-                                }
                             }
 
                             Spacer(modifier = Modifier.height(24.dp))
-                            Row(
+                            Column(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .padding(horizontal = 16.dp),
-                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                RhythmDetailActionButton(
-                                    onClick = {
-                                        HapticUtils.performHapticFeedback(context, haptics, HapticType.HEAVY)
-                                        if (isAlbumActive) {
-                                            viewModel.togglePlayPause()
-                                        } else {
-                                            onPlayAll(displaySongs)
-                                        }
-                                    },
-                                    height = 50.dp,
-                                    isFirst = true,
-                                    isLast = false,
-                                    icon = if (isAlbumPlaying) RhythmIcons.Pause else RhythmIcons.Play,
-                                    text = if (isAlbumPlaying) stringResource(R.string.action_pause) else if (isAlbumActive) stringResource(R.string.action_resume) else stringResource(R.string.action_play_all),
-                                    fontWeight = FontWeight.Bold
-                                )
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                ) {
+                                    RhythmDetailIconButton(
+                                        onClick = {
+                                            HapticUtils.performHapticFeedback(context, haptics, HapticType.HEAVY)
+                                            onShufflePlay(displaySongs)
+                                        },
+                                        icon = RhythmIcons.Shuffle,
+                                        contentDescription = stringResource(R.string.action_shuffle),
+                                        width = 50.dp,
+                                        height = 50.dp,
+                                        type = if (isAlbumActive && isShuffleActive) RhythmButtonType.Filled else RhythmButtonType.Tonal,
+                                        isFirst = true,
+                                        isLast = false,
+                                        enabled = displaySongs.isNotEmpty()
+                                    )
 
-                                RhythmDetailActionButton(
-                                    onClick = {
-                                        HapticUtils.performHapticFeedback(context, haptics, HapticType.HEAVY)
-                                        onShufflePlay(displaySongs)
-                                    },
-                                    height = 50.dp,
-                                    type = if (isAlbumActive && isShuffleActive) RhythmButtonType.Filled else RhythmButtonType.Tonal,
-                                    isFirst = false,
-                                    isLast = true,
-                                    icon = RhythmIcons.Shuffle,
-                                    text = stringResource(R.string.action_shuffle),
-                                    fontWeight = FontWeight.Medium
-                                )
-                            }
-
-                            Spacer(modifier = Modifier.height(12.dp))
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 16.dp),
-                                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                            ) {
-                                RhythmDetailActionButton(
-                                    onClick = {
-                                        HapticUtils.performHapticFeedback(context, haptics, HapticType.HEAVY)
-                                        displaySongs.forEach { onAddToQueue(it) }
-                                    },
-                                    height = 50.dp,
-                                    type = RhythmButtonType.Tonal,
-                                    isFirst = true,
-                                    isLast = onDownloadAll == null,
-                                    enabled = displaySongs.isNotEmpty(),
-                                    icon = RhythmIcons.Queue,
-                                    text = stringResource(R.string.action_add_to_queue),
-                                    fontWeight = FontWeight.Medium
-                                )
-
-                                if (onDownloadAll != null) {
-                                    DownloadAllActionButton(
-                                        songCount = displaySongs.size,
-                                        downloadedSongCount = downloadedSongCount,
-                                        activeDownloadProgress = activeDownloadProgress,
-                                        onDownloadAll = onDownloadAll,
-                                        onCancelDownloadAll = onCancelDownloadAll,
+                                    RhythmDetailActionButton(
+                                        onClick = {
+                                            HapticUtils.performHapticFeedback(context, haptics, HapticType.HEAVY)
+                                            if (isAlbumActive) {
+                                                viewModel.togglePlayPause()
+                                            } else {
+                                                onPlayAll(displaySongs)
+                                            }
+                                        },
                                         height = 50.dp,
                                         isFirst = false,
-                                        isLast = true,
-                                        compact = false
+                                        isLast = false,
+                                        icon = if (isAlbumPlaying) RhythmIcons.Pause else RhythmIcons.Play,
+                                        text = if (isAlbumPlaying) stringResource(R.string.action_pause) else if (isAlbumActive) stringResource(R.string.action_resume) else stringResource(R.string.action_play_all),
+                                        fontWeight = FontWeight.Bold,
+                                        centerLabel = true
                                     )
+
+                                    RhythmDetailIconButton(
+                                        onClick = {
+                                            HapticUtils.performHapticFeedback(context, haptics, HapticType.HEAVY)
+                                            displaySongs.forEach { onAddToQueue(it) }
+                                        },
+                                        icon = RhythmIcons.Add,
+                                        contentDescription = stringResource(R.string.action_add_to_queue),
+                                        width = 50.dp,
+                                        height = 50.dp,
+                                        type = RhythmButtonType.Tonal,
+                                        isFirst = false,
+                                        isLast = true,
+                                        enabled = displaySongs.isNotEmpty()
+                                    )
+                                }
+
+                                if (onDownloadAll != null) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        DownloadAllActionButton(
+                                            songCount = displaySongs.size,
+                                            downloadedSongCount = downloadedSongCount,
+                                            activeDownloadProgress = activeDownloadProgress,
+                                            onDownloadAll = onDownloadAll,
+                                            onCancelDownloadAll = onCancelDownloadAll,
+                                            height = 50.dp,
+                                            isFirst = true,
+                                            isLast = true,
+                                            compact = false
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -725,13 +723,22 @@ fun AlbumDetailScreen(
                                         appSettings.setAlbumSortOrder(newOrder.name)
                                         showSortMenu = false
                                     },
-                                    modifier = Modifier.padding(horizontal = 16.dp)
+                                    modifier = Modifier.padding(horizontal = 20.dp)
                                 )
                                 LazyColumn(
                                     modifier = Modifier.fillMaxSize(),
                                     contentPadding = PaddingValues(top = 8.dp, bottom = 24.dp),
-                                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                                    verticalArrangement = Arrangement.spacedBy(0.dp)
                                 ) {
+                                    if (displaySongs.isNotEmpty()) {
+                                        item {
+                                            AlbumSongsSectionHeader(
+                                                songsCount = displaySongs.size,
+                                                totalDuration = displaySongs.sumOf { it.duration },
+                                                useHoursFormat = useHoursFormat
+                                            )
+                                        }
+                                    }
                                     itemsIndexed(displaySongs, key = { _, song -> song.id }) { index, song ->
                                         AnimateIn {
                                             AlbumSongItem(
@@ -754,8 +761,7 @@ fun AlbumDetailScreen(
                                         item {
                                             Spacer(modifier = Modifier.height(24.dp))
                                             AboutAlbumSection(
-                                                description = description!!,
-                                                modifier = Modifier.padding(horizontal = 24.dp)
+                                                description = description!!
                                             )
                                         }
                                     }
@@ -772,8 +778,13 @@ fun AlbumDetailScreen(
             topAppBarState,
             canScroll = { true }
         )
-        Box(modifier = Modifier.fillMaxSize()) {
+        Box(modifier = Modifier.fillMaxSize().rhythmMorphTarget("album_card_${album?.id ?: albumId}")) {
             val collapsedFraction = scrollBehavior.state.collapsedFraction
+            val headerBlendAlpha by animateFloatAsState(
+                targetValue = ((collapsedFraction - 0.65f) / 0.35f).coerceIn(0f, 1f),
+                animationSpec = tween(250),
+                label = "albumHeaderBlendAlpha"
+            )
 
             // Fixed background artwork — smoothly fades out on scroll
             val expandedAlpha = ((0.65f - collapsedFraction) / 0.4f).coerceIn(0f, 1f)
@@ -852,6 +863,7 @@ fun AlbumDetailScreen(
                             .graphicsLayer {
                                 translationY = -collapsedFraction * 120f
                             }
+                            .rhythmSheetRecede { true }
                     ) {
                         // Album name — multiline handled with maxLines=3
                         Text(
@@ -887,17 +899,15 @@ fun AlbumDetailScreen(
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
-                                Spacer(modifier = Modifier.height(4.dp))
-                                // Track count + duration
-                                Text(
-                                    text = "${allDisplaySongs.size} tracks • ${formatDuration(totalDuration, useHoursFormat)}",
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.72f),
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
+                                allDisplaySongs.firstOrNull()?.let { firstSong ->
+                                    AudioQualityInline(
+                                        song = firstSong,
+                                        iconSize = 18.dp,
+                                        topSpacing = 4.dp
+                                    )
+                                }
                             }
-                            // Right side: BIG year + quality icon, spanning both lines
+                            // Right side: BIG year
                             if (albumYear != null && albumYear > 0) {
                                 Spacer(modifier = Modifier.width(12.dp))
                                 Column(verticalArrangement = Arrangement.Center) {
@@ -908,14 +918,6 @@ fun AlbumDetailScreen(
                                         color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.32f),
                                     )
                                 }
-                            }
-                            allDisplaySongs.firstOrNull()?.let { firstSong ->
-                                Spacer(modifier = Modifier.width(6.dp))
-                                AudioQualityIcon(
-                                    song = firstSong,
-                                    iconSize = 32.dp,
-                                    padding = 0.dp
-                                )
                             }
                         }
                     }
@@ -967,10 +969,20 @@ fun AlbumDetailScreen(
 
             // Scaffold with transparent topBar
             Scaffold(
-                modifier = Modifier.fillMaxSize().nestedScroll(scrollBehavior.nestedScrollConnection),
+                modifier = Modifier.fillMaxSize().rhythmSheetRecede { true }.nestedScroll(scrollBehavior.nestedScrollConnection),
                 containerColor = Color.Transparent,
                 contentWindowInsets = WindowInsets(0, 0, 0, 0),
                 topBar = {
+                    Box(modifier = Modifier.fillMaxWidth()) {
+                    Box(
+                        modifier = Modifier
+                            .matchParentSize()
+                            .graphicsLayer { alpha = headerBlendAlpha }
+                            .rhythmHeaderScrim(
+                                backgroundColor = backgroundColor,
+                                hasInlineContent = true
+                            )
+                    )
                     Column {
                         Spacer(modifier = Modifier.height(10.dp))
                         LargeTopAppBar(
@@ -1082,6 +1094,7 @@ fun AlbumDetailScreen(
                             )
                         )
                     }
+                    }
                 }
             ) { paddingValues ->
                 val density = LocalDensity.current
@@ -1097,7 +1110,7 @@ fun AlbumDetailScreen(
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
                         contentPadding = PaddingValues(bottom = (LocalMiniPlayerPadding.current.calculateBottomPadding() + 24.dp).coerceAtLeast(100.dp)),
-                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                        verticalArrangement = Arrangement.spacedBy(0.dp)
                     ) {
                         if (!isLoading) {
                             // Play/Shuffle buttons
@@ -1110,7 +1123,7 @@ fun AlbumDetailScreen(
                                     Column(
                                         modifier = Modifier
                                             .fillMaxWidth()
-                                            .padding(horizontal = 24.dp)
+                                            .padding(horizontal = 20.dp)
                                             .padding(top = 12.dp, bottom = 8.dp),
                                         verticalArrangement = Arrangement.spacedBy(8.dp)
                                     ) {
@@ -1118,6 +1131,21 @@ fun AlbumDetailScreen(
                                             modifier = Modifier.fillMaxWidth(),
                                             horizontalArrangement = Arrangement.spacedBy(12.dp),
                                         ) {
+                                            RhythmDetailIconButton(
+                                                onClick = {
+                                                    HapticUtils.performHapticFeedback(context, haptics, HapticType.HEAVY)
+                                                    onShufflePlay(displaySongs)
+                                                },
+                                                icon = RhythmIcons.Shuffle,
+                                                contentDescription = stringResource(R.string.action_shuffle),
+                                                width = 52.dp,
+                                                height = 52.dp,
+                                                type = if (isAlbumActive && isShuffleActive) RhythmButtonType.Filled else RhythmButtonType.Tonal,
+                                                isFirst = true,
+                                                isLast = false,
+                                                enabled = displaySongs.isNotEmpty()
+                                            )
+
                                             RhythmDetailActionButton(
                                                 onClick = {
                                                     HapticUtils.performHapticFeedback(context, haptics, HapticType.HEAVY)
@@ -1128,48 +1156,34 @@ fun AlbumDetailScreen(
                                                     }
                                                 },
                                                 height = 52.dp,
-                                                isFirst = true,
+                                                isFirst = false,
                                                 isLast = false,
                                                 icon = if (isAlbumPlaying) RhythmIcons.Pause else RhythmIcons.Play,
                                                 text = if (isAlbumPlaying) stringResource(R.string.action_pause) else if (isAlbumActive) stringResource(R.string.action_resume) else stringResource(R.string.action_play_all),
-                                                fontWeight = FontWeight.Bold
+                                                fontWeight = FontWeight.Bold,
+                                                centerLabel = true
                                             )
 
-                                            RhythmDetailActionButton(
-                                                onClick = {
-                                                    HapticUtils.performHapticFeedback(context, haptics, HapticType.HEAVY)
-                                                    onShufflePlay(displaySongs)
-                                                },
-                                                height = 52.dp,
-                                                type = if (isAlbumActive && isShuffleActive) RhythmButtonType.Filled else RhythmButtonType.Tonal,
-                                                isFirst = false,
-                                                isLast = true,
-                                                icon = RhythmIcons.Shuffle,
-                                                text = stringResource(R.string.action_shuffle),
-                                                fontWeight = FontWeight.Medium
-                                            )
-                                        }
-
-                                        Row(
-                                            modifier = Modifier.fillMaxWidth(),
-                                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                        ) {
-                                            RhythmDetailActionButton(
+                                            RhythmDetailIconButton(
                                                 onClick = {
                                                     HapticUtils.performHapticFeedback(context, haptics, HapticType.HEAVY)
                                                     displaySongs.forEach { onAddToQueue(it) }
                                                 },
+                                                icon = RhythmIcons.Add,
+                                                contentDescription = stringResource(R.string.action_add_to_queue),
+                                                width = 52.dp,
                                                 height = 52.dp,
                                                 type = RhythmButtonType.Tonal,
-                                                isFirst = true,
-                                                isLast = onDownloadAll == null,
-                                                enabled = displaySongs.isNotEmpty(),
-                                                icon = RhythmIcons.Queue,
-                                                text = stringResource(R.string.action_add_to_queue),
-                                                fontWeight = FontWeight.Medium
+                                                isFirst = false,
+                                                isLast = true,
+                                                enabled = displaySongs.isNotEmpty()
                                             )
+                                        }
 
-                                            if (onDownloadAll != null) {
+                                        if (onDownloadAll != null) {
+                                            Row(
+                                                modifier = Modifier.fillMaxWidth()
+                                            ) {
                                                 DownloadAllActionButton(
                                                     songCount = displaySongs.size,
                                                     downloadedSongCount = downloadedSongCount,
@@ -1177,7 +1191,7 @@ fun AlbumDetailScreen(
                                                     onDownloadAll = onDownloadAll,
                                                     onCancelDownloadAll = onCancelDownloadAll,
                                                     height = 52.dp,
-                                                    isFirst = false,
+                                                    isFirst = true,
                                                     isLast = true,
                                                     compact = false
                                                 )
@@ -1207,7 +1221,8 @@ fun AlbumDetailScreen(
                                     Spacer(modifier = Modifier.height(12.dp))
                                     AlbumSongsSectionHeader(
                                         songsCount = displaySongs.size,
-                                        context = context
+                                        totalDuration = displaySongs.sumOf { it.duration },
+                                        useHoursFormat = useHoursFormat
                                     )
                                 }
                             }
@@ -1236,35 +1251,12 @@ fun AlbumDetailScreen(
                             item {
                                 Spacer(modifier = Modifier.height(24.dp))
                                 AboutAlbumSection(
-                                    description = description!!,
-                                    modifier = Modifier.padding(horizontal = 24.dp)
+                                    description = description!!
                                 )
                             }
                         }
                     }
 
-                    val headerBlendAlpha by animateFloatAsState(
-                        targetValue = ((collapsedFraction - 0.65f) / 0.35f).coerceIn(0f, 1f),
-                        animationSpec = tween(250),
-                        label = "albumHeaderBlendAlpha"
-                    )
-                    Box(
-                        modifier = Modifier
-                            .align(Alignment.TopCenter)
-                            .fillMaxWidth()
-                            .height(24.dp)
-                            .graphicsLayer { alpha = headerBlendAlpha }
-                            .background(
-                                Brush.verticalGradient(
-                                    colors = listOf(
-                                        backgroundColor,
-                                        backgroundColor.copy(alpha = 0.72f),
-                                        backgroundColor.copy(alpha = 0.32f),
-                                        Color.Transparent
-                                    )
-                                )
-                            )
-                    )
                 }
             }
         }
@@ -1348,7 +1340,7 @@ private fun AlbumDiscFilterChips(
     availableDiscs: List<Int>,
     onDiscSelected: (Int) -> Unit,
     modifier: Modifier = Modifier,
-    contentPadding: PaddingValues = PaddingValues(horizontal = 24.dp)
+    contentPadding: PaddingValues = PaddingValues(horizontal = 20.dp)
 ) {
     val discRowState = rememberLazyListState()
     LazyRow(
@@ -1525,7 +1517,7 @@ private fun AboutAlbumSection(
     var expanded by remember { mutableStateOf(false) }
     val aboutLabel = stringResource(R.string.albumdetail_about_album)
 
-    Column(modifier = modifier.fillMaxWidth()) {
+    Column(modifier = modifier.fillMaxWidth().padding(horizontal = 28.dp)) {
         Icon(
             icon = RhythmIcons.Info,
             contentDescription = aboutLabel,
@@ -1593,7 +1585,7 @@ private fun AlbumSongItem(
         shadowElevation = 0.dp,
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 24.dp, vertical = 2.dp)
+            .padding(horizontal = 20.dp, vertical = 2.dp)
     ) {
         Row(
             modifier = Modifier
@@ -1601,49 +1593,10 @@ private fun AlbumSongItem(
                 .padding(start = 18.dp, end = 14.dp, top = 10.dp, bottom = 10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Album art with expressive shape — matches library song items
-            Box {
-                Surface(
-                    modifier = Modifier.size(52.dp),
-                    shape = rememberExpressiveShapeFor(
-                        ExpressiveShapeTarget.SONG_ART,
-                        fallbackShape = MaterialTheme.shapes.large
-                    ),
-                    border = if (isCurrentSong) BorderStroke(2.dp, MaterialTheme.colorScheme.onPrimary) else null
-                ) {
-                    M3ImageUtils.TrackImage(
-                        imageUrl = song.artworkUri,
-                        trackName = song.title,
-                        modifier = Modifier.fillMaxSize(),
-                        applyExpressiveShape = false
-                    )
-                }
-                if (isCurrentSong && isPlaying) {
-                    Surface(
-                        modifier = Modifier
-                            .align(Alignment.BottomEnd)
-                            .size(18.dp)
-                            .offset(x = 4.dp, y = 4.dp),
-                        shape = CircleShape,
-                        color = MaterialTheme.colorScheme.onPrimary,
-                        shadowElevation = 0.dp
-                    ) {
-                        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            PlayingEqIcon(
-                                modifier = Modifier.size(width = 10.dp, height = 8.dp),
-                                color = MaterialTheme.colorScheme.primary,
-                                isPlaying = isPlaying,
-                                bars = 3
-                            )
-                        }
-                    }
-                }
-            }
-
             Column(
                 modifier = Modifier
                     .weight(1f)
-                    .padding(horizontal = 14.dp)
+                    .padding(start = 2.dp, end = 14.dp)
             ) {
                 Text(
                     text = song.title,
@@ -1654,37 +1607,35 @@ private fun AlbumSongItem(
                     color = if (isCurrentSong) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
                 )
                 Spacer(modifier = Modifier.height(2.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = song.artist,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = if (isCurrentSong) MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.75f)
-                                else MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f, fill = false)
-                    )
-                    AudioQualityIcon(
-                        song = song,
-                        iconSize = 16.dp,
-                        padding = 0.dp,
-                        tint = if (isCurrentSong) MaterialTheme.colorScheme.onPrimary else null,
-                        modifier = Modifier.padding(start = 8.dp)
-                    )
-                }
+                Text(
+                    text = song.artist,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (isCurrentSong) MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.75f)
+                            else MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
             }
 
-            if (song.duration > 0) {
-                Text(
-                    text = formatDuration(song.duration, useHoursFormat),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = if (isCurrentSong) MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.75f) else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
-                    modifier = Modifier.padding(end = 4.dp)
+            Column(
+                modifier = Modifier.padding(end = 12.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                AudioQualityIcon(
+                    song = song,
+                    iconSize = 16.dp,
+                    padding = 0.dp,
+                    tint = if (isCurrentSong) MaterialTheme.colorScheme.onPrimary else null
                 )
+                if (song.duration > 0) {
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text(
+                        text = formatDuration(song.duration, useHoursFormat),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (isCurrentSong) MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.75f) else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                    )
+                }
             }
 
             // 3-dot button matching library screen style: FilledIconButton, primaryContainer, 32×44dp, pill shape
@@ -1735,7 +1686,7 @@ private fun groupedAlbumItemShape(index: Int, totalCount: Int): RoundedCornerSha
 
 @Composable
 private fun AnimateIn(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
-    var visible by remember { mutableStateOf(false) }
+    var visible by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(Unit) { visible = true }
 
     val alpha by animateFloatAsState(targetValue = if (visible) 1f else 0f, animationSpec = tween(durationMillis = 300, delayMillis = 50), label = "alpha")
@@ -1749,43 +1700,28 @@ private fun AnimateIn(modifier: Modifier = Modifier, content: @Composable () -> 
 @Composable
 private fun AlbumSongsSectionHeader(
     songsCount: Int,
-    context: android.content.Context
+    totalDuration: Long,
+    useHoursFormat: Boolean
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 24.dp, vertical = 6.dp),
+            .padding(start = 28.dp, end = 28.dp, top = 18.dp, bottom = 8.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
-            text = context.getString(R.string.bottomsheet_songs),
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold
+            text = pluralStringResource(R.plurals.playlist_song_count, songsCount, songsCount),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.primary
         )
 
-        Surface(
-            shape = RoundedCornerShape(16.dp),
-            color = MaterialTheme.colorScheme.secondaryContainer
-        ) {
-            Row(
-                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(
-                    imageVector = RhythmIcons.Music.Song,
-                    contentDescription = null,
-                    modifier = Modifier.size(14.dp),
-                    tint = MaterialTheme.colorScheme.onSecondaryContainer
-                )
-                Text(
-                    text = "$songsCount",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSecondaryContainer,
-                    fontWeight = FontWeight.Bold
-                )
-            }
+        if (totalDuration > 0) {
+            Text(
+                text = formatDuration(totalDuration, useHoursFormat),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
     }
 }

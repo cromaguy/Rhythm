@@ -114,7 +114,7 @@ fun ExternalCapabilitiesSettingsScreen(
             Card(
                 colors = CardDefaults.cardColors(
                     containerColor = if (softwareEngineEnabled) {
-                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f)
+                        MaterialTheme.colorScheme.primaryContainer
                     } else {
                         MaterialTheme.colorScheme.surfaceContainer
                     }
@@ -122,7 +122,7 @@ fun ExternalCapabilitiesSettingsScreen(
                 shape = rememberSettingsMasterCardShape(softwareEngineEnabled),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 24.dp)
+                    .padding(horizontal = 20.dp)
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -162,13 +162,13 @@ fun ExternalCapabilitiesSettingsScreen(
         if (softwareEngineEnabled) {
             LazyColumn(
                 contentPadding = PaddingValues(
-                    top = 8.dp,
-                    bottom = 24.dp + LocalMiniPlayerPadding.current.calculateBottomPadding()
+                    top = chromahub.rhythm.app.shared.presentation.components.common.LocalCollapsibleHeaderContentPadding.current + 8.dp,
+                    bottom = 24.dp + LocalMiniPlayerPadding.current.calculateBottomPadding() + LocalSettingsSearchBarBottomPadding.current
                 ),
                 modifier = modifier
                     .fillMaxSize()
                     .background(MaterialTheme.colorScheme.background)
-                    .padding(horizontal = 24.dp),
+                    .padding(horizontal = 20.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 item(key = "engine_config_group") {
@@ -181,7 +181,8 @@ fun ExternalCapabilitiesSettingsScreen(
                                 description = stringResource(R.string.settings_category_decoder_extensions_desc),
                                 onClick = {
                                     onNavigateTo?.invoke(SettingsRoutes.DECODER_EXTENSIONS)
-                                }
+                                },
+                                morphKey = "external_caps|decoder_extensions"
                             ),
                             hapticFeedback = haptics
                         ),
@@ -227,7 +228,7 @@ fun ExternalCapabilitiesSettingsScreen(
                         text = stringResource(R.string.settings_external_caps_sw_decoders),
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.padding(bottom = 8.dp, top = 18.dp)
+                        modifier = Modifier.padding(start = 8.dp, end = 8.dp, bottom = 8.dp, top = 18.dp)
                     )
                 }
 
@@ -358,8 +359,8 @@ fun ExternalCapabilitiesSettingsScreen(
                 modifier = modifier
                     .fillMaxSize()
                     .background(MaterialTheme.colorScheme.background)
-                    .padding(horizontal = 24.dp)
-                    .padding(bottom = LocalMiniPlayerPadding.current.calculateBottomPadding()),
+                    .padding(horizontal = 20.dp)
+                    .padding(bottom = LocalMiniPlayerPadding.current.calculateBottomPadding() + LocalSettingsSearchBarBottomPadding.current),
                 contentAlignment = Alignment.Center
             ) {
                 Card(

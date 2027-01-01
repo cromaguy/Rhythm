@@ -5,11 +5,12 @@
 
 package chromahub.rhythm.app.features.streaming.presentation.screens
 
+import chromahub.rhythm.app.shared.presentation.screens.settings.LocalSettingsSearchBarBottomPadding
 import chromahub.rhythm.app.shared.presentation.components.icons.MaterialSymbolIcon
 import chromahub.rhythm.app.shared.presentation.components.icons.Icon
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -50,12 +51,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalContext
 import chromahub.rhythm.app.R
+import chromahub.rhythm.app.ui.LocalMiniPlayerPadding
 import chromahub.rhythm.app.shared.data.model.AppSettings
 import chromahub.rhythm.app.features.streaming.domain.model.StreamingServiceRules
 import chromahub.rhythm.app.features.streaming.domain.model.StreamingServiceId
 import chromahub.rhythm.app.features.streaming.presentation.model.StreamingServiceOptions
 import chromahub.rhythm.app.features.streaming.presentation.viewmodel.StreamingMusicViewModel
-import chromahub.rhythm.app.shared.presentation.screens.settings.TunerAnimatedSwitch
 import chromahub.rhythm.app.shared.presentation.components.common.CollapsibleHeaderScreen
 import chromahub.rhythm.app.features.streaming.presentation.components.StreamingConnectionErrorDetails
 import chromahub.rhythm.app.features.streaming.presentation.components.StreamingProviderCredentialFields
@@ -126,6 +127,7 @@ fun StreamingServiceSetupScreen(
                 .then(contentModifier)
                 .fillMaxSize()
                 .padding(horizontal = 20.dp),
+            contentPadding = PaddingValues(top = chromahub.rhythm.app.shared.presentation.components.common.LocalCollapsibleHeaderContentPadding.current, bottom = 24.dp + chromahub.rhythm.app.ui.LocalMiniPlayerPadding.current.calculateBottomPadding() + LocalSettingsSearchBarBottomPadding.current),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
 
@@ -144,9 +146,10 @@ fun StreamingServiceSetupScreen(
                         else -> null
                     }
                     if (providerIconRes != null) {
-                        Image(
+                        Icon(
                             painter = androidx.compose.ui.res.painterResource(id = providerIconRes),
                             contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(56.dp)
                         )
                         Spacer(modifier = Modifier.width(16.dp))
@@ -206,62 +209,26 @@ fun StreamingServiceSetupScreen(
                 }
             } else {
                 item {
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainer
-                        ),
-                        shape = RoundedCornerShape(24.dp)
-                    ) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(20.dp),
-                            verticalArrangement = Arrangement.spacedBy(14.dp)
-                        ) {
-                            StreamingProviderCredentialFields(
-                                requiresServerUrl = requiresServerUrl,
-                                serverUrl = serverUrl,
-                                onServerUrlChange = { serverUrl = it },
-                                serverUrlPlaceholder = stringResource(id = R.string.streaming_service_setup_server_url_hint),
-                                serverUrlSupportingText = stringResource(id = R.string.streaming_service_setup_server_url_supporting),
-                                username = username,
-                                onUsernameChange = { username = it },
-                                usernameLabel = stringResource(id = R.string.streaming_service_setup_username),
-                                usernamePlaceholder = stringResource(id = R.string.streaming_service_setup_username_hint),
-                                passwordState = passwordState,
-                                passwordPlaceholder = stringResource(id = R.string.streaming_service_setup_password_hint),
-                                enabled = !isBusy,
-                                onDiscoverClick = { showDiscoverySheet = true }
-                            )
-
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        text = stringResource(id = R.string.streaming_service_setup_remember_password),
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        fontWeight = FontWeight.Medium,
-                                        color = MaterialTheme.colorScheme.onSurface
-                                    )
-                                    Text(
-                                        text = stringResource(id = R.string.streaming_service_setup_remember_password_desc),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-
-                                TunerAnimatedSwitch(
-                                    checked = rememberStreamingPasswords,
-                                    onCheckedChange = { enabled -> appSettings.setRememberStreamingPasswords(enabled) },
-                                    enabled = !isBusy
-                                )
-                            }
-                        }
-                    }
+                    StreamingProviderCredentialFields(
+                        requiresServerUrl = requiresServerUrl,
+                        serverUrl = serverUrl,
+                        onServerUrlChange = { serverUrl = it },
+                        serverUrlPlaceholder = stringResource(id = R.string.streaming_service_setup_server_url_hint),
+                        serverUrlSupportingText = stringResource(id = R.string.streaming_service_setup_server_url_supporting),
+                        username = username,
+                        onUsernameChange = { username = it },
+                        usernameLabel = stringResource(id = R.string.streaming_service_setup_username),
+                        usernamePlaceholder = stringResource(id = R.string.streaming_service_setup_username_hint),
+                        passwordState = passwordState,
+                        passwordPlaceholder = stringResource(id = R.string.streaming_service_setup_password_hint),
+                        enabled = !isBusy,
+                        onDiscoverClick = { showDiscoverySheet = true },
+                        rememberPasswordTitle = stringResource(id = R.string.streaming_service_setup_remember_password),
+                        rememberPasswordDescription = stringResource(id = R.string.streaming_service_setup_remember_password_desc),
+                        rememberPasswordChecked = rememberStreamingPasswords,
+                        onRememberPasswordChange = { enabled -> appSettings.setRememberStreamingPasswords(enabled) },
+                        rememberPasswordEnabled = !isBusy
+                    )
                 }
 
                 if (error != null) {

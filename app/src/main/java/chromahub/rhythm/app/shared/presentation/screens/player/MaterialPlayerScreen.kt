@@ -192,6 +192,7 @@ import chromahub.rhythm.app.shared.presentation.components.lyrics.LyricsInteract
 import chromahub.rhythm.app.shared.presentation.components.lyrics.LyricsShareCardSheet
 import chromahub.rhythm.app.shared.presentation.components.lyrics.RhythmPlayerLyricsPanel
 import chromahub.rhythm.app.shared.presentation.components.player.CanvasArtworkPlayer
+import chromahub.rhythm.app.shared.presentation.components.player.playerMorphFullArtwork
 import chromahub.rhythm.app.shared.presentation.components.player.FullPlayerCompositionPolicy
 import chromahub.rhythm.app.shared.presentation.components.player.FullPlayerRuntimePolicy
 import chromahub.rhythm.app.shared.presentation.components.player.MaterialControlsOrderBottomSheet
@@ -203,6 +204,7 @@ import chromahub.rhythm.app.shared.presentation.components.player.resolvePlayerB
 import chromahub.rhythm.app.shared.presentation.screens.settings.AudioRoutingDialog
 import chromahub.rhythm.app.shared.presentation.theme.dynamic.LocalRhythmDynamicTheme
 import chromahub.rhythm.app.shared.presentation.theme.dynamic.isReactiveTakeoverActive
+import chromahub.rhythm.app.shared.presentation.motion.rhythmSheetRecede
 import chromahub.rhythm.app.util.ArtistSeparator
 import chromahub.rhythm.app.util.HapticType
 import chromahub.rhythm.app.util.HapticUtils
@@ -973,6 +975,13 @@ fun MaterialPlayerScreen(
                     }
                 }
 
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f)
+                        .rhythmSheetRecede { expansionFractionProvider() > 0.5f }
+                ) {
+                    Column(modifier = Modifier.fillMaxSize()) {
                 if (!metrics.isTwoPaneLandscape) {
                     topControlsBar(Modifier.padding(horizontal = 16.dp, vertical = 2.dp))
                 }
@@ -1194,6 +1203,8 @@ fun MaterialPlayerScreen(
                         }
                     }
                 }
+                    }
+                }
             }
         }
     }
@@ -1215,15 +1226,6 @@ private fun openMaterialArtistForSong(
     )
     if (artistNames.size <= 1) {
         val artistName = artistNames.firstOrNull()?.trim() ?: currentSong.artist.trim()
-        val playerInStack = try {
-            navController.getBackStackEntry(Screen.Player.route)
-            true
-        } catch (_: IllegalArgumentException) {
-            false
-        }
-        if (playerInStack) {
-            navController.popBackStack(Screen.Player.route, inclusive = true)
-        }
         try {
             if (isStreamingMode) {
                 val serviceId = currentSong.id.substringBefore("::", "JELLYFIN")
@@ -1252,15 +1254,6 @@ private fun navigateToMaterialAlbum(
     navController: NavController,
     isStreamingMode: Boolean
 ) {
-    val playerInStack = try {
-        navController.getBackStackEntry(Screen.Player.route)
-        true
-    } catch (_: IllegalArgumentException) {
-        false
-    }
-    if (playerInStack) {
-        navController.popBackStack(Screen.Player.route, inclusive = true)
-    }
     if (isStreamingMode) {
         try {
             navController.navigate("streaming_album/${Uri.encode(id)}?albumName=${Uri.encode(title)}") {
@@ -1879,15 +1872,6 @@ private fun MaterialPlayerMetadataAndDeviceModals(
             onDismiss = { uiState.showArtistChooserSheet = false },
             onArtistSelected = { artist ->
                 uiState.showArtistChooserSheet = false
-                val playerInStack = try {
-                    navController.getBackStackEntry(Screen.Player.route)
-                    true
-                } catch (_: IllegalArgumentException) {
-                    false
-                }
-                if (playerInStack) {
-                    navController.popBackStack(Screen.Player.route, inclusive = true)
-                }
                 try {
                     if (isStreamingMode) {
                         navController.navigate("streaming_artist/${Uri.encode(artist.id)}?artistName=${Uri.encode(artist.name)}") {
@@ -2007,11 +1991,7 @@ private fun MaterialPlayerMetadataAndDeviceModals(
                         onClick = {
                             HapticUtils.performHapticFeedback(context, haptic, HapticType.LIGHT)
                             try {
-                                navController.navigate(Screen.TunerLyrics.route) {
-                                    popUpTo(Screen.Player.route) {
-                                        inclusive = true
-                                    }
-                                }
+                                navController.navigate(Screen.TunerLyrics.route)
                             } catch (e: Exception) {
                                 Log.e("MaterialPlayerScreen", "Failed to navigate to lyrics settings", e)
                             }
@@ -2807,11 +2787,7 @@ private fun MaterialPlayerArtworkOrLyricsStage(
             val lyricsStageVerticalPadding = if (metrics.isCompactHeight) 2.dp else 4.dp
             val openLyricsSettings: () -> Unit = {
                 try {
-                    navController.navigate(Screen.TunerLyrics.route) {
-                        popUpTo(Screen.Player.route) {
-                            inclusive = true
-                        }
-                    }
+                    navController.navigate(Screen.TunerLyrics.route)
                 } catch (e: Exception) {
                     Log.e("MaterialPlayerScreen", "Failed to navigate to lyrics settings", e)
                 }
@@ -3002,7 +2978,8 @@ private fun MaterialPlayerArtworkOrLyricsStage(
                             .clip(
                                 if (song != null) playerArtworkShape
                                 else RoundedCornerShape(if (metrics.isCompactHeight) 20.dp else 28.dp)
-                            ),
+                            )
+                            .playerMorphFullArtwork(),
                         contentAlignment = Alignment.Center,
                         label = "materialArtworkTrackSlideTransition"
                     ) { targetSong ->

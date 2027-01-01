@@ -404,8 +404,8 @@ fun UpdatesSettingsScreen(onBackClick: () -> Unit) {
                 .fillMaxSize()
                 .padding(paddingValues)
                 .offset(y = -headerBlendHeight)
-                .padding(horizontal = 24.dp),
-            contentPadding = PaddingValues(bottom = 24.dp + LocalMiniPlayerPadding.current.calculateBottomPadding()),
+                .padding(horizontal = 20.dp),
+            contentPadding = PaddingValues(bottom = 24.dp + LocalMiniPlayerPadding.current.calculateBottomPadding() + LocalSettingsSearchBarBottomPadding.current),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             // 1. Live Update Status display (No card bg, onboarding-like placements and wavy loaders)
@@ -454,7 +454,7 @@ fun UpdatesSettingsScreen(onBackClick: () -> Unit) {
                         textAlign = TextAlign.Start,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 24.dp)
+                            .padding(horizontal = 20.dp)
                     )
 
                     // Linear Wavy Progress Bar between Title and Description (Onboarding style)
@@ -462,7 +462,7 @@ fun UpdatesSettingsScreen(onBackClick: () -> Unit) {
                         LinearWavyProgressIndicator(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 24.dp)
+                                .padding(horizontal = 20.dp)
                                 .height(8.dp),
                             color = MaterialTheme.colorScheme.secondary,
                             trackColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.2f)
@@ -473,7 +473,7 @@ fun UpdatesSettingsScreen(onBackClick: () -> Unit) {
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 24.dp),
+                                .padding(horizontal = 20.dp),
                             verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
                             Row(
@@ -531,7 +531,7 @@ fun UpdatesSettingsScreen(onBackClick: () -> Unit) {
                         textAlign = TextAlign.Start,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 24.dp)
+                            .padding(horizontal = 20.dp)
                     )
 
                     // Action buttons (Install, Download, Cancel, Retry, Enable Updates, Check Again)
@@ -546,7 +546,7 @@ fun UpdatesSettingsScreen(onBackClick: () -> Unit) {
                             activeError != null -> {
                                 Row(
                                     horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
+                                    modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp)
                                 ) {
                                     OutlinedButton(
                                         onClick = {
@@ -654,7 +654,7 @@ fun UpdatesSettingsScreen(onBackClick: () -> Unit) {
                                             appSettings.setUpdatesEnabled(true)
                                         }
                                     },
-                                    modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp),
+                                    modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
                                     shape = RoundedCornerShape(20.dp)
                                 ) {
                                     Icon(
@@ -683,7 +683,7 @@ fun UpdatesSettingsScreen(onBackClick: () -> Unit) {
                                             updaterViewModel.cancelDownload()
                                         }
                                     },
-                                    modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp),
+                                    modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
                                     colors = ButtonDefaults.outlinedButtonColors(
                                         contentColor = MaterialTheme.colorScheme.error
                                     ),
@@ -718,7 +718,7 @@ fun UpdatesSettingsScreen(onBackClick: () -> Unit) {
                                     },
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .padding(horizontal = 24.dp)
+                                        .padding(horizontal = 20.dp)
                                         .scale(successScale.value),
                                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.tertiary),
                                     shape = RoundedCornerShape(20.dp),
@@ -764,7 +764,7 @@ fun UpdatesSettingsScreen(onBackClick: () -> Unit) {
                                             updaterViewModel.downloadUpdate()
                                         }
                                     },
-                                    modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp),
+                                    modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
                                     shape = RoundedCornerShape(20.dp),
                                     elevation = ButtonDefaults.buttonElevation(
                                         defaultElevation = 6.dp,
@@ -790,7 +790,7 @@ fun UpdatesSettingsScreen(onBackClick: () -> Unit) {
                                 if (!autoCheckForUpdates) {
                                     Row(
                                         horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
+                                        modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp)
                                     ) {
                                         Button(
                                             onClick = {
@@ -858,7 +858,7 @@ fun UpdatesSettingsScreen(onBackClick: () -> Unit) {
                                             }
                                         },
                                         shape = RoundedCornerShape(20.dp),
-                                        modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp)
+                                        modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp)
                                     ) {
                                         Icon(
                                             imageVector = RhythmIcons.Refresh,

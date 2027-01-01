@@ -224,7 +224,7 @@ private fun ReRhythmHubContent(
                                 modifier = Modifier
                                     .widthIn(max = 1080.dp)
                                     .fillMaxSize()
-                                    .padding(horizontal = 24.dp, vertical = if (isCompactHeight) 8.dp else 16.dp),
+                                    .padding(horizontal = 20.dp, vertical = if (isCompactHeight) 8.dp else 20.dp),
                                 horizontalArrangement = Arrangement.spacedBy(24.dp),
                                 verticalAlignment = Alignment.Top
                             ) {
@@ -235,6 +235,7 @@ private fun ReRhythmHubContent(
                                         .verticalScroll(rememberScrollState())
                                         .navigationBarsPadding()
                                 ) {
+                                    Spacer(Modifier.height(chromahub.rhythm.app.shared.presentation.components.common.LocalCollapsibleHeaderContentPadding.current))
                                     ReRhythmHeroCard(
                                         reRhythm = reRhythm,
                                         heroHeight = if (isCompactHeight) 212.dp else 284.dp,
@@ -250,6 +251,7 @@ private fun ReRhythmHubContent(
                                         .navigationBarsPadding(),
                                     verticalArrangement = Arrangement.spacedBy(20.dp)
                                 ) {
+                                    Spacer(Modifier.height(chromahub.rhythm.app.shared.presentation.components.common.LocalCollapsibleHeaderContentPadding.current))
                                     ReRhythmHubSections(
                                         reRhythm = reRhythm,
                                         onPlay = onPlay
@@ -268,6 +270,7 @@ private fun ReRhythmHubContent(
                                 .padding(horizontal = 20.dp, vertical = 8.dp),
                             verticalArrangement = Arrangement.spacedBy(20.dp)
                         ) {
+                            Spacer(Modifier.height(chromahub.rhythm.app.shared.presentation.components.common.LocalCollapsibleHeaderContentPadding.current))
                             ReRhythmHeroCard(
                                 reRhythm = reRhythm,
                                 heroHeight = 212.dp,
@@ -290,6 +293,7 @@ private fun ReRhythmHubContent(
                                 .padding(top = 8.dp),
                             verticalArrangement = Arrangement.spacedBy(24.dp)
                         ) {
+                            Spacer(Modifier.height(chromahub.rhythm.app.shared.presentation.components.common.LocalCollapsibleHeaderContentPadding.current))
                             ReRhythmHubSections(
                                 reRhythm = reRhythm,
                                 onPlay = onPlay

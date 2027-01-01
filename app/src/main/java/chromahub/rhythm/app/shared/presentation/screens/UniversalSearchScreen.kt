@@ -910,7 +910,7 @@ fun UniversalSearchScreen(
                             }
                             if (allAlbums.isNotEmpty()) {
                                 item(key = "albums_header") {
-                                    Text(stringResource(R.string.settings_tab_albums), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 8.dp).animateItem())
+                                    Text(stringResource(R.string.settings_tab_albums), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = 8.dp, end = 8.dp, top = 8.dp).animateItem())
                                 }
                                 item(key = "albums_grid") {
                                     val searchAlbumsRowState = rememberLazyListState()
@@ -944,7 +944,7 @@ fun UniversalSearchScreen(
                             }
                             if (allArtists.isNotEmpty()) {
                                 item(key = "artists_header") {
-                                    Text(stringResource(R.string.settings_tab_artists), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 8.dp).animateItem())
+                                    Text(stringResource(R.string.settings_tab_artists), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = 8.dp, end = 8.dp, top = 8.dp).animateItem())
                                 }
                                 item(key = "artists_grid") {
                                     val searchArtistsRowState = rememberLazyListState()
@@ -1018,7 +1018,7 @@ fun UniversalSearchScreen(
                                             text = stringResource(R.string.settings_tab_songs),
                                             style = MaterialTheme.typography.labelLarge,
                                             color = MaterialTheme.colorScheme.primary,
-                                            modifier = Modifier.padding(top = 8.dp, bottom = 8.dp)
+                                            modifier = Modifier.padding(start = 8.dp, end = 8.dp, top = 8.dp, bottom = 8.dp)
                                         )
 
                                         Column(
@@ -1109,7 +1109,7 @@ fun UniversalSearchScreen(
                             }
                             if (allAlbums.isNotEmpty()) {
                                 item(key = "albums_header") {
-                                    Text(stringResource(R.string.settings_tab_albums), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 8.dp).animateItem())
+                                    Text(stringResource(R.string.settings_tab_albums), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = 8.dp, end = 8.dp, top = 8.dp).animateItem())
                                 }
                                 item(key = "albums_grid") {
                                     val searchAlbumsRowState = rememberLazyListState()
@@ -1143,7 +1143,7 @@ fun UniversalSearchScreen(
                             }
                             if (allArtists.isNotEmpty()) {
                                 item(key = "artists_header") {
-                                    Text(stringResource(R.string.settings_tab_artists), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 8.dp).animateItem())
+                                    Text(stringResource(R.string.settings_tab_artists), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = 8.dp, end = 8.dp, top = 8.dp).animateItem())
                                 }
                                 item(key = "artists_grid") {
                                     val searchArtistsRowState = rememberLazyListState()
@@ -2108,7 +2108,7 @@ fun UniversalAllSongsPage(
             contentPadding = PaddingValues(
                 start = horizontalPadding,
                 end = horizontalPadding,
-                top = 12.dp,
+                top = chromahub.rhythm.app.shared.presentation.components.common.LocalCollapsibleHeaderContentPadding.current + 12.dp,
                 bottom = contentBottomPadding
             ),
             verticalArrangement = Arrangement.spacedBy(4.dp)

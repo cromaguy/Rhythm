@@ -518,7 +518,8 @@ fun ThemeCustomizationSettingsScreen(
                         context.getString(R.string.exp_rhythm_themes),
                         rhythmThemesStatusDesc,
                         onClick = { onNavigateToRhythmThemes?.invoke() },
-                        settingKey = "rhythm_themes"
+                        settingKey = "rhythm_themes",
+                        morphKey = "theme_customization|rhythm_themes"
                     )
                 )
             ),
@@ -638,12 +639,16 @@ fun ThemeCustomizationSettingsScreen(
             )
         )
 
+        val themeListState = rememberLazyListState()
+        HighlightedSettingScrollEffect(listState = themeListState, groups = settingGroups)
+
         LazyColumn(
-            contentPadding = PaddingValues(bottom = 24.dp + LocalMiniPlayerPadding.current.calculateBottomPadding()),
+            contentPadding = PaddingValues(top = chromahub.rhythm.app.shared.presentation.components.common.LocalCollapsibleHeaderContentPadding.current, bottom = 24.dp + LocalMiniPlayerPadding.current.calculateBottomPadding() + LocalSettingsSearchBarBottomPadding.current),
+            state = themeListState,
             modifier = modifier
                 .fillMaxSize()
                 .background(MaterialTheme.colorScheme.background)
-                .padding(horizontal = 24.dp)
+                .padding(horizontal = 20.dp)
         ) {
             items(settingGroups, key = { "setting_${it.title}_${settingGroups.indexOf(it)}" }) { group ->
                 Spacer(modifier = Modifier.height(24.dp))

@@ -147,6 +147,7 @@ import chromahub.rhythm.app.shared.presentation.components.common.RhythmPlayButt
 import chromahub.rhythm.app.shared.presentation.components.icons.Icon
 import chromahub.rhythm.app.shared.presentation.components.icons.RhythmIcons
 import chromahub.rhythm.app.shared.presentation.components.AudioQualityIcon
+import chromahub.rhythm.app.shared.presentation.motion.rhythmSheetRecede
 import chromahub.rhythm.app.util.HapticUtils
 import chromahub.rhythm.app.util.HapticType
 import chromahub.rhythm.app.util.M3ImageUtils
@@ -158,6 +159,7 @@ import chromahub.rhythm.app.util.LrcUtils
 import chromahub.rhythm.app.network.CanvasArtwork
 import chromahub.rhythm.app.shared.presentation.components.player.AmbientBackdrop
 import chromahub.rhythm.app.shared.presentation.components.player.CanvasArtworkPlayer
+import chromahub.rhythm.app.shared.presentation.components.player.playerMorphFullArtwork
 import chromahub.rhythm.app.shared.presentation.theme.dynamic.LocalRhythmDynamicTheme
 import chromahub.rhythm.app.shared.presentation.theme.dynamic.isReactiveTakeoverActive
 import chromahub.rhythm.app.util.SemanticLyrics
@@ -1452,6 +1454,7 @@ fun ExpressivePlayerScreen(
 
         Column(
             modifier = Modifier.fillMaxSize().statusBarsPadding().then(swipeMinimizeModifier)
+                .rhythmSheetRecede { expansionFractionProvider() > 0.5f }
         ) {
             BoxWithConstraints(
                 modifier = Modifier.weight(1f).fillMaxWidth().navigationBarsPadding().padding(top = 8.dp, bottom = 0.dp)
@@ -1498,6 +1501,7 @@ fun ExpressivePlayerScreen(
                         }
                         Box(
                             gestureSurfaceModifier
+                                .playerMorphFullArtwork()
                                 .pointerInput(showLyrics, lyricsVisible, gestureArtworkDoubleTap, gestureArtworkSingleTap) {
                                     detectTapGestures(
                                         onDoubleTap = if (gestureArtworkDoubleTap) {

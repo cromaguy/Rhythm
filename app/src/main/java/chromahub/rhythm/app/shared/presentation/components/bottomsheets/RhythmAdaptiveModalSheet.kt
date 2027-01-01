@@ -6,7 +6,9 @@
 package chromahub.rhythm.app.shared.presentation.components.bottomsheets
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -44,8 +46,13 @@ import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Surface
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -53,6 +60,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -66,7 +75,10 @@ import chromahub.rhythm.app.shared.presentation.components.icons.RhythmIcons
 import chromahub.rhythm.app.util.DevicePosture
 import chromahub.rhythm.app.util.rememberDevicePosture
 import chromahub.rhythm.app.util.windowScreenHeightDp
+import chromahub.rhythm.app.shared.presentation.motion.LocalRhythmRecede
 import chromahub.rhythm.app.util.windowScreenWidthDp
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 
 /**
  * Defines the adaptive display presentation for sheets on tablets and large screen devices.
@@ -437,7 +449,25 @@ fun RhythmAdaptiveModalSheet(
         adaptiveType = adaptiveType
     )
 
+    val recedeState = LocalRhythmRecede.current
+    val recedeKey = remember { Any() }
+    val screenHeightPx = with(LocalDensity.current) { screenHeight.dp.toPx() }.coerceAtLeast(1f)
+    DisposableEffect(recedeKey) {
+        onDispose { recedeState.clearSheet(recedeKey) }
+    }
+
     if (isTablet && adaptiveType != SheetAdaptiveType.BOTTOM_SHEET_ONLY) {
+        var dialogContentHeightPx by remember { mutableIntStateOf(0) }
+        val dialogDepthTarget = 0.06f * (((dialogContentHeightPx / screenHeightPx) - 0.2f) / 0.7f).coerceIn(0f, 1f)
+        val dialogDepth = remember { Animatable(0f) }
+        LaunchedEffect(dialogDepthTarget) {
+            coroutineScope {
+                launch {
+                    snapshotFlow { dialogDepth.value }.collect { recedeState.setSheetDepth(recedeKey, it) }
+                }
+                dialogDepth.animateTo(dialogDepthTarget, tween(260))
+            }
+        }
         // Tablet / Large screen presentation: Centered Modal Dialog with dedicated top action row & outer tap-to-dismiss
         Dialog(
             onDismissRequest = onDismissRequest,
@@ -510,6 +540,7 @@ fun RhythmAdaptiveModalSheet(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .wrapContentHeight()
+                                .onSizeChanged { dialogContentHeightPx = it.height }
                         ) {
                             scope.content()
                         }
@@ -519,6 +550,19 @@ fun RhythmAdaptiveModalSheet(
         }
     } else {
         // Phone / Compact screen presentation: Standard Modal Bottom Sheet
+        var sheetContentHeightPx by remember { mutableIntStateOf(0) }
+        LaunchedEffect(sheetState) {
+            snapshotFlow {
+                val offset = runCatching { sheetState.requireOffset() }.getOrNull()
+                val visible = if (offset != null) (screenHeightPx - offset).coerceAtLeast(0f) else 0f
+                val height = sheetContentHeightPx
+                if (height > 0) (visible / height).coerceIn(0f, 1f) else 0f
+            }.collect { open ->
+                val share = (sheetContentHeightPx / screenHeightPx).coerceIn(0f, 1f)
+                val reach = ((share - 0.2f) / 0.7f).coerceIn(0f, 1f)
+                recedeState.setSheetDepth(recedeKey, 0.06f * reach * open)
+            }
+        }
         ModalBottomSheet(
             onDismissRequest = onDismissRequest,
             modifier = modifier
@@ -537,6 +581,7 @@ fun RhythmAdaptiveModalSheet(
                 modifier = Modifier
                     .fillMaxWidth()
                     .wrapContentHeight()
+                    .onSizeChanged { sheetContentHeightPx = it.height }
             ) {
                 scope.content()
             }

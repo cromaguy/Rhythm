@@ -634,7 +634,7 @@ fun MaterialMiniPlayer(
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Surface(
-                                        modifier = Modifier.size(52.dp),
+                                        modifier = Modifier.size(52.dp).playerMorphMiniArtwork(),
                                         shape = miniPlayerArtShape,
                                         shadowElevation = 0.dp,
                                         tonalElevation = 2.dp,
@@ -810,7 +810,8 @@ fun MaterialMiniPlayer(
                                 )
                                 Surface(
                                     modifier = Modifier
-                                        .size((if (isTablet) miniPlayerArtworkSize + 8 else miniPlayerArtworkSize).dp),
+                                        .size((if (isTablet) miniPlayerArtworkSize + 8 else miniPlayerArtworkSize).dp)
+                                        .playerMorphMiniArtwork(),
                                     shape = miniPlayerArtShape,
                                     shadowElevation = 0.dp,
                                     tonalElevation = 2.dp,

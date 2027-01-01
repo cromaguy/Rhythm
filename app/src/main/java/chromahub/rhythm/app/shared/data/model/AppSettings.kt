@@ -249,6 +249,7 @@ class AppSettings private constructor(context: Context) {
         private const val KEY_SHOW_LIBRARY_BOTTOM_BAR_ALWAYS = "show_library_bottom_bar_always"
         private const val KEY_DEFAULT_LIBRARY_TAB = "default_library_tab"
         private const val KEY_SHOW_LIBRARY_FILTER_CHIPS = "show_library_filter_chips"
+        private const val KEY_SHOW_SCROLLBAR = "show_scrollbar"
         private const val KEY_BOTTOM_NAV_ICON_ONLY = "bottom_nav_icon_only"
         private const val KEY_SONG_MENU_HIDE_DELETE = "song_menu_hide_delete"
         private const val KEY_SONG_MENU_HIDE_BLACKLIST = "song_menu_hide_blacklist"
@@ -1254,6 +1255,9 @@ class AppSettings private constructor(context: Context) {
 
     private val _showLibraryFilterChips = MutableStateFlow(prefs.getBoolean(KEY_SHOW_LIBRARY_FILTER_CHIPS, true))
     val showLibraryFilterChips: StateFlow<Boolean> = _showLibraryFilterChips.asStateFlow()
+
+    private val _showScrollbar = MutableStateFlow(prefs.getBoolean(KEY_SHOW_SCROLLBAR, true))
+    val showScrollbar: StateFlow<Boolean> = _showScrollbar.asStateFlow()
 
     private val _bottomNavIconOnly = MutableStateFlow(prefs.getBoolean(KEY_BOTTOM_NAV_ICON_ONLY, false))
     val bottomNavIconOnly: StateFlow<Boolean> = _bottomNavIconOnly.asStateFlow()
@@ -3174,6 +3178,11 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
     fun setShowLibraryFilterChips(enable: Boolean) {
         prefs.edit { putBoolean(KEY_SHOW_LIBRARY_FILTER_CHIPS, enable) }
         _showLibraryFilterChips.value = enable
+    }
+
+    fun setShowScrollbar(enable: Boolean) {
+        prefs.edit { putBoolean(KEY_SHOW_SCROLLBAR, enable) }
+        _showScrollbar.value = enable
     }
 
     fun setBottomNavIconOnly(iconOnly: Boolean) {
@@ -5886,6 +5895,7 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
             prefs.getString(KEY_DEFAULT_LIBRARY_TAB, null)
         )
         _showLibraryFilterChips.value = prefs.getBoolean(KEY_SHOW_LIBRARY_FILTER_CHIPS, true)
+        _showScrollbar.value = prefs.getBoolean(KEY_SHOW_SCROLLBAR, true)
         _bottomNavIconOnly.value = prefs.getBoolean(KEY_BOTTOM_NAV_ICON_ONLY, false)
         _songMenuHideDelete.value = prefs.getBoolean(KEY_SONG_MENU_HIDE_DELETE, false)
         _songMenuHideBlacklist.value = prefs.getBoolean(KEY_SONG_MENU_HIDE_BLACKLIST, false)

@@ -6,6 +6,10 @@
 @file:OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 package chromahub.rhythm.app.features.local.presentation.screens
 
+import chromahub.rhythm.app.shared.presentation.components.common.rhythmHeaderScrim
+import chromahub.rhythm.app.shared.presentation.motion.RhythmMotion
+import chromahub.rhythm.app.shared.presentation.motion.rememberRhythmMorphAllowed
+import chromahub.rhythm.app.shared.presentation.motion.rhythmMorphTarget
 import chromahub.rhythm.app.shared.presentation.components.bottomsheets.RhythmAdaptiveModalSheet
 import chromahub.rhythm.app.shared.presentation.components.bottomsheets.SheetAdaptiveType
 import chromahub.rhythm.app.shared.presentation.components.common.dragToSelect
@@ -102,11 +106,13 @@ import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Surface
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.layout
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -137,8 +143,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilledTonalIconButton
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FloatingActionButtonMenu
 import androidx.compose.material3.FloatingActionButtonMenuItem
@@ -191,6 +195,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -274,6 +279,7 @@ import chromahub.rhythm.app.shared.presentation.components.common.DataProcessing
 import chromahub.rhythm.app.shared.presentation.components.common.AlphabetBar
 import chromahub.rhythm.app.shared.presentation.components.common.ScrollToTopButton
 import chromahub.rhythm.app.shared.presentation.components.common.TabAnimation
+import chromahub.rhythm.app.shared.presentation.components.common.SmallTabAnimation
 import chromahub.rhythm.app.util.AudioFormatDetector
 import chromahub.rhythm.app.util.AudioQualityDetector
 import chromahub.rhythm.app.shared.presentation.components.common.ActionProgressLoader
@@ -324,6 +330,8 @@ enum class LibraryPlaylistSortOrder {
 /**
  * Main library surface with tabbed browsing, playback actions, and library management controls.
  */
+val LocalLibraryListTopInset = androidx.compose.runtime.compositionLocalOf { 0.dp }
+
 @Composable
 fun LibraryScreen(
     songs: List<Song>,
@@ -421,6 +429,8 @@ fun LibraryScreen(
 
     var selectedTabIndex by rememberSaveable { mutableIntStateOf(initialTabIndex) }
     var expandedHeaderHeight by remember { mutableIntStateOf(0) }
+    var currentHeaderHeight by remember { mutableIntStateOf(0) }
+    var showLibraryTabOrderSheet by remember { mutableStateOf(false) }
     val pagerState = rememberPagerState(initialPage = selectedTabIndex) { tabs.size }
     val tabRowState = rememberLazyListState()
     val scope = rememberCoroutineScope()
@@ -665,6 +675,17 @@ fun LibraryScreen(
             ArtistSortOption.ALBUM_COUNT_DESC -> baseList.sortedByDescending { it.numberOfAlbums }
         }
     }
+
+    val isSongsDerivationLoading = songs.isNotEmpty() && (
+        preparedSongs.isEmpty() ||
+            (effectiveCategory == "All" && preparedSongs.isNotEmpty() && filteredSongs.isEmpty())
+        )
+    val isLikedSongsDerivationLoading = preparedSongs.isNotEmpty() && favoriteSongs.isNotEmpty() &&
+        likedSongs.isEmpty() && preparedSongs.any { it.id in favoriteSongs }
+    val isAlbumsDerivationLoading = albums.isNotEmpty() && sortedAlbums.isEmpty()
+    val isArtistsDerivationLoading = artists.isNotEmpty() && sortedArtists.isEmpty()
+    val isAlbumArtistsDerivationLoading = (preparedSongs.isNotEmpty() && artists.isNotEmpty() && albumArtists.isEmpty()) ||
+        (albumArtists.isNotEmpty() && sortedAlbumArtists.isEmpty())
     
     val topAppBarState = rememberTopAppBarState()
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(topAppBarState)
@@ -845,6 +866,8 @@ fun LibraryScreen(
     
     
     val isLibraryRefreshing by musicViewModel.isLibraryRefreshing.collectAsState()
+    val isLibraryInitialized by musicViewModel.isInitialized.collectAsState()
+    val isLibraryContentLoading = isLibraryRefreshing || !isLibraryInitialized
     val pullToRefreshState = rememberPullToRefreshState()
     var isRefreshing by remember { mutableStateOf(false) }
 
@@ -1050,8 +1073,18 @@ fun LibraryScreen(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         contentWindowInsets = androidx.compose.foundation.layout.WindowInsets(0, 0, 0, 0),
         topBar = {
+            val headerBackground = MaterialTheme.colorScheme.background
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .rhythmHeaderScrim(
+                        backgroundColor = headerBackground,
+                        hasInlineContent = true
+                    )
+            ) {
             Column(
                 modifier = Modifier.onGloballyPositioned { coordinates ->
+                    currentHeaderHeight = coordinates.size.height
                     if (scrollBehavior.state.heightOffset == 0f || expandedHeaderHeight == 0) {
                         expandedHeaderHeight = coordinates.size.height - scrollBehavior.state.heightOffset.toInt()
                     }
@@ -1538,6 +1571,205 @@ fun LibraryScreen(
                 scrollBehavior = scrollBehavior,
                 modifier = Modifier.padding(horizontal = 8.dp)
             )
+
+                val headerCurrentTabId = visibleTabIds.getOrNull(selectedTabIndex)
+                Surface(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 8.dp, vertical = 2.dp),
+                    shape = RoundedCornerShape(24.dp),
+                    color = Color.Transparent,
+                    tonalElevation = 0.dp
+                ) {
+                    LazyRow(
+                        state = tabRowState,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(8.dp)
+                            .horizontalEdgeBlend(lazyListState = tabRowState, fadeWidth = 12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        contentPadding = PaddingValues(horizontal = 4.dp)
+                    ) {
+                        items(
+                            count = tabs.size,
+                            key = { index -> tabOrder.getOrNull(index) ?: "tab_$index" }
+                        ) { index ->
+                            val isSelected = selectedTabIndex == index
+
+                            TabAnimation(
+                                index = index,
+                                selectedIndex = selectedTabIndex,
+                                title = tabs[index],
+                                selectedColor = MaterialTheme.colorScheme.primary,
+                                onSelectedColor = MaterialTheme.colorScheme.onPrimary,
+                                unselectedColor = MaterialTheme.colorScheme.surfaceContainer,
+                                onUnselectedColor = MaterialTheme.colorScheme.onSurface,
+                                onClick = {
+                                    selectedTabIndex = index
+                                    scope.launch {
+                                        pagerState.animateScrollToPage(index)
+                                        tabRowState.animateScrollToItem(index)
+                                    }
+                                },
+                                onLongClick = {
+                                    showLibraryTabOrderSheet = true
+                                },
+                                modifier = Modifier.padding(all = 2.dp),
+                                content = {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                                        val currentTabId = visibleTabIds.getOrNull(index)
+                                        Icon(
+                                            imageVector = when (currentTabId) {
+                                                "SONGS" -> RhythmIcons.HeadphonesFilled
+                                                "LIKED" -> RhythmIcons.FavoriteFilled
+                                                "PLAYLISTS" -> RhythmIcons.PlaylistFilled
+                                                "ALBUMS" -> RhythmIcons.Music.Album
+                                                "ARTISTS" -> RhythmIcons.Artist
+                                                "ALBUM_ARTISTS" -> MaterialSymbolIcon("person_pin")
+                                                "DATES" -> RhythmIcons.CalendarMonth
+                                                "EXPLORER" -> RhythmIcons.Folder
+                                                else -> RhythmIcons.HeadphonesFilled
+                                            },
+                                            contentDescription = null,
+                                            modifier = Modifier.size(18.dp)
+                                        )
+                                        Text(
+                                            text = tabs[index],
+                                            style = MaterialTheme.typography.labelLarge,
+                                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
+                                        )
+                                    }
+                                }
+                            )
+                        }
+
+                        item {
+                            TabAnimation(
+                                index = tabs.size,
+                                selectedIndex = -1,
+                                title = stringResource(R.string.bottomsheet_timer_edit),
+                                selectedColor = MaterialTheme.colorScheme.secondaryContainer,
+                                onSelectedColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                                unselectedColor = MaterialTheme.colorScheme.surfaceContainer,
+                                onUnselectedColor = MaterialTheme.colorScheme.onSurface,
+                                onClick = {
+                                    HapticUtils.performHapticFeedback(context, haptics, HapticType.HEAVY)
+                                    showLibraryTabOrderSheet = true
+                                },
+                                modifier = Modifier.padding(all = 2.dp),
+                                content = {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                                        Icon(
+                                            imageVector = RhythmIcons.Edit,
+                                            contentDescription = stringResource(R.string.cd_reorder_tabs),
+                                            modifier = Modifier.size(18.dp)
+                                        )
+                                        Text(
+                                            text = stringResource(R.string.bottomsheet_timer_edit),
+                                            style = MaterialTheme.typography.labelLarge,
+                                            fontWeight = FontWeight.Medium
+                                        )
+                                    }
+                                }
+                            )
+                        }
+                    }
+                }
+
+                val showTopFilters = (headerCurrentTabId == "SONGS" && showLibraryFilterChips) || (headerCurrentTabId == "EXPLORER" && explorerPath != null)
+                AnimatedVisibility(
+                    visible = showTopFilters,
+                    modifier = Modifier.fillMaxWidth(),
+                    enter = expandVertically() + fadeIn(),
+                    exit = shrinkVertically() + fadeOut()
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 2.dp)
+                    ) {
+                        if (headerCurrentTabId == "SONGS") {
+                            val categoryRowState = rememberLazyListState()
+                            val selectedCategoryIndex = categories.indexOf(selectedCategory)
+                            LazyRow(
+                                state = categoryRowState,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                contentPadding = PaddingValues(horizontal = 8.dp),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .horizontalEdgeBlend(lazyListState = categoryRowState, fadeWidth = 14.dp)
+                            ) {
+                                itemsIndexed(
+                                    items = categories,
+                                    key = { _, category -> category }
+                                ) { index, category ->
+                                    val isSelected = selectedCategory == category
+                                    val categoryLabel = when (category) {
+                                        "All" -> context.getString(R.string.library_category_all)
+                                        "Downloaded" -> stringResource(R.string.streaming_downloaded)
+                                        "Short (< 3 min)" -> context.getString(R.string.library_category_short)
+                                        "Medium (3-5 min)" -> context.getString(R.string.library_category_medium)
+                                        "Long (> 5 min)" -> context.getString(R.string.library_category_long)
+                                        "Hi-Res Lossless" -> "Hi-Res Lossless"
+                                        "Lossless" -> "Lossless"
+                                        "Dolby" -> "Dolby"
+                                        "Mono" -> context.getString(R.string.library_category_mono)
+                                        "Stereo" -> context.getString(R.string.library_category_stereo)
+                                        "High Quality" -> "High Quality"
+                                        "Standard" -> "Standard"
+                                        else -> category
+                                    }
+
+                                    SmallTabAnimation(
+                                        index = index,
+                                        selectedIndex = selectedCategoryIndex,
+                                        title = categoryLabel,
+                                        selectedColor = MaterialTheme.colorScheme.primary,
+                                        onSelectedColor = MaterialTheme.colorScheme.onPrimary,
+                                        unselectedColor = MaterialTheme.colorScheme.surfaceContainer,
+                                        onUnselectedColor = MaterialTheme.colorScheme.onSurface,
+                                        onClick = {
+                                            HapticUtils.performHapticFeedback(context, haptics, HapticType.LIGHT)
+                                            selectedCategory = category
+                                        },
+                                        modifier = Modifier.padding(all = 2.dp),
+                                        contentPadding = 3.dp,
+                                        content = {
+                                            Text(
+                                                text = categoryLabel,
+                                                style = MaterialTheme.typography.labelLarge,
+                                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp)
+                                            )
+                                        }
+                                    )
+                                }
+                            }
+                        } else if (headerCurrentTabId == "EXPLORER" && explorerPath != null) {
+                            ExplorerBreadcrumb(
+                                path = explorerPath!!,
+                                onNavigateTo = { newPath ->
+                                    HapticUtils.performHapticFeedback(context, haptics, HapticType.HEAVY)
+                                    explorerPath = newPath
+                                },
+                                onGoHome = {
+                                    HapticUtils.performHapticFeedback(context, haptics, HapticType.HEAVY)
+                                    explorerPath = null
+                                },
+                                scrollState = breadcrumbScrollState,
+                                isPureStreamingMode = isStreamingMode && !unifiedLibraryEnabled,
+                                streamingServiceName = streamingServiceName
+                            )
+                        }
+                    }
+                }
+            }
             }
         },
         bottomBar = {},
@@ -1559,122 +1791,41 @@ fun LibraryScreen(
             }
         }
     ) { paddingValues ->
-        Column(
+        val density = LocalDensity.current
+        val rawHeaderInset = paddingValues.calculateTopPadding()
+        val headerHeight = maxOf(
+            rawHeaderInset,
+            with(density) { expandedHeaderHeight.toDp() }
+        )
+        val headerInset = headerHeight
+        var processingHeightPx by remember { mutableIntStateOf(0) }
+        val processingHeight = with(density) { processingHeightPx.toDp() }
+        val listTopInset = headerInset + processingHeight
+        Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(paddingValues)
+                .then(
+                    Modifier.layout { measurable, constraints ->
+                        val delta = (expandedHeaderHeight - currentHeaderHeight).coerceAtLeast(0)
+                        if (delta == 0 || constraints.maxHeight == androidx.compose.ui.unit.Constraints.Infinity) {
+                            val placeable = measurable.measure(constraints)
+                            layout(placeable.width, placeable.height) {
+                                placeable.placeRelative(0, 0)
+                            }
+                        } else {
+                            val placeable = measurable.measure(
+                                constraints.copy(
+                                    minHeight = constraints.minHeight + delta,
+                                    maxHeight = constraints.maxHeight + delta
+                                )
+                            )
+                            layout(placeable.width, placeable.height.coerceIn(constraints.minHeight, constraints.maxHeight)) {
+                                placeable.placeRelative(0, -delta)
+                            }
+                        }
+                    }
+                )
         ) {
-            var showLibraryTabOrderSheet by remember { mutableStateOf(false) }
-
-            Surface(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 8.dp, vertical = 2.dp),
-                shape = RoundedCornerShape(24.dp),
-                color = MaterialTheme.colorScheme.surface,
-                tonalElevation = 0.dp
-            ) {
-                LazyRow(
-                    state = tabRowState,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(8.dp)
-                        .horizontalEdgeBlend(lazyListState = tabRowState, fadeWidth = 12.dp),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    contentPadding = PaddingValues(horizontal = 4.dp)
-                ) {
-                    items(
-                        count = tabs.size,
-                        key = { index -> tabOrder.getOrNull(index) ?: "tab_$index" }
-                    ) { index ->
-                        val isSelected = selectedTabIndex == index
-                        
-                        TabAnimation(
-                            index = index,
-                            selectedIndex = selectedTabIndex,
-                            title = tabs[index],
-                            selectedColor = MaterialTheme.colorScheme.primary,
-                            onSelectedColor = MaterialTheme.colorScheme.onPrimary,
-                            unselectedColor = MaterialTheme.colorScheme.surfaceContainer,
-                            onUnselectedColor = MaterialTheme.colorScheme.onSurface,
-                            onClick = {
-                                selectedTabIndex = index
-                                scope.launch {
-                                    pagerState.animateScrollToPage(index)
-                                    tabRowState.animateScrollToItem(index)
-                                }
-                            },
-                            onLongClick = {
-                                showLibraryTabOrderSheet = true
-                            },
-                            modifier = Modifier.padding(all = 2.dp),
-                            content = {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    val currentTabId = visibleTabIds.getOrNull(index)
-                                    Icon(
-                                        imageVector = when (currentTabId) {
-                                            "SONGS" -> RhythmIcons.HeadphonesFilled
-                                            "LIKED" -> RhythmIcons.FavoriteFilled
-                                            "PLAYLISTS" -> RhythmIcons.PlaylistFilled
-                                            "ALBUMS" -> RhythmIcons.Music.Album
-                                            "ARTISTS" -> RhythmIcons.Artist
-                                            "ALBUM_ARTISTS" -> MaterialSymbolIcon("person_pin")
-                                            "DATES" -> RhythmIcons.CalendarMonth
-                                            "EXPLORER" -> RhythmIcons.Folder
-                                            else -> RhythmIcons.HeadphonesFilled
-                                        },
-                                        contentDescription = null,
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                    Text(
-                                        text = tabs[index],
-                                        style = MaterialTheme.typography.labelLarge,
-                                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
-                                    )
-                                }
-                            }
-                        )
-                    }
-                    
-                    item {
-                        TabAnimation(
-                            index = tabs.size,
-                            selectedIndex = -1,
-                            title = stringResource(R.string.bottomsheet_timer_edit),
-                            selectedColor = MaterialTheme.colorScheme.secondaryContainer,
-                            onSelectedColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                            unselectedColor = MaterialTheme.colorScheme.surfaceContainer,
-                            onUnselectedColor = MaterialTheme.colorScheme.onSurface,
-                            onClick = {
-                                HapticUtils.performHapticFeedback(context, haptics, HapticType.HEAVY)
-                                showLibraryTabOrderSheet = true
-                            },
-                            modifier = Modifier.padding(all = 2.dp),
-                            content = {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    Icon(
-                                        imageVector = RhythmIcons.Edit,
-                                        contentDescription = stringResource(R.string.cd_reorder_tabs),
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                    Text(
-                                        text = stringResource(R.string.bottomsheet_timer_edit),
-                                        style = MaterialTheme.typography.labelLarge,
-                                        fontWeight = FontWeight.Medium
-                                    )
-                                }
-                            }
-                        )
-                    }
-                }
-            }
-
             if (showLibraryTabOrderSheet) {
                 LibraryTabOrderBottomSheet(
                     onDismiss = { showLibraryTabOrderSheet = false },
@@ -1689,8 +1840,16 @@ fun LibraryScreen(
             val isFetchingArtwork by musicViewModel.isFetchingArtwork.collectAsState()
             val isExtractingMetadata by musicViewModel.isExtractingMetadata.collectAsState()
             
+            LaunchedEffect(isBackgroundProcessing) {
+                if (!isBackgroundProcessing) processingHeightPx = 0
+            }
             AnimatedVisibility(
                 visible = isBackgroundProcessing,
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .fillMaxWidth()
+                    .padding(top = headerInset + 4.dp)
+                    .zIndex(2f),
                 enter = expandVertically(
                     animationSpec = spring(
                         dampingRatio = Spring.DampingRatioMediumBouncy,
@@ -1707,6 +1866,7 @@ fun LibraryScreen(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .onSizeChanged { processingHeightPx = it.height }
                         .padding(horizontal = 20.dp)
                         .padding(bottom = 8.dp)
                 ) {
@@ -1724,8 +1884,7 @@ fun LibraryScreen(
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .weight(1f)
-                    .padding(start = 10.dp, top = 0.dp, end = 10.dp),
+                    .fillMaxSize(),
                 shape = RoundedCornerShape(20.dp),
                 color = Color.Transparent,
                 shadowElevation = 0.dp
@@ -1747,99 +1906,15 @@ fun LibraryScreen(
                         PullToRefreshDefaults.LoadingIndicator(
                             state = pullToRefreshState,
                             isRefreshing = isRefreshing,
-                            modifier = Modifier.align(Alignment.TopCenter)
+                            modifier = Modifier
+                                .align(Alignment.TopCenter)
+                                .padding(top = listTopInset)
                         )
                     }
                 ) {
-                    Column(modifier = Modifier.fillMaxSize()) {
-                        val currentTabId = visibleTabIds.getOrNull(selectedTabIndex)
-                        
-                        AnimatedVisibility(
-                            visible = (currentTabId == "SONGS" && showLibraryFilterChips) || (currentTabId == "EXPLORER" && explorerPath != null),
-                            enter = expandVertically() + fadeIn(),
-                            exit = shrinkVertically() + fadeOut()
-                        ) {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 16.dp, vertical = 2.dp)
-                            ) {
-                                if (currentTabId == "SONGS") {
-                                    val categoryRowState = rememberLazyListState()
-                                    LazyRow(
-                                        state = categoryRowState,
-                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                        contentPadding = PaddingValues(horizontal = 4.dp, vertical = 2.dp),
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .horizontalEdgeBlend(lazyListState = categoryRowState, fadeWidth = 14.dp)
-                                    ) {
-                                        items(
-                                            items = categories,
-                                            key = { it }
-                                        ) { category ->
-                                            val isSelected = selectedCategory == category
-                                            
-                                            FilterChip(
-                                                selected = isSelected,
-                                                onClick = {
-                                                    HapticUtils.performHapticFeedback(context, haptics, HapticType.LIGHT)
-                                                    selectedCategory = category
-                                                },
-                                                label = {
-                                                    Text(
-                                                        text = when (category) {
-                                                            "All" -> context.getString(R.string.library_category_all)
-                                                            "Downloaded" -> stringResource(R.string.streaming_downloaded)
-                                                            "Short (< 3 min)" -> context.getString(R.string.library_category_short)
-                                                            "Medium (3-5 min)" -> context.getString(R.string.library_category_medium)
-                                                            "Long (> 5 min)" -> context.getString(R.string.library_category_long)
-                                                            "Hi-Res Lossless" -> "Hi-Res Lossless"
-                                                            "Lossless" -> "Lossless"
-                                                            "Dolby" -> "Dolby"
-                                                            "Mono" -> context.getString(R.string.library_category_mono)
-                                                            "Stereo" -> context.getString(R.string.library_category_stereo)
-                                                            "High Quality" -> "High Quality"
-                                                            "Standard" -> "Standard"
-                                                            else -> category
-                                                        },
-                                                        style = MaterialTheme.typography.labelMedium,
-                                                        fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal
-                                                    )
-                                                },
-                                                leadingIcon = if (isSelected) {
-                                                    {
-                                                        Icon(
-                                                            imageVector = RhythmIcons.Check,
-                                                            contentDescription = null,
-                                                            modifier = Modifier.size(FilterChipDefaults.IconSize)
-                                                        )
-                                                    }
-                                                } else null,
-                                                shape = RoundedCornerShape(12.dp)
-                                            )
-                                        }
-                                    }
-                                } else if (currentTabId == "EXPLORER" && explorerPath != null) {
-                                    ExplorerBreadcrumb(
-                                        path = explorerPath!!,
-                                        onNavigateTo = { newPath ->
-                                            HapticUtils.performHapticFeedback(context, haptics, HapticType.HEAVY)
-                                            explorerPath = newPath
-                                        },
-                                        onGoHome = {
-                                            HapticUtils.performHapticFeedback(context, haptics, HapticType.HEAVY)
-                                            explorerPath = null
-                                        },
-                                        scrollState = breadcrumbScrollState,
-                                        isPureStreamingMode = isStreamingMode && !unifiedLibraryEnabled,
-                                        streamingServiceName = streamingServiceName
-                                    )
-                                }
-                            }
-                        }
-
-                        Box(modifier = Modifier.weight(1f).clipToBounds()) {
+                    Box(modifier = Modifier.fillMaxSize()) {
+                        Box(modifier = Modifier.fillMaxSize().clipToBounds()) {
+                            CompositionLocalProvider(LocalLibraryListTopInset provides listTopInset) {
                             val streamingContentEmpty = songs.isEmpty() && albums.isEmpty() && artists.isEmpty() && playlists.isEmpty()
                             val currentTabIsExplorer = visibleTabIds.getOrNull(selectedTabIndex) == "EXPLORER"
                             when {
@@ -1856,13 +1931,10 @@ fun LibraryScreen(
                                         onRefresh = { onConfigureService(streamingServiceName) }
                                     )
                                 }
-                                isStreamingMode && streamingContentEmpty && streamingIsLoading && !currentTabIsExplorer -> {
-                                    EmptyState(
-                                        message = context.getString(R.string.streaming_library_syncing),
-                                        icon = MaterialSymbolIcon("sync"),
-                                        subtitle = context.getString(R.string.streaming_home_no_content_hint),
-                                        actionLabel = null,
-                                        onRefresh = null
+                                (isStreamingMode || unifiedLibraryEnabled) && streamingContentEmpty && streamingIsLoading && !currentTabIsExplorer -> {
+                                    LibraryLoadingIndicator(
+                                        modifier = Modifier.fillMaxSize(),
+                                        text = context.getString(R.string.streaming_library_syncing)
                                     )
                                 }
                                 else -> HorizontalPager(
@@ -1876,6 +1948,7 @@ fun LibraryScreen(
                                     "SONGS" -> {
                                         SingleCardSongsContent(
                                         songs = filteredSongs,
+                                        isContentLoading = isLibraryContentLoading || isSongsDerivationLoading,
                                         paginatedSongs = musicViewModel.paginatedSongs,
                                         listState = songsListState,
                                         albums = albums,
@@ -1940,6 +2013,7 @@ fun LibraryScreen(
                                     }
                                     "LIKED" -> SingleCardSongsContent(
                                         songs = likedSongs,
+                                        isContentLoading = isLibraryContentLoading || isSongsDerivationLoading || isLikedSongsDerivationLoading,
                                         paginatedSongs = musicViewModel.paginatedSongs,
                                         listState = likedSongsListState,
                                         albums = albums,
@@ -2006,6 +2080,7 @@ fun LibraryScreen(
                                         )
                                     "PLAYLISTS" -> SingleCardPlaylistsContent(
                                         playlists = playlists,
+                                        isContentLoading = isLibraryContentLoading,
                                         onPlaylistClick = onPlaylistClick,
                                         listState = playlistsListState,
                                         gridState = playlistsGridState,
@@ -2021,6 +2096,7 @@ fun LibraryScreen(
                                     "ALBUMS" -> {
                                         SingleCardAlbumsContent(
                                             albums = sortedAlbums,
+                                            isContentLoading = isLibraryContentLoading || isAlbumsDerivationLoading,
                                             onAlbumClick = onAlbumClick,
                                             listState = albumsListState,
                                             gridState = albumsGridState,
@@ -2037,6 +2113,7 @@ fun LibraryScreen(
                                     }
                                     "ARTISTS" -> SingleCardArtistsContent(
                                         artists = artists,
+                                        isContentLoading = isLibraryContentLoading || isArtistsDerivationLoading,
                                         onArtistClick = { artist ->
                                             onNavigateToArtist(artist)
                                         },
@@ -2052,6 +2129,7 @@ fun LibraryScreen(
                                     )
                                     "ALBUM_ARTISTS" -> SingleCardArtistsContent(
                                         artists = sortedAlbumArtists,
+                                        isContentLoading = isLibraryContentLoading || isAlbumArtistsDerivationLoading,
                                         onArtistClick = { artist ->
                                             onNavigateToArtist(artist)
                                         },
@@ -2067,6 +2145,7 @@ fun LibraryScreen(
                                     )
                                     "DATES" -> YearGroupedSongsContent(
                                     songs = filteredSongs,
+                                    isContentLoading = isLibraryContentLoading || isSongsDerivationLoading,
                                     albums = albums,
                                     listState = datesListState,
                                     onSongClick = onSongClick,
@@ -2183,32 +2262,6 @@ fun LibraryScreen(
                             }
                             }
 
-                            val topBlendAlpha by androidx.compose.animation.core.animateFloatAsState(
-                                targetValue = if (!isListAtTop) 1f else 0f,
-                                animationSpec = androidx.compose.animation.core.tween(durationMillis = 200),
-                                label = "library_top_blend_alpha"
-                            )
-
-                            if (topBlendAlpha > 0f) {
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .height(24.dp)
-                                        .align(Alignment.TopCenter)
-                                        .graphicsLayer { alpha = topBlendAlpha }
-                                        .background(
-                                            brush = Brush.verticalGradient(
-                                                colors = listOf(
-                                                    MaterialTheme.colorScheme.background,
-                                                    MaterialTheme.colorScheme.background.copy(alpha = 0.72f),
-                                                    MaterialTheme.colorScheme.background.copy(alpha = 0.32f),
-                                                    Color.Transparent
-                                                )
-                                            )
-                                        )
-                                        .zIndex(5f)
-                                )
-                            }
                         androidx.compose.animation.AnimatedVisibility(
                             visible = isMediaScanning,
                             enter = fadeIn() + expandVertically(),
@@ -2368,6 +2421,7 @@ fun LibraryScreen(
                                     .zIndex(10f)
                             }
                         )
+                        }
                     }
                 }
             }
@@ -2585,6 +2639,7 @@ fun SingleCardSongsContent(
     emptyMessage: String? = null,
     emptySubtitle: String? = null,
     showEmptyRefresh: Boolean = true,
+    isContentLoading: Boolean = false,
     isStreamingMode: Boolean = false,
     streamingDownloadedSongIds: Set<String> = emptySet(),
     streamingDownloadingSongIds: Set<String> = emptySet(),
@@ -2605,10 +2660,10 @@ fun SingleCardSongsContent(
     val selectedSongs = multiSelectionState?.selectedSongs?.collectAsState()?.value ?: emptyList()
     var songForOverflow by remember { mutableStateOf<Song?>(null) }
     
-    val isLoading = false
     val preparedSongs by rememberOffMain(emptyList<Song>(), songs) {
         songs.distinctBy { "${it.id}_${it.uri}" }
     }
+    val isLoading = isContentLoading || (songs.isNotEmpty() && preparedSongs.isEmpty())
     
     val splitArtistNames: (String) -> List<String> = remember {
         { artistName ->
@@ -2722,10 +2777,7 @@ fun SingleCardSongsContent(
             val canScroll by remember(listState) {
                 derivedStateOf { listState.shouldShowScrollbar() }
             }
-            val animatedEndPadding by animateDpAsState(
-                targetValue = if (canScroll) 36.dp else 16.dp,
-                animationSpec = tween(durationMillis = 200)
-            )
+            val scrollbarEnabled = chromahub.rhythm.app.shared.presentation.components.common.rememberRhythmScrollbarEnabled()
             chromahub.rhythm.app.shared.presentation.components.common.KeepUnscrolledListAtTop(
                 listState = listState,
                 rows = preparedSongs
@@ -2762,8 +2814,8 @@ fun SingleCardSongsContent(
                     },
                 contentPadding = PaddingValues(
                     start = 16.dp,
-                    end = animatedEndPadding,
-                    top = 16.dp,
+                    end = 24.dp,
+                    top = LocalLibraryListTopInset.current + 16.dp,
                     bottom = bottomPadding + 80.dp
                 ),
                 verticalArrangement = Arrangement.spacedBy(0.dp)
@@ -2899,7 +2951,7 @@ fun SingleCardSongsContent(
             ExpressiveScrollBar(
                 modifier = Modifier
                     .align(Alignment.CenterEnd)
-                    .padding(end = 4.dp, top = 16.dp, bottom = bottomPadding + 16.dp),
+                    .padding(top = LocalLibraryListTopInset.current + 16.dp, bottom = bottomPadding + 16.dp),
                 listState = listState,
                 visible = canScroll,
                 dragLabelProvider = songFastScrollLabelProvider
@@ -2987,7 +3039,8 @@ fun SingleCardPlaylistsContent(
     appSettings: AppSettings,
     onRefreshClick: (() -> Unit)? = null,
     bottomPadding: androidx.compose.ui.unit.Dp = 0.dp,
-    downloadedSongIds: Set<String> = emptySet()
+    downloadedSongIds: Set<String> = emptySet(),
+    isContentLoading: Boolean = false
 ) {
     val context = LocalContext.current
     val playlistViewType by appSettings.playlistViewType.collectAsState()
@@ -3049,7 +3102,7 @@ fun SingleCardPlaylistsContent(
         isLoading = false
     }
     
-    if (isLoading && preparedPlaylists.isEmpty()) {
+    if ((isLoading || isContentLoading || (playlists.isNotEmpty() && preparedPlaylists.isEmpty())) && preparedPlaylists.isEmpty()) {
         Box(
             modifier = Modifier.fillMaxSize(),
             contentAlignment = Alignment.Center
@@ -3086,10 +3139,7 @@ fun SingleCardPlaylistsContent(
                     else listState.shouldShowScrollbar()
                 }
             }
-            val animatedEndPadding by animateDpAsState(
-                targetValue = if (canScroll) 36.dp else 16.dp,
-                animationSpec = tween(durationMillis = 200)
-            )
+            val scrollbarEnabled = chromahub.rhythm.app.shared.presentation.components.common.rememberRhythmScrollbarEnabled()
 
             val playlistFastScrollLabelProvider = remember(preparedPlaylists, playlistSortOrder) {
                 { index: Int ->
@@ -3108,8 +3158,8 @@ fun SingleCardPlaylistsContent(
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(
                         start = 16.dp,
-                        end = animatedEndPadding,
-                        top = 16.dp,
+                        end = 24.dp,
+                        top = LocalLibraryListTopInset.current + 16.dp,
                         bottom = bottomPadding + 80.dp
                     ),
                     horizontalArrangement = Arrangement.spacedBy(if (columnsCount >= 3) 6.dp else 4.dp),
@@ -3137,7 +3187,7 @@ fun SingleCardPlaylistsContent(
                 ExpressiveScrollBar(
                     modifier = Modifier
                         .align(Alignment.CenterEnd)
-                        .padding(end = 4.dp, top = 16.dp, bottom = bottomPadding + 16.dp),
+                        .padding(top = LocalLibraryListTopInset.current + 16.dp, bottom = bottomPadding + 16.dp),
                     gridState = gridState,
                     visible = canScroll,
                     dragLabelProvider = playlistFastScrollLabelProvider
@@ -3148,8 +3198,8 @@ fun SingleCardPlaylistsContent(
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(
                         start = 16.dp,
-                        end = animatedEndPadding,
-                        top = 16.dp,
+                        end = 24.dp,
+                        top = LocalLibraryListTopInset.current + 16.dp,
                         bottom = bottomPadding + 80.dp
                     ),
                     verticalArrangement = Arrangement.spacedBy(0.dp)
@@ -3175,7 +3225,7 @@ fun SingleCardPlaylistsContent(
                 ExpressiveScrollBar(
                     modifier = Modifier
                         .align(Alignment.CenterEnd)
-                        .padding(end = 4.dp, top = 16.dp, bottom = bottomPadding + 16.dp),
+                        .padding(top = LocalLibraryListTopInset.current + 16.dp, bottom = bottomPadding + 16.dp),
                     listState = listState,
                     visible = canScroll,
                     dragLabelProvider = playlistFastScrollLabelProvider
@@ -3199,7 +3249,8 @@ fun SingleCardAlbumsContent(
     onShuffleQueue: (List<Song>) -> Unit = { _ -> },
     onRefreshClick: (() -> Unit)? = null,
     bottomPadding: androidx.compose.ui.unit.Dp = 0.dp,
-    sortOrder: MusicViewModel.SortOrder = MusicViewModel.SortOrder.TITLE_ASC
+    sortOrder: MusicViewModel.SortOrder = MusicViewModel.SortOrder.TITLE_ASC,
+    isContentLoading: Boolean = false
 ) {
     val context = LocalContext.current
     val albumViewType by appSettings.albumViewType.collectAsState()
@@ -3216,7 +3267,7 @@ fun SingleCardAlbumsContent(
         isLoading = false
     }
     
-    if (isLoading && preparedAlbums.isEmpty()) {
+    if ((isLoading || isContentLoading || (albums.isNotEmpty() && preparedAlbums.isEmpty())) && preparedAlbums.isEmpty()) {
         Box(
             modifier = Modifier.fillMaxSize(),
             contentAlignment = Alignment.Center
@@ -3253,10 +3304,7 @@ fun SingleCardAlbumsContent(
                     else listState.shouldShowScrollbar()
                 }
             }
-            val animatedEndPadding by animateDpAsState(
-                targetValue = if (canScroll) 36.dp else 16.dp,
-                animationSpec = tween(durationMillis = 200)
-            )
+            val scrollbarEnabled = chromahub.rhythm.app.shared.presentation.components.common.rememberRhythmScrollbarEnabled()
 
             val albumFastScrollLabelProvider = remember(preparedAlbums, sortOrder) {
                 { index: Int ->
@@ -3275,8 +3323,8 @@ fun SingleCardAlbumsContent(
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(
                         start = 16.dp,
-                        end = animatedEndPadding,
-                        top = 16.dp,
+                        end = 24.dp,
+                        top = LocalLibraryListTopInset.current + 16.dp,
                         bottom = bottomPadding + 80.dp
                     ),
                     horizontalArrangement = Arrangement.spacedBy(if (columnsCount >= 3) 6.dp else 4.dp),
@@ -3304,7 +3352,7 @@ fun SingleCardAlbumsContent(
                 ExpressiveScrollBar(
                     modifier = Modifier
                         .align(Alignment.CenterEnd)
-                        .padding(end = 4.dp, top = 16.dp, bottom = bottomPadding + 16.dp),
+                        .padding(top = LocalLibraryListTopInset.current + 16.dp, bottom = bottomPadding + 16.dp),
                     gridState = gridState,
                     visible = canScroll,
                     dragLabelProvider = albumFastScrollLabelProvider
@@ -3315,8 +3363,8 @@ fun SingleCardAlbumsContent(
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(
                         start = 16.dp,
-                        end = animatedEndPadding,
-                        top = 16.dp,
+                        end = 24.dp,
+                        top = LocalLibraryListTopInset.current + 16.dp,
                         bottom = bottomPadding + 80.dp
                     ),
                     verticalArrangement = Arrangement.spacedBy(0.dp)
@@ -3342,7 +3390,7 @@ fun SingleCardAlbumsContent(
                 ExpressiveScrollBar(
                     modifier = Modifier
                         .align(Alignment.CenterEnd)
-                        .padding(end = 4.dp, top = 16.dp, bottom = bottomPadding + 16.dp),
+                        .padding(top = LocalLibraryListTopInset.current + 16.dp, bottom = bottomPadding + 16.dp),
                     listState = listState,
                     visible = canScroll,
                     dragLabelProvider = albumFastScrollLabelProvider
@@ -3441,7 +3489,7 @@ fun PlaylistsTab(
             ) {
                 LazyColumn(
                     contentPadding = PaddingValues(
-                        top = 8.dp,
+                        top = LocalLibraryListTopInset.current + 8.dp,
                         bottom = 16.dp
                     ),
                     verticalArrangement = Arrangement.spacedBy(0.dp)
@@ -3599,7 +3647,7 @@ fun AlbumsTab(
                 } else {
                     LazyColumn(
                         contentPadding = PaddingValues(
-                            top = 8.dp,
+                            top = LocalLibraryListTopInset.current + 8.dp,
                             bottom = 16.dp
                         ),
                         verticalArrangement = Arrangement.spacedBy(0.dp)
@@ -4136,6 +4184,7 @@ fun PlaylistItem(
         },
         modifier = Modifier
             .fillMaxWidth()
+            .rhythmMorphTarget("playlist_card_${playlist.id}", sourceShape = itemShape)
             .padding(horizontal = horizontalPadding, vertical = 2.dp),
         shape = itemShape,
         color = MaterialTheme.colorScheme.surfaceContainer,
@@ -4478,6 +4527,7 @@ fun LibraryAlbumItem(
         },
         modifier = Modifier
             .fillMaxWidth()
+            .rhythmMorphTarget("album_card_${album.id}", sourceShape = itemShape)
             .padding(horizontal = horizontalPadding, vertical = 2.dp),
         shape = itemShape,
         color = MaterialTheme.colorScheme.surfaceContainer,
@@ -4629,6 +4679,31 @@ fun LibraryAlbumItem(
 }
 
 @Composable
+private fun LibraryLoadingIndicator(
+    text: String,
+    modifier: Modifier = Modifier
+) {
+    Box(
+        modifier = modifier,
+        contentAlignment = Alignment.Center
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            ContentLoadingIndicator(
+                modifier = Modifier.size(48.dp)
+            )
+            Text(
+                text = text,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+}
+
+@Composable
 fun EmptyState(
     message: String,
     icon: MaterialSymbolIcon,
@@ -4748,7 +4823,7 @@ private fun AnimateIn(
     content: @Composable () -> Unit
 ) {
     val context = LocalContext.current
-    var visible by remember { mutableStateOf(false) }
+    var visible by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         visible = true
     }
@@ -4770,10 +4845,10 @@ private fun AnimateIn(
 
     Box(
         modifier = modifier.graphicsLayer(
-            alpha = alpha,
-            scaleX = scale,
-            scaleY = scale
-        )
+                alpha = alpha,
+                scaleX = scale,
+                scaleY = scale
+            )
     ) {
         content()
     }
@@ -4820,9 +4895,9 @@ fun AlbumsGrid(
         columns = GridCells.Fixed(resolvedColumns),
         modifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = 16.dp),
+            .padding(horizontal = 20.dp),
         contentPadding = PaddingValues(
-            top = 8.dp,
+            top = LocalLibraryListTopInset.current + 8.dp,
             bottom = 16.dp
         ),
         horizontalArrangement = Arrangement.spacedBy(if (resolvedColumns >= 3) 6.dp else 4.dp),
@@ -4894,7 +4969,8 @@ fun PlaylistGridItem(
             onClick()
         },
         modifier = modifier
-            .fillMaxWidth(),
+            .fillMaxWidth()
+            .rhythmMorphTarget("playlist_card_${playlist.id}", sourceShape = shape),
         shape = shape,
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainer
@@ -5036,7 +5112,8 @@ fun AlbumGridItem(
             onClick()
         },
         modifier = modifier
-            .fillMaxWidth(),
+            .fillMaxWidth()
+            .rhythmMorphTarget("album_card_${album.id}", sourceShape = shape),
         shape = shape,
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainer
@@ -5220,7 +5297,8 @@ fun SingleCardArtistsContent(
     gridState: LazyGridState = rememberLazyGridState(),
     bottomPadding: androidx.compose.ui.unit.Dp = 0.dp,
     initialSortOption: ArtistSortOption = ArtistSortOption.NAME_ASC,
-    onSortOptionChange: (ArtistSortOption) -> Unit = {}
+    onSortOptionChange: (ArtistSortOption) -> Unit = {},
+    isContentLoading: Boolean = false
 ) {
     val context = LocalContext.current
     val viewModel = rememberMusicViewModel()
@@ -5260,7 +5338,7 @@ fun SingleCardArtistsContent(
     
     val isGridView = artistViewType == ArtistViewType.GRID
     
-    if (isLoading && sortedArtists.isEmpty()) {
+    if ((isLoading || isContentLoading || (artists.isNotEmpty() && sortedArtists.isEmpty())) && sortedArtists.isEmpty()) {
         Box(
             modifier = Modifier.fillMaxSize(),
             contentAlignment = Alignment.Center
@@ -5299,10 +5377,7 @@ fun SingleCardArtistsContent(
                 else listState.shouldShowScrollbar()
             }
         }
-        val animatedEndPadding by animateDpAsState(
-            targetValue = if (canScroll) 36.dp else 16.dp,
-            animationSpec = tween(durationMillis = 200)
-        )
+        val scrollbarEnabled = chromahub.rhythm.app.shared.presentation.components.common.rememberRhythmScrollbarEnabled()
 
         val artistFastScrollLabelProvider = remember(sortedArtists, currentSortOption) {
             { index: Int ->
@@ -5321,8 +5396,8 @@ fun SingleCardArtistsContent(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(
                     start = 16.dp,
-                    end = animatedEndPadding,
-                    top = 16.dp,
+                    end = 24.dp,
+                    top = LocalLibraryListTopInset.current + 16.dp,
                     bottom = bottomPadding + 80.dp
                 ),
                 horizontalArrangement = Arrangement.spacedBy(if (columnsCount >= 3) 6.dp else 4.dp),
@@ -5363,7 +5438,7 @@ fun SingleCardArtistsContent(
             ExpressiveScrollBar(
                 modifier = Modifier
                     .align(Alignment.CenterEnd)
-                    .padding(end = 4.dp, top = 16.dp, bottom = bottomPadding + 16.dp),
+                    .padding(top = LocalLibraryListTopInset.current + 16.dp, bottom = bottomPadding + 16.dp),
                 gridState = gridState,
                 visible = canScroll,
                 dragLabelProvider = artistFastScrollLabelProvider
@@ -5374,8 +5449,8 @@ fun SingleCardArtistsContent(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(
                     start = 16.dp,
-                    end = animatedEndPadding,
-                    top = 16.dp,
+                    end = 24.dp,
+                    top = LocalLibraryListTopInset.current + 16.dp,
                     bottom = bottomPadding + 80.dp
                 ),
                 verticalArrangement = Arrangement.spacedBy(0.dp)
@@ -5408,7 +5483,7 @@ fun SingleCardArtistsContent(
             ExpressiveScrollBar(
                 modifier = Modifier
                     .align(Alignment.CenterEnd)
-                    .padding(end = 4.dp, top = 16.dp, bottom = bottomPadding + 16.dp),
+                    .padding(top = LocalLibraryListTopInset.current + 16.dp, bottom = bottomPadding + 16.dp),
                 listState = listState,
                 visible = canScroll,
                 dragLabelProvider = artistFastScrollLabelProvider
@@ -5566,7 +5641,8 @@ private fun ArtistGridCard(
     
     Card(
         onClick = onClick,
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth()
+            .rhythmMorphTarget("artist_card_${artist.name.lowercase()}", sourceShape = shape),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainer
         ),
@@ -5742,6 +5818,7 @@ private fun ArtistListCard(
         onClick = onClick,
         modifier = modifier
             .fillMaxWidth()
+            .rhythmMorphTarget("artist_card_${artist.name.lowercase()}", sourceShape = itemShape)
             .padding(horizontal = horizontalPadding, vertical = 2.dp),
         shape = itemShape,
         color = MaterialTheme.colorScheme.surfaceContainer,
@@ -7139,7 +7216,8 @@ fun YearGroupedSongsContent(
     streamingSongIds: Set<String> = emptySet(),
     streamingServiceId: String = "",
     onLoadRemoteFolder: (suspend (folderId: String?) -> Result<chromahub.rhythm.app.features.streaming.domain.model.StreamingFolderContents>)? = null,
-    onCollectRemoteFolderSongs: (suspend (folderId: String) -> List<Song>)? = null
+    onCollectRemoteFolderSongs: (suspend (folderId: String) -> List<Song>)? = null,
+    isContentLoading: Boolean = false
 ) {
     val context = LocalContext.current
     var songForOverflow by remember { mutableStateOf<Song?>(null) }
@@ -7169,6 +7247,14 @@ fun YearGroupedSongsContent(
         }
     }
 
+    if ((isContentLoading || (songs.isNotEmpty() && songsByYear.isEmpty())) && songsByYear.isEmpty()) {
+        LibraryLoadingIndicator(
+            modifier = Modifier.fillMaxSize(),
+            text = context.getString(R.string.library_loading_songs)
+        )
+        return
+    }
+
     if (songsByYear.isEmpty()) {
         EmptyState(
             message = context.getString(R.string.library_no_dated_songs),
@@ -7183,17 +7269,14 @@ fun YearGroupedSongsContent(
         val canScroll by remember(listState) {
             derivedStateOf { listState.shouldShowScrollbar() }
         }
-        val animatedEndPadding by animateDpAsState(
-            targetValue = if (canScroll) 36.dp else 16.dp,
-            animationSpec = tween(durationMillis = 200)
-        )
+        val scrollbarEnabled = chromahub.rhythm.app.shared.presentation.components.common.rememberRhythmScrollbarEnabled()
         LazyColumn(
             state = listState,
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(
                 start = 16.dp,
-                end = animatedEndPadding,
-                top = 16.dp,
+                end = 24.dp,
+                top = LocalLibraryListTopInset.current + 16.dp,
                 bottom = bottomPadding + 80.dp
             ),
             verticalArrangement = Arrangement.spacedBy(0.dp)
@@ -7206,7 +7289,7 @@ fun YearGroupedSongsContent(
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.padding(vertical = 8.dp, horizontal = 4.dp)
+                            modifier = Modifier.padding(vertical = 8.dp, horizontal = 8.dp)
                         )
                     }
                 }
@@ -7279,7 +7362,7 @@ fun YearGroupedSongsContent(
         ExpressiveScrollBar(
             modifier = Modifier
                 .align(Alignment.CenterEnd)
-                .padding(end = 4.dp, top = 16.dp, bottom = bottomPadding + 16.dp),
+                .padding(top = LocalLibraryListTopInset.current + 16.dp, bottom = bottomPadding + 16.dp),
             listState = listState,
             visible = canScroll,
             dragLabelProvider = dateFastScrollLabelProvider
@@ -7336,7 +7419,7 @@ fun LibraryScanProgressBanner(
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp),
+            .padding(horizontal = 20.dp),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.primaryContainer
         ),

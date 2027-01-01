@@ -335,7 +335,8 @@ fun LabsSettingsScreen(
                             icon = MaterialSymbolIcon("perm_device_information", filled = true),
                             title = context.getString(R.string.settings_category_device_capabilities_title),
                             description = context.getString(R.string.settings_category_device_capabilities_desc),
-                            onClick = { onNavigateTo(SettingsRoutes.NATIVE_CAPABILITIES) }
+                            onClick = { onNavigateTo(SettingsRoutes.NATIVE_CAPABILITIES) },
+                            morphKey = "labs|native_capabilities"
                         )
                     )
                 )
@@ -353,7 +354,8 @@ fun LabsSettingsScreen(
                                 liteModeState.enforceAudioOffload -> "Unavailable in Lite Mode"
                                 else -> context.getString(R.string.settings_viper_desc)
                             },
-                            onClick = { onNavigateTo(SettingsRoutes.VIPER) }
+                            onClick = { onNavigateTo(SettingsRoutes.VIPER) },
+                            morphKey = "labs|viper"
                         ),
                         SettingItem(
                             icon = MaterialSymbolIcon("vibration", filled = true),
@@ -368,7 +370,8 @@ fun LabsSettingsScreen(
                             onToggleChange = { if (!hapticsBlocked) playbackPrefs.setMusicHapticsEnabled(it) },
                             onClick = { if (!hapticsBlocked) onNavigateTo(SettingsRoutes.RHYTHM_HAPTICS) },
                             enabled = !hapticsBlocked,
-                            settingKey = "music_haptics_enabled"
+                            settingKey = "music_haptics_enabled",
+                            morphKey = "labs|rhythm_haptics"
                         ),
                         SettingItem(
                             icon = MaterialSymbolIcon("graphic_eq", filled = true),
@@ -415,7 +418,8 @@ fun LabsSettingsScreen(
                             onToggleChange = { enabled ->
                                 appSettings.setAppMode(if (enabled) "STREAMING" else "LOCAL")
                             },
-                            onClick = { onNavigateToGoSettings?.invoke() }
+                            onClick = { onNavigateToGoSettings?.invoke() },
+                            morphKey = "labs|go_settings"
                         )
                     )
                 )
@@ -571,11 +575,11 @@ fun LabsSettingsScreen(
         }
 
         LazyColumn(
-            contentPadding = PaddingValues(bottom = 24.dp + LocalMiniPlayerPadding.current.calculateBottomPadding()),
+            contentPadding = PaddingValues(top = chromahub.rhythm.app.shared.presentation.components.common.LocalCollapsibleHeaderContentPadding.current, bottom = 24.dp + LocalMiniPlayerPadding.current.calculateBottomPadding() + LocalSettingsSearchBarBottomPadding.current),
             modifier = modifier
                 .fillMaxSize()
                 .background(MaterialTheme.colorScheme.background)
-                .padding(horizontal = 24.dp)
+                .padding(horizontal = 20.dp)
         ) {
             items(settingGroups, key = { "setting_${it.title}_${settingGroups.indexOf(it)}" }) { group ->
                 Spacer(modifier = Modifier.height(24.dp))
@@ -872,7 +876,7 @@ private fun M3uSyncOptionsBottomSheet(
             visible = true
         )
         Column(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(bottom = 24.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             Card(

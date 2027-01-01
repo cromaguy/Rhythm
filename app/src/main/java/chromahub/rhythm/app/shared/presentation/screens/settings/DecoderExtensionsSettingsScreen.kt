@@ -183,7 +183,7 @@ fun DecoderExtensionsSettingsScreen(
             Card(
                 colors = CardDefaults.cardColors(
                     containerColor = if (extensionsMasterEnabled) {
-                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f)
+                        MaterialTheme.colorScheme.primaryContainer
                     } else {
                         MaterialTheme.colorScheme.surfaceContainer
                     }
@@ -191,7 +191,7 @@ fun DecoderExtensionsSettingsScreen(
                 shape = rememberSettingsMasterCardShape(extensionsMasterEnabled),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 24.dp)
+                    .padding(horizontal = 20.dp)
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -230,13 +230,13 @@ fun DecoderExtensionsSettingsScreen(
     ) { modifier ->
         LazyColumn(
             contentPadding = PaddingValues(
-                top = 8.dp,
-                bottom = 24.dp + LocalMiniPlayerPadding.current.calculateBottomPadding()
+                top = chromahub.rhythm.app.shared.presentation.components.common.LocalCollapsibleHeaderContentPadding.current + 8.dp,
+                bottom = 24.dp + LocalMiniPlayerPadding.current.calculateBottomPadding() + LocalSettingsSearchBarBottomPadding.current
             ),
             modifier = modifier
                 .fillMaxSize()
                 .background(MaterialTheme.colorScheme.background)
-                .padding(horizontal = 24.dp),
+                .padding(horizontal = 20.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             item(key = "filter_chips") {
@@ -290,7 +290,7 @@ fun DecoderExtensionsSettingsScreen(
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(start = 2.dp, top = 16.dp, bottom = 4.dp)
+                        modifier = Modifier.padding(start = 8.dp, end = 8.dp, top = 16.dp, bottom = 16.dp)
                     )
                 }
 
@@ -371,7 +371,7 @@ fun DecoderExtensionsSettingsScreen(
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(start = 2.dp, top = 16.dp, bottom = 4.dp)
+                        modifier = Modifier.padding(start = 8.dp, end = 8.dp, top = 16.dp, bottom = 16.dp)
                     )
                 }
 

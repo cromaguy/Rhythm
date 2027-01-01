@@ -86,6 +86,17 @@ import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.unit.toSize
+import chromahub.rhythm.app.shared.presentation.motion.LocalRhythmAnimatedVisibilityScope
+import chromahub.rhythm.app.shared.presentation.motion.LocalRhythmMorphRadiiStore
+import chromahub.rhythm.app.shared.presentation.motion.LocalRhythmMorphStarter
+import chromahub.rhythm.app.shared.presentation.motion.LocalRhythmSharedTransitionScope
+import chromahub.rhythm.app.shared.presentation.motion.RhythmCornerRadii
+import chromahub.rhythm.app.shared.presentation.motion.RhythmMorphOverlayClip
+import chromahub.rhythm.app.shared.presentation.motion.RhythmMotion
+import chromahub.rhythm.app.shared.presentation.motion.rememberRhythmCornerRadii
+import chromahub.rhythm.app.shared.presentation.motion.rhythmMorphKey
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -202,12 +213,12 @@ fun AboutScreen(
         }
 
         LazyColumn(
-            contentPadding = PaddingValues(bottom = 24.dp + LocalMiniPlayerPadding.current.calculateBottomPadding()),
+            contentPadding = PaddingValues(top = chromahub.rhythm.app.shared.presentation.components.common.LocalCollapsibleHeaderContentPadding.current, bottom = 24.dp + LocalMiniPlayerPadding.current.calculateBottomPadding() + LocalSettingsSearchBarBottomPadding.current),
             state = lazyListState,
             modifier = modifier
                 .fillMaxSize()
                 .background(MaterialTheme.colorScheme.background)
-                .padding(horizontal = 24.dp),
+                .padding(horizontal = 20.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             item { Spacer(modifier = Modifier.height(8.dp)) }
@@ -305,13 +316,15 @@ fun AboutScreen(
                         icon = MaterialSymbolIcon("perm_device_information", filled = true),
                         label = stringResource(R.string.settings_category_native_capabilities_title),
                         value = "${Build.BRAND} • Hardware Audio",
-                        onClick = { onNavigateTo?.invoke(SettingsRoutes.NATIVE_CAPABILITIES) }
+                        onClick = { onNavigateTo?.invoke(SettingsRoutes.NATIVE_CAPABILITIES) },
+                        morphKey = "about|native_capabilities"
                     ),
                     ProjectDetailCardData(
                         icon = MaterialSymbolIcon("graphic_eq", filled = true),
                         label = stringResource(R.string.settings_category_external_capabilities_title),
                         value = "Software Engine • Codecs",
-                        onClick = { onNavigateTo?.invoke(SettingsRoutes.EXTERNAL_CAPABILITIES) }
+                        onClick = { onNavigateTo?.invoke(SettingsRoutes.EXTERNAL_CAPABILITIES) },
+                        morphKey = "about|external_capabilities"
                     )
                 )
 
@@ -333,6 +346,7 @@ fun AboutScreen(
                                     value = card.value,
                                     shape = getDetailCardShape(rowIndex * 2 + colIndex, detailCards.size),
                                     onClick = card.onClick ?: { copyToClipboard(card.label, card.value) },
+                                    morphKey = card.morphKey,
                                     modifier = Modifier
                                         .weight(1f)
                                         .fillMaxHeight()
@@ -373,7 +387,7 @@ fun AboutScreen(
                     text = context.getString(R.string.settings_about_credits),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(bottom = 8.dp, top = 18.dp)
+                    modifier = Modifier.padding(start = 8.dp, end = 8.dp, bottom = 8.dp, top = 18.dp)
                 )
 
                 DeveloperCard(
@@ -501,7 +515,8 @@ fun AboutScreen(
                             onClick = {
                                 appUpdaterViewModel.checkForUpdates(force = true)
                                 onNavigateToUpdates?.invoke()
-                            }
+                            },
+                            morphKey = "about|check_updates"
                         )
                     ),
                     toMaterial3SettingsItem(
@@ -965,7 +980,8 @@ private data class ProjectDetailCardData(
     val icon: Any,
     val label: String,
     val value: String,
-    val onClick: (() -> Unit)? = null
+    val onClick: (() -> Unit)? = null,
+    val morphKey: String? = null
 )
 
 private fun getDetailCardShape(index: Int, totalItems: Int): RoundedCornerShape {
@@ -993,12 +1009,48 @@ private fun ProjectDetailCard(
     value: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    shape: RoundedCornerShape = RoundedCornerShape(20.dp)
+    shape: RoundedCornerShape = RoundedCornerShape(20.dp),
+    morphKey: String? = null
 ) {
     val context = LocalContext.current
     val haptics = LocalHapticFeedback.current
+    val morphStarter = LocalRhythmMorphStarter.current
+    val sharedScope = LocalRhythmSharedTransitionScope.current
+    val visibilityScope = LocalRhythmAnimatedVisibilityScope.current
+    val radiiStore = LocalRhythmMorphRadiiStore.current
+    val cornerRadii = rememberRhythmCornerRadii(shape) ?: RhythmCornerRadii.Uniform24
+    if (morphKey != null) {
+        SideEffect { radiiStore?.put(morphKey, cornerRadii) }
+    }
+    val overlayClip = remember(morphKey, cornerRadii, sharedScope) {
+        if (morphKey != null && sharedScope != null) {
+            RhythmMorphOverlayClip(
+                sourceRadii = cornerRadii,
+                destinationRadii = RhythmMotion.ScreenCornerRadii,
+                sourceSide = true
+            )
+        } else {
+            null
+        }
+    }
+    val morphModifier = if (morphKey != null && sharedScope != null && visibilityScope != null && overlayClip != null) {
+        with(sharedScope) {
+            Modifier
+                .onSizeChanged { overlayClip.updateRestSize(it.toSize()) }
+                .sharedBounds(
+                    sharedContentState = rememberSharedContentState(key = rhythmMorphKey(morphKey)),
+                    animatedVisibilityScope = visibilityScope,
+                    enter = fadeIn(tween(160)),
+                    exit = fadeOut(tween(120)),
+                    boundsTransform = { _, _ -> RhythmMotion.spatialSpring() },
+                    clipInOverlayDuringTransition = overlayClip
+                )
+        }
+    } else {
+        Modifier
+    }
     Card(
-        modifier = modifier,
+        modifier = modifier.then(morphModifier),
         shape = shape,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
     ) {
@@ -1006,6 +1058,7 @@ private fun ProjectDetailCard(
             modifier = Modifier
                 .fillMaxSize()
                 .clickable {
+                    morphKey?.let { key -> morphStarter?.invoke(key) }
                     HapticUtils.performHapticFeedback(context, haptics, HapticType.LIGHT)
                     onClick()
                 }

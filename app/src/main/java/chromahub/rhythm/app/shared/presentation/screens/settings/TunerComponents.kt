@@ -447,6 +447,7 @@ fun toMaterial3SettingsItem(
         palette = item.palette,
         settingKey = item.settingKey,
         settingTitle = item.title,
+        morphKey = item.morphKey,
         title = { Text(item.title) },
         description = description,
         trailingContent = if (item.toggleState != null && item.onClick != null) {

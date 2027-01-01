@@ -211,7 +211,6 @@ fun LyricsSettingsScreen(onBackClick: () -> Unit) {
         }
     }
 
-    val showLyrics by appSettings.showLyrics.collectAsState()
     val tapLyricsToSeek by appSettings.tapLyricsToSeek.collectAsState()
     val keepScreenOnLyrics by appSettings.keepScreenOnLyrics.collectAsState()
     val autoHideLyricsControls by appSettings.autoHideLyricsControls.collectAsState()
@@ -240,11 +239,11 @@ fun LyricsSettingsScreen(onBackClick: () -> Unit) {
         }
     ) { modifier ->
         LazyColumn(
-            contentPadding = PaddingValues(bottom = 24.dp + LocalMiniPlayerPadding.current.calculateBottomPadding()),
+            contentPadding = PaddingValues(top = chromahub.rhythm.app.shared.presentation.components.common.LocalCollapsibleHeaderContentPadding.current, bottom = 24.dp + LocalMiniPlayerPadding.current.calculateBottomPadding() + LocalSettingsSearchBarBottomPadding.current),
             modifier = modifier
                 .fillMaxSize()
                 .background(MaterialTheme.colorScheme.background)
-                .padding(horizontal = 24.dp),
+                .padding(horizontal = 20.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             item { Spacer(modifier = Modifier.height(8.dp)) }
@@ -262,20 +261,7 @@ fun LyricsSettingsScreen(onBackClick: () -> Unit) {
 
                 Material3SettingsGroup(
                     items = buildList {
-                        add(
-                            toMaterial3SettingsItem(
-                                context = context,
-                                hapticFeedback = hapticFeedback,
-                                item = SettingItem(
-                                    icon = MaterialSymbolIcon("lyrics", filled = true),
-                                    title = context.getString(R.string.settings_show_lyrics),
-                                    description = context.getString(R.string.settings_show_lyrics_desc),
-                                    toggleState = showLyrics,
-                                    onToggleChange = { appSettings.setShowLyrics(it) }
-                                )
-                            )
-                        )
-                        if (showLyrics) {
+                        run {
                             add(
                                 toMaterial3SettingsItem(
                                     context = context,
@@ -468,8 +454,8 @@ fun LyricsSettingsScreen(onBackClick: () -> Unit) {
                 )
             }
 
-            // 4. Styling & Typography Customization (Only active if lyrics enabled)
-            if (showLyrics) {
+            // 4. Styling & Typography Customization
+            run {
                 item {
                     Spacer(modifier = Modifier.height(12.dp))
                     Text(

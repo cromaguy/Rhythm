@@ -176,6 +176,7 @@ fun LibrarySettingsScreen(onBackClick: () -> Unit) {
     val showLibraryBottomBarAlways by appSettings.showLibraryBottomBarAlways.collectAsState()
     val defaultLibraryTab by appSettings.defaultLibraryTab.collectAsState()
     val showLibraryFilterChips by appSettings.showLibraryFilterChips.collectAsState()
+    val showScrollbar by appSettings.showScrollbar.collectAsState()
     val bottomNavIconOnly by appSettings.bottomNavIconOnly.collectAsState()
     val songMenuHideDelete by appSettings.songMenuHideDelete.collectAsState()
     val songMenuHideBlacklist by appSettings.songMenuHideBlacklist.collectAsState()
@@ -248,6 +249,13 @@ fun LibrarySettingsScreen(onBackClick: () -> Unit) {
                         context.getString(R.string.settings_show_library_bottom_bar_always_desc),
                         toggleState = showLibraryBottomBarAlways,
                         onToggleChange = { appSettings.setShowLibraryBottomBarAlways(it) }
+                    ),
+                    SettingItem(
+                        MaterialSymbolIcon("unfold_more"),
+                        context.getString(R.string.settings_show_scrollbar),
+                        context.getString(R.string.settings_show_scrollbar_desc),
+                        toggleState = showScrollbar,
+                        onToggleChange = { appSettings.setShowScrollbar(it) }
                     ),
                     SettingItem(
                         MaterialSymbolIcon("label_off"),
@@ -334,12 +342,16 @@ fun LibrarySettingsScreen(onBackClick: () -> Unit) {
             )
         )
 
+        val libraryListState = rememberLazyListState()
+        HighlightedSettingScrollEffect(listState = libraryListState, groups = settingGroups)
+
         LazyColumn(
-            contentPadding = PaddingValues(bottom = 24.dp + LocalMiniPlayerPadding.current.calculateBottomPadding()),
+            contentPadding = PaddingValues(top = chromahub.rhythm.app.shared.presentation.components.common.LocalCollapsibleHeaderContentPadding.current, bottom = 24.dp + LocalMiniPlayerPadding.current.calculateBottomPadding() + LocalSettingsSearchBarBottomPadding.current),
+            state = libraryListState,
             modifier = modifier
                 .fillMaxSize()
                 .background(MaterialTheme.colorScheme.background)
-                .padding(horizontal = 24.dp)
+                .padding(horizontal = 20.dp)
         ) {
             items(settingGroups, key = { "libsettings_${it.title}" }) { group ->
                 Spacer(modifier = Modifier.height(24.dp))

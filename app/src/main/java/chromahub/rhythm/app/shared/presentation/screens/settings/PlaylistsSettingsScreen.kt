@@ -251,7 +251,8 @@ fun PlaylistsSettingsScreen(
                     onClick = {
                         HapticUtils.performHapticFeedback(context, haptic, HapticType.LIGHT)
                         onNavigateTo(SettingsRoutes.DEFAULT_PLAYLISTS)
-                    }
+                    },
+                    morphKey = "playlists|default_playlists"
                 )
             ) + (if (defaultPlaylists.isNotEmpty()) {
                 defaultPlaylists.map { playlist ->
@@ -315,14 +316,18 @@ fun PlaylistsSettingsScreen(
         ) {
             androidx.compose.foundation.lazy.LazyListState()
         }
+        val playlistsScrollGroups = remember(settingGroups) {
+            settingGroups.filter { it.title != context.getString(R.string.settings_playlists_overview) }
+        }
+        HighlightedSettingScrollEffect(listState = lazyListState, groups = playlistsScrollGroups)
 
         LazyColumn(
-            contentPadding = PaddingValues(bottom = 24.dp + LocalMiniPlayerPadding.current.calculateBottomPadding()),
+            contentPadding = PaddingValues(top = chromahub.rhythm.app.shared.presentation.components.common.LocalCollapsibleHeaderContentPadding.current, bottom = 24.dp + LocalMiniPlayerPadding.current.calculateBottomPadding() + LocalSettingsSearchBarBottomPadding.current),
             state = lazyListState,
             modifier = modifier
                 .fillMaxSize()
                 .background(MaterialTheme.colorScheme.background)
-                .padding(horizontal = 24.dp),
+                .padding(horizontal = 20.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             // Collection Statistics Card

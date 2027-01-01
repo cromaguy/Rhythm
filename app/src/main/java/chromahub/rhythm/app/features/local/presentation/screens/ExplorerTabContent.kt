@@ -102,7 +102,7 @@ private fun AnimateIn(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit
 ) {
-    var visible by remember { mutableStateOf(false) }
+    var visible by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         visible = true
     }
@@ -688,7 +688,7 @@ fun SingleCardExplorerContent(
             contentPadding = PaddingValues(
                 start = 16.dp,
                 end = 16.dp,
-                top = 16.dp,
+                top = LocalLibraryListTopInset.current + 16.dp,
                 bottom = bottomPadding + 80.dp
             ),
             verticalArrangement = Arrangement.spacedBy(0.dp)

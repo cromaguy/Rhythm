@@ -428,14 +428,15 @@ fun MediaScanSettingsScreen(onBackClick: () -> Unit) {
         ) {
             androidx.compose.foundation.lazy.LazyListState()
         }
+        HighlightedSettingScrollEffect(listState = lazyListState, groups = settingGroups)
 
         LazyColumn(
-            contentPadding = PaddingValues(bottom = 24.dp + LocalMiniPlayerPadding.current.calculateBottomPadding()),
+            contentPadding = PaddingValues(top = chromahub.rhythm.app.shared.presentation.components.common.LocalCollapsibleHeaderContentPadding.current, bottom = 24.dp + LocalMiniPlayerPadding.current.calculateBottomPadding() + LocalSettingsSearchBarBottomPadding.current),
             state = lazyListState,
             modifier = modifier
                 .fillMaxSize()
                 .background(MaterialTheme.colorScheme.background)
-                .padding(horizontal = 24.dp),
+                .padding(horizontal = 20.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             // Main overview content
@@ -1306,7 +1307,7 @@ fun MediaScanSettingsScreen(onBackClick: () -> Unit) {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 24.dp)
+                        .padding(horizontal = 20.dp)
                         .padding(bottom = 24.dp, top = 8.dp)
                 ) {
                     RhythmGroupedButton(

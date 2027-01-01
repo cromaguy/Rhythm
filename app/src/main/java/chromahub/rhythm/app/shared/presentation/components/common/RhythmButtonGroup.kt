@@ -486,7 +486,8 @@ fun RowScope.RhythmDetailActionButton(
     respectMarqueeGlobalSetting: Boolean = true,
     onLongClick: (() -> Unit)? = null,
     // Optional composable slot for custom/animated text content. When set, it replaces the `text` rendering.
-    textContent: (@Composable () -> Unit)? = null
+    textContent: (@Composable () -> Unit)? = null,
+    centerLabel: Boolean = false
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
@@ -581,6 +582,9 @@ fun RowScope.RhythmDetailActionButton(
                 }
             }
         }
+        if (centerLabel && icon != null && !isLoading && text != null && textContent == null && gradientEdgeColor == null) {
+            Spacer(modifier = Modifier.width(iconSize + 8.dp))
+        }
     }
 
     if (onLongClick != null) {
@@ -638,6 +642,101 @@ fun RowScope.RhythmDetailActionButton(
             enabled = enabled,
             interactionSource = interactionSource,
             content = buttonContent
+        )
+    }
+}
+
+@Composable
+fun RhythmDetailIconButton(
+    onClick: () -> Unit,
+    icon: MaterialSymbolIcon,
+    contentDescription: String?,
+    modifier: Modifier = Modifier,
+    width: Dp = 52.dp,
+    height: Dp = 52.dp,
+    type: RhythmButtonType = RhythmButtonType.Tonal,
+    enabled: Boolean = true,
+    isFirst: Boolean = false,
+    isLast: Boolean = false,
+    iconSize: Dp = 22.dp,
+    containerColor: Color? = null,
+    contentColor: Color? = null
+) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+    val scope = rememberCoroutineScope()
+    var isTapped by remember { mutableStateOf(false) }
+    val visualActive = isPressed || isTapped
+
+    val animWidth by animateDpAsState(
+        targetValue = if (visualActive) width * 1.25f else width,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioLowBouncy,
+            stiffness = Spring.StiffnessLow
+        ),
+        label = "detailIconWidth"
+    )
+
+    val halfR = height / 2
+    val pressedR = height * 0.3f
+    val animCorner by animateDpAsState(
+        targetValue = if (visualActive) pressedR else halfR,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioMediumBouncy,
+            stiffness = Spring.StiffnessMedium
+        ),
+        label = "detailIconCorner"
+    )
+    val innerCorner = pressedR
+    val shape = RoundedCornerShape(
+        topStart = if (isFirst) animCorner else innerCorner,
+        bottomStart = if (isFirst) animCorner else innerCorner,
+        topEnd = if (isLast) animCorner else innerCorner,
+        bottomEnd = if (isLast) animCorner else innerCorner
+    )
+    val resolvedContainer = containerColor ?: if (type == RhythmButtonType.Filled) {
+        MaterialTheme.colorScheme.primary
+    } else {
+        MaterialTheme.colorScheme.secondaryContainer
+    }
+    val resolvedContent = contentColor ?: if (type == RhythmButtonType.Filled) {
+        MaterialTheme.colorScheme.onPrimary
+    } else {
+        MaterialTheme.colorScheme.onSecondaryContainer
+    }
+    val colors = if (type == RhythmButtonType.Filled) {
+        ButtonDefaults.buttonColors(
+            containerColor = resolvedContainer,
+            contentColor = resolvedContent
+        )
+    } else {
+        ButtonDefaults.filledTonalButtonColors(
+            containerColor = resolvedContainer,
+            contentColor = resolvedContent
+        )
+    }
+    Button(
+        onClick = {
+            scope.launch {
+                isTapped = true
+                delay(100)
+                isTapped = false
+            }
+            onClick()
+        },
+        modifier = modifier
+            .width(animWidth)
+            .height(height),
+        enabled = enabled,
+        shape = shape,
+        colors = colors,
+        contentPadding = PaddingValues(0.dp),
+        interactionSource = interactionSource
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = contentDescription,
+            modifier = Modifier.size(iconSize)
         )
     }
 }

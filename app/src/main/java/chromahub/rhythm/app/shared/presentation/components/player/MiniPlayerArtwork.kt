@@ -45,7 +45,7 @@ fun MiniPlayerArtwork(
     )
 
     Surface(
-        modifier = modifier.size(size),
+        modifier = modifier.size(size).playerMorphMiniArtwork(),
         shape = artShape,
         color = MaterialTheme.colorScheme.surfaceVariant
     ) {

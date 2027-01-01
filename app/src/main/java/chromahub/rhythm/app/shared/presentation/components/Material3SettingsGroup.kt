@@ -5,8 +5,22 @@
 
 package chromahub.rhythm.app.shared.presentation.components
 
+import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.core.tween
+import chromahub.rhythm.app.shared.presentation.motion.LocalRhythmAnimatedVisibilityScope
+import chromahub.rhythm.app.shared.presentation.motion.LocalRhythmMorphRadiiStore
+import chromahub.rhythm.app.shared.presentation.motion.LocalRhythmMorphStarter
+import chromahub.rhythm.app.shared.presentation.motion.LocalRhythmSharedTransitionScope
+import chromahub.rhythm.app.shared.presentation.motion.RhythmCornerRadii
+import chromahub.rhythm.app.shared.presentation.motion.RhythmMorphOverlayClip
+import chromahub.rhythm.app.shared.presentation.motion.RhythmMotion
+import chromahub.rhythm.app.shared.presentation.motion.rememberRhythmCornerRadii
+import chromahub.rhythm.app.shared.presentation.motion.rhythmMorphKey
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -43,9 +57,12 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.unit.toSize
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import androidx.compose.ui.Alignment
@@ -292,7 +309,7 @@ fun getIconPalette(icon: Any?): SettingsBadgePalette {
  * [lastItemShape] is provided it overrides only the last card (taking precedence
  * over [itemShape]) so the group can cap the bottom of a connected stack.
  */
-@OptIn(ExperimentalFoundationApi::class)
+@OptIn(ExperimentalFoundationApi::class, ExperimentalSharedTransitionApi::class)
 @Composable
 fun Material3SettingsGroup(
     title: String? = null,
@@ -311,7 +328,7 @@ fun Material3SettingsGroup(
                 text = it,
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(bottom = 8.dp, top = 18.dp)
+                modifier = Modifier.padding(start = 8.dp, end = 8.dp, bottom = 8.dp, top = 18.dp)
             )
         }
 
@@ -350,29 +367,66 @@ fun Material3SettingsGroup(
                 val bringIntoViewRequester = remember { BringIntoViewRequester() }
                 if (isSearchHighlighted) {
                     LaunchedEffect(activeHighlightKey, activeHighlightTitle) {
-                        delay(150L)
+                        delay(260L)
                         try {
                             bringIntoViewRequester.bringIntoView()
                         } catch (e: CancellationException) {
                             throw e
                         } catch (_: Exception) {
                         }
-                        delay(2200L)
+                        delay(2600L)
                         SettingHighlightController.clear()
                     }
                 }
                 val resolvedContainerColor by animateColorAsState(
                     targetValue = if (isSearchHighlighted) {
-                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.52f)
+                        MaterialTheme.colorScheme.primaryContainer
                     } else {
                         item.containerColor ?: containerColor
                     },
                     label = "settings_search_highlight_bg"
                 )
 
+                val morphKey = item.morphKey
+                val sharedScope = LocalRhythmSharedTransitionScope.current
+                val visibilityScope = LocalRhythmAnimatedVisibilityScope.current
+                val morphRadiiStore = LocalRhythmMorphRadiiStore.current
+                val rowRadii = rememberRhythmCornerRadii(shape) ?: RhythmCornerRadii.Uniform24
+                if (morphKey != null) {
+                    SideEffect { morphRadiiStore?.put(morphKey, rowRadii) }
+                }
+                val morphOverlayClip = remember(morphKey, rowRadii, sharedScope) {
+                    if (morphKey != null && sharedScope != null) {
+                        RhythmMorphOverlayClip(
+                            sourceRadii = rowRadii,
+                            destinationRadii = RhythmMotion.ScreenCornerRadii,
+                            sourceSide = true
+                        )
+                    } else {
+                        null
+                    }
+                }
+                val morphModifier = if (morphKey != null && sharedScope != null && visibilityScope != null && morphOverlayClip != null) {
+                    with(sharedScope) {
+                        Modifier
+                            .onSizeChanged { morphOverlayClip.updateRestSize(it.toSize()) }
+                            .sharedBounds(
+                                sharedContentState = rememberSharedContentState(key = rhythmMorphKey(morphKey)),
+                                animatedVisibilityScope = visibilityScope,
+                                enter = fadeIn(tween(160)),
+                                exit = fadeOut(tween(120)),
+                                boundsTransform = { _, _ -> RhythmMotion.spatialSpring() },
+                                clipInOverlayDuringTransition = morphOverlayClip
+                            )
+                    }
+                } else {
+                    Modifier
+                }
+
                 Card(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .then(morphModifier)
                         .bringIntoViewRequester(bringIntoViewRequester)
                         .animateContentSize(),
                     shape = shape,
@@ -380,7 +434,7 @@ fun Material3SettingsGroup(
                         containerColor = resolvedContainerColor
                     ),
                     border = if (isSearchHighlighted) {
-                        BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary)
+                        BorderStroke(2.dp, MaterialTheme.colorScheme.primary)
                     } else {
                         null
                     },
@@ -389,7 +443,8 @@ fun Material3SettingsGroup(
                     Material3SettingsItemRow(
                         item = item,
                         fallbackPalette = itemPalette,
-                        fallbackShape = item.iconShape ?: iconShape ?: CircleShape
+                        fallbackShape = item.iconShape ?: iconShape ?: CircleShape,
+                        isSearchHighlighted = isSearchHighlighted
                     )
                 }
             }
@@ -401,11 +456,13 @@ fun Material3SettingsGroup(
 private fun Material3SettingsItemRow(
     item: Material3SettingsItem,
     fallbackPalette: SettingsBadgePalette? = null,
-    fallbackShape: Shape = CircleShape
+    fallbackShape: Shape = CircleShape,
+    isSearchHighlighted: Boolean = false
 ) {
     val isDark = isSystemInDarkTheme()
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
+    val morphStarter = LocalRhythmMorphStarter.current
 
     val itemPalette = item.palette ?: fallbackPalette
 
@@ -433,6 +490,7 @@ private fun Material3SettingsItemRow(
     // Animated icon background color
     val iconBgColor by animateColorAsState(
         targetValue = when {
+            isSearchHighlighted -> MaterialTheme.colorScheme.primary
             !item.enabled -> MaterialTheme.colorScheme.surfaceContainerHighest
             isPressed -> (item.iconBackgroundTint ?: defaultIconBg).copy(alpha = 0.86f)
             else -> (item.iconBackgroundTint ?: defaultIconBg)
@@ -446,7 +504,9 @@ private fun Material3SettingsItemRow(
 
     // Animated icon color
     val iconColor by animateColorAsState(
-        targetValue = if (!item.enabled)
+        targetValue = if (isSearchHighlighted)
+            MaterialTheme.colorScheme.onPrimary
+        else if (!item.enabled)
             MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
         else
             (item.iconTint ?: defaultIconTint),
@@ -468,7 +528,10 @@ private fun Material3SettingsItemRow(
                 enabled = item.enabled && item.onClick != null,
                 interactionSource = interactionSource,
                 indication = null,
-                onClick = { item.onClick?.invoke() }
+                onClick = {
+                    item.morphKey?.let { key -> morphStarter?.invoke(key) }
+                    item.onClick?.invoke()
+                }
             )
             .padding(horizontal = 21.dp, vertical = 16.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -515,7 +578,9 @@ private fun Material3SettingsItemRow(
         Column(modifier = Modifier.weight(1f)) {
             ProvideTextStyle(
                 MaterialTheme.typography.titleMedium.copy(
-                    color = if (!item.enabled)
+                    color = if (isSearchHighlighted)
+                        MaterialTheme.colorScheme.onPrimaryContainer
+                    else if (!item.enabled)
                         MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
                     else
                         MaterialTheme.colorScheme.onSurface
@@ -556,7 +621,9 @@ private fun Material3SettingsItemRow(
                 Spacer(modifier = Modifier.height(2.dp))
                 ProvideTextStyle(
                     MaterialTheme.typography.bodyMedium.copy(
-                        color = if (!item.enabled)
+                        color = if (isSearchHighlighted)
+                            MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f)
+                        else if (!item.enabled)
                             MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
                         else
                             MaterialTheme.colorScheme.onSurfaceVariant
@@ -594,6 +661,7 @@ data class Material3SettingsItem(
     val leadingContent: (@Composable () -> Unit)? = null,
     val settingKey: String? = null,
     val settingTitle: String? = null,
+    val morphKey: String? = null,
     val onClick: (() -> Unit)? = null
 )
 

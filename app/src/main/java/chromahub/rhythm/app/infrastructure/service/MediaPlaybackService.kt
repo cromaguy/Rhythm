@@ -3942,7 +3942,7 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
                             val meta = player.getMediaItemAt(nextIdx).mediaMetadata
                             val t = meta.title?.toString()?.trim().orEmpty()
                             val a = meta.artist?.toString()?.trim().orEmpty()
-                            if (t.isNotBlank()) add(if (a.isNotBlank()) "$t — $a" else t)
+                            if (t.isNotBlank()) add(if (a.isNotBlank()) "$t \u00B7 $a" else t)
                         }
                     }
                 }

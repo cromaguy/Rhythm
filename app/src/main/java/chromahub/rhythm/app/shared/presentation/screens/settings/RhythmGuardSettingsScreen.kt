@@ -112,6 +112,7 @@ import coil.compose.rememberAsyncImagePainter
 import coil.request.ImageRequest
 import kotlin.system.exitProcess
 import chromahub.rhythm.app.shared.presentation.components.common.CollapsibleHeaderScreen
+import chromahub.rhythm.app.shared.presentation.motion.rhythmMorphTarget
 import chromahub.rhythm.app.shared.presentation.components.common.ButtonGroupStyle
 import chromahub.rhythm.app.shared.presentation.components.common.ExpressiveScrollBar
 import chromahub.rhythm.app.shared.presentation.components.common.ExpressiveButtonGroup
@@ -365,6 +366,7 @@ fun RhythmGuardSettingsScreen(onBackClick: () -> Unit) {
         )
     }
     CollapsibleHeaderScreen(
+        modifier = Modifier.rhythmMorphTarget("home_rhythm_guard_widget"),
         title = context.getString(R.string.settings_rhythm_guard),
         showBackButton = true,
         onBackClick = onBackClick,
@@ -372,7 +374,7 @@ fun RhythmGuardSettingsScreen(onBackClick: () -> Unit) {
             Card(
                 colors = CardDefaults.cardColors(
                     containerColor = if (isRhythmGuardEnabled)
-                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.8f)
+                        MaterialTheme.colorScheme.primaryContainer
                     else
                         MaterialTheme.colorScheme.surfaceContainer
                 ),
@@ -461,11 +463,11 @@ fun RhythmGuardSettingsScreen(onBackClick: () -> Unit) {
         }
     ) { modifier ->
         LazyColumn(
-            contentPadding = PaddingValues(bottom = 24.dp + LocalMiniPlayerPadding.current.calculateBottomPadding()),
+            contentPadding = PaddingValues(top = chromahub.rhythm.app.shared.presentation.components.common.LocalCollapsibleHeaderContentPadding.current, bottom = 24.dp + LocalMiniPlayerPadding.current.calculateBottomPadding() + LocalSettingsSearchBarBottomPadding.current),
             modifier = modifier
                 .fillMaxSize()
                 .background(MaterialTheme.colorScheme.background)
-                .padding(horizontal = 24.dp),
+                .padding(horizontal = 20.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             item {

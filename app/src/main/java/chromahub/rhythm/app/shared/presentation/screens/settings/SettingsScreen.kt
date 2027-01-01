@@ -23,6 +23,25 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.ExperimentalAnimationApi
+import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.SharedTransitionLayout
+import androidx.compose.animation.SharedTransitionScope
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
+import chromahub.rhythm.app.shared.presentation.motion.LocalRhythmAnimatedVisibilityScope
+import chromahub.rhythm.app.shared.presentation.motion.LocalRhythmMorphRadiiStore
+import chromahub.rhythm.app.shared.presentation.motion.LocalRhythmMorphStarter
+import chromahub.rhythm.app.shared.presentation.motion.LocalRhythmRecede
+import chromahub.rhythm.app.shared.presentation.motion.LocalRhythmSharedTransitionScope
+import chromahub.rhythm.app.shared.presentation.motion.RhythmMorphOverlayClip
+import chromahub.rhythm.app.shared.presentation.motion.RhythmMorphRadiiStore
+import chromahub.rhythm.app.shared.presentation.motion.RhythmMotion
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.toSize
+import chromahub.rhythm.app.shared.presentation.motion.rememberRhythmMorphAllowed
+import chromahub.rhythm.app.shared.presentation.motion.rhythmMorphKey
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
@@ -32,7 +51,9 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -55,6 +76,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.util.lerp
@@ -63,6 +85,10 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import kotlin.math.absoluteValue
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.dropWhile
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.first
+import androidx.compose.runtime.snapshotFlow
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -75,6 +101,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -133,6 +160,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import chromahub.rhythm.app.R
 import chromahub.rhythm.app.BuildConfig
 import chromahub.rhythm.app.shared.presentation.components.common.CollapsibleHeaderScreen
+import chromahub.rhythm.app.shared.presentation.components.common.LocalSuppressHeaderEntrance
 import chromahub.rhythm.app.ui.utils.LazyListStateSaver
 import chromahub.rhythm.app.ui.LocalMiniPlayerPadding
 import chromahub.rhythm.app.shared.data.model.AppSettings
@@ -140,7 +168,9 @@ import chromahub.rhythm.app.features.local.presentation.components.settings.Lang
 import chromahub.rhythm.app.shared.presentation.components.dialogs.FdroidUpdateWarningDialog
 import android.content.Context
 import androidx.compose.animation.animateColorAsState
+import android.view.WindowManager
 import androidx.compose.ui.platform.LocalContext
+import chromahub.rhythm.app.util.findActivity
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalConfiguration
@@ -219,7 +249,8 @@ data class SettingItem(
     val data: Any? = null,
     val enabled: Boolean = true,
     val palette: SettingsBadgePalette? = null,
-    val settingKey: String? = null
+    val settingKey: String? = null,
+    val morphKey: String? = null
 )
 
 data class SettingGroup(
@@ -235,7 +266,8 @@ fun SettingsScreen(
     scrollState: LazyListState? = null, // Optional scroll state parameter
     isTablet: Boolean = false, // Whether this is displayed on a tablet
     initialSearchQuery: String? = null,
-    onSearchQueryChange: ((String) -> Unit)? = null
+    onSearchQueryChange: ((String) -> Unit)? = null,
+    showSearchUi: Boolean = true
 ) {
     val hapticFeedback = LocalHapticFeedback.current
     val context = LocalContext.current
@@ -265,6 +297,9 @@ fun SettingsScreen(
             localSearchQuery = updated
         }
     }
+    val restoredScrolled = remember {
+        scrollState?.let { it.firstVisibleItemIndex > 0 || it.firstVisibleItemScrollOffset > 0 } ?: false
+    }
     val searchIndex = remember(context) { buildSettingsSearchIndex(context) }
     val searchResults = remember(searchQuery, searchIndex) { 
         searchSettings(searchQuery, searchIndex) 
@@ -274,6 +309,7 @@ fun SettingsScreen(
     CollapsibleHeaderScreen(
         title = context.getString(R.string.settings_title),
         showBackButton = !isTablet,
+        alwaysCollapsed = restoredScrolled,
         onBackClick = {
             if (isSearchActive) {
                 updateSearchQuery("")
@@ -281,17 +317,6 @@ fun SettingsScreen(
                 HapticUtils.performHapticFeedback(context, hapticFeedback, HapticType.HEAVY)
                 onBackClick()
             }
-        }
-        ,
-        headerContent = {
-            // Settings search moved into header
-            SettingsSearchBar(
-                query = searchQuery,
-                onQueryChange = updateSearchQuery,
-                modifier = Modifier
-                    .padding(horizontal = if (isTablet) 32.dp else 24.dp)
-                    .padding(top = 14.dp, bottom = 8.dp)
-            )
         }
     ) { modifier ->
         val settingGroups = listOf(
@@ -475,35 +500,21 @@ fun SettingsScreen(
             LazyListState()
         }
 
-        // Settings search results view
-        if (isSearchActive) {
-            SettingsSearchResults(
-                results = searchResults,
-                query = searchQuery,
-                onResultClick = { result ->
-                    SettingHighlightController.requestHighlight(
-                        settingKey = result.settingKey,
-                        title = result.title
-                    )
-                    if (result.route != null) {
-                        onNavigateTo(result.route)
-                    }
-                },
-                modifier = modifier
-                    .fillMaxSize()
-                    .padding(horizontal = if (isTablet) 32.dp else 24.dp)
-            )
-        } else {
+        HighlightedSettingScrollEffect(
+            listState = lazyListState,
+            groups = settingGroups,
+            extraLeadingItems = if (showSettingsSuggestions) 1 else 0
+        )
+
+        Box(modifier = modifier.fillMaxSize()) {
             // Main settings list
-            Box(modifier = modifier.fillMaxSize()) {
+            Box(modifier = Modifier.fillMaxSize()) {
                 LazyColumn(
                     state = lazyListState,
-                    contentPadding = PaddingValues(
-                        bottom = 24.dp + LocalMiniPlayerPadding.current.calculateBottomPadding()
-                    ),
+                    contentPadding = PaddingValues(top = chromahub.rhythm.app.shared.presentation.components.common.LocalCollapsibleHeaderContentPadding.current, bottom = 24.dp + LocalMiniPlayerPadding.current.calculateBottomPadding() + if (showSearchUi) 88.dp else LocalSettingsSearchBarBottomPadding.current),
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(horizontal = if (isTablet) 32.dp else 24.dp)
+                        .padding(horizontal = if (isTablet) 32.dp else 20.dp)
                 ) {
                     if (showSettingsSuggestions) {
                         item(key = "settings_suggestions") {
@@ -531,6 +542,7 @@ fun SettingsScreen(
                                 palette = item.palette,
                                 settingKey = item.settingKey,
                                 settingTitle = item.title,
+                                morphKey = if (item.onClick != null) "${group.title}|${item.title}" else null,
                                 title = { Text(item.title) },
                                 description = item.description?.let { descriptionText ->
                                     { Text(descriptionText) }
@@ -634,7 +646,33 @@ fun SettingsScreen(
                         )
                     }
                 }
-            } // End of else branch for search
+            }
+            SettingsSearchResultsOverlay(
+                visible = showSearchUi && isSearchActive,
+                results = searchResults,
+                query = searchQuery,
+                onResultClick = { result ->
+                    SettingHighlightController.requestHighlight(
+                        settingKey = result.settingKey,
+                        title = result.title
+                    )
+                    if (result.route != null) {
+                        onNavigateTo(result.route)
+                    } else {
+                        updateSearchQuery("")
+                    }
+                },
+                onDismiss = { updateSearchQuery("") },
+                horizontalPadding = if (isTablet) 40.dp else 20.dp
+            )
+            if (showSearchUi) {
+                SettingsFloatingSearchBar(
+                    query = searchQuery,
+                    onQueryChange = updateSearchQuery,
+                    modifier = Modifier.align(Alignment.BottomCenter),
+                    horizontalPadding = if (isTablet) 40.dp else 28.dp
+                )
+            }
         } // End of Column
         
         // Default screen selection bottom sheet
@@ -832,7 +870,7 @@ fun SettingsScreenPreview() {
 }
 
 // Wrapper function for navigation
-@OptIn(ExperimentalAnimationApi::class)
+@OptIn(ExperimentalAnimationApi::class, ExperimentalSharedTransitionApi::class)
 @Composable
 fun SettingsScreenWrapper(
     onBack: () -> Unit,
@@ -842,9 +880,33 @@ fun SettingsScreenWrapper(
 ) {
     val isTablet = windowScreenWidthDp() >= 600
     val isLandscapeTablet = isTablet && windowScreenWidthDp() > windowScreenHeightDp()
+    val context = LocalContext.current
+    val activity = remember(context) { context.findActivity() }
+    val focusManager = LocalFocusManager.current
+
+    // Keep the settings window fixed when the keyboard opens; only the
+    // floating search bar moves with the IME insets.
+    DisposableEffect(activity) {
+        val window = activity?.window
+        val previousAdjust = window?.attributes?.softInputMode
+            ?.and(WindowManager.LayoutParams.SOFT_INPUT_MASK_ADJUST)
+        if (window != null) {
+            window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING)
+        }
+        onDispose {
+            if (window != null && previousAdjust != null) {
+                window.setSoftInputMode(previousAdjust)
+            }
+        }
+    }
 
     var routeStack by rememberSaveable { mutableStateOf(emptyList<String>()) }
     var showSleepTimerBottomSheet by rememberSaveable { mutableStateOf(false) }
+
+    // Navigating to another settings screen should always dismiss search focus/keyboard.
+    LaunchedEffect(routeStack.lastOrNull()) {
+        focusManager.clearFocus()
+    }
     val currentSong by musicViewModel.currentSong.collectAsState()
     val isPlaying by musicViewModel.isPlaying.collectAsState()
     val appMode by appSettings.appMode.collectAsState()
@@ -854,12 +916,27 @@ fun SettingsScreenWrapper(
     ) {
         LazyListState()
     }
-    var savedSettingsSearchQuery by rememberSaveable { mutableStateOf("") }
+    var savedSettingsSearchQuery by remember { mutableStateOf("") }
+    val settingsSearchIndex = remember(context) { buildSettingsSearchIndex(context) }
+    val settingsSearchResults = remember(savedSettingsSearchQuery, settingsSearchIndex) {
+        if (savedSettingsSearchQuery.isBlank()) emptyList()
+        else searchSettings(savedSettingsSearchQuery, settingsSearchIndex)
+    }
+    var pendingMorphSourceKey by remember { mutableStateOf<String?>(null) }
+    var routeMorphSources by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
+    val morphRadiiStore = remember { RhythmMorphRadiiStore() }
+    val morphAllowed = rememberRhythmMorphAllowed()
 
     // Handle back navigation
     val handleBack: () -> Unit = {
-        if (routeStack.isNotEmpty()) {
-            routeStack = routeStack.dropLast(1)
+        if (savedSettingsSearchQuery.isNotEmpty()) {
+            savedSettingsSearchQuery = ""
+            focusManager.clearFocus()
+        } else if (routeStack.isNotEmpty()) {
+            focusManager.clearFocus()
+            val newStack = routeStack.dropLast(1)
+            routeStack = newStack
+            pendingMorphSourceKey = null
         } else {
             onBack()
         }
@@ -870,18 +947,22 @@ fun SettingsScreenWrapper(
     LaunchedEffect(pendingSettingsSubroute) {
         val pending = pendingSettingsSubroute ?: appSettings.consumeInitialSettingsSubroute()
         if (!pending.isNullOrBlank()) {
+            routeMorphSources = emptyMap()
             routeStack = listOf(pending)
             appSettings.consumeInitialSettingsSubroute()
         }
     }
 
     // Handle system back gestures when in subsettings
-    BackHandler(enabled = routeStack.isNotEmpty()) {
+    BackHandler(enabled = routeStack.isNotEmpty() || savedSettingsSearchQuery.isNotEmpty()) {
         handleBack()
     }
 
     val onNavigateToSubsetting: (String) -> Unit = { route: String ->
+        savedSettingsSearchQuery = ""
+        focusManager.clearFocus()
         if (route == SettingsRoutes.RHYTHM_STATS) {
+            pendingMorphSourceKey = null
             val localStatsRoute = Screen.RhythmStats.route
             val streamingStatsRoute = "streaming_rhythm_stats"
             when {
@@ -901,13 +982,23 @@ fun SettingsScreenWrapper(
                 }
             }
         } else if (route == SettingsRoutes.EQUALIZER) {
+            pendingMorphSourceKey = null
             navController.navigate(Screen.Equalizer.route)
         } else if (route == SettingsRoutes.VIPER) {
+            pendingMorphSourceKey = null
             navController.navigate(Screen.TunerViper.route)
         } else if (route == SettingsRoutes.SLEEP_TIMER) {
+            pendingMorphSourceKey = null
             showSleepTimerBottomSheet = true
         } else {
             if (routeStack.lastOrNull() != route) {
+                val sourceKey = pendingMorphSourceKey
+                if (sourceKey != null) {
+                    routeMorphSources = routeMorphSources + (route to sourceKey)
+                } else {
+                    routeMorphSources = routeMorphSources - route
+                }
+                pendingMorphSourceKey = null
                 routeStack = routeStack + route
                 RhythmThemeEffectTrigger.onPlaybackAction(RhythmThemeGlitchAction.UI_NAVIGATION)
             }
@@ -926,9 +1017,13 @@ fun SettingsScreenWrapper(
                 SettingsScreen(
                     onBackClick = handleBack,
                     onNavigateTo = { route ->
+                        savedSettingsSearchQuery = ""
+                        focusManager.clearFocus()
                         if (route == SettingsRoutes.RHYTHM_STATS || route == SettingsRoutes.EQUALIZER || route == SettingsRoutes.VIPER || route == SettingsRoutes.SLEEP_TIMER) {
                             onNavigateToSubsetting(route)
                         } else {
+                            routeMorphSources = emptyMap()
+                            pendingMorphSourceKey = null
                             routeStack = listOf(route)
                         }
                     },
@@ -1003,6 +1098,7 @@ fun SettingsScreenWrapper(
                     contentKey = { it.lastOrNull() ?: "placeholder" }
                 ) { stack ->
                     val route = stack.lastOrNull()
+                    CompositionLocalProvider(LocalSuppressHeaderEntrance provides true) {
                     when (route) {
                         SettingsRoutes.NOTIFICATIONS -> NotificationsSettingsScreen(onBackClick = handleBack)
                         SettingsRoutes.PLAYLISTS -> PlaylistsSettingsScreen(
@@ -1050,7 +1146,11 @@ fun SettingsScreenWrapper(
                         SettingsRoutes.BACKUP_RESTORE -> BackupRestoreSettingsScreen(onBackClick = handleBack)
                         SettingsRoutes.THEME_CUSTOMIZATION -> ThemeCustomizationSettingsScreen(
                             onBackClick = handleBack,
-                            onNavigateToRhythmThemes = { routeStack = routeStack + SettingsRoutes.RHYTHM_THEMES }
+                            onNavigateToRhythmThemes = {
+                        pendingMorphSourceKey?.let { routeMorphSources = routeMorphSources + (SettingsRoutes.RHYTHM_THEMES to it) }
+                        pendingMorphSourceKey = null
+                        routeStack = routeStack + SettingsRoutes.RHYTHM_THEMES
+                    }
                         )
                         SettingsRoutes.PLAYER_CUSTOMIZATION -> PlayerCustomizationSettingsScreen(onBackClick = handleBack)
                         SettingsRoutes.MINIPLAYER_CUSTOMIZATION -> MiniPlayerCustomizationSettingsScreen(onBackClick = handleBack)
@@ -1087,16 +1187,29 @@ fun SettingsScreenWrapper(
                         SettingsRoutes.BATTERY_SAVER -> PerformanceSettingsScreen(onBackClick = handleBack)
                         else -> PlaceholderSettingsScreen()
                     }
+                    }
                 }
             }
         }
     } else {
         // Phone layout: Traditional navigation with AnimatedContent
+        // Keep the search UI outside SharedTransitionLayout so shared-bounds
+        // morph overlays cannot draw over the floating bar during navigation.
+        val recedeState = LocalRhythmRecede.current
+        var phoneContainerSize by remember { mutableStateOf(IntSize.Zero) }
+        Box(modifier = Modifier.fillMaxSize().onSizeChanged { phoneContainerSize = it }) {
+        SharedTransitionLayout(modifier = Modifier.fillMaxSize()) {
+        CompositionLocalProvider(LocalRhythmMorphRadiiStore provides morphRadiiStore) {
+        CompositionLocalProvider(LocalSettingsSearchBarBottomPadding provides 88.dp) {
         AnimatedContent(
             targetState = routeStack,
             transitionSpec = {
                 val isBacking = targetState.size < initialState.size
-                if (!isBacking && targetState.isNotEmpty()) {
+                val isMorphing = targetState.lastOrNull()?.let { routeMorphSources.containsKey(it) } == true ||
+                    initialState.lastOrNull()?.let { routeMorphSources.containsKey(it) } == true
+                if (isMorphing) {
+                    fadeIn(tween(durationMillis = 180)) togetherWith fadeOut(tween(durationMillis = 140))
+                } else if (!isBacking && targetState.isNotEmpty()) {
                     slideInHorizontally(
                         initialOffsetX = { it },
                         animationSpec = tween(
@@ -1170,7 +1283,51 @@ fun SettingsScreenWrapper(
             contentKey = { it.lastOrNull() ?: "main_settings" }
         ) { stack ->
             val route = stack.lastOrNull()
-            when (route) {
+            val morphSourceKey = route?.let { routeMorphSources[it] }
+            val destinationRadiiStore = LocalRhythmMorphRadiiStore.current
+            val destinationOverlayClip = remember(morphSourceKey, morphAllowed, destinationRadiiStore) {
+                if (morphSourceKey != null && morphAllowed) {
+                    RhythmMorphOverlayClip(
+                        sourceRadii = destinationRadiiStore?.get(morphSourceKey) ?: RhythmMotion.ScreenCornerRadii,
+                        destinationRadii = RhythmMotion.ScreenCornerRadii,
+                        sourceSide = false
+                    )
+                } else {
+                    null
+                }
+            }
+            DisposableEffect(destinationOverlayClip) {
+                onDispose { destinationOverlayClip?.clearMorphRecede() }
+            }
+            val destinationMorphModifier = if (morphSourceKey != null && morphAllowed && destinationOverlayClip != null) {
+                with(this@SharedTransitionLayout) {
+                    Modifier
+                        .onSizeChanged { destinationOverlayClip.updateRestSize(it.toSize()) }
+                        .sharedBounds(
+                            sharedContentState = rememberSharedContentState(key = rhythmMorphKey(morphSourceKey)),
+                            animatedVisibilityScope = this@AnimatedContent,
+                            enter = fadeIn(tween(durationMillis = 140)),
+                            exit = fadeOut(tween(durationMillis = 120)),
+                            boundsTransform = { _, _ -> RhythmMotion.spatialSpring() },
+                            clipInOverlayDuringTransition = destinationOverlayClip
+                        )
+                }
+            } else {
+                Modifier
+            }
+            CompositionLocalProvider(
+                LocalRhythmSharedTransitionScope provides if (morphAllowed) this@SharedTransitionLayout else null,
+                LocalRhythmAnimatedVisibilityScope provides if (morphAllowed) this@AnimatedContent else null,
+                LocalRhythmMorphStarter provides { key -> pendingMorphSourceKey = key },
+                LocalSuppressHeaderEntrance provides true
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .then(destinationMorphModifier)
+                        .background(MaterialTheme.colorScheme.surface)
+                ) {
+                    when (route) {
                 SettingsRoutes.NOTIFICATIONS -> NotificationsSettingsScreen(onBackClick = handleBack)
                 SettingsRoutes.PLAYLISTS -> PlaylistsSettingsScreen(
                     onBackClick = handleBack,
@@ -1217,7 +1374,11 @@ fun SettingsScreenWrapper(
                 SettingsRoutes.BACKUP_RESTORE -> BackupRestoreSettingsScreen(onBackClick = handleBack)
                 SettingsRoutes.THEME_CUSTOMIZATION -> ThemeCustomizationSettingsScreen(
                     onBackClick = handleBack,
-                    onNavigateToRhythmThemes = { routeStack = routeStack + SettingsRoutes.RHYTHM_THEMES }
+                    onNavigateToRhythmThemes = {
+                        pendingMorphSourceKey?.let { routeMorphSources = routeMorphSources + (SettingsRoutes.RHYTHM_THEMES to it) }
+                        pendingMorphSourceKey = null
+                        routeStack = routeStack + SettingsRoutes.RHYTHM_THEMES
+                    }
                 )
                 SettingsRoutes.PLAYER_CUSTOMIZATION -> PlayerCustomizationSettingsScreen(onBackClick = handleBack)
                 SettingsRoutes.MINIPLAYER_CUSTOMIZATION -> MiniPlayerCustomizationSettingsScreen(onBackClick = handleBack)
@@ -1256,10 +1417,66 @@ fun SettingsScreenWrapper(
                     onBackClick = handleBack,
                     onNavigateTo = onNavigateToSubsetting,
                     scrollState = mainSettingsScrollState,
-                    initialSearchQuery = savedSettingsSearchQuery,
-                    onSearchQueryChange = { savedSettingsSearchQuery = it }
+                    showSearchUi = false
                 )
+                    }
+                }
             }
+        }
+        }
+        }
+        }
+            SettingsSearchResultsOverlay(
+                visible = savedSettingsSearchQuery.isNotBlank(),
+                results = settingsSearchResults,
+                query = savedSettingsSearchQuery,
+                onResultClick = { result ->
+                    SettingHighlightController.requestHighlight(
+                        settingKey = result.settingKey,
+                        title = result.title
+                    )
+                    val resultRoute = result.route
+                    savedSettingsSearchQuery = ""
+                    focusManager.clearFocus()
+                    if (resultRoute == null) {
+                        if (routeStack.isNotEmpty()) {
+                            routeStack = emptyList()
+                            pendingMorphSourceKey = null
+                        }
+                    } else {
+                        onNavigateToSubsetting(resultRoute)
+                    }
+                },
+                onDismiss = { savedSettingsSearchQuery = "" },
+                horizontalPadding = if (isTablet) 40.dp else 20.dp
+            )
+            SettingsFloatingSearchBar(
+                query = savedSettingsSearchQuery,
+                onQueryChange = { savedSettingsSearchQuery = it },
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .graphicsLayer {
+                        // Counteract the NavHost's whole-screen recede scale during
+                        // morph transitions so the bar stays fixed out of the morph.
+                        if (morphAllowed) {
+                            val depth = recedeState.currentDepth()
+                            if (depth > 0.0005f) {
+                                val s = (1f - depth).coerceAtLeast(0.01f)
+                                scaleX = 1f / s
+                                scaleY = 1f / s
+                                val barHeight = size.height
+                                val containerHeight = phoneContainerSize.height.toFloat()
+                                if (barHeight > 0f && containerHeight > 0f) {
+                                    transformOrigin = TransformOrigin(
+                                        pivotFractionX = 0.5f,
+                                        pivotFractionY = (barHeight - containerHeight / 2f) / barHeight
+                                    )
+                                }
+                            }
+                        }
+                    },
+                horizontalPadding = 28.dp
+            )
         }
     }
 

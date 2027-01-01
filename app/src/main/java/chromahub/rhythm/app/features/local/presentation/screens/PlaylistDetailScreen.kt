@@ -6,6 +6,7 @@
 package chromahub.rhythm.app.features.local.presentation.screens
 
 import chromahub.rhythm.app.shared.presentation.components.icons.RhythmIcons
+import chromahub.rhythm.app.shared.presentation.motion.rhythmMorphTarget
 import chromahub.rhythm.app.shared.presentation.components.icons.MaterialSymbolIcon
 import chromahub.rhythm.app.shared.presentation.components.icons.Icon
 
@@ -102,6 +103,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
@@ -178,7 +180,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.collectAsState
 import chromahub.rhythm.app.shared.presentation.components.player.PlayingEqIcon
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.zIndex
 import androidx.compose.material3.HorizontalDivider
 import androidx.room.util.copy
@@ -1130,8 +1131,7 @@ fun PlaylistDetailScreen(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(MaterialTheme.colorScheme.background)
-                    .padding(horizontal = 16.dp)
+                    .padding(horizontal = 20.dp)
                     .graphicsLayer { 
                         shadowElevation = 0f
                         clip = false
@@ -1253,7 +1253,7 @@ fun PlaylistDetailScreen(
     ) { modifier ->
         if (isLandscapeTablet) {
             // Tablet split-view layout: Left side (art + controls), Right side (song list)
-            Box(modifier = modifier.fillMaxSize()) {
+            Box(modifier = modifier.fillMaxSize().rhythmMorphTarget("playlist_card_${playlist.id}")) {
             Row(modifier = Modifier.fillMaxSize()) {
                 // Left Column: Playlist Art and Controls
                 Column(
@@ -1261,7 +1261,12 @@ fun PlaylistDetailScreen(
                         .weight(0.35f)
                         .fillMaxHeight()
                         .verticalScroll(rememberScrollState())
-                        .padding(horizontal = 48.dp, vertical = 24.dp),
+                        .padding(
+                            start = 48.dp,
+                            end = 48.dp,
+                            top = chromahub.rhythm.app.shared.presentation.components.common.LocalCollapsibleHeaderContentPadding.current + 24.dp,
+                            bottom = 24.dp
+                        ),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
                 ) {
@@ -1558,7 +1563,7 @@ fun PlaylistDetailScreen(
                         contentPadding = PaddingValues(
                             start = 0.dp,
                             end = if (canScroll && !isReorderMode) 28.dp else 0.dp,
-                            top = 16.dp,
+                            top = chromahub.rhythm.app.shared.presentation.components.common.LocalCollapsibleHeaderContentPadding.current + 16.dp,
                             bottom = 20.dp
                         )
                     ) {
@@ -1857,40 +1862,12 @@ fun PlaylistDetailScreen(
                         ExpressiveScrollBar(
                             modifier = Modifier
                                 .align(Alignment.CenterEnd)
-                                .padding(end = 4.dp, top = 16.dp, bottom = 20.dp),
+                                .padding(top = chromahub.rhythm.app.shared.presentation.components.common.LocalCollapsibleHeaderContentPadding.current + 16.dp, bottom = 20.dp),
                             listState = listState,
                             dragLabelProvider = playlistDetailFastScrollLabelProvider
                         )
                     }
 
-                    val canScrollTabletList by remember(listState) {
-                        derivedStateOf { listState.canScrollBackward }
-                    }
-                    val tabletListBlendAlpha by animateFloatAsState(
-                        targetValue = if (!isReorderMode && canScrollTabletList) 1f else 0f,
-                        animationSpec = tween(durationMillis = 200),
-                        label = "tabletListBlendAlpha"
-                    )
-                    if (tabletListBlendAlpha > 0f) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(24.dp)
-                                .align(Alignment.TopCenter)
-                                .graphicsLayer { alpha = tabletListBlendAlpha }
-                                .background(
-                                    brush = Brush.verticalGradient(
-                                        colors = listOf(
-                                            MaterialTheme.colorScheme.surface,
-                                            MaterialTheme.colorScheme.surface.copy(alpha = 0.72f),
-                                            MaterialTheme.colorScheme.surface.copy(alpha = 0.32f),
-                                            Color.Transparent
-                                        )
-                                    )
-                                )
-                                .zIndex(5f)
-                        )
-                    }
                 }
             }
             
@@ -2061,7 +2038,7 @@ fun PlaylistDetailScreen(
             }
         } else {
             // Phone/Compact layout: Original vertical layout
-            Box(modifier = modifier.fillMaxSize()) {
+            Box(modifier = modifier.fillMaxSize().rhythmMorphTarget("playlist_card_${playlist.id}")) {
             val filteredEntries = remember(localPlaylistEntries, searchQuery) {
                 if (searchQuery.isBlank()) {
                     localPlaylistEntries
@@ -2130,8 +2107,6 @@ fun PlaylistDetailScreen(
                 }
             }
 
-            val canScroll by remember(listState) { derivedStateOf { listState.canScrollForward || listState.canScrollBackward } }
-
             LazyColumn(
                 state = listState,
                 userScrollEnabled = !(isReordering || reorderHandleInUse),
@@ -2139,9 +2114,10 @@ fun PlaylistDetailScreen(
                     .fillMaxSize()
                     .padding(
                         start = 16.dp,
-                        end = if (canScroll && !isReorderMode) 28.dp else 16.dp
+                        end = 24.dp
                     ),
                 contentPadding = PaddingValues(
+                    top = chromahub.rhythm.app.shared.presentation.components.common.LocalCollapsibleHeaderContentPadding.current + 16.dp,
                     bottom = (LocalMiniPlayerPadding.current.calculateBottomPadding() + 20.dp).coerceAtLeast(120.dp)
                 )
             ) {
@@ -2492,7 +2468,7 @@ fun PlaylistDetailScreen(
                 Surface(
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
-                        .padding(horizontal = 16.dp)
+                        .padding(horizontal = 20.dp)
                         .padding(bottom = LocalMiniPlayerPadding.current.calculateBottomPadding()),
                     shape = RoundedCornerShape(32.dp),
                     color = MaterialTheme.colorScheme.surface,
@@ -2670,8 +2646,7 @@ fun PlaylistDetailScreen(
                     modifier = Modifier
                         .align(Alignment.CenterEnd)
                         .padding(
-                            end = 4.dp,
-                            top = 16.dp,
+                            top = chromahub.rhythm.app.shared.presentation.components.common.LocalCollapsibleHeaderContentPadding.current + 16.dp,
                             bottom = (LocalMiniPlayerPadding.current.calculateBottomPadding() + 20.dp).coerceAtLeast(120.dp)
                         ),
                     listState = listState,
@@ -2679,34 +2654,6 @@ fun PlaylistDetailScreen(
                 )
             }
 
-            val canScrollPhoneList by remember(listState) {
-                derivedStateOf { listState.canScrollBackward }
-            }
-            val phoneListBlendAlpha by animateFloatAsState(
-                targetValue = if (!isReorderMode && canScrollPhoneList) 1f else 0f,
-                animationSpec = tween(durationMillis = 200),
-                label = "phoneListBlendAlpha"
-            )
-            if (phoneListBlendAlpha > 0f) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(24.dp)
-                        .align(Alignment.TopCenter)
-                        .graphicsLayer { alpha = phoneListBlendAlpha }
-                        .background(
-                            brush = Brush.verticalGradient(
-                                colors = listOf(
-                                    MaterialTheme.colorScheme.background,
-                                    MaterialTheme.colorScheme.background.copy(alpha = 0.72f),
-                                    MaterialTheme.colorScheme.background.copy(alpha = 0.32f),
-                                    Color.Transparent
-                                )
-                            )
-                        )
-                        .zIndex(5f)
-                )
-            }
             }
         }
     }
@@ -2718,7 +2665,7 @@ private fun AnimateIn(
     content: @Composable () -> Unit
 ) {
     val context = LocalContext.current
-    var visible by remember { mutableStateOf(false) }
+    var visible by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         visible = true
     }
@@ -2896,7 +2843,7 @@ fun PlaylistSongItem(
         shadowElevation = 0.dp,
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 8.dp, vertical = 2.dp)
+            .padding(vertical = 2.dp)
             .graphicsLayer {
                 scaleX = itemScale
                 scaleY = itemScale
@@ -2978,7 +2925,7 @@ fun PlaylistSongItem(
             Column(
                 modifier = Modifier
                     .weight(1f)
-                    .padding(horizontal = 16.dp)
+                    .padding(horizontal = 20.dp)
             ) {
                 Text(
                     text = song.title,

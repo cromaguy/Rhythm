@@ -49,6 +49,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
@@ -223,6 +224,15 @@ private fun observeGridLayoutMetrics(
 }
 
 @Composable
+fun rememberRhythmScrollbarEnabled(): Boolean {
+    val context = LocalContext.current
+    val settings = remember(context) {
+        chromahub.rhythm.app.shared.data.model.AppSettings.getInstance(context)
+    }
+    return settings.showScrollbar.collectAsState().value
+}
+
+@Composable
 fun ExpressiveScrollBar(
     modifier: Modifier = Modifier,
     listState: LazyListState? = null,
@@ -234,7 +244,8 @@ fun ExpressiveScrollBar(
     indicatorExpandedWidth: Dp = 24.dp,
     indicatorExpandedWidthBoost: Dp = 4.dp,
     indicatorRightCornerRadius: Dp = 6.dp,
-    paddingEnd: Dp = 4.dp,
+    paddingStart: Dp = 8.dp,
+    paddingEnd: Dp = 8.dp,
     trackGap: Dp = 8.dp,
     dragLabelProvider: ((Int) -> String?)? = null,
     dragLabelSize: Dp = 40.dp,
@@ -250,17 +261,16 @@ fun ExpressiveScrollBar(
             listState?.canScrollBackward ?: gridState?.canScrollBackward ?: scrollState?.canScrollBackward ?: false
         }
     }
-    val canScroll = visible && (canScrollForward || canScrollBackward)
+    val scrollbarContext = LocalContext.current
+    val scrollbarSettings = remember(scrollbarContext) {
+        chromahub.rhythm.app.shared.data.model.AppSettings.getInstance(scrollbarContext)
+    }
+    val scrollbarEnabled by scrollbarSettings.showScrollbar.collectAsState()
+    val canScroll = visible && scrollbarEnabled && (canScrollForward || canScrollBackward)
 
     val listMetricsTracker = remember(listState) { AxisObservationTracker() }
     val gridMetricsTracker = remember(gridState) { AxisObservationTracker() }
     val expandedIndicatorWidth = (indicatorExpandedWidth + indicatorExpandedWidthBoost).coerceAtLeast(thickness)
-
-    val animatedOuterWidth by animateDpAsState(
-        targetValue = if (canScroll) expandedIndicatorWidth + paddingEnd else 0.dp,
-        animationSpec = tween(durationMillis = 200),
-        label = "OuterWidthAnimation"
-    )
 
     BoxWithConstraints(
         modifier = modifier
@@ -281,7 +291,13 @@ fun ExpressiveScrollBar(
         val indicatorRightCornerRadiusPx = with(LocalDensity.current) { indicatorRightCornerRadius.toPx() }
 
         val isInteracting = isPressed || isDragging
-        
+
+        val animatedOuterWidth by animateDpAsState(
+            targetValue = if (isInteracting) expandedIndicatorWidth + paddingStart + paddingEnd else thickness + paddingStart + paddingEnd,
+            animationSpec = tween(durationMillis = 200),
+            label = "OuterWidthAnimation"
+        )
+
         val animatedWidth by animateDpAsState(
             targetValue = if (isInteracting) expandedIndicatorWidth else thickness,
             animationSpec = tween(durationMillis = 200),

@@ -30,6 +30,9 @@ object FullPlayerCompositionPolicy {
     const val SHEET_VISIBLE_THRESHOLD = 0.015f
     const val MINI_FADE_END_FRACTION = 0.25f
     const val EXPANDED_FADE_START_FRACTION = 0.20f
+    // Finish fading in before the artwork morph overlay starts fading out (0.40),
+    // so the full-player artwork is already opaque during the handoff.
+    const val EXPANDED_FADE_END_FRACTION = 0.40f
     const val BACK_HANDLER_ACTIVE_FRACTION = 0.50f
 
     /**
@@ -60,7 +63,7 @@ object FullPlayerCompositionPolicy {
 
     fun expandedPlayerAlpha(expansionFraction: Float): Float {
         return ((expansionFraction.coerceIn(0f, 1f) - EXPANDED_FADE_START_FRACTION) /
-            (1f - EXPANDED_FADE_START_FRACTION)).coerceIn(0f, 1f)
+            (EXPANDED_FADE_END_FRACTION - EXPANDED_FADE_START_FRACTION)).coerceIn(0f, 1f)
     }
 
     fun cornerBlendProgress(expansionFraction: Float): Float {

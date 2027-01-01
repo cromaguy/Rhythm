@@ -1375,7 +1375,7 @@ fun ViperSettingsScreen(
                 },
                 colors = CardDefaults.cardColors(
                     containerColor = if (masterEnabled) {
-                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f)
+                        MaterialTheme.colorScheme.primaryContainer
                     } else {
                         MaterialTheme.colorScheme.surfaceContainer
                     }
@@ -1383,7 +1383,7 @@ fun ViperSettingsScreen(
                 shape = rememberSettingsMasterCardShape(masterEnabled),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 24.dp)
+                    .padding(horizontal = 20.dp)
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -1450,10 +1450,10 @@ fun ViperSettingsScreen(
                     translationY = contentOffset
                 },
             contentPadding = PaddingValues(
-                start = if (isTablet) 28.dp else 20.dp,
-                end = if (isTablet) 28.dp else 20.dp,
-                top = 20.dp,
-                bottom = 24.dp + LocalMiniPlayerPadding.current.calculateBottomPadding()
+                start = if (isTablet) 28.dp else 16.dp,
+                end = if (isTablet) 28.dp else 16.dp,
+                top = chromahub.rhythm.app.shared.presentation.components.common.LocalCollapsibleHeaderContentPadding.current + 20.dp,
+                bottom = 24.dp + LocalMiniPlayerPadding.current.calculateBottomPadding() + LocalSettingsSearchBarBottomPadding.current
             ),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
@@ -1462,7 +1462,8 @@ fun ViperSettingsScreen(
                     Text(
                         text = stringResource(R.string.viper_profiles_title),
                         style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(horizontal = 8.dp)
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     presetsContent()
