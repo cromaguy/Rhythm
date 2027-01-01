@@ -111,6 +111,7 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
@@ -2999,6 +3000,7 @@ private fun MaterialPlayerArtworkOrLyricsStage(
                         },
                         modifier = Modifier
                             .fillMaxSize()
+                            .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
                             .clip(
                                 if (song != null) playerArtworkShape
                                 else RoundedCornerShape(if (metrics.isCompactHeight) 20.dp else 28.dp)
