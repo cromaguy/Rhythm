@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src rhythm: data:; font-src 'self'; connect-src 'self'">
+<title>Rhythm</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="shapes"></defs></svg>
+<div id="drag"></div>
+<nav id="rail" aria-label="Main"></nav>
+<main id="view" tabindex="-1"></main>
+<div id="selbar" hidden></div>
+<section id="mini" aria-label="Mini player" hidden></section>
+<section id="player" aria-label="Now playing" inert></section>
+<div id="scrim" hidden></div>
+<aside id="sheet" role="dialog" aria-modal="true" hidden></aside>
+<div id="menu" role="menu" hidden></div>
+<div id="toast" role="status"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
