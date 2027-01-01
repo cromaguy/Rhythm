@@ -57,9 +57,19 @@ private object RhythmIconFontCache {
         synchronized(lock) {
             fallbackFontFamily?.let { return it }
             val tf = try {
-                ResourcesCompat.getFont(context, R.font.material_symbols_outlined)
+                // On some MIUI / Android 13 builds, ResourcesCompat.getFont returns a Typeface backed
+                // by the system font (rendering raw ligature text); Resources.getFont loads the TTF.
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    context.resources.getFont(R.font.material_symbols_outlined)
+                } else {
+                    ResourcesCompat.getFont(context, R.font.material_symbols_outlined)
+                }
             } catch (e: Throwable) {
-                null
+                try {
+                    ResourcesCompat.getFont(context, R.font.material_symbols_outlined)
+                } catch (_: Throwable) {
+                    null
+                }
             }
             val ff = if (tf != null) {
                 FontFamily(tf)
