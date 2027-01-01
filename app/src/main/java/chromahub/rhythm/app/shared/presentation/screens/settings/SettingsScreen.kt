@@ -233,7 +233,9 @@ fun SettingsScreen(
     onBackClick: () -> Unit,
     onNavigateTo: (String) -> Unit, // Add navigation callback
     scrollState: LazyListState? = null, // Optional scroll state parameter
-    isTablet: Boolean = false // Whether this is displayed on a tablet
+    isTablet: Boolean = false, // Whether this is displayed on a tablet
+    initialSearchQuery: String? = null,
+    onSearchQueryChange: ((String) -> Unit)? = null
 ) {
     val hapticFeedback = LocalHapticFeedback.current
     val context = LocalContext.current
@@ -254,8 +256,15 @@ fun SettingsScreen(
     var showLanguageSwitcher by remember { mutableStateOf(false) }
     var showFdroidWarningDialog by remember { mutableStateOf(false) }
     
-    // Search state
-    var searchQuery by remember { mutableStateOf("") }
+    var localSearchQuery by rememberSaveable { mutableStateOf("") }
+    val searchQuery = initialSearchQuery ?: localSearchQuery
+    val updateSearchQuery: (String) -> Unit = { updated ->
+        if (onSearchQueryChange != null) {
+            onSearchQueryChange(updated)
+        } else {
+            localSearchQuery = updated
+        }
+    }
     val searchIndex = remember(context) { buildSettingsSearchIndex(context) }
     val searchResults = remember(searchQuery, searchIndex) { 
         searchSettings(searchQuery, searchIndex) 
@@ -267,7 +276,7 @@ fun SettingsScreen(
         showBackButton = !isTablet,
         onBackClick = {
             if (isSearchActive) {
-                searchQuery = ""
+                updateSearchQuery("")
             } else {
                 HapticUtils.performHapticFeedback(context, hapticFeedback, HapticType.HEAVY)
                 onBackClick()
@@ -278,7 +287,7 @@ fun SettingsScreen(
             // Settings search moved into header
             SettingsSearchBar(
                 query = searchQuery,
-                onQueryChange = { searchQuery = it },
+                onQueryChange = updateSearchQuery,
                 modifier = Modifier
                     .padding(horizontal = if (isTablet) 32.dp else 24.dp)
                     .padding(top = 14.dp, bottom = 8.dp)
@@ -479,7 +488,6 @@ fun SettingsScreen(
                     if (result.route != null) {
                         onNavigateTo(result.route)
                     }
-                    searchQuery = "" // Clear search when item clicked
                 },
                 modifier = modifier
                     .fillMaxSize()
@@ -841,12 +849,12 @@ fun SettingsScreenWrapper(
     val isPlaying by musicViewModel.isPlaying.collectAsState()
     val appMode by appSettings.appMode.collectAsState()
 
-    // Hoist the main settings scroll state to persist across navigation
     val mainSettingsScrollState = rememberSaveable(
         saver = LazyListStateSaver
     ) {
         LazyListState()
     }
+    var savedSettingsSearchQuery by rememberSaveable { mutableStateOf("") }
 
     // Handle back navigation
     val handleBack: () -> Unit = {
@@ -925,7 +933,9 @@ fun SettingsScreenWrapper(
                         }
                     },
                     scrollState = mainSettingsScrollState,
-                    isTablet = true
+                    isTablet = true,
+                    initialSearchQuery = savedSettingsSearchQuery,
+                    onSearchQueryChange = { savedSettingsSearchQuery = it }
                 )
             }
 
@@ -1245,7 +1255,9 @@ fun SettingsScreenWrapper(
                 else -> SettingsScreen(
                     onBackClick = handleBack,
                     onNavigateTo = onNavigateToSubsetting,
-                    scrollState = mainSettingsScrollState
+                    scrollState = mainSettingsScrollState,
+                    initialSearchQuery = savedSettingsSearchQuery,
+                    onSearchQueryChange = { savedSettingsSearchQuery = it }
                 )
             }
         }
