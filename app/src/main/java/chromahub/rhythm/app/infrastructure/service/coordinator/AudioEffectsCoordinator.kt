@@ -97,12 +97,13 @@ object AudioEffectsCoordinator {
         shouldAttach: Boolean,
         targetSessionId: Int,
         attachedSessionId: Int,
-        hasAttachedEffect: Boolean
+        hasAttachedEffect: Boolean,
+        forceReattach: Boolean = false
     ): PlatformEqualizerAction {
         if (!shouldAttach || targetSessionId <= 0) {
             return PlatformEqualizerAction.DETACH
         }
-        if (!hasAttachedEffect || attachedSessionId != targetSessionId) {
+        if (forceReattach || !hasAttachedEffect || attachedSessionId != targetSessionId) {
             return PlatformEqualizerAction.ATTACH_AND_ENABLE
         }
         return PlatformEqualizerAction.KEEP_ENABLED

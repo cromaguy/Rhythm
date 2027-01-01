@@ -126,6 +126,16 @@ class AudioEffectsCoordinatorTest {
                 hasAttachedEffect = true
             )
         )
+        assertEquals(
+            PlatformEqualizerAction.ATTACH_AND_ENABLE,
+            AudioEffectsCoordinator.resolvePlatformEqualizerAction(
+                shouldAttach = true,
+                targetSessionId = 42,
+                attachedSessionId = 42,
+                hasAttachedEffect = true,
+                forceReattach = true
+            )
+        )
     }
 
     @Test

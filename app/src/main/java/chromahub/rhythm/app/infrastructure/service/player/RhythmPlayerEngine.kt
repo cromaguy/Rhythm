@@ -707,7 +707,11 @@ class RhythmPlayerEngine(
                     isBitPerfectActive = {
                         appSettings.audioRoutingMode.value == "app"
                     },
-                    onTelemetryChanged = { _pipelineTelemetry.value = it }
+                    onTelemetryChanged = {
+                        if (replayGainProcessor === activeReplayGainProcessor || activeReplayGainProcessor == null) {
+                            _pipelineTelemetry.value = it
+                        }
+                    }
                 )
             }
 

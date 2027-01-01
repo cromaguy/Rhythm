@@ -116,4 +116,63 @@ class RhythmDoubleDspPipelineTest {
         val s0 = out.getFloat()
         assertTrue(abs(s0) <= 1.05f)
     }
+
+    @Test
+    fun rhythmParametricEqAudioProcessorHandlesSurround6ChToStereoFlacTransition() {
+        val proc = RhythmParametricEqAudioProcessor()
+        proc.updateSettings(
+            PeqSettings(
+                preampDb = -3.0,
+                filters = listOf(
+                    PeqFilter(PeqFilterType.LOW_SHELF, 100.0, 2.5, 0.707),
+                    PeqFilter(PeqFilterType.PEAKING, 1000.0, -2.0, 1.414),
+                    PeqFilter(PeqFilterType.HIGH_SHELF, 8000.0, 1.5, 0.707)
+                )
+            )
+        )
+        proc.setEnabled(true)
+
+        proc.configure(AudioProcessor.AudioFormat(48_000, 6, C.ENCODING_PCM_16BIT))
+        val surroundFrames = 256
+        val surroundInput = ByteBuffer.allocateDirect(surroundFrames * 6 * 2).order(ByteOrder.nativeOrder())
+        for (f in 0 until surroundFrames) {
+            val v = (kotlin.math.sin(2.0 * Math.PI * 440.0 * f / 48_000.0) * 12000.0).toInt().toShort()
+            repeat(6) { surroundInput.putShort(v) }
+        }
+        surroundInput.flip()
+        proc.queueInput(surroundInput)
+        val surroundOut = proc.getOutput()
+        assertEquals(surroundFrames * 6 * 2, surroundOut.remaining())
+
+        proc.flush()
+        proc.configure(AudioProcessor.AudioFormat(44_100, 2, C.ENCODING_PCM_24BIT))
+        val stereoFrames = 512
+        val stereoSamples = DoubleArray(stereoFrames * 2) { idx ->
+            val frame = idx / 2
+            0.4 * kotlin.math.sin(2.0 * Math.PI * 1000.0 * frame / 44_100.0)
+        }
+        val stereoInput = ByteBuffer.allocateDirect(stereoSamples.size * 3).order(ByteOrder.nativeOrder())
+        RhythmDoubleDspPipeline.writeFromDoubles(stereoSamples, stereoSamples.size, C.ENCODING_PCM_24BIT, stereoInput)
+        stereoInput.flip()
+        proc.queueInput(stereoInput)
+        val stereoOut = proc.getOutput()
+        assertEquals(stereoSamples.size * 3, stereoOut.remaining())
+
+        val decoded = DoubleArray(stereoSamples.size)
+        RhythmDoubleDspPipeline.readToDoubles(stereoOut, C.ENCODING_PCM_24BIT, decoded)
+        var maxSample = 0.0
+        var maxStep = 0.0
+        for (f in 0 until stereoFrames) {
+            val l = decoded[f * 2]
+            val r = decoded[f * 2 + 1]
+            assertTrue("Non-finite output at frame $f", l.isFinite() && r.isFinite())
+            assertEquals("Stereo channels diverged at frame $f", l, r, 1e-4)
+            maxSample = maxOf(maxSample, abs(l))
+            if (f > 0) {
+                maxStep = maxOf(maxStep, abs(l - decoded[(f - 1) * 2]))
+            }
+        }
+        assertTrue("Unexpected clipping/noise peak: $maxSample", maxSample in 0.05..0.55)
+        assertTrue("Unexpected discontinuity/static step: $maxStep", maxStep < 0.15)
+    }
 }

@@ -187,6 +187,10 @@ class MediaPlaybackService : MediaLibraryService(), Player.Listener {
     @Volatile
     private var pendingEffectsUseVolumeGuard: Boolean = false
     @Volatile
+    private var pendingEffectsForceReattach: Boolean = false
+    @Volatile
+    private var lastPlatformEqChannelCount: Int = 0
+    @Volatile
     private var currentAudioEffectsSessionId: Int = 0
     @Volatile
     private var pendingEqualizerLevels: FloatArray? = null
@@ -1148,6 +1152,27 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
             rhythmPlayerEngine.currentEngineFormat.collect {
                 applyUsbExclusiveRoutingPreference()
                 updatePlaybackQuality()
+            }
+        }
+        serviceScope.launch {
+            rhythmPlayerEngine.pipelineTelemetry.collect { telemetry ->
+                val newChannels = telemetry.channelCount
+                if (newChannels > 0) {
+                    val prevChannels = lastPlatformEqChannelCount
+                    lastPlatformEqChannelCount = newChannels
+                    if (prevChannels > 0 && prevChannels != newChannels && shouldAttachPlatformEqualizer()) {
+                        Log.d(
+                            TAG,
+                            "AudioSink channel layout changed ($prevChannels -> $newChannels ch); " +
+                                "reattaching platform equalizer to prevent stale channel state"
+                        )
+                        scheduleAudioEffectsSync(
+                            applyBands = true,
+                            useVolumeGuard = true,
+                            forceReattach = true
+                        )
+                    }
+                }
             }
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
@@ -4340,7 +4365,8 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
         sessionId: Int = runCatching { getPlayerAudioSessionId() }.getOrDefault(0),
         fullSessionSync: Boolean = false,
         applyBands: Boolean = false,
-        useVolumeGuard: Boolean = false
+        useVolumeGuard: Boolean = false,
+        forceReattach: Boolean = false
     ) {
         if (isServiceDestroyed) return
         synchronized(effectsQueueLock) {
@@ -4351,6 +4377,7 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
             if (fullSessionSync) pendingEffectsFullSync = true
             if (applyBands) pendingEffectsApplyBands = true
             if (useVolumeGuard) pendingEffectsUseVolumeGuard = true
+            if (forceReattach) pendingEffectsForceReattach = true
 
             if (audioEffectsInitJob?.isActive == true) {
                 return
@@ -4362,6 +4389,7 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
                     val doFullSync: Boolean
                     val doApplyBands: Boolean
                     val doVolumeGuard: Boolean
+                    val doForceReattach: Boolean
                     synchronized(effectsQueueLock) {
                         if (!pendingEffectsSyncRequested) {
                             audioEffectsInitJob = null
@@ -4376,6 +4404,8 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
                         pendingEffectsApplyBands = false
                         doVolumeGuard = pendingEffectsUseVolumeGuard
                         pendingEffectsUseVolumeGuard = false
+                        doForceReattach = pendingEffectsForceReattach
+                        pendingEffectsForceReattach = false
                     }
 
                     audioEffectsInitMutex.withLock {
@@ -4383,7 +4413,8 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
                             requestedSessionId = requestedSession,
                             fullSessionSync = doFullSync,
                             applyBands = doApplyBands,
-                            useVolumeGuard = doVolumeGuard
+                            useVolumeGuard = doVolumeGuard,
+                            forceReattach = doForceReattach
                         )
                     }
                 }
@@ -4395,7 +4426,8 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
         requestedSessionId: Int,
         fullSessionSync: Boolean,
         applyBands: Boolean,
-        useVolumeGuard: Boolean
+        useVolumeGuard: Boolean,
+        forceReattach: Boolean = false
     ) {
         if (isServiceDestroyed) return
         try {
@@ -4414,7 +4446,8 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
                 shouldAttach = shouldAttach,
                 targetSessionId = resolvedSessionId,
                 attachedSessionId = currentAttachedSession,
-                hasAttachedEffect = hasEffect
+                hasAttachedEffect = hasEffect,
+                forceReattach = forceReattach
             )
 
             Log.d(
