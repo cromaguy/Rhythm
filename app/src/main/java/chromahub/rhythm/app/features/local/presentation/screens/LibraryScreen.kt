@@ -1475,7 +1475,10 @@ fun LibraryScreen(
                                     LibraryGridScale.LIST to R.string.library_view_list,
                                     LibraryGridScale.ONE_BY_ONE to R.string.library_view_grid_1x1,
                                     LibraryGridScale.TWO_BY_TWO to R.string.library_view_grid_2x2,
-                                    LibraryGridScale.THREE_BY_THREE to R.string.library_view_grid_3x3
+                                    LibraryGridScale.THREE_BY_THREE to R.string.library_view_grid_3x3,
+                                    LibraryGridScale.FOUR_BY_FOUR to R.string.library_view_grid_4x4,
+                                    LibraryGridScale.FIVE_BY_FIVE to R.string.library_view_grid_5x5,
+                                    LibraryGridScale.SIX_BY_SIX to R.string.library_view_grid_6x6
                                 ).map { (scale, labelRes) ->
                                     RhythmSortOption(
                                         key = scale.name,
@@ -4777,7 +4780,17 @@ private fun AnimateIn(
 }
 
 private fun getLibraryResponsiveGridItemShape(index: Int, totalItems: Int, columnsCount: Int): RoundedCornerShape {
-    if (totalItems <= 1) return RoundedCornerShape(24.dp)
+    val outerCorner = when {
+        columnsCount >= 5 -> 16.dp
+        columnsCount == 4 -> 20.dp
+        else -> 24.dp
+    }
+    val innerCorner = when {
+        columnsCount >= 5 -> 4.dp
+        columnsCount == 4 -> 6.dp
+        else -> 8.dp
+    }
+    if (totalItems <= 1) return RoundedCornerShape(outerCorner)
     val totalRows = (totalItems + columnsCount - 1) / columnsCount
     val r = index / columnsCount
     val c = index % columnsCount
@@ -4785,10 +4798,10 @@ private fun getLibraryResponsiveGridItemShape(index: Int, totalItems: Int, colum
     val isBottomRow = r == totalRows - 1
     val isLeftColumn = c == 0
     val isRightColumn = c == columnsCount - 1 || index == totalItems - 1
-    val topStart = if (isTopRow && isLeftColumn) 24.dp else 8.dp
-    val topEnd = if (isTopRow && isRightColumn) 24.dp else 8.dp
-    val bottomStart = if (isBottomRow && isLeftColumn) 24.dp else 8.dp
-    val bottomEnd = if (isBottomRow && isRightColumn) 24.dp else 8.dp
+    val topStart = if (isTopRow && isLeftColumn) outerCorner else innerCorner
+    val topEnd = if (isTopRow && isRightColumn) outerCorner else innerCorner
+    val bottomStart = if (isBottomRow && isLeftColumn) outerCorner else innerCorner
+    val bottomEnd = if (isBottomRow && isRightColumn) outerCorner else innerCorner
     return RoundedCornerShape(topStart = topStart, topEnd = topEnd, bottomStart = bottomStart, bottomEnd = bottomEnd)
 }
 
@@ -4849,8 +4862,31 @@ fun PlaylistGridItem(
     val offline = remember(playlist.songs, downloadedSongIds) {
         OfflineSummary.of(playlist.songs, downloadedSongIds, { it.id }, { it.codec })
     }
-    val cardPadding = if (columnsCount >= 3) 10.dp else 16.dp
-    val sectionSpacer = if (columnsCount >= 3) 8.dp else 14.dp
+    val cardPadding = when {
+        columnsCount >= 5 -> 4.dp
+        columnsCount == 4 -> 6.dp
+        columnsCount >= 3 -> 10.dp
+        else -> 16.dp
+    }
+    val sectionSpacer = when {
+        columnsCount >= 5 -> 4.dp
+        columnsCount == 4 -> 6.dp
+        columnsCount >= 3 -> 8.dp
+        else -> 14.dp
+    }
+    val isDenseGrid = columnsCount >= 4
+    val fallbackCorner = when {
+        columnsCount >= 5 -> 8.dp
+        columnsCount == 4 -> 10.dp
+        columnsCount >= 3 -> 12.dp
+        else -> 16.dp
+    }
+    val placeholderIconSize = when {
+        columnsCount >= 5 -> 20.dp
+        columnsCount == 4 -> 28.dp
+        columnsCount >= 3 -> 36.dp
+        else -> 52.dp
+    }
     
     Card(
         onClick = {
@@ -4880,7 +4916,7 @@ fun PlaylistGridItem(
                     .aspectRatio(1f),
                 shape = rememberExpressiveShapeFor(
                     ExpressiveShapeTarget.PLAYLIST_ART,
-                    fallbackShape = RoundedCornerShape(if (columnsCount >= 3) 12.dp else 16.dp)
+                    fallbackShape = RoundedCornerShape(fallbackCorner)
                 ),
                 tonalElevation = 0.dp,
                 color = MaterialTheme.colorScheme.primaryContainer
@@ -4900,7 +4936,7 @@ fun PlaylistGridItem(
                         Icon(
                             imageVector = RhythmIcons.PlaylistFilled,
                             contentDescription = null,
-                            modifier = Modifier.size(if (columnsCount >= 3) 36.dp else 52.dp)
+                            modifier = Modifier.size(placeholderIconSize)
                         )
                     }
                 }
@@ -4910,45 +4946,47 @@ fun PlaylistGridItem(
             
             Text(
                 text = playlist.name,
-                style = MaterialTheme.typography.titleSmall,
+                style = if (isDenseGrid) MaterialTheme.typography.labelSmall else MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold,
-                maxLines = 2,
+                maxLines = if (columnsCount >= 5) 1 else 2,
                 overflow = TextOverflow.Ellipsis,
                 color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.padding(horizontal = 2.dp)
+                modifier = Modifier.padding(horizontal = if (isDenseGrid) 0.dp else 2.dp)
             )
             
-            Spacer(modifier = Modifier.height(6.dp))
-            
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                modifier = Modifier.padding(horizontal = 2.dp)
-            ) {
-                Surface(
-                    shape = RoundedCornerShape(50),
-                    color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.5f)
+            if (!isDenseGrid) {
+                Spacer(modifier = Modifier.height(6.dp))
+                
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    modifier = Modifier.padding(horizontal = 2.dp)
                 ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(3.dp)
+                    Surface(
+                        shape = RoundedCornerShape(50),
+                        color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.5f)
                     ) {
-                        Icon(
-                            imageVector = RhythmIcons.MusicNote,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                            modifier = Modifier.size(10.dp)
-                        )
-                        Text(
-                            text = "${playlist.songs.size}",
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSecondaryContainer
-                        )
+                        Row(
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(3.dp)
+                        ) {
+                            Icon(
+                                imageVector = RhythmIcons.MusicNote,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                                modifier = Modifier.size(10.dp)
+                            )
+                            Text(
+                                text = "${playlist.songs.size}",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.onSecondaryContainer
+                            )
+                        }
                     }
+                    OfflineStatusChip(offline, compact = true)
                 }
-                OfflineStatusChip(offline, compact = true)
             }
         }
     }
@@ -4966,8 +5004,31 @@ fun AlbumGridItem(
     columnsCount: Int = LibraryGridScale.DEFAULT_COLUMNS
 ) {
     val context = LocalContext.current
-    val cardPadding = if (columnsCount >= 3) 10.dp else 16.dp
-    val sectionSpacer = if (columnsCount >= 3) 8.dp else 14.dp
+    val cardPadding = when {
+        columnsCount >= 5 -> 4.dp
+        columnsCount == 4 -> 6.dp
+        columnsCount >= 3 -> 10.dp
+        else -> 16.dp
+    }
+    val sectionSpacer = when {
+        columnsCount >= 5 -> 4.dp
+        columnsCount == 4 -> 6.dp
+        columnsCount >= 3 -> 8.dp
+        else -> 14.dp
+    }
+    val isDenseGrid = columnsCount >= 4
+    val fallbackCorner = when {
+        columnsCount >= 5 -> 8.dp
+        columnsCount == 4 -> 10.dp
+        columnsCount >= 3 -> 12.dp
+        else -> 16.dp
+    }
+    val placeholderIconSize = when {
+        columnsCount >= 5 -> 20.dp
+        columnsCount == 4 -> 28.dp
+        columnsCount >= 3 -> 36.dp
+        else -> 52.dp
+    }
     
     Card(
         onClick = {
@@ -5000,7 +5061,7 @@ fun AlbumGridItem(
                         .aspectRatio(1f),
                     shape = rememberExpressiveShapeFor(
                         ExpressiveShapeTarget.ALBUM_ART,
-                        fallbackShape = RoundedCornerShape(if (columnsCount >= 3) 12.dp else 16.dp)
+                        fallbackShape = RoundedCornerShape(fallbackCorner)
                     ),
                     tonalElevation = 0.dp,
                     color = MaterialTheme.colorScheme.secondaryContainer
@@ -5026,7 +5087,7 @@ fun AlbumGridItem(
                                 imageVector = RhythmIcons.Album,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                                modifier = Modifier.size(if (columnsCount >= 3) 36.dp else 52.dp)
+                                modifier = Modifier.size(placeholderIconSize)
                             )
                         }
                     }
@@ -5036,60 +5097,38 @@ fun AlbumGridItem(
                 
                 Text(
                     text = album.title,
-                    style = MaterialTheme.typography.titleSmall,
+                    style = if (isDenseGrid) MaterialTheme.typography.labelSmall else MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.padding(horizontal = 2.dp)
+                    modifier = Modifier.padding(horizontal = if (isDenseGrid) 0.dp else 2.dp)
                 )
                 
-                Spacer(modifier = Modifier.height(6.dp))
+                if (columnsCount < 5) {
+                    Spacer(modifier = Modifier.height(if (isDenseGrid) 2.dp else 6.dp))
+                    
+                    Text(
+                        text = album.artist,
+                        style = if (isDenseGrid) MaterialTheme.typography.labelSmall else MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(horizontal = if (isDenseGrid) 0.dp else 2.dp)
+                    )
+                }
                 
-                Text(
-                    text = album.artist,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(horizontal = 2.dp)
-                )
-                
-                Spacer(modifier = Modifier.height(4.dp))
-                
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    modifier = Modifier.padding(horizontal = 2.dp)
-                ) {
-                    Surface(
-                        shape = RoundedCornerShape(50),
-                        color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.5f)
+                if (!isDenseGrid) {
+                    Spacer(modifier = Modifier.height(4.dp))
+                    
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        modifier = Modifier.padding(horizontal = 2.dp)
                     ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(3.dp)
-                        ) {
-                            Icon(
-                                imageVector = RhythmIcons.MusicNote,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                                modifier = Modifier.size(10.dp)
-                            )
-                            Text(
-                                text = "${album.numberOfSongs}",
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.onSecondaryContainer
-                            )
-                        }
-                    }
-
-                    if (album.year > 0) {
                         Surface(
                             shape = RoundedCornerShape(50),
-                            color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.5f)
+                            color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.5f)
                         ) {
                             Row(
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp),
@@ -5097,44 +5136,72 @@ fun AlbumGridItem(
                                 horizontalArrangement = Arrangement.spacedBy(3.dp)
                             ) {
                                 Icon(
-                                    imageVector = RhythmIcons.DateRange,
+                                    imageVector = RhythmIcons.MusicNote,
                                     contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onTertiaryContainer,
+                                    tint = MaterialTheme.colorScheme.onSecondaryContainer,
                                     modifier = Modifier.size(10.dp)
                                 )
                                 Text(
-                                    text = "${album.year}",
+                                    text = "${album.numberOfSongs}",
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.SemiBold,
-                                    color = MaterialTheme.colorScheme.onTertiaryContainer
+                                    color = MaterialTheme.colorScheme.onSecondaryContainer
                                 )
+                            }
+                        }
+
+                        if (album.year > 0) {
+                            Surface(
+                                shape = RoundedCornerShape(50),
+                                color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.5f)
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(3.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = RhythmIcons.DateRange,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.onTertiaryContainer,
+                                        modifier = Modifier.size(10.dp)
+                                    )
+                                    Text(
+                                        text = "${album.year}",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = MaterialTheme.colorScheme.onTertiaryContainer
+                                    )
+                                }
                             }
                         }
                     }
                 }
             }
             
-            Box(
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(12.dp)
-            ) {
-                FilledIconButton(
-                    onClick = {
-                        HapticUtils.performHapticFeedback(context, haptics, HapticType.HEAVY)
-                        onPlayClick()
-                    },
-                    colors = IconButtonDefaults.filledIconButtonColors(
-                        containerColor = MaterialTheme.colorScheme.primaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
-                    ),
-                    modifier = Modifier.size(36.dp)
+            if (columnsCount < 5) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(if (isDenseGrid) 8.dp else 12.dp)
                 ) {
-                    Icon(
-                        imageVector = RhythmIcons.Play,
-                        contentDescription = stringResource(R.string.content_desc_play_album),
-                        modifier = Modifier.size(18.dp)
-                    )
+                    FilledIconButton(
+                        onClick = {
+                            HapticUtils.performHapticFeedback(context, haptics, HapticType.HEAVY)
+                            onPlayClick()
+                        },
+                        colors = IconButtonDefaults.filledIconButtonColors(
+                            containerColor = MaterialTheme.colorScheme.primaryContainer,
+                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                        ),
+                        modifier = Modifier.size(if (isDenseGrid) 28.dp else 36.dp)
+                    ) {
+                        Icon(
+                            imageVector = RhythmIcons.Play,
+                            contentDescription = stringResource(R.string.content_desc_play_album),
+                            modifier = Modifier.size(if (isDenseGrid) 14.dp else 18.dp)
+                        )
+                    }
                 }
             }
         }
@@ -5473,9 +5540,29 @@ private fun ArtistGridCard(
 ) {
     val context = LocalContext.current
     val artworkShape = rememberExpressiveShapeFor(ExpressiveShapeTarget.ARTIST_ART)
-    val cardPadding = if (columnsCount >= 3) 10.dp else 20.dp
-    val playButtonSize = if (columnsCount >= 3) 34.dp else 48.dp
-    val playIconSize = if (columnsCount >= 3) 18.dp else 24.dp
+    val cardPadding = when {
+        columnsCount >= 5 -> 4.dp
+        columnsCount == 4 -> 6.dp
+        columnsCount >= 3 -> 10.dp
+        else -> 20.dp
+    }
+    val playButtonSize = when {
+        columnsCount == 4 -> 26.dp
+        columnsCount >= 3 -> 34.dp
+        else -> 48.dp
+    }
+    val playIconSize = when {
+        columnsCount == 4 -> 14.dp
+        columnsCount >= 3 -> 18.dp
+        else -> 24.dp
+    }
+    val isDenseGrid = columnsCount >= 4
+    val fallbackCorner = when {
+        columnsCount >= 5 -> 8.dp
+        columnsCount == 4 -> 10.dp
+        columnsCount >= 3 -> 12.dp
+        else -> 16.dp
+    }
     
     Card(
         onClick = onClick,
@@ -5510,7 +5597,7 @@ private fun ArtistGridCard(
                             .clip(
                                 rememberExpressiveShapeFor(
                                     ExpressiveShapeTarget.ARTIST_ART,
-                                    fallbackShape = RoundedCornerShape(if (columnsCount >= 3) 12.dp else 16.dp)
+                                    fallbackShape = RoundedCornerShape(fallbackCorner)
                                 )
                             )
                             .background(
@@ -5527,42 +5614,48 @@ private fun ArtistGridCard(
                         )
                     }
                     
-                    // Play button - NOT clipped and no shadow
-                    Surface(
-                        onClick = onPlayClick,
-                        shape = CircleShape,
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier
-                            .size(playButtonSize)
-                            .align(Alignment.BottomEnd)
-                            .padding(if (columnsCount >= 3) 2.dp else 4.dp)
-                    ) {
-                        Box(
-                            contentAlignment = Alignment.Center,
-                            modifier = Modifier.fillMaxSize()
+                    if (columnsCount < 5) {
+                        // Play button - NOT clipped and no shadow
+                        Surface(
+                            onClick = onPlayClick,
+                            shape = CircleShape,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier
+                                .size(playButtonSize)
+                                .align(Alignment.BottomEnd)
+                                .padding(if (columnsCount >= 3) 2.dp else 4.dp)
                         ) {
-                            Icon(
-                                imageVector = RhythmIcons.Play,
-                                contentDescription = stringResource(R.string.play_artist, artist.name),
-                                tint = MaterialTheme.colorScheme.onPrimary,
-                                modifier = Modifier.size(playIconSize)
-                            )
+                            Box(
+                                contentAlignment = Alignment.Center,
+                                modifier = Modifier.fillMaxSize()
+                            ) {
+                                Icon(
+                                    imageVector = RhythmIcons.Play,
+                                    contentDescription = stringResource(R.string.play_artist, artist.name),
+                                    tint = MaterialTheme.colorScheme.onPrimary,
+                                    modifier = Modifier.size(playIconSize)
+                                )
+                            }
                         }
                     }
                 }
             }
             
-            Spacer(modifier = Modifier.height(if (columnsCount >= 3) 8.dp else 16.dp))
+            Spacer(modifier = Modifier.height(if (columnsCount >= 5) 4.dp else if (isDenseGrid) 6.dp else if (columnsCount >= 3) 8.dp else 16.dp))
             
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(60.dp)
+                modifier = if (isDenseGrid) {
+                    Modifier.fillMaxWidth()
+                } else {
+                    Modifier
+                        .fillMaxWidth()
+                        .height(60.dp)
+                }
             ) {
                 Text(
                     text = artist.name,
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = if (isDenseGrid) MaterialTheme.typography.labelSmall else MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
@@ -5571,41 +5664,17 @@ private fun ArtistGridCard(
                     modifier = Modifier.fillMaxWidth()
                 )
                 
-                Spacer(modifier = Modifier.height(8.dp))
-                
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Surface(
-                        shape = RoundedCornerShape(50),
-                        color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.5f)
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(3.dp)
-                        ) {
-                            Icon(
-                                imageVector = RhythmIcons.MusicNote,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                                modifier = Modifier.size(10.dp)
-                            )
-                            Text(
-                                text = "${artist.numberOfTracks}",
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.onSecondaryContainer
-                            )
-                        }
-                    }
+                if (!isDenseGrid) {
+                    Spacer(modifier = Modifier.height(8.dp))
                     
-                    if (artist.numberOfAlbums > 0) {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
                         Surface(
                             shape = RoundedCornerShape(50),
-                            color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.5f)
+                            color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.5f)
                         ) {
                             Row(
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp),
@@ -5613,17 +5682,43 @@ private fun ArtistGridCard(
                                 horizontalArrangement = Arrangement.spacedBy(3.dp)
                             ) {
                                 Icon(
-                                    imageVector = RhythmIcons.Album,
+                                    imageVector = RhythmIcons.MusicNote,
                                     contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onTertiaryContainer,
+                                    tint = MaterialTheme.colorScheme.onSecondaryContainer,
                                     modifier = Modifier.size(10.dp)
                                 )
                                 Text(
-                                    text = "${artist.numberOfAlbums}",
+                                    text = "${artist.numberOfTracks}",
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.SemiBold,
-                                    color = MaterialTheme.colorScheme.onTertiaryContainer
+                                    color = MaterialTheme.colorScheme.onSecondaryContainer
                                 )
+                            }
+                        }
+                        
+                        if (artist.numberOfAlbums > 0) {
+                            Surface(
+                                shape = RoundedCornerShape(50),
+                                color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.5f)
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(3.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = RhythmIcons.Album,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.onTertiaryContainer,
+                                        modifier = Modifier.size(10.dp)
+                                    )
+                                    Text(
+                                        text = "${artist.numberOfAlbums}",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = MaterialTheme.colorScheme.onTertiaryContainer
+                                    )
+                                }
                             }
                         }
                     }

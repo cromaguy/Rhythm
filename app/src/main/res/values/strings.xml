@@ -3464,6 +3464,9 @@
     <string name="library_view_grid_1x1">1 × 1 Grid</string>
     <string name="library_view_grid_2x2">2 × 2 Grid</string>
     <string name="library_view_grid_3x3">3 × 3 Grid</string>
+    <string name="library_view_grid_4x4">4 × 4 Grid</string>
+    <string name="library_view_grid_5x5">5 × 5 Grid</string>
+    <string name="library_view_grid_6x6">6 × 6 Grid</string>
     <string name="library_sort_artist_year">Artist &amp; Year</string>
     <string name="artist_albums_sort_newest">Newest first</string>
     <string name="artist_albums_sort_oldest">Oldest first</string>
