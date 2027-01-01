@@ -554,7 +554,7 @@
     <string name="onboarding_gestures_title">Dokunma Hareketleri</string>
     <string name="onboarding_gestures_desc">Sezgisel kaydırma ve dokunma hareketleriyle müzik kitaplığınızda daha hızlı gezinin. Mini oynatıcı ve tam oynatıcı ekranları için hareketleri özelleştirin.</string>
     <string name="onboarding_gestures_miniplayer">Mini Oynatıcı</string>
-    <string name="onboarding_gestures_player">Tam Oyuncu</string>
+    <string name="onboarding_gestures_player">Tam Oynatıcı</string>
     <string name="onboarding_gesture_swipe">Mini Oynatıcıyı Kaydırma</string>
     <string name="onboarding_gesture_swipe_desc">Parçaları atlamak için mini oynatıcıda sola/sağa kaydırın</string>
     <string name="onboarding_gesture_dismiss">Kapatmak için Kaydırın</string>
@@ -591,7 +591,7 @@
     <string name="onboarding_stats_feature_1">Toplam dinleme süresini güne, haftaya veya aya göre takip edin</string>
     <string name="onboarding_stats_feature_2">En çok çalınan şarkılarınızı görün</string>
     <!-- MiniPlayer Swipe Hints -->
-    <string name="miniplayer_swipe_up_hint">↑ Tam Oyuncu</string>
+    <string name="miniplayer_swipe_up_hint">↑ Tam Oynatıcı</string>
     <string name="miniplayer_swipe_down_hint">↓ Reddet</string>
     <string name="miniplayer_swipe_left_hint">Sonraki →</string>
     <string name="miniplayer_swipe_right_hint">← Önceki</string>
@@ -1238,8 +1238,8 @@
     <string name="settings_layout_options">Düzen Seçenekleri</string>
     <string name="settings_miniplayer">Mini Oynatıcı</string>
     <string name="settings_no_crash_logs">Kilitlenme günlüğü bulunamadı. Aferin!</string>
-    <string name="settings_player_controls">Oyuncu Kontrolleri</string>
-    <string name="settings_player_screen">Oyuncu Ekranı</string>
+    <string name="settings_player_controls">Oynatıcı Kontrolleri</string>
+    <string name="settings_player_screen">Oynatıcı Ekranı</string>
     <string name="settings_progress_display">İlerleme Göstergesi</string>
     <string name="settings_progress_hidden">İlerleme gizlendi</string>
     <string name="settings_reorder_toggle_sections">Bölümleri Yeniden Sırala ve Değiştir</string>
@@ -1532,7 +1532,7 @@
     <string name="settings_carousel_default">Varsayılan</string>
     <!-- Expressive Shapes -->
     <string name="settings_shapes_album_art">Albüm Kapağı</string>
-    <string name="settings_shapes_player_controls">Oyuncu Kontrolleri</string>
+    <string name="settings_shapes_player_controls">Oynatıcı Kontrolleri</string>
     <!-- Lyrics Source -->
 
     <!-- API Management / Integrations -->
@@ -1607,7 +1607,7 @@
     <string name="settings_shape_preset_desc">Önceden tanımlanmış şekil koleksiyonları</string>
     <string name="settings_shape_album_art">Albüm Resmi Şekli</string>
     <string name="settings_shape_album_art_desc">Albüm resminin şekli</string>
-    <string name="settings_shape_player_art">Oyuncu Resmi Şekli</string>
+    <string name="settings_shape_player_art">Oynatıcı Resmi Şekli</string>
     <string name="settings_shape_player_art_desc">Oyuncu resminin şekli</string>
     <string name="settings_shape_song_art">Şarkı Yapıt Şekli</string>
     <string name="settings_shape_song_art_desc">Şarkı sanat eseri şekli</string>
@@ -1615,7 +1615,7 @@
     <string name="settings_shape_playlist_art_desc">Çalma listesi kapak şekli</string>
     <string name="settings_shape_artist_art">Sanatçı Yapıt Şekli</string>
     <string name="settings_shape_artist_art_desc">Sanatçı görselinin şekli</string>
-    <string name="settings_shape_player_controls">Oyuncu Kontrolleri Şekli</string>
+    <string name="settings_shape_player_controls">Oynatı Kontrolleri Şekli</string>
     <string name="settings_shape_player_controls_desc">Oyuncu şekli kontrol ediyor</string>
     <string name="settings_shape_mini_player">Mini Oynatıcı Şekli</string>
     <string name="settings_shape_mini_player_desc">Mini oynatıcı şekli</string>
@@ -1702,7 +1702,7 @@
     <string name="settings_backup_action_short">Yedekleme</string>
     <string name="settings_restore_action_short">Geri Yükle</string>
     <string name="settings_left_aligned">Sola hizalanmış</string>
-    <string name="settings_player">Oyuncu</string>
+    <string name="settings_player">Oynatıcı</string>
     <string name="settings_restore_completed">Geri Yükleme Başarıyla Tamamlandı</string>
     <string name="settings_right_aligned">Sağa hizalanmış</string>
     <!-- Theme, CrashLog, Home, Lyrics, Shapes, API Strings -->
@@ -1793,8 +1793,8 @@
     <string name="onboardingscreen_successfully_connected">Başarıyla Bağlandı!</string>
     <string name="onboardingscreen_connecting">Bağlanıyor…</string>
     <string name="splashscreen_go">Go</string>
-    <string name="musicviewmodel_failed_to_add_to">Kuyruğa eklenemedi: Oyuncu başlatılmadı</string>
-    <string name="musicviewmodel_failed_to_play_next">Sonraki oynatılamadı: Oyuncu başlatılmadı</string>
+    <string name="musicviewmodel_failed_to_add_to">Kuyruğa eklenemedi: Oynatıcı başlatılmadı</string>
+    <string name="musicviewmodel_failed_to_play_next">Sonraki oynatılamadı: Oynatıcı başlatılmadı</string>
     <string name="streaminghomesectionorderbottomsheet_streaming_section_order_and">Akış bölümünün sırası ve görünürlüğü varsayılana sıfırlandı</string>
     <string name="streaminghomesectionorderbottomsheet_streaming_section_order_and_1">Akış bölümünün sırası ve görünürlüğü kaydedildi</string>
     <string name="gosettingsscreen_configure_current_provider">Geçerli Sağlayıcıyı Yapılandır</string>
@@ -1921,7 +1921,7 @@
     <string name="performancesettingsscreen_disable_auto_fetch_artwork">Resmi Otomatik Getirmeyi Devre Dışı Bırak</string>
     <string name="placeholdersettingsscreen_choose_a_setting_from">Sol panelden bir ayar seçin</string>
     <string name="placeholdersettingsscreen_tap_on_any_setting">Tercihlerini burada görüntülemek ve değiştirmek için herhangi bir ayar seçeneğine dokunun</string>
-    <string name="playercustomizationsettingsscreen_player_theme">Oyuncu Teması</string>
+    <string name="playercustomizationsettingsscreen_player_theme">Oynatıcı Teması</string>
     <string name="playercustomizationsettingsscreen_playback_theme">Oynatma Teması</string>
     <string name="playercustomizationsettingsscreen_tap_lyrics_for_immersive">Sürükleyici Görünüm için Şarkı Sözlerine dokunun</string>
     <string name="rhythmguardsettingsscreen_choose_sections">Bölümleri seçin</string>
@@ -2286,7 +2286,7 @@
     <!-- Color Scheme names -->
 
     <!-- Shape Utils category and descriptions -->
-    <string name="shape_utils_player_controls">Oyuncu Kontrolleri</string>
+    <string name="shape_utils_player_controls">Oynatıcı Kontrolleri</string>
     <string name="shape_utils_mini_player">Mini Oynatıcı</string>
     <!-- Metadata properties and labels -->
     <string name="metadata_duration">Süre</string>

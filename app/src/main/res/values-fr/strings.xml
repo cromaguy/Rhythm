@@ -2646,4 +2646,13 @@
     <string name="onboarding_expressive_shapes_desc">Appliquez les formes Material 3 pour les albums, cadres, et composants d\'interface</string>
     <string name="onboarding_autoeq_desc">Calibre l\'audio pour des milliers de models de casques</string>
     <string name="onboarding_replaygain_desc">Ajuste automatiquement le volume audio entre les chansons</string>
+    <string name="performancesettingsscreen_offload_detail">Le déchargement audio matériel est actif pour économiser la batterie.</string>
+    <string name="performancesettingsscreen_marquee_detail">Mettre en pause le défilement des titres pour réduire les rafraîchissements</string>
+    <string name="performancesettingsscreen_lossless_detail">Les pochettes standard sont utilisées pour économiser la mémoire.</string>
+    <string name="performancesettingsscreen_autofetch_detail">Les téléchargements automatiques de pochettes en ligne sont en pause.</string>
+    <string name="performancesettingsscreen_disable_haptics_desc">Désactiver les vibrations tactiles pour économiser la batterie</string>
+    <string name="performancesettingsscreen_enable_audio_offload_desc">Utiliser le décodage matériel pour économiser la batterie</string>
+    <string name="performancesettingsscreen_disable_text_marquee_desc">Mettre en pause le défilement des titres de chansons pour économiser la batterie</string>
+    <string name="player_ambient_backdrop">Arrière-plan ambiant</string>
+    <string name="cd_selected">Sélectionné</string>
 </resources>

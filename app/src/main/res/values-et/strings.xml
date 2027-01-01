@@ -215,4 +215,10 @@
     <string name="settings_smart_playlist_recently_played_desc">Hiljuti esitatud lood esituse järjekorras</string>
     <string name="settings_smart_playlists">Nutikad esitusloendid</string>
     <string name="settings_save_top_songs_as_playlist">Salvesta esitusloendina</string>
+    <string name="recap_share_save">Salvesta</string>
+    <string name="batchedit_field_artist">Esitaja</string>
+    <string name="theme_intensity_standard">Standardne</string>
+    <string name="stats_recap">ReRhythm</string>
+    <string name="recap_brand_name">ReRhythm</string>
+    <string name="settings_theme_customization">Kujundus</string>
 </resources>
