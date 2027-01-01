@@ -3467,6 +3467,13 @@
     <string name="library_view_grid_4x4">4 × 4 Grid</string>
     <string name="library_view_grid_5x5">5 × 5 Grid</string>
     <string name="library_view_grid_6x6">6 × 6 Grid</string>
+    <string name="settings_notifications_media_controls_group">Media Notification Controls</string>
+    <string name="settings_notification_show_favorite">Like button</string>
+    <string name="settings_notification_show_favorite_desc">Show a heart button in the media notification</string>
+    <string name="settings_notification_show_shuffle">Shuffle button</string>
+    <string name="settings_notification_show_shuffle_desc">Show a shuffle toggle in the media notification</string>
+    <string name="settings_notification_show_repeat">Repeat button</string>
+    <string name="settings_notification_show_repeat_desc">Show a repeat mode toggle in the media notification</string>
     <string name="library_sort_artist_year">Artist &amp; Year</string>
     <string name="artist_albums_sort_newest">Newest first</string>
     <string name="artist_albums_sort_oldest">Oldest first</string>

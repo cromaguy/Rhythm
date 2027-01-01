@@ -369,6 +369,9 @@ class AppSettings private constructor(context: Context) {
         // General Broadcast Status Settings (for Tasker, KWGT, etc.)
         private const val KEY_BROADCAST_STATUS_ENABLED = "broadcast_status_enabled"
         private const val KEY_BLUETOOTH_LYRICS_ENABLED = "bluetooth_lyrics_enabled"
+        private const val KEY_NOTIFICATION_SHOW_FAVORITE = "notification_show_favorite"
+        private const val KEY_NOTIFICATION_SHOW_SHUFFLE = "notification_show_shuffle"
+        private const val KEY_NOTIFICATION_SHOW_REPEAT = "notification_show_repeat"
         
         // Enhanced User Preferences
         private const val KEY_FAVORITE_GENRES = "favorite_genres"
@@ -1893,6 +1896,15 @@ class AppSettings private constructor(context: Context) {
 
     private val _bluetoothLyricsEnabled = MutableStateFlow(prefs.getBoolean(KEY_BLUETOOTH_LYRICS_ENABLED, false))
     val bluetoothLyricsEnabled: StateFlow<Boolean> = _bluetoothLyricsEnabled.asStateFlow()
+
+    private val _notificationShowFavorite = MutableStateFlow(prefs.getBoolean(KEY_NOTIFICATION_SHOW_FAVORITE, true))
+    val notificationShowFavorite: StateFlow<Boolean> = _notificationShowFavorite.asStateFlow()
+
+    private val _notificationShowShuffle = MutableStateFlow(prefs.getBoolean(KEY_NOTIFICATION_SHOW_SHUFFLE, true))
+    val notificationShowShuffle: StateFlow<Boolean> = _notificationShowShuffle.asStateFlow()
+
+    private val _notificationShowRepeat = MutableStateFlow(prefs.getBoolean(KEY_NOTIFICATION_SHOW_REPEAT, true))
+    val notificationShowRepeat: StateFlow<Boolean> = _notificationShowRepeat.asStateFlow()
 
     // Enhanced User Preferences
     private val _favoriteGenres = MutableStateFlow<Map<String, Int>>(
@@ -4211,6 +4223,21 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
         _bluetoothLyricsEnabled.value = enabled
     }
 
+    fun setNotificationShowFavorite(enabled: Boolean) {
+        prefs.edit { putBoolean(KEY_NOTIFICATION_SHOW_FAVORITE, enabled) }
+        _notificationShowFavorite.value = enabled
+    }
+
+    fun setNotificationShowShuffle(enabled: Boolean) {
+        prefs.edit { putBoolean(KEY_NOTIFICATION_SHOW_SHUFFLE, enabled) }
+        _notificationShowShuffle.value = enabled
+    }
+
+    fun setNotificationShowRepeat(enabled: Boolean) {
+        prefs.edit { putBoolean(KEY_NOTIFICATION_SHOW_REPEAT, enabled) }
+        _notificationShowRepeat.value = enabled
+    }
+
     // Enhanced User Preferences Methods
     fun updateFavoriteGenres(genres: Map<String, Int>) {
         val json = Gson().toJson(genres)
@@ -5992,6 +6019,9 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
         // General Broadcast Status Settings
         _broadcastStatusEnabled.value = prefs.getBoolean(KEY_BROADCAST_STATUS_ENABLED, true)
         _bluetoothLyricsEnabled.value = prefs.getBoolean(KEY_BLUETOOTH_LYRICS_ENABLED, false)
+        _notificationShowFavorite.value = prefs.getBoolean(KEY_NOTIFICATION_SHOW_FAVORITE, true)
+        _notificationShowShuffle.value = prefs.getBoolean(KEY_NOTIFICATION_SHOW_SHUFFLE, true)
+        _notificationShowRepeat.value = prefs.getBoolean(KEY_NOTIFICATION_SHOW_REPEAT, true)
 
         _externalPlayerIsolatePreview.value = prefs.getBoolean(KEY_EXTERNAL_PLAYER_ISOLATE_PREVIEW, true)
         _externalPlayerContinuePlaybackOnClose.value = prefs.getBoolean(KEY_EXTERNAL_PLAYER_CONTINUE_PLAYBACK_ON_CLOSE, false)

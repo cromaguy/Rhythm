@@ -117,6 +117,9 @@ class MediaPlaybackService : MediaLibraryService(), Player.Listener {
     @Volatile
     private var rhythmGuardTrackedMediaId: String? = null
     private var lastFavoriteState: Boolean? = null
+    private var lastNotificationShowFavorite: Boolean? = null
+    private var lastNotificationShowShuffle: Boolean? = null
+    private var lastNotificationShowRepeat: Boolean? = null
     private var lastWidgetSnapshotKey: String? = null
     private var lastHandledPlayerTransitionMediaId: String? = null
     private var lastHandledControllerTransitionMediaId: String? = null
@@ -753,6 +756,17 @@ class MediaPlaybackService : MediaLibraryService(), Player.Listener {
 
             // Create the media session (required synchronously)
             mediaSession = createMediaSession()
+            serviceScope.launch {
+                kotlinx.coroutines.flow.combine(
+                    appSettings.notificationShowFavorite,
+                    appSettings.notificationShowShuffle,
+                    appSettings.notificationShowRepeat
+                ) { showFav, showShuffle, showRepeat ->
+                    Triple(showFav, showShuffle, showRepeat)
+                }.collect {
+                    updateCustomLayoutSmart()
+                }
+            }
 
             // Initialize controller asynchronously to avoid blocking
             createController()
@@ -1912,26 +1926,33 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
                     SessionCommand(REPEAT_MODE_OFF, Bundle.EMPTY)
                 )
                 .build(),
-            // Favorite commands - use custom icons via extras bundle
             createCustomIconButton(
                 "Add to favorites",
                 FAVORITE_ON,
-                chromahub.rhythm.app.R.drawable.ic_favorite_border
+                chromahub.rhythm.app.R.drawable.ic_favorite_border,
+                CommandButton.ICON_HEART_UNFILLED
             ),
             createCustomIconButton(
                 "Remove from favorites",
                 FAVORITE_OFF,
-                chromahub.rhythm.app.R.drawable.ic_favorite_filled
+                chromahub.rhythm.app.R.drawable.ic_favorite_filled,
+                CommandButton.ICON_HEART_FILLED
             )
         )
     }
 
-    private fun createCustomIconButton(displayName: String, commandAction: String, iconResId: Int): CommandButton {
+    private fun createCustomIconButton(
+        displayName: String,
+        commandAction: String,
+        iconResId: Int,
+        builtInIcon: Int = CommandButton.ICON_UNDEFINED
+    ): CommandButton {
         val extras = Bundle().apply {
             putInt("iconResId", iconResId)
         }
-        return CommandButton.Builder(CommandButton.ICON_UNDEFINED)
+        return CommandButton.Builder(builtInIcon)
             .setDisplayName(displayName)
+            .setCustomIconResId(iconResId)
             .setSessionCommand(SessionCommand(commandAction, extras))
             .setExtras(extras)
             .build()
@@ -2085,19 +2106,31 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
         }
     }
     
+    private fun buildNotificationCustomLayout(): ImmutableList<CommandButton> {
+        val builder = ImmutableList.builder<CommandButton>()
+        if (appSettings.notificationShowFavorite.value) {
+            builder.add(getCurrentFavoriteCommand())
+        }
+        if (appSettings.notificationShowShuffle.value) {
+            builder.add(shuffleCommand)
+        }
+        if (appSettings.notificationShowRepeat.value) {
+            builder.add(repeatCommand)
+        }
+        return builder.build()
+    }
+
     private fun updateCustomLayout() {
         try {
-            // Create a new instance of the favorite command to avoid reference issues
-            val currentFavoriteCommand = getCurrentFavoriteCommand()
-            val currentShuffleCommand = shuffleCommand
-            val currentRepeatCommand = repeatCommand
-            
-            mediaSession?.setCustomLayout(ImmutableList.of(currentShuffleCommand, currentRepeatCommand))
+            mediaSession?.setCustomLayout(buildNotificationCustomLayout())
             
             // Update state tracking after successful update
             lastShuffleState = if (::player.isInitialized) player.shuffleModeEnabled else (controller?.shuffleModeEnabled ?: false)
             lastRepeatMode = if (::player.isInitialized) player.repeatMode else (controller?.repeatMode ?: Player.REPEAT_MODE_OFF)
             lastFavoriteState = isCurrentSongFavorite()
+            lastNotificationShowFavorite = appSettings.notificationShowFavorite.value
+            lastNotificationShowShuffle = appSettings.notificationShowShuffle.value
+            lastNotificationShowRepeat = appSettings.notificationShowRepeat.value
             
             val currentMediaItem = player.currentMediaItem
             Log.d(TAG, "Updated custom layout - Song: ${currentMediaItem?.mediaMetadata?.title}, " +
@@ -2125,11 +2158,17 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
                     controller?.repeatMode ?: Player.REPEAT_MODE_OFF
                 }
                 val currentFavoriteState = isCurrentSongFavorite()
+                val showFavorite = appSettings.notificationShowFavorite.value
+                val showShuffle = appSettings.notificationShowShuffle.value
+                val showRepeat = appSettings.notificationShowRepeat.value
                 
                 // Check if anything actually changed
                 if (currentShuffleState == lastShuffleState &&
                     currentRepeatMode == lastRepeatMode &&
-                    currentFavoriteState == lastFavoriteState) {
+                    currentFavoriteState == lastFavoriteState &&
+                    showFavorite == lastNotificationShowFavorite &&
+                    showShuffle == lastNotificationShowShuffle &&
+                    showRepeat == lastNotificationShowRepeat) {
                     Log.d(TAG, "Custom layout state unchanged, skipping update")
                     return
                 }
@@ -2138,13 +2177,12 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
                 lastShuffleState = currentShuffleState
                 lastRepeatMode = currentRepeatMode
                 lastFavoriteState = currentFavoriteState
-                
-                val currentFavoriteCommand = getCurrentFavoriteCommand()
-                val currentShuffleCommand = shuffleCommand
-                val currentRepeatCommand = repeatCommand
+                lastNotificationShowFavorite = showFavorite
+                lastNotificationShowShuffle = showShuffle
+                lastNotificationShowRepeat = showRepeat
                 
                 // Create the layout
-                session.setCustomLayout(ImmutableList.of(currentShuffleCommand, currentRepeatCommand))
+                session.setCustomLayout(buildNotificationCustomLayout())
                 
                 Log.d(TAG, "Smart updated custom layout - Favorite: $currentFavoriteState, " +
                           "Shuffle: $currentShuffleState, Repeat: $currentRepeatMode")
