@@ -120,6 +120,7 @@ class MediaPlaybackService : MediaLibraryService(), Player.Listener {
     private var lastWidgetSnapshotKey: String? = null
     private var lastHandledPlayerTransitionMediaId: String? = null
     private var lastHandledControllerTransitionMediaId: String? = null
+    private val recentGrantedArtworkUris = ArrayDeque<Uri>()
     private var lastPreloadedQueueSnapshot: QueueTimelinePolicy.QueueStructureSnapshot? = null
     
     // Debounce custom layout updates to prevent flickering
@@ -3251,27 +3252,10 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
         }
 
         private fun grantArtworkProviderAccess(targetPackage: String) {
-            try {
-                grantUriPermission(
-                    targetPackage,
-                    "content://${RhythmAlbumArtProvider.PROVIDER_AUTHORITY}".toUri(),
-                    Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_PREFIX_URI_PERMISSION
-                )
-            } catch (_: Exception) {
-            }
-            if (::player.isInitialized) {
-                val activeArtwork = player.currentMediaItem?.mediaMetadata?.artworkUri
-                if (activeArtwork?.authority == RhythmAlbumArtProvider.PROVIDER_AUTHORITY) {
-                    try {
-                        grantUriPermission(
-                            targetPackage,
-                            activeArtwork,
-                            Intent.FLAG_GRANT_READ_URI_PERMISSION
-                        )
-                    } catch (_: Exception) {
-                    }
-                }
-            }
+            this@MediaPlaybackService.grantArtworkProviderAccess(
+                targetPackage = targetPackage,
+                activeArtwork = if (::player.isInitialized) player.currentMediaItem?.mediaMetadata?.artworkUri else null
+            )
         }
         
         override fun onAddMediaItems(
@@ -3444,8 +3428,71 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
         }
     }
     
+    private fun grantArtworkProviderAccess(targetPackage: String, activeArtwork: Uri?) {
+        if (targetPackage.isBlank() || targetPackage == packageName) return
+        try {
+            grantUriPermission(
+                targetPackage,
+                "content://${RhythmAlbumArtProvider.PROVIDER_AUTHORITY}".toUri(),
+                Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_PREFIX_URI_PERMISSION
+            )
+        } catch (_: Exception) {
+        }
+        if (activeArtwork?.authority == RhythmAlbumArtProvider.PROVIDER_AUTHORITY) {
+            try {
+                grantUriPermission(
+                    targetPackage,
+                    activeArtwork,
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION
+                )
+            } catch (_: Exception) {
+            }
+            trackGrantedArtworkUri(activeArtwork)
+        }
+    }
+
+    private fun grantActiveArtworkAccess(artworkUri: Uri?) {
+        if (artworkUri?.authority != RhythmAlbumArtProvider.PROVIDER_AUTHORITY) return
+        // Proactively grant SystemUI and all connected controllers read access to the exact
+        // per-track URI (prefix grants with query params are not honored on all Android 11/MIUI builds).
+        val targets = linkedSetOf("com.android.systemui")
+        mediaSession?.connectedControllers?.forEach { controller ->
+            val pkg = controller.packageName
+            if (pkg.isNotBlank() && pkg != packageName) {
+                targets.add(pkg)
+            }
+        }
+        targets.forEach { target ->
+            try {
+                grantUriPermission(target, artworkUri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            } catch (_: Exception) {
+            }
+        }
+        trackGrantedArtworkUri(artworkUri)
+    }
+
+    private fun trackGrantedArtworkUri(uri: Uri) {
+        val evicted = mutableListOf<Uri>()
+        synchronized(recentGrantedArtworkUris) {
+            recentGrantedArtworkUris.remove(uri)
+            recentGrantedArtworkUris.addLast(uri)
+            while (recentGrantedArtworkUris.size > 4) {
+                evicted.add(recentGrantedArtworkUris.removeFirst())
+            }
+        }
+        evicted.forEach { oldUri ->
+            if (oldUri != uri) {
+                try {
+                    revokeUriPermission(oldUri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                } catch (_: Exception) {
+                }
+            }
+        }
+    }
+
     private fun handleActiveTrackChanged(mediaItem: MediaItem?, reason: Int) {
         val transitionMediaId = mediaItem?.mediaId
+        grantActiveArtworkAccess(mediaItem?.mediaMetadata?.artworkUri)
 
         rhythmGuardInFlightElapsedMs = 0L
         rhythmGuardTrackedMediaId = transitionMediaId
