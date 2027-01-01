@@ -142,3 +142,31 @@ object MaterialPlayerControlsPolicy {
         return if (currentPosition < previousPosition) -1 else 1
     }
 }
+
+object MaterialLyricsOptionsPolicy {
+
+    const val ACTION_EXIT: String = "EXIT"
+    const val ACTION_ROMANIZATION: String = "ROMANIZATION"
+    const val ACTION_TRANSLATION: String = "TRANSLATION"
+    const val ACTION_MORE: String = "MORE"
+    const val ACTION_SYNC_TUNER: String = "SYNC_TUNER"
+    const val ACTION_SHARE_CARD: String = "SHARE_CARD"
+    const val ACTION_EDIT: String = "EDIT"
+    const val ACTION_SETTINGS: String = "SETTINGS"
+
+    const val MAX_BAR_ACTIONS: Int = 1 + MaterialPlayerControlsPolicy.MAX_CENTER_ACTIONS + 1
+
+    fun resolveBarActionIds(hasSyncedLyrics: Boolean): List<String> = buildList {
+        add(ACTION_EXIT)
+        if (hasSyncedLyrics) add(ACTION_SYNC_TUNER)
+        add(ACTION_EDIT)
+        add(ACTION_MORE)
+    }
+
+    fun resolveOverflowActionIds(): List<String> = listOf(
+        ACTION_ROMANIZATION,
+        ACTION_TRANSLATION,
+        ACTION_SHARE_CARD,
+        ACTION_SETTINGS
+    )
+}

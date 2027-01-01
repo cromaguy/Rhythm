@@ -1921,6 +1921,7 @@
     <string name="fullscreenlyricsview_translation">Translation</string>
     <string name="fullscreenlyricsview_realtime_sync_adjustment">Sync</string>
     <string name="fullscreenlyricsview_reset_offset">Reset Offset</string>
+    <string name="lyrics_options_title">Lyrics Options</string>
     <string name="lyricseditorbottomsheet_str_500ms">500ms</string>
     <string name="lyricseditorbottomsheet_str_100ms">100ms</string>
     <string name="rhythmnavigation_choose_your_experience">Choose Your Experience</string>

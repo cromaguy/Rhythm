@@ -61,6 +61,45 @@ class MaterialPlayerControlsPolicyTest {
     }
 
     @Test
+    fun lyricsOptionsBar_matchesPlayerBarHeightAndPushesExtrasToOverflow() {
+        val syncedBar = MaterialLyricsOptionsPolicy.resolveBarActionIds(hasSyncedLyrics = true)
+        assertEquals(
+            listOf(
+                MaterialLyricsOptionsPolicy.ACTION_EXIT,
+                MaterialLyricsOptionsPolicy.ACTION_SYNC_TUNER,
+                MaterialLyricsOptionsPolicy.ACTION_EDIT,
+                MaterialLyricsOptionsPolicy.ACTION_MORE
+            ),
+            syncedBar
+        )
+        assertEquals(MaterialLyricsOptionsPolicy.MAX_BAR_ACTIONS, syncedBar.size)
+
+        val plainBar = MaterialLyricsOptionsPolicy.resolveBarActionIds(hasSyncedLyrics = false)
+        assertEquals(
+            listOf(
+                MaterialLyricsOptionsPolicy.ACTION_EXIT,
+                MaterialLyricsOptionsPolicy.ACTION_EDIT,
+                MaterialLyricsOptionsPolicy.ACTION_MORE
+            ),
+            plainBar
+        )
+        assertTrue(plainBar.size <= MaterialLyricsOptionsPolicy.MAX_BAR_ACTIONS)
+
+        val overflow = MaterialLyricsOptionsPolicy.resolveOverflowActionIds()
+        assertFalse(overflow.contains(MaterialLyricsOptionsPolicy.ACTION_EDIT))
+        assertFalse(overflow.contains(MaterialLyricsOptionsPolicy.ACTION_SYNC_TUNER))
+        assertEquals(
+            listOf(
+                MaterialLyricsOptionsPolicy.ACTION_ROMANIZATION,
+                MaterialLyricsOptionsPolicy.ACTION_TRANSLATION,
+                MaterialLyricsOptionsPolicy.ACTION_SHARE_CARD,
+                MaterialLyricsOptionsPolicy.ACTION_SETTINGS
+            ),
+            overflow
+        )
+    }
+
+    @Test
     fun resolveQueueNavigationDirection_handlesForwardBackwardWrapAndExplicit() {
         assertEquals(
             1,
