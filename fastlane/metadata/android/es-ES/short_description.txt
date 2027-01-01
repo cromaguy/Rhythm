@@ -1,1 +1,1 @@
-Tu música, tu ritmo: reproductor privado con diseño Material 3.
+Tu música, tu ritmo. Un reproductor de música privado y de código abierto.
