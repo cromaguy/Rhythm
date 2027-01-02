@@ -3526,10 +3526,14 @@
     <string name="exp_rhythm_themes_effects">Theme Visual Effects</string>
     <string name="exp_rhythm_themes_effects_desc">Show ambient animations and reactive visual effects when active</string>
     <string name="exp_rhythm_themes_effects_battery_saver">Paused while Battery Saver is enabled</string>
+    <string name="exp_rhythm_themes_sounds">Theme Sounds</string>
+    <string name="exp_rhythm_themes_sounds_desc">Play sound effects with themes that have them, such as Doom</string>
     <string name="search_index_rhythm_themes_title">Rhythm Themes</string>
     <string name="search_index_rhythm_themes_desc">Configure automatic or manual seasonal and event theme packs</string>
     <string name="search_index_rhythm_themes_blend_title">Theme Blend Style</string>
     <string name="search_index_rhythm_themes_blend_desc">Choose Full Palette or Tint Existing color blending</string>
     <string name="search_index_rhythm_themes_effects_title">Theme Visual Effects</string>
     <string name="search_index_rhythm_themes_effects_desc">Toggle ambient animations and reactive visual effects</string>
+    <string name="search_index_rhythm_themes_sounds_title">Theme Sounds</string>
+    <string name="search_index_rhythm_themes_sounds_desc">Toggle sound effects played by theme packs</string>
 </resources>

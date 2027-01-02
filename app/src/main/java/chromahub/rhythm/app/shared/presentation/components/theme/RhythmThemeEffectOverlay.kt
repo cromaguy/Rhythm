@@ -25,6 +25,7 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
@@ -88,6 +89,7 @@ half4 main(float2 fragCoord) {
 @Composable
 fun RhythmThemeEffectOverlay(
     batterySaverEnabled: Boolean,
+    soundsEnabled: Boolean,
     modifier: Modifier = Modifier
 ) {
     val activeTheme = LocalRhythmDynamicTheme.current ?: return
@@ -117,7 +119,8 @@ fun RhythmThemeEffectOverlay(
                     packId = activeTheme.pack.id,
                     previewTick = previewTick,
                     actionGlitchTick = doomGlitchTick,
-                    navGlitchTick = navGlitchTick
+                    navGlitchTick = navGlitchTick,
+                    soundsEnabled = soundsEnabled
                 )
             }
             RhythmThemeEffectType.WINTER_SNOW_AND_SPARKLE -> {
@@ -250,10 +253,12 @@ private fun DoomGlitchOverlay(
     packId: String,
     previewTick: Int,
     actionGlitchTick: Int,
-    navGlitchTick: Int
+    navGlitchTick: Int,
+    soundsEnabled: Boolean
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
+    val currentSoundsEnabled by rememberUpdatedState(soundsEnabled)
     val isDarkBackground = MaterialTheme.colorScheme.background.luminance() < 0.5f
 
     var hasPlayedLaunchGlitch by rememberSaveable(packId) { mutableStateOf(false) }
@@ -327,7 +332,11 @@ private fun DoomGlitchOverlay(
             handledBurstToken = activeBurstToken
 
             val burstRng = Random(seedForBurst)
-            val stingDurationMs = RhythmThemeGlitchAudio.playNextTurn(context, fullTakeover = isFullTakeover)
+            val stingDurationMs = RhythmThemeGlitchAudio.playNextTurn(
+                context = context,
+                fullTakeover = isFullTakeover,
+                soundEnabled = currentSoundsEnabled
+            )
             val burstDurationSec = if (isFullTakeover) {
                 (stingDurationMs / 1000f).coerceIn(MIN_TAKEOVER_SEC, MAX_TAKEOVER_SEC)
             } else {

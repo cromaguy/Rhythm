@@ -221,6 +221,7 @@ class MainActivity : AppCompatActivity() {
             val rhythmThemesSelectedId by appSettings.uiPrefs.rhythmThemesSelectedId.collectAsState()
             val rhythmThemesBlendMode by appSettings.uiPrefs.rhythmThemesBlendMode.collectAsState()
             val rhythmThemesEffectsEnabled by appSettings.uiPrefs.rhythmThemesEffectsEnabled.collectAsState()
+            val rhythmThemesSoundsEnabled by appSettings.uiPrefs.rhythmThemesSoundsEnabled.collectAsState()
             val batterySaverEnabled by appSettings.batterySaverEnabled.collectAsState()
             val isHeavyVisualsAllowed by appSettings.isHeavyVisualsAllowed.collectAsState()
             
@@ -785,6 +786,7 @@ class MainActivity : AppCompatActivity() {
 
                         RhythmThemeEffectOverlay(
                             batterySaverEnabled = batterySaverEnabled,
+                            soundsEnabled = rhythmThemesSoundsEnabled,
                             modifier = Modifier.fillMaxSize()
                         )
                     }

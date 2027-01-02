@@ -120,5 +120,16 @@ class SettingsSearchHelpersTest {
         assertEquals("AUTO", uiPrefs.rhythmThemesMode.value)
         assertEquals("FULL_PALETTE", uiPrefs.rhythmThemesBlendMode.value)
         assertTrue(uiPrefs.rhythmThemesEffectsEnabled.value)
+        assertTrue(uiPrefs.rhythmThemesSoundsEnabled.value)
+    }
+
+    @Test
+    fun `UiPreferencesStore turns theme sounds off without touching visual effects`() {
+        val prefs = InMemorySharedPreferences()
+        UiPreferencesStore(prefs).setRhythmThemesSoundsEnabled(false)
+
+        val reopened = UiPreferencesStore(prefs)
+        assertFalse(reopened.rhythmThemesSoundsEnabled.value)
+        assertTrue(reopened.rhythmThemesEffectsEnabled.value)
     }
 }

@@ -8,7 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
-- 
+- **Theme Sounds** switch in Rhythm Themes, to keep a theme's visual effects without its sound effects
 
 ### Fixed
 - **Battery use while the app is open**: the full player and the mini player's loading shimmer no longer keep redrawing the screen while hidden.
