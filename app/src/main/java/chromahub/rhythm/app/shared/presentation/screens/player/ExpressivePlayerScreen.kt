@@ -1489,9 +1489,9 @@ fun ExpressivePlayerScreen(
                                     scaleX = artworkScale
                                     scaleY = artworkScale
                                     translationX = artworkTranslationX
-                                    shape = artworkClipShape
-                                    clip = true
+                                    compositingStrategy = CompositingStrategy.Offscreen
                                 }
+                                .clip(artworkClipShape)
                         } else {
                             Modifier
                                 .fillMaxSize()
